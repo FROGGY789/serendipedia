@@ -625,13 +625,14 @@
     if (!cssOn) { const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); cssOn = true; }
     CURZ = opt.zone || (sum.zone && sum.zone.name) || ''; DON.clear();
     const D = prep(sum, CURZ);
+    if (D && opt.slots) D.PL.forEach(p => { p._slot = opt.slots[String(p.id)] || p._slot; });
     if (!D) { el.innerHTML = '<p class="empty">이 기록에는 위치 정보가 없어서 리플레이를 못 함. 위치 기록을 시작한 뒤(ACT 실시간) 한 전투부터 볼 수 있음.</p>'; return () => {}; }
     // 사망 원인(분석 결과가 있으면)
     const CZ = opt.causes || [];
     D.deaths.forEach(d => { const c = CZ.find(x => (x.id === d.id || x.name === d.name) && Math.abs(x.t - d.t) < 2500); if (c) { d.why = c.why; if (c.sk) d.by = c.sk; } });
     let skStop = false, stopAtSkill = false, stopAtMist = (() => { try { return localStorage.getItem('jamkeon.rp.mx') !== '0'; } catch (e) { return true; } })(), mxNow = null, boost = false, spDown = 0, spWas = false, spTimer = 0;
     let t = Math.min(opt.t0 || 0, D.dur), play = false, speed = 2, ghost = false, zonesOn = true, stopAtDeath = true, last = 0, raf = 0, holdUntil = 0, lastSide = -1, evKey = '', focus = opt.focus != null ? String(opt.focus) : null, namesOn = true, castsOn = false, light = false;
-    try { light = localStorage.getItem('jamkeon.rp.light') === '1'; } catch (e) { }
+    try { light = localStorage.getItem('jamkeon.rp.light') === '1'; } catch (e) { } if (opt.light != null) light = !!opt.light;
     // 타임라인: 보스 기술을 종류별 줄로 (막대 길이 = 시전 시간)
     const TLC = (() => { const out = []; if (D.ec.length) { for (const c of D.ec) { if (/^unknown_/.test(c[1] || '')) continue; const o = out.find(x => x.n === c[1] && c[0] - x.s < 1500); if (o) continue; out.push({ n: c[1], s: c[0], d: c[3] || 1200 }); } } else D.casts.forEach(c => out.push({ n: c.n, s: c.t, d: c.e ? Math.max(600, c.e - c.t) : 1200 })); return out; })();
     const TLN = (() => { const cnt = new Map(); TLC.forEach(c => cnt.set(c.n, (cnt.get(c.n) || 0) + 1)); let ns = [...cnt.keys()]; if (ns.length > 7) { const keep = new Set([...cnt].sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => x[0])); TLC.forEach(c => { if (!keep.has(c.n)) c.g = '기타'; }); ns = ns.filter(n => keep.has(n)).concat(['기타']); } return ns; })();
@@ -693,7 +694,7 @@
     { const rb = el.querySelector('.rcb'), rp = el.querySelector('.rpl'); rb.addEventListener('click', () => { rp.classList.toggle('rc'); rb.textContent = rp.classList.contains('rc') ? '펴기 ›' : '‹ 접기'; setTimeout(() => rb.blur(), 0); }); }
     // 전체보기: 마우스를 안 움직이면 떠 있는 카드들이 흐려짐
     // 회초리 전투 화면: 재생바는 평소 아래로 숨김 · 마우스를 아래쪽으로 내리면(또는 재생바에 올리면) 올라옴
-    if (jrp.closest('.jf')) { const box = jrp.firstElementChild, ctl = jrp.querySelector('.ctl'); jrp.classList.add('ctlh'); let hT = 0;
+    if (!opt.drive && jrp.closest('.jf')) { const box = jrp.firstElementChild, ctl = jrp.querySelector('.ctl'); jrp.classList.add('ctlh'); let hT = 0;
       const on = v => { clearTimeout(hT); if (v) { jrp.style.setProperty('--ctlh', ctl.offsetHeight + 'px'); jrp.classList.add('ctlon'); } else hT = setTimeout(() => { if (!ctl.matches(':hover')) jrp.classList.remove('ctlon'); }, 700); };
       box.addEventListener('mousemove', e => { const r = box.getBoundingClientRect(); on(e.clientY > r.bottom - Math.max(110, ctl.offsetHeight + 30)); });
       box.addEventListener('mouseleave', () => on(false)); ctl.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) on(true); }); // 키보드로 들어올 때만 (눌러서 생긴 포커스로는 안 열려 있게)
@@ -1401,7 +1402,7 @@
     const onKeyUp = e => { if (!(e.key === ' ' || e.code === 'Space') || !keyOk(e)) return; e.preventDefault(); e.stopPropagation(); clearTimeout(spTimer);
       if (boost) { boost = false; play = spWas; ppB.textContent = play ? '❚❚' : '▶'; } else if (skStop) { /* 꾹 누르는 중 보스 기술에서 멈춤 → 뗄 때는 그대로 멈춤 */ } else if (spDown) ppB.click(); skStop = false; spDown = 0; };
     const off = () => { document.removeEventListener('keydown', onKey, true); document.removeEventListener('keyup', onKeyUp, true); };
-    document.addEventListener('keydown', onKey, true); document.addEventListener('keyup', onKeyUp, true);
+    if (!opt.drive) { document.addEventListener('keydown', onKey, true); document.addEventListener('keyup', onKeyUp, true); }
     // 옵션은 마우스로만: 누른 뒤 포커스를 빼서 스페이스가 옵션을 바꾸지 않게
     el.querySelectorAll('.opt input[type=checkbox], .ctl button, .stl button').forEach(x => x.addEventListener('click', () => setTimeout(() => x.blur(), 0)));
     el.querySelectorAll('.trk b.dm').forEach(b => b.addEventListener('click', () => { t = Math.max(0, +b.dataset.t - 3000); draw(true); }));
@@ -1430,6 +1431,8 @@
     // 사용자 요청: 모든 다시보기는 늘 3D로 시작 (2D는 눌러야만) · 3D가 뜨기 전 2D가 번쩍 보이지 않게 잠깐 숨김
     if (window.JamReplay3D) { cv.style.opacity = '0'; const show = () => { cv.style.opacity = ''; };
       s2.addEventListener('click', show); setTimeout(() => { if (el.isConnected && !v3) b3.click(); let k = 0; const w = setInterval(() => { if (++k > 40 || !el.isConnected || el.querySelector('.v3d canvas')) { clearInterval(w); setTimeout(show, 150); } }, 100); }, 0); }
+    // opt.drive: 재생 · 시각은 부르는 쪽이 맡고(심화 피드백 재생기) 여기는 판만 그림
+    if (opt.drive) { jrp.classList.add('bare'); opt.drive({ dur: D.dur, ready: () => !!v3, seek: v => { t = Math.max(0, Math.min(D.dur, v)); if (cw) draw(true); }, focus: id => { focus = id == null ? null : String(id); draw(true); }, project: (x, y, h) => v3 && v3.project ? v3.project(x, y, h) : null }); }
     return () => { cancelAnimationFrame(raf); ro.disconnect(); if (v3) { v3.dispose(); v3 = null; } off(); };
   }
   window.JamReplay = { mount, prep, ghost: ghostOf, _probe: { aimH, arena: arenaOf, farHit: (n, r) => farHit(n, r), shapeOf, fanW, at, geoLoad, geoHas: x => (typeof x === 'number' ? x : parseInt(x, 16)) in GEO, zone: z => { CURZ = z || ''; DON.clear(); } } }; // _probe: 로컬 다시보기 채점 도구(tools/replay-audit.js)용
