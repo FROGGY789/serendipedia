@@ -841,7 +841,7 @@ html.jgated body{overflow:hidden}`;
     if (new URLSearchParams(location.search).get('code')) { cur = 'review'; hub.hidden = true; document.documentElement.classList.add('jp-notes'); navMark('review'); }
     else { cur = 'hub'; document.documentElement.style.overflow = 'hidden'; requestAnimationFrame(deal); }
     { let b = null; try { b = sessionStorage.getItem('jamkeon.back'); sessionStorage.removeItem('jamkeon.back'); } catch (e) {} if (b && cur === 'hub' && b !== 'review' && b !== 'album') setTimeout(() => show(b), 60); } // 로그인하고 새로고침된 뒤: 보던 화면으로
-    addEventListener('popstate', e => { const s = e.state || {}; if (s.rv) return; show(s.jh || 'hub', false); });
+    addEventListener('popstate', e => { const s = e.state || {}; if (s.rv || !s.jh && /^#eu=/.test(location.hash)) return; show(s.jh || 'hub', false); });
     addEventListener('jam:review-close', () => { if (cur === 'review') { try { history.back(); } catch (e) { show('hub'); } } });
     // 연말 앨범을 볼 수 있는 사람이면 손글씨 글꼴을 한가할 때 미리 받아 둠 (album-font.js)
     let wN = 0; const warmAl = () => { if (xOff('album')) { if (++wN < 6) setTimeout(warmAl, 2500); return; } const q = document.createElement('script'); q.src = './album-font.js?v=' + ((document.querySelector('script[src*="hub.js?v="]') || { src: '' }).src.split('v=')[1] || ''); q.onload = () => window.JamAlbumFont.warm(); document.head.appendChild(q); };
@@ -853,8 +853,8 @@ html.jgated body{overflow:hidden}`;
         if (AU() && !window.JamAuth.ready) return; if (Date.now() - t0 < 6000) return; // 권한을 새로 받는 동안은 기다림
         clearInterval(iv2); try { history.replaceState({ jh: 'hub' }, '', location.pathname + location.search); } catch (e) {} if (window.JamUI) window.JamUI.alert('이 앨범은 <<우연>> 부대원만 볼 수 있어요.'); }, 300);
     }
-    // 에우레카 같이 체크 초대 주소 (#eu=코드) → 그 방으로 바로
-    { const euGo = () => { const m = location.hash.match(/^#eu=([a-z0-9]{5})$/i); if (!m) return; try { history.replaceState({ jh: 'hub' }, '', location.pathname + location.search); } catch (e) {} if (!xOff('field')) openAt('field', { tab: 'eureka', room: m[1].toUpperCase() }); }; setTimeout(euGo, 80); addEventListener('hashchange', euGo); }
+    // 에우레카 레이더 초대 링크 (#eu=코드-열쇠) → 그 방으로 바로
+    { const euGo = () => { const m = location.hash.match(/^#eu=([a-z0-9]{5}(?:-\d{4})?)$/i); if (!m) return; try { history.replaceState({ jh: cur }, '', location.pathname + location.search); } catch (e) {} if (!xOff('field')) openAt('field', { tab: 'eureka', room: m[1].toUpperCase() }); }; setTimeout(euGo, 80); addEventListener('hashchange', euGo); }
     // 오른쪽 아래 「카드 관리」를 「관리자」 버튼 바로 옆에 붙임 (가운데 빈칸 없애기)
     const fabs = () => { const ad = document.querySelector('.adm-page') || document.querySelector('.adm-fab'), cm = document.querySelector('.rm-fab'); if (ad && cm) cm.style.right = Math.round(innerWidth - ad.getBoundingClientRect().left + 8) + 'px'; };
     addEventListener('resize', fabs);
