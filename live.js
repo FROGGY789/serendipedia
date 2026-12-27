@@ -12,7 +12,7 @@
     const later = () => { clearTimeout(t); if (!dead) t = setTimeout(go, Math.min(30000, 800 * Math.pow(1.8, n++)) * (0.8 + Math.random() * 0.4)); };
     const off = w => { if (w !== ws) return; ws = null; clearInterval(pt); const b = was; was = false; if (!dead) { try { h.down(b); } catch (e) { console.error(e); } if (b) n = 0; later(); } };
     function go() {
-      clearTimeout(t); if (dead || ws) return; const k = tok(); let w;
+      clearTimeout(t); if (dead || ws) return; const k = h.anon ? '' : tok(); let w; // anon = 로그인 표를 안 보냄 (에우레카 같이 체크)
       try { w = ws = new WebSocket(BASE + path, k ? ['jam', k] : ['jam']); } catch (e) { ws = null; return later(); }
       const lim = setTimeout(() => { if (w === ws && w.readyState !== 1) { try { w.close(); } catch (e) {} off(w); } }, 12000);
       w.onopen = () => { clearTimeout(lim); seen = Date.now(); if (h.up) h.up(); };
@@ -32,7 +32,7 @@
   const NM = { hub: '입구', notes: '공략일지', review: '공격대', board: '공격대', market: '장터', gath: '채집 도우미', tmap: '보물지도', ach: '업적', book: '수첩', mob: '마물', sub: '잠수함', quest: '퀘스트', gear: '직업', field: '특수필드', hw: '숙제', album: '연말 앨범' };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const COL = ['#6d4fe0', '#c8466f', '#14806a', '#a8620c', '#2b6cb8', '#a344b8', '#4f7a1c', '#b8481f', '#0f7f96', '#7a5a45'];
-  window.JamRT = { open, color: i => COL[i % COL.length] };
+  window.JamRT = { open, http: BASE.replace(/^ws/, 'http'), color: i => COL[i % COL.length] };
   let lob = null, page = 'hub', key = null, okd = false, fails = 0, who = [], skew = 0, box = null, on = false, tm = 0;
   const A = () => window.JamAuth, owner = () => !!(A() && A().active && A().isOwner && A().isOwner());
   // 화면 이름 · 고른 탭 (예: 잠수함 · 시세)
