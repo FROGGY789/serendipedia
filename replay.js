@@ -401,10 +401,16 @@
     const en0 = (sum.enemies || []).slice(), have = new Set(en0.map(e => String(e.id))), bombNm = (en0.find(e => /폭탄|bomb/i.test(e.name || '')) || {}).name || '폭탄';
     if (en0.some(e => /폭탄|bomb/i.test(e.name || ''))) [...(sum.ec || []), ...(sum.er || [])].forEach(c => { const id = String(c[2]); if (!have.has(id) && pos[id] && /폭발|충격|burst|impact/i.test(c[1] || '')) { have.add(id); en0.push({ id, name: bombNm, boss: false, max: 0 }); } });
     // 침공편 4 벽 밖 용: 적 목록·위치 기록에서 빠진 판이 있음(로그 도구가 못 잡음) → 화염구·얼음구·번개 사슬을 쓴 자리(벽 밖)로 용을 채움
-    { const DRN = { '화염구': '화염뿔', '얼음구': '얼음발톱', '번개 사슬': '번개날개', 'Fireball': 'Firehorn', 'Iceball': 'Iceclaw', 'Chain Lightning': 'Thunderwing' }, add = new Map();
-      [...(sum.er || []), ...(sum.ec || []).map(c => [c[0], c[1], c[2], c[4], c[5], c[6]])].forEach(r => { const nm = DRN[r[1]], id = String(r[2]); if (!nm || have.has(id) || !(Math.hypot(+r[3] || 0, +r[4] || 0) > 20)) return;
+    { const DRN = { '화염구': '화염뿔', '얼음구': '얼음발톱', '번개 사슬': '번개날개', 'Fireball': 'Firehorn', 'Iceball': 'Iceclaw', 'Chain Lightning': 'Thunderwing' }, add = new Map(), far = (x, y) => Math.hypot(+x || 0, +y || 0) > 20;
+      // 번개 사슬은 5초 뒤 맞은 사람 자리에서 한 번 더 터짐 — 그 폭발은 안 보이는 도우미(판 가운데에서 생김)가 쓴 것이라 용이 아님 → 처음부터 끝까지 벽 밖에 있던 것만 용
+      const inn = new Set(); [...(sum.er || []).map(r => [r[1], r[2], r[3], r[4]]), ...(sum.ec || []).map(c => [c[1], c[2], c[4], c[5]])].forEach(q => { if (DRN[q[0]] && !far(q[2], q[3])) inn.add(String(q[1])); });
+      [...(sum.er || []), ...(sum.ec || []).map(c => [c[0], c[1], c[2], c[4], c[5], c[6]])].forEach(r => { const nm = DRN[r[1]], id = String(r[2]); if (!nm || have.has(id) || inn.has(id) || !far(r[3], r[4]) || (pos[id] && pos[id].length && !far(pos[id][0][1], pos[id][0][2]))) return;
         if (!add.has(id)) add.set(id, { e: { id, name: nm, boss: false, max: 0, dmg: 0, _syn: 1 }, P: [] }); add.get(id).P.push([r[0] / 1000, +r[3], +r[4], Math.atan2(-(+r[3]), -(+r[4])), 100]); });
-      add.forEach(({ e, P }, id) => { if (!(pos[id] && pos[id].length)) { P.sort((a, b) => a[0] - b[0]); pos[id] = P; } have.add(id); en0.push(e); }); }
+      add.forEach(({ e, P }, id) => { if (!(pos[id] && pos[id].length)) { P.sort((a, b) => a[0] - b[0]); pos[id] = P; } have.add(id); en0.push(e); });
+      // 셋은 늘 같은 때 번호 순서(번개날개 → 얼음발톱 → 화염뿔)로 생김 → 하나만 알아도, 기술을 쓰기 전에 판이 끝나도 나머지를 제자리에
+      const TR = [['번개날개', '얼음발톱', '화염뿔'], ['Thunderwing', 'Iceclaw', 'Firehorn']];
+      en0.slice().forEach(e => { const L = TR.find(l => l.includes(e.name)), P = L && pos[e.id]; if (!P || !P.length) return; const b = parseInt(e.id, 16) - L.indexOf(e.name);
+        L.forEach((nm, i) => { const id = (b + i).toString(16).toUpperCase().padStart(8, '0'), Q = pos[id]; if (have.has(id) || !Q || !Q.length || Math.abs(Q[0][0] - P[0][0]) > 1.5 || !far(Q[0][1], Q[0][2])) return; have.add(id); en0.push({ id, name: nm, boss: false, max: 0, dmg: 0, _syn: 1 }); }); }); }
     const EN = en0.filter(e => pos[e.id] && pos[e.id].length);
     const boss = EN.find(e => e.boss) || EN.sort((a, b) => (b.max || 0) - (a.max || 0))[0];
     // 판 가운데: 보스가 서 있던 자리(중앙값) 또는 파티 평균
