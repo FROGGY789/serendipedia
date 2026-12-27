@@ -583,6 +583,13 @@ dialog.rv.rvc .lv-sum>.sq-head{display:none}
 .rv article.duty.sqn .sqc-in{bottom:52px!important}
 .rv article.duty.sqn .sqc-rg{top:72px!important}
 .rv article.duty.sqn .sqc-ft{position:relative;z-index:2;display:block!important;margin-top:-44px;padding:0 8px 8px!important}
+/* 던전 사진 위아래 끝이 하얗게 번진 파일이 있어 그 끝은 밖으로 넘겨 자름 */
+.rv article.duty.sqn .sqn-ban::before{content:'';position:absolute;inset:-14px 0;background:inherit}
+/* 접혀 있을 때는 사진이 카드 끝까지: 글자 크기 · 배율에 따라 아래 칸이 조금 커져도 흰 줄이 안 남게 */
+.rv article.duty.sqn:not(:has(.sqn-dl:not([hidden])))>.dtop{height:142px;flex:none;position:static}
+.rv article.duty.sqn:not(:has(.sqn-dl:not([hidden]))) .sqn-ban{position:absolute!important;inset:0;height:auto!important;border-radius:inherit}
+.rv article.duty.sqn:not(:has(.sqn-dl:not([hidden]))) .sqc-in{bottom:auto!important;height:122px}
+.rv article.duty.sqn:not(:has(.sqn-dl:not([hidden]))) .sqc-ft{margin-top:0}
 .rv article.duty.sqn .sqc-ft::before{content:'';position:absolute;left:8px;right:8px;top:0;height:36px;border-radius:14px;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);border:1px solid rgba(255,255,255,.22);box-sizing:border-box;pointer-events:none}
 .rv article.duty.sqn .sqc-ft .sqn-days{position:relative}
 .rv article.duty.sqn .sqc-ft .sqn-dt{height:36px!important;background:transparent!important;border:0!important;justify-content:flex-start!important;padding:1px 12px 0!important;border-radius:14px!important}

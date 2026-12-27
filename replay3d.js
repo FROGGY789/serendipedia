@@ -70,14 +70,15 @@
     let curView = 'free', moved = false, fitR = R, fitT = R; const fcT = [0, 0], fcC = [0, 0]; // fcT = 확대해서 볼 가운데(판 가운데 기준 m) — focus()
     const FT = o.arT && o.arT.segs && o.arT.segs.length ? o.arT : null, vC = new T.Vector3(); let vHW = HW, vHH = HH; // 바뀌는 판: 지금 판 가운데 · 크기 (update 에서 바꿈)
     let zoomWant = null; // 휠로 바꾸는 목표 거리 (매 프레임 부드럽게 따라감)
+    // 판이 칸에 꽉 차게(o.close): 판 가장자리와 판 밖의 용까지 모두 담기는 가장 가까운 거리 [거리, 위아래 옮길 만큼]
+    let CF = null, CFk = ''; const XP = [];
+    const closeFit = () => { const asp = Math.max(.3, cam.aspect || 1), half = Math.tan(cam.fov * Math.PI / 360), L = Math.hypot(.78, .82), cy = .78 / L, cz = .82 / L, P = []; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; P.push([Math.sin(a) * (fitR + .8), 0, Math.cos(a) * (fitR + .8)]); } P.push([0, -2.6, fitR + .5]); XP.forEach(q => P.push([q[0], 0, q[1]], [q[0], 5.5, q[1]]));
+      const fit = d => { let lo = 1e9, hi = -1e9, w = 0; P.forEach(([x, y, z]) => { const q = d - z * cz - y * cy, s = (y * cz - z * cy) / q / half; lo = Math.min(lo, s); hi = Math.max(hi, s); w = Math.max(w, Math.abs(x) / q / half / asp); }); return [lo, hi, w]; };
+      let a = 10, b = 160; for (let i = 0; i < 20; i++) { const m = (a + b) / 2, q = fit(m); if (m < 36 || (q[1] - q[0]) / 2 > .95 || q[2] > .97) a = m; else b = m; } const q = fit(b); return [b, (q[1] + q[0]) / 2 * half * b]; };
     const view = v => { curView = v; moved = false; zoomWant = null; const vC0 = vC; { const vC = fcC[0] || fcC[1] ? vC0.clone().add(new T.Vector3(fcC[0], 0, fcC[1])) : vC0; ctl.target.copy(vC);
       const asp = Math.max(0.3, cam.aspect || 1), half = Math.tan(cam.fov * Math.PI / 360), need = FT ? Math.max((vHH + 3) / half, (vHW + 3) / half / asp) : AR ? Math.max((HH * fitR / R + 3) / half, (HW * fitR / R + 3) / half / asp) : (fitR + 3) / half / Math.min(1, asp);
       const dir = v === 'top' ? [0, 1, 0.0001] : v === 'low' ? [0, 0.28, 1] : [0, 0.78, 0.82], L = Math.hypot(...dir), k = v === 'top' ? need : need * (v === 'low' ? 0.95 : 1.05);
-      let d = k, sz = 0;
-      if (o.close && v !== 'top' && !AR && !FT && !fcC[0] && !fcC[1]) { // 판이 칸에 꽉 차게: 판 가장자리와 바깥 용이 모두 보이는 가장 가까운 거리
-        const cy = dir[1] / L, cz = dir[2] / L, fit = d => { let lo = 1e9, hi = -1e9, w = 0; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, x = Math.sin(a) * (fitR + .8), z = Math.cos(a) * (fitR + .8), q = d - z * cz, y = -z * cy / q / half; lo = Math.min(lo, y); hi = Math.max(hi, y); w = Math.max(w, Math.abs(x) / q / half / asp); } return [lo, hi, w]; };
-        let a = 10, b = k * 1.3; for (let i = 0; i < 18; i++) { const m = (a + b) / 2, q = fit(m); if ((q[1] - q[0]) / 2 > .94 || q[2] > .97 || m < (fitR + 2) * 1.2) a = m; else b = m; } d = b;
-        const q = fit(d); sz = (q[1] + q[0]) / 2 * half * d; } // 위아래 가운데로
+      let d = k, sz = 0; if (o.close && v !== 'top' && !AR && !FT && !fcC[0] && !fcC[1]) { if (!CF) CF = closeFit(); [d, sz] = CF; }
       cam.position.set(vC.x + dir[0] / L * d, dir[1] / L * d, vC.z + dir[2] / L * d); cam.lookAt(vC); if (sz) { const u = new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion).multiplyScalar(sz); cam.position.add(u); ctl.target.add(u); } } };
     ctl.addEventListener('start', () => { moved = true; });
     // 휠 확대·축소: OrbitControls 기본 휠은 브라우저 배율이 100% 아래면(devicePixelRatio | 0 = 0) 한 칸에 끝까지 확대됨 → 직접 받아 조금씩
@@ -454,6 +455,7 @@
       // 적
       const enSeen = new Set(), jailed = new Set();
       clawFx(S.claw || []);
+      if (o.close) (S.en || []).forEach(e => { if (e.k === 'boss') return; const x = e.x - cx, z = e.y - cy, l = Math.hypot(x, z); if (l > R + 4 && l < R * 1.8 && XP.length < 8 && !XP.some(q => Math.hypot(q[0] - x, q[1] - z) < 5)) XP.push([x, z]); });
       let bossLbl = false; (S.en || []).forEach(e => { enSeen.add(e.id); const g = enemyMesh(e); g.visible = true; g.position.copy(P3(e.x, e.y, 0)); if (e.h != null && (e.k === 'boss' || e.k === 'add')) g.rotation.y = e.h;
         // 할퀴기: 몸을 젖혔다가 맞는 사람 쪽으로 확 틀며 덤벼듦 (SC.claw)
         { const c = (S.claw || []).find(q => q.b === e.id); if (c) { const dx = c.x - e.x, dy = c.y - e.y, l = Math.hypot(dx, dy) || 1, k = clawK(c.q), sd = c.i % 2 ? 1 : -1; if (l > .5) g.rotation.y = Math.atan2(dx, dy); g.rotation.y += sd * .55 * k; g.rotation.z = -sd * .2 * k; g.rotation.x = .16 * Math.max(0, k); g.position.x += dx / l * 1.7 * k; g.position.z += dy / l * 1.7 * k; g.userData.clw = 1; } else if (g.userData.clw) { g.userData.clw = 0; g.rotation.x = g.rotation.z = 0; } }
@@ -544,6 +546,7 @@
     function frame() {
       raf = requestAnimationFrame(frame);
       if (fol && last) { const p = (last.pl || []).find(q => q.id === fol); if (p) { ctr.copy(P3(p.x, p.y, 0)); const d = ctr.clone().sub(ctl.target).multiplyScalar(0.15); ctl.target.add(d); cam.position.add(d); } }
+      if (o.close && !moved && !fol) { const ck = XP.length + '|' + (cam.aspect || 1).toFixed(3) + '|' + fitR.toFixed(1); if (ck !== CFk || (CF && CF._t)) { const t = ck !== CFk || !CF ? closeFit() : CF._t, z = CFk.split('|')[1] !== ck.split('|')[1] || !CF; CFk = ck; const n = z ? t : [CF[0] + (t[0] - CF[0]) * .12, CF[1] + (t[1] - CF[1]) * .12]; CF = Math.abs(t[0] - n[0]) < .05 ? t.slice() : n; if (CF[0] !== t[0]) CF._t = t; view(curView); } }
       if (Math.abs(fitT - fitR) > 0.02 || Math.abs(fcT[0] - fcC[0]) + Math.abs(fcT[1] - fcC[1]) > 0.02) { fitR += (fitT - fitR) * 0.08; fcC[0] += (fcT[0] - fcC[0]) * 0.08; fcC[1] += (fcT[1] - fcC[1]) * 0.08; if (!moved && !fol) view(curView); }
       { const tt = performance.now() / 1000; EN.forEach(g => { if (g.visible && g.userData.anim) g.userData.anim(tt); }); }
       if (zoomWant != null) { const of = cam.position.clone().sub(ctl.target), d = of.length(), nd = d + (zoomWant - d) * 0.16; cam.position.copy(ctl.target).add(of.setLength(Math.abs(zoomWant - nd) < 0.05 ? zoomWant : nd)); if (Math.abs(zoomWant - nd) < 0.05) zoomWant = null; }
