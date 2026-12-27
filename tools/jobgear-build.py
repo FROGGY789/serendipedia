@@ -22,6 +22,13 @@
     - 교환: SpecialShop (비용 물건 · 개수 · 목록 이름) — 비용이 길 0 이면 「무료 수취」
     - 길 상점: GilShopItem (값 = Item Price{Mid})
     던전 상자처럼 게임 데이터에 없는 얻는 곳은 적지 않는다.
+
+  채집 · 제작 직업 11개 (DOL · 위 규칙에서 다른 점만):
+    - 시트가 더 필요함: Recipe · RecipeLevelTable · SecretRecipeBook · ENpcBase · ENpcResident · Level · Map · PlaceName · PreHandler · TopicSelect · CustomTalk · InclusionShop · InclusionShopCategory · InclusionShopSeries
+    - 고르기: 한 직업만 입는 옷 · 장비 레벨 50 이상 · 희귀도 2(신생) · 3 · 아이템 레벨 50 이상 또는 장비 레벨 80 의 겉모습용(「분장」 · 염색되는 칠흑 옷) → 여섯 확장팩 모두 직업마다 전용 옷이 있어 공용 옷은 안 씀
+    - 제작: Recipe (만드는 직업 · 레벨 · 필요한 비전서)
+    - 교환: 자리가 있는 NPC 가 실제로 여는 SpecialShop 만 (예전 표만 남은 상점은 뺌 · 앞 단계 옷을 받는 강화는 자리가 없어도 적음) · at = [NPC, 지역, 좌표]
+      비용 번호 2 · 4 · 6 · 7 은 화폐(UseCurrencyType 16) → 자화 · 등화 아이템 번호로 바꿈
 """
 import csv, sys, json, re, collections
 
@@ -44,6 +51,8 @@ def num(v):
 
 
 JOBS = ['PLD', 'WAR', 'DRK', 'GNB', 'MNK', 'DRG', 'NIN', 'SAM', 'RPR', 'VPR', 'BRD', 'MCH', 'DNC', 'BLM', 'SMN', 'RDM', 'PCT', 'WHM', 'SCH', 'AST', 'SGE', 'BLU']
+DOL = ['CRP', 'BSM', 'ARM', 'GSM', 'LTW', 'WVR', 'ALC', 'CUL', 'MIN', 'BTN', 'FSH']  # 제작 8 · 채집 3
+JOBS += DOL
 LIM = {'BLU'}  # 한정 직업: 혼자만 있는 옷이라 레벨 · 희귀도 · 8직업 조건을 안 봄 (청마도사 · 마수조련사는 한섭 데이터에 옷이 생기면 추가)
 SLOT = {3: 'head', 4: 'body', 5: 'hands', 7: 'legs', 8: 'feet', 15: 'body', 16: 'body', 19: 'body', 20: 'body', 21: 'body', 22: 'body', 23: 'body', 18: 'legs'}
 SLOT_ORD = ['head', 'body', 'hands', 'legs', 'feet']
@@ -81,6 +90,11 @@ if EN_ITEM:
 cand = {}
 for i, r in ITEM.items():
     cj, s = num(r[c['ClassJobCategory']]), num(r[c['EquipSlotCategory']])
+    if cj in SINGLE and s in SLOT and SINGLE[cj] in DOL:
+        lv, il = num(r[c['Level{Equip}']]), num(r[c['Level{Item}']])
+        if r[c['Name']] and lv >= 50 and num(r[c['Rarity']]) in (2, 3) and (il >= 50 or lv == 80):
+            cand[i] = dict(id=i, job=SINGLE[cj], slot=SLOT[s], lv=lv, il=il, ko=r[c['Name']], icon=num(r[c['Icon']]), model=r[c['Model{Main}']], dy=num(r[c['DyeCount']]))
+        continue
     if cj not in SINGLE or s not in SLOT or (num(r[c['Rarity']]) != 3 and SINGLE[cj] not in LIM): continue
     lv, il = num(r[c['Level{Equip}']]), num(r[c['Level{Item}']])
     if not r[c['Name']] or ((lv < 45 or il < 50) and SINGLE[cj] not in LIM): continue
@@ -118,6 +132,70 @@ for r in rows:
         if v in cand: SRC[v].append(dict(k='quest', q=qn, qid=qid, lv=num(r[LVC])))
         elif '궤짝' in NAME.get(v, ''): coffers.setdefault(v, []).append(dict(q=qn, qid=qid, lv=num(r[LVC])))
 
+# ---------- 채집 · 제작: 상점을 여는 NPC ----------
+def npc_shops():
+    PAR = collections.defaultdict(set)  # 상점 · 메뉴 번호 → 그것을 여는 메뉴 · NPC
+    for n in ('PreHandler', 'TopicSelect', 'CustomTalk'):
+        for r in sheet(n)[2]:
+            for v in map(num, r[1:]):
+                if 0x1B0000 <= v < 0x400000 or 0xB0000 <= v < 0xC0000: PAR[v].add(num(r[0]))
+    for r in sheet('InclusionShopSeries')[2]: PAR[num(r[1])].add(('ser', num(r[0])))
+    hh, _, rs = sheet('InclusionShopCategory'); k = hh.index('InclusionShopSeries')
+    for r in rs: PAR[('ser', num(r[k]))].add(('cat', num(r[0])))
+    for r in sheet('InclusionShop')[2]:
+        for v in map(num, r[1:]):
+            if v: PAR[('cat', v)].add(num(r[0]))
+    NPC = collections.defaultdict(set)
+    for r in sheet('ENpcBase')[2]:
+        for v in map(num, r[1:]):
+            if 0x1B0000 <= v < 0x400000 or 0xB0000 <= v < 0xC0000: NPC[v].add(num(r[0]))
+    nm = {num(r[0]): r[1].strip() for r in sheet('ENpcResident')[2]}
+    pn = {num(r[0]): r[1].strip() for r in sheet('PlaceName')[2]}
+    mh, _, rs = sheet('Map'); MP = {num(r[0]): r for r in rs}
+    lh, _, rs = sheet('Level'); LV = {}
+    for r in rs:
+        if num(r[lh.index('Type')]) == 8: LV.setdefault(num(r[lh.index('Object')]), r)
+
+    def pos(i):
+        r = LV.get(i)
+        if not r: return None
+        m = MP[num(r[lh.index('Map')])]; sf = num(m[mh.index('SizeFactor')]) / 100
+        f = lambda v, o: round(41 / sf * (((float(v) + num(o)) * sf + 1024) / 2048) + 1, 1)
+        return pn[num(m[mh.index('PlaceName')])], f'{f(r[lh.index("X")], m[mh.index("Offset{X}")])}, {f(r[lh.index("Z")], m[mh.index("Offset{Y}")])}'
+
+    def who(shop):
+        seen, q, o = {shop}, [shop], []
+        while q:
+            x = q.pop()
+            if not isinstance(x, tuple): o += [i for i in NPC.get(x, ()) if nm.get(i)]
+            for p in PAR.get(x, ()):
+                if p not in seen: seen.add(p); q.append(p)
+        return [(nm[i], pos(i)) for i in sorted(set(o))]
+    return who
+
+
+WHO = npc_shops()
+SCRIP = {2: 33913, 4: 33914, 6: 41784, 7: 41785}
+PLACE_ORD = ['모르도나', '크리스타리움', '올드 샬레이안']  # 여러 도시에 같은 상점이 있으면 이 순서로 한 곳만 적음
+
+
+def at_of(shop, scrip):
+    ex = [(n, *p) for n, p in WHO(shop) if p and (n == '화폐 교환원' or not scrip)]  # 화폐 상점은 화폐 교환원만
+    ex.sort(key=lambda x: PLACE_ORD.index(x[1]) if x[1] in PLACE_ORD else 9)
+    return list(ex[0]) if ex else None
+
+
+h, ty, rows = sheet('RecipeLevelTable'); RLV = {num(r[0]): num(r[h.index('ClassJobLevel')]) for r in rows}
+h, ty, rows = sheet('SecretRecipeBook'); BOOK = {num(r[0]): r[h.index('Name')].strip() for r in rows}
+h, ty, rows = sheet('Recipe')
+for r in rows:
+    v = num(r[h.index('Item{Result}')])
+    if v in cand and cand[v]['job'] in DOL:
+        e = dict(k='craft', job=JKO[DOL[num(r[h.index('CraftType')])]], lv=RLV[num(r[h.index('RecipeLevelTable')])])
+        if num(r[h.index('SecretRecipeBook')]): e['book'] = BOOK[num(r[h.index('SecretRecipeBook')])]
+        SRC[v].append(e)
+shopbox = {}  # 교환으로 받는 궤짝 (분장)
+
 h, ty, rows = sheet('Achievement')
 ACH = {num(r[0]): r[h.index('Name')] for r in rows}
 QN = {}
@@ -133,7 +211,8 @@ def costcol(i, j, what):
 for r in rows:
     for i, k in recv:
         v = num(r[k])
-        if v not in cand: continue
+        dol = v in cand and cand[v]['job'] in DOL
+        if v not in cand and '분장 궤짝' not in NAME.get(v, ''): continue
         cost = []
         for j in range(3):
             a, b = costcol(i, j, 'Item'), costcol(i, j, 'Count')
@@ -142,7 +221,17 @@ for r in rows:
             if ci: cost.append(dict(id=ci, ko=NAME.get(ci, ''), n=cn))
         free = all(x['id'] == 1 and x['n'] == 0 for x in cost)
         cost = [x for x in cost if not (x['id'] == 1 and x['n'] == 0)]
+        if dol or v not in cand:  # 채집 · 제작: 화폐 이름 · 실제로 여는 NPC
+            scrip = num(r[h.index('UseCurrencyType')]) == 16
+            if scrip:
+                cost = [dict(id=SCRIP[x['id']], ko=NAME[SCRIP[x['id']]], n=x['n']) if x['id'] in SCRIP else x for x in cost]
+            at = at_of(num(r[0]), scrip)
+            if not at and not any(x['id'] in cand for x in cost): continue
+            if v not in cand:
+                shopbox.setdefault(v, dict(k='shop', shop=r[1].strip(), cost=cost, at=at, box=NAME[v], boxid=v, icon=num(ITEM[v][c['Icon']])))
+                continue
         e = dict(k='free' if free else 'shop', shop=r[1].strip(), cost=cost)
+        if dol: e['at'] = at or [next((n for n, _ in WHO(num(r[0]))), ''), '', '']
         if QN.get(num(r[QU])): e['uq'] = QN[num(r[QU])]          # 목록이 열리는 퀘스트
         if QN.get(num(r[QI + i])): e['iq'] = QN[num(r[QI + i])]  # 이 물건에 필요한 퀘스트
         if ACH.get(num(r[AU + i])): e['ach'] = ACH[num(r[AU + i])]  # 이 물건에 필요한 업적
@@ -161,8 +250,8 @@ for r in rows:
 def ilg(il): return 55 if il in (50, 55) else il
 def aug(n): return n.startswith('보강된 ')
 T = collections.defaultdict(lambda: collections.defaultdict(list))  # (ilg, aug) → job → [piece]
-for p in cand.values(): T[(ilg(p['il']) + 10000, False) if p['job'] in LIM else (ilg(p['il']), aug(p['ko']))][p['job']].append(p)
-tiers = {k: v for k, v in T.items() if k[0] > 10000 or sum(1 for L in v.values() if len(L) >= 4) >= 8}
+for p in cand.values(): T[(ilg(p['il']) + 10000, False) if p['job'] in LIM else (20000 + (999 if p['il'] == 1 else p['il']), False) if p['job'] in DOL else (ilg(p['il']), aug(p['ko']))][p['job']].append(p)
+tiers = {k: v for k, v in T.items() if 10000 < k[0] < 20000 or sum(1 for L in v.values() if len(L) >= 4) >= 8}
 dropped = {k: len(v) for k, v in T.items() if k not in tiers}
 
 
@@ -230,6 +319,18 @@ def title(tiers):
     return core
 
 
+def dtitle(tiers):
+    # 채집 · 제작 카드 이름 = 가장 짧은 단계 이름 (제재소장 · 제재소 · 보강된 제재소 → 제재소 / 제재광 · 제재광 분장 → 제재광)
+    return min((t['st'] for t in tiers), key=len)
+
+
+def cstem(names):
+    # 띄어쓰기로 안 갈리는 앞부분 (목수 머릿수건 · 목수의 가운 → 목수)
+    k = 0
+    while all(len(n) > k and n[k] == names[0][k] for n in names): k += 1
+    return names[0][:k].strip()
+
+
 def piece(p):
     o = dict(id=p['id'], ko=p['ko'], slot=p['slot'], icon=p['icon'], lv=p['lv'], il=p['il'], dy=p['dy'])  # dy = 염색 칸 수 (0 = 염색 안 됨)
     s = []
@@ -261,9 +362,9 @@ for j in JOBS:
         for t in tl:
             mk = tuple(p['model'] for p in t['L'])
             names = [p['ko'] for p in t['L']]
-            st = stem(names)
+            st = stem(names) or (cstem(names) if j in DOL else '')
             tier = dict(st=st, il=max(p['il'] for p in t['L']), lv=max(p['lv'] for p in t['L']), aug=t['aug'], pcs=[piece(p) for p in t['L']])
-            box = coffer_for(st)
+            box = coffer_for(st) if j not in DOL else [b for b in shopbox.values() if b['box'] == st + ' 궤짝']
             if box: tier['box'] = box
             hit = next((lk for lk in looks if lk['mk'] == mk), None)
             if hit: hit['tiers'].append(tier)
@@ -274,7 +375,7 @@ for j in JOBS:
             body = next((p for p in base['pcs'] if p['slot'] == 'body'), base['pcs'][0])
             for t in lk['tiers']: t['lb'] = label(t)
             key = f'{j}-{ek}-{body["id"]}'
-            o = dict(key=key, body=body['id'], ttl=title(lk['tiers']), tiers=lk['tiers'])
+            o = dict(key=key, body=body['id'], ttl=(dtitle if j in DOL else title)(lk['tiers']), tiers=lk['tiers'])
             if PHOTO and PHOTO.get(key): o['ph'] = PHOTO[key]
             sets.append(o)
             cnt[(ek, 'sets')] += 1; cnt[(ek, 'pieces')] += sum(len(t['pcs']) for t in lk['tiers'])

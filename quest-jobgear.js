@@ -3,6 +3,7 @@
  *   ctx.ord = 직업 순서 (quest.js ROLE_ORD · 탱커 → 근딜 → 원딜 → 캐스터 → 힐러) — 없으면 아래 같은 순서
  *   데이터: data/quest/jobgear.json (tools/jobgear-build.py — 한섭 게임 데이터 번호로 이름 · 아이콘 · 레벨 · 얻는 곳)
  *     jobs[{ab, ko, exp:{확장팩 key:[카드]}}] · 카드 = 겉모습이 같은 단계 묶음 {key, ttl, ph:[폭,높이]?, tiers[{lb, st, il, lv, box?, pcs[{id, ko, slot, icon, il, src[]}]}]}
+ *     채집 · 제작 11직업: 제작(k:'craft') · 교환 자리(at=[NPC, 지역, 좌표]) · 궤짝을 교환으로 받으면 box 에 cost 가 있음
  *   사진: assets/jobgear/<카드 key>.webp (tools/jobgear-photos.py) · 사진이 없는 카드는 다섯 부위 아이콘
  *   저장: 고른 직업 · 확장팩만 이 브라우저(localStorage 'jamkeon.jobgear.v1') — 개인 기록 없음
  *   권한: quest.jobgear (quest.js 탭 목록이 거름)
@@ -17,9 +18,10 @@
   const ICO = n => { if (!n) return ''; const s = String(n).padStart(6, '0'); return `https://v2.xivapi.com/api/asset?format=png&path=ui/icon/${s.slice(0, 3)}000/${s}_hr1.tex`; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => Number(n || 0).toLocaleString('ko-KR');
-  const ORD0 = ['PLD', 'WAR', 'DRK', 'GNB', 'MNK', 'DRG', 'NIN', 'SAM', 'RPR', 'VPR', 'BRD', 'MCH', 'DNC', 'BLM', 'SMN', 'RDM', 'PCT', 'WHM', 'SCH', 'AST', 'SGE', 'BLU'];
-  const ROLE = { PLD: 't', WAR: 't', DRK: 't', GNB: 't', MNK: 'm', DRG: 'm', NIN: 'm', SAM: 'm', RPR: 'm', VPR: 'm', BRD: 'r', MCH: 'r', DNC: 'r', BLM: 'c', SMN: 'c', RDM: 'c', PCT: 'c', WHM: 'h', SCH: 'h', AST: 'h', SGE: 'h', BLU: 'l' };
-  const ROLE_KO = { t: '탱커', m: '근거리', r: '원거리', c: '캐스터', h: '힐러', l: '리미티드 잡' };
+  const ORD0 = ['PLD', 'WAR', 'DRK', 'GNB', 'MNK', 'DRG', 'NIN', 'SAM', 'RPR', 'VPR', 'BRD', 'MCH', 'DNC', 'BLM', 'SMN', 'RDM', 'PCT', 'WHM', 'SCH', 'AST', 'SGE', 'BLU', 'CRP', 'BSM', 'ARM', 'GSM', 'LTW', 'WVR', 'ALC', 'CUL', 'MIN', 'BTN', 'FSH'];
+  const ROLE = { PLD: 't', WAR: 't', DRK: 't', GNB: 't', MNK: 'm', DRG: 'm', NIN: 'm', SAM: 'm', RPR: 'm', VPR: 'm', BRD: 'r', MCH: 'r', DNC: 'r', BLM: 'c', SMN: 'c', RDM: 'c', PCT: 'c', WHM: 'h', SCH: 'h', AST: 'h', SGE: 'h', BLU: 'l', CRP: 'k', BSM: 'k', ARM: 'k', GSM: 'k', LTW: 'k', WVR: 'k', ALC: 'k', CUL: 'k', MIN: 'g', BTN: 'g', FSH: 'g' };
+  const ROLE_KO = { t: '탱커', m: '근거리', r: '원거리', c: '캐스터', h: '힐러', l: '리미티드 잡', k: '제작', g: '채집' };
+  const isDol = ab => ROLE[ab] === 'k' || ROLE[ab] === 'g';
   const SLOT = { head: '머리', body: '몸통', hands: '손', legs: '다리', feet: '발' };
   let D = null, dP = null, host = null, root = null, ctx = {}, S = null, css = null;
   const TS = {}; // 카드 key → 고른 단계 (이번 방문 동안만)
@@ -51,6 +53,7 @@
     switch (x.k) {
       case 'quest': return { t: 'quest', h: `「${x.q}」` };
       case 'free': return { t: 'free', h: shop || '무료', s: cond.join(' · ') };
+      case 'craft': return { t: 'craft', h: `${x.job} Lv ${x.lv}`, s: x.book ? `「${x.book}」 필요` : '' };
       case 'gil': return { t: 'gil', h: `${fmt(x.g)}길`, s: shop };
       case 'shop': {
         const rest = (x.cost || []).filter(c => c.id !== x.up);
@@ -60,8 +63,20 @@
     }
     return null;
   }
-  const TAG = { quest: '퀘스트', free: '무료', gil: '길 상점', up: '강화', shop: '교환' };
+  const TAG = { quest: '퀘스트', free: '무료', gil: '길 상점', up: '강화', shop: '교환', craft: '제작' };
   const lineH = o => `<div class="qjs"><span class="qjp qt-${o.t}">${TAG[o.t]}</span><span class="qjw"><span class="qjh">${esc(o.h)}</span>${o.s ? `<small>${esc(o.s)}</small>` : ''}</span></div>`;
+  // 채집 · 제작: 교환은 다섯 부위 합계로 위에 한 번 · 부위 줄에는 개수만
+  const cur = w => String(w).replace(/^.*: /, ''); // 「제작자용 화폐: 자화」 → 「자화」
+  const atTxt = a => a && a[1] ? `${a[0]} · ${a[1]} (${a[2]})` : a ? a[0] : '';
+  function dolSum(t) {
+    const G = new Map();
+    for (const p of t.pcs) for (const x of p.src || []) if (x.k === 'shop' && !x.up) for (const c of x.cost || []) {
+      const g = G.get(c.id) || G.set(c.id, { ko: c.ko, by: {}, at: new Map() }).get(c.id); g.by[p.slot] = c.n;
+      const a = [atTxt(x.at), x.uq || x.iq ? `퀘스트 「${x.uq || x.iq}」 완료 후` : ''].filter(Boolean).join(' · '); g.at.set(a, 1);
+    }
+    return [...G.values()].map(g => `<div class="qjs"><span class="qjp qt-shop">${TAG.shop}</span><span class="qjw"><span class="qjh"><span class="nm">${esc(g.ko)}</span> <span class="nm">${fmt(Object.values(g.by).reduce((a, b) => a + b, 0))}개</span> <span class="nm">(다섯 부위)</span></span>${[...g.at.keys()].map(a => `<small>${esc(a)}</small>`).join('')}</span></div>`).join('');
+  }
+  const dolEach = p => { const x = (p.src || []).find(y => y.k === 'shop' && !y.up); return x ? x.cost.map(c => `${cur(c.ko)} ${fmt(c.n)}개`).join(' + ') : ''; };
   const srcLines = p => (p.src || []).map(srcTxt).filter(Boolean);
 
   /* ---------- 카드 ---------- */
@@ -73,7 +88,7 @@
   /* ---------- 염색 · 보강 ----------
    * 염색 칸 수(dy)와 재료 · 개수는 자료(jobgear.json)에서 · 사람 이름과 자리는 게임 데이터(ENpcResident · Level) 값
    * 효월 · 황금은 보강이 없고 역할 퀘스트를 끝내면 염색이 풀림 */
-  const NPCS = { qst: ['알리스', '모르도나', '21.8, 8.7'], arr: ['카카란', '모르도나', '22.3, 5.6'], hw: ['세이카', '이딜샤이어', '6.7, 7.4'], hw2: ['욜렌', '이슈가르드 하층', '13.1, 11.8'], sb: ['게롤트', '에우레카: 아네모스 지대', '18.0, 32.3'], shb: ['카인타나', '모르도나', '22.8, 6.7'] };
+  const NPCS = { qst: ['알리스', '모르도나', '21.8, 8.7'], arr: ['카카란', '모르도나', '22.3, 5.6'], hw: ['세이카', '이딜샤이어', '6.7, 7.4'], hw2: ['욜렌', '이슈가르드 하층', '13.1, 11.8'], sb: ['게롤트', '에우레카: 아네모스 지대', '18.0, 32.3'], shb: ['카인타나', '모르도나', '22.8, 6.7'], dhw: ['그린목스', '이딜샤이어', '6.7, 7.5'], dscr: ['화폐 교환원', '모르도나', '22.4, 6.7'], dshb: ['에니', '창천 거리', '12.1, 14.0'] };
   const who = k => { const [n, z, xy] = NPCS[k]; return `<b class="nm">${n}</b> <span class="qjat nm">${z} (${xy})</span>`; };
   const RQ = { t: '방어', h: '회복', m: '근거리 물리 공격', r: '원거리 물리 공격', c: '원거리 마법 공격' };
   const dyes = t => { const L = t.pcs.map(p => p.dy || 0); return [Math.min(...L), Math.max(...L)]; };
@@ -83,6 +98,7 @@
     const T = s.tiers, ok = T.find(t => dyes(t)[1] > 0), role = ROLE[ab] || 'm', li = a => `<ol class="qjol">${a.map((x, i) => `<li><i>${i + 1}</i><span>${x}</span></li>`).join('')}</ol>`;
     const box = (h, b) => `<div class="qjup"><div class="qjuh">${h}</div>${b}</div>`, p = x => `<p>${x}</p>`;
     if (!ok) return box('이 옷은 염색할 수 없어요', p('보강하는 방법도 따로 없어요.'));
+    if (isDol(ab)) return dolDye(T, ek, li, box, p);
     if (role === 'l') return box('받자마자 바로 염색돼요', p('리미티드 잡 옷은 보강 없이 그대로 염색할 수 있어요.'));
     if (ek === 'ew' || ek === 'dt') return box('역할 퀘스트를 끝내면 염색돼요', p(`<b>${RQ[role]} 역할 퀘스트 ${ek === 'ew' ? '효월편' : '황금편'}</b>을 끝까지 하면 염색이 풀려요. 따로 보강할 필요는 없어요.`));
     const nm = `「${esc(ok.lb)}」`;
@@ -99,22 +115,34 @@
     return box(`${nm}${josa(ok.lb)} 염색돼요`, p(`「${esc(T[0].lb)}」${josa(T[0].lb)} 보강할 수 없어서, 모양이 같은 옷을 새로 받아야 해요.`)
       + li([`<b>극 보즈야 추억전</b>에서 ${esc(m[0])}을 모아요. 다섯 부위에 <b class="nm">${fmt(m[1])}개</b>예요.`, `${who('shb')}에게 가서 바꿔요.`]));
   }
+  // 채집 · 제작: 창천 제작 옷(제재소) · 칠흑 옷만 염색이 막혀 있고, 나머지는 받은 그대로 염색됨
+  function dolDye(T, ek, li, box, p) {
+    const no = T.find(t => !dyes(t)[1]), nm = t => `<span class="nm">「${esc(t.lb)}」${josa(t.lb)}</span>`, up = T.find(t => t.pcs.some(x => (x.src || []).some(y => y.up)));
+    if (ek === 'shb' && no) { const b = (T.find(t => t.box) || {}).box; if (!b) return '';
+      return box(`「${esc(b[0].box.replace(/ 궤짝$/, ''))}」만 염색돼요`, p(`${nm(no)} 보강할 수 없어서, 모양이 같은 옷을 새로 받아야 해요.`)
+        + li([`<b class="nm">${esc(b[0].cost[0].ko)} ${fmt(b[0].cost[0].n)}개</b>를 모아요.`, `${who('dshb')}에게 「${esc(b[0].box)}」을 받아요. 다섯 부위가 한 번에 나와요.`])); }
+    const cup = up && mats(up, x => x.up)[0], cupL = cup && up.pcs.map(x => { const y = (x.src || []).find(z => z.up), c = y && y.cost.find(z => z.id !== y.up); return c ? `<span class="nm">${SLOT[x.slot]} ${c.n}개</span>` : ''; }).filter(Boolean).join(' · ');
+    const old = t => p(`예전에 받은 ${nm(t)} ${who('dhw')}에게 <b class="nm">${esc(cup[0])} ${fmt(cup[1])}개</b>를 주면 보강돼요. ${cupL}`);
+    if (no && up) return box(`「${esc(T[0].lb)}」 · 「${esc(up.lb)}」${josa(up.lb)} 바로 염색돼요`, p(`${nm(T[0])} 제작품이라 장터에서도 살 수 있고, ${nm(up)} ${who('dscr')}에게서 자화로 바꿔요.`) + old(no));
+    if (up) return box('받자마자 바로 염색돼요', p('보강하기 전에도, 보강한 뒤에도 그대로 염색할 수 있어요.') + old(T[0]));
+    return box('받자마자 바로 염색돼요', p(ek === 'arr' ? '보강 없이 그대로 염색할 수 있어요. 제작품이라 장터에서도 살 수 있어요.' : '보강 없이 그대로 염색할 수 있어요.'));
+  }
   const josa = w => { const c = String(w).replace(/[^가-힣]/g, '').slice(-1).charCodeAt(0) - 44032; return c % 28 ? '은' : '는'; };
 
   // 처음 보이는 단계: 얻는 곳이 적힌 첫 단계 (없으면 첫 단계)
   const firstTier = T => Math.max(0, T.findIndex(t => (t.box && t.box.length) || t.pcs.some(p => p.src && p.src.length)));
   function card(s, ex, ek) {
     const T = s.tiers, ti = Math.min(T.length - 1, TS[s.key] != null ? TS[s.key] : firstTier(T)), t = T[ti];
-    const ils = [...new Set(T.map(x => x.il))], lv = Math.max(...T.map(x => x.lv));
+    const ils = [...new Set(T.map(x => x.il))].filter((x, i, a) => x > 1 || a.length < 2), lv = Math.max(...T.map(x => x.lv));
     const ilTxt = ils.length > 1 ? `IL ${Math.min(...ils)}–${Math.max(...ils)}` : `IL ${ils[0]}`;
     const chips = T.length > 1 ? `<div class="qjt" role="group" aria-label="단계">${T.map((x, i) => `<button type="button" class="qjc${i === ti ? ' on' : ''}" data-tk="${esc(s.key)}" data-ti="${i}" aria-pressed="${i === ti}"><span class="nm">${esc(x.lb)}</span><b>${x.il}</b></button>`).join('')}</div>` : '';
     // 다섯 부위 얻는 곳이 모두 같으면 위에 한 번만
-    const L = t.pcs.map(srcLines), sig = L.map(a => JSON.stringify(a)), same = sig.every(x => x === sig[0]);
-    const box = (t.box || []).map(b => `<div class="qjs"><span class="qjp qt-quest">퀘스트</span><span class="qjw"><span class="qjh">「${esc(b.q)}」 보상</span><b class="nm qjbx">${esc(b.box)}</b>${b.bd ? `<small>${esc(b.bd)}</small>` : ''}</span></div>`).join('');
-    const common = same && L[0].length ? L[0].map(lineH).join('') : '';
-    const none = !box && L.every(a => !a.length) ? '<p class="qjn">게임 데이터에 적힌 얻는 곳이 없어요</p>' : '';
+    const dol = isDol(S.job), L = t.pcs.map(p => dol ? srcLines({ src: (p.src || []).filter(x => x.k !== 'shop') }) : srcLines(p)), sig = L.map(a => JSON.stringify(a)), same = sig.every(x => x === sig[0]);
+    const box = (t.box || []).map(b => b.cost ? `<div class="qjs"><span class="qjp qt-shop">${TAG.shop}</span><span class="qjw"><span class="qjh">${esc(costTxt(b.cost))}</span><b class="nm qjbx">${esc(b.box)}</b><small>${esc(atTxt(b.at))}</small></span></div>` : `<div class="qjs"><span class="qjp qt-quest">퀘스트</span><span class="qjw"><span class="qjh">「${esc(b.q)}」 보상</span><b class="nm qjbx">${esc(b.box)}</b>${b.bd ? `<small>${esc(b.bd)}</small>` : ''}</span></div>`).join('');
+    const common = (dol ? dolSum(t) : '') + (same && L[0].length ? L[0].map(lineH).join('') : '');
+    const none = !box && !common && L.every(a => !a.length) ? '<p class="qjn">게임 데이터에 적힌 얻는 곳이 없어요</p>' : '';
     const mix = new Set(t.pcs.map(p => p.lv + '/' + p.il)).size > 1; // 부위마다 레벨이 다르면(신생 첫 세트) 줄마다 적음
-    const rows = t.pcs.map((p, i) => `<li class="qjr"><img class="qjm" src="${ICO(p.icon)}" alt="" width="34" height="34" loading="lazy"><div class="qjrb"><div class="qjrn"><span class="qjsl">${SLOT[p.slot] || ''}</span><span class="nm qjnm" title="${esc(p.ko)}">${esc(p.ko)}</span>${mix ? `<span class="qjlv nm">Lv ${p.lv} · IL ${p.il}</span>` : ''}</div>${!same && L[i].length ? `<div class="qjrs">${L[i].map(lineH).join('')}</div>` : ''}</div></li>`).join('');
+    const rows = t.pcs.map((p, i) => `<li class="qjr"><img class="qjm" src="${ICO(p.icon)}" alt="" width="34" height="34" loading="lazy"><div class="qjrb"><div class="qjrn"><span class="qjsl">${SLOT[p.slot] || ''}</span><span class="nm qjnm" title="${esc(p.ko)}">${esc(p.ko)}</span>${mix ? `<span class="qjlv nm">Lv ${p.lv} · IL ${p.il}</span>` : dol && dolEach(p) ? `<span class="qjlv nm">${esc(dolEach(p))}</span>` : ''}</div>${!same && L[i].length ? `<div class="qjrs">${L[i].map(lineH).join('')}</div>` : ''}</div></li>`).join('');
     return `<article class="qjcard">${photo(s, t)}<div class="qjb"><div class="qjtt"><h4 class="nm">${esc(s.ttl)}${t.pcs.length > 1 ? ' 세트' : ''}</h4>${ex ? `<span class="qjpl qjex">${esc(ex)}</span>` : ''}<span class="qjpl">Lv ${lv}</span><span class="qjpl qjil">${ilTxt}</span><span class="qjpl ${dyes(t)[1] ? 'qjdy' : 'qjdn'}">${dyeTxt(t)}</span></div>${chips}
 </div><div class="qjsum">${box}${common}${none}</div>${dyeHow(s, ek, S.job)}<ul class="qjl" aria-label="${esc(t.lb)} 부위">${rows}</ul></article>`;
   }
@@ -127,7 +155,7 @@
     if (S.exp !== 'all' && !has(S.exp)) S.exp = 'all';
     let prev = '';
     const pick = `<div class="qjj" role="group" aria-label="직업">${JL.map(j => { const r = ROLE[j.ab] || 'm', gap = prev && prev !== r ? ' qjgp' : ''; prev = r;
-      return `<button type="button" class="qjb1 qr-${r}${gap}${j.ab === J.ab ? ' on' : ''}" data-gj="${esc(j.ab)}" aria-pressed="${j.ab === J.ab}" aria-label="${esc(j.ko)} (${ROLE_KO[r]})" title="${esc(j.ko)}">${jIco(j.ab, j.ko)}</button>`; }).join('')}</div>`;
+      return `${r === 'k' && gap ? '<i class="qjbr" aria-hidden="true"></i>' : ''}<button type="button" class="qjb1 qr-${r}${gap}${j.ab === J.ab ? ' on' : ''}" data-gj="${esc(j.ab)}" aria-pressed="${j.ab === J.ab}" aria-label="${esc(j.ko)} (${ROLE_KO[r]})" title="${esc(j.ko)}">${jIco(j.ab, j.ko)}</button>`; }).join('')}</div>`;
     const ex = `<div class="qje" role="group" aria-label="확장팩"><button type="button" class="qjf${S.exp === 'all' ? ' on' : ''}" data-ge="all" aria-pressed="${S.exp === 'all'}">전체</button>${D.exp.map(e => `<button type="button" class="qjf${S.exp === e.k ? ' on' : ''}" data-ge="${e.k}" aria-pressed="${S.exp === e.k}"${has(e.k) ? '' : ' disabled'}>${esc(e.ko)}</button>`).join('')}</div>`;
     // 한 판에 모두 (확장팩 순서 · 카드마다 확장팩 알약)
     const secs = `<div class="qjg">${D.exp.filter(e => has(e.k) && (S.exp === 'all' || S.exp === e.k)).map(e => J.exp[e.k].map(s => card(s, e.ko, e.k)).join('')).join('')}</div>`;
@@ -155,7 +183,7 @@
 .qjg .qjtop{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
 .qjg .qjj{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .qjg .qjb1{all:unset;cursor:pointer;box-sizing:border-box;width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--in);border:1px solid var(--ln);transition:transform .2s,box-shadow .2s,background .2s;flex:none}
-.qjg .qjb1.qjgp{margin-left:10px}
+.qjg .qjb1.qjgp{margin-left:10px}.qjg .qjbr{flex:0 0 100%;height:0}.qjg .qjbr+.qjb1.qjgp{margin-left:0}
 .qjg .qjb1:hover{transform:translateY(-2px)}
 .qjg .qjb1.on{background:#1d1a2b;border-color:#1d1a2b;box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 45%,transparent)}
 .qjg .qjb1:focus-visible,.qjg .qjf:focus-visible,.qjg .qjc:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
@@ -195,7 +223,7 @@
 .qjg .qjsum{display:flex;flex-direction:column;gap:6px;padding:9px 11px;border-radius:12px;background:var(--in);border:1px solid var(--ln)}
 .qjg .qjs{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:19px}
 .qjg .qjp{height:22px;line-height:22px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:1.5px 8px 0;border-radius:999px;font-family:${F};font-size:11px;font-weight:800;white-space:nowrap;flex:none;margin-top:-1.5px}
-.qjg .qt-quest{background:#efe6ff;color:#6d3fd0}.qjg .qt-free{background:#e6f6ea;color:#2b7a3b}.qjg .qt-gil{background:#fff4d6;color:#9a6c00}.qjg .qt-up{background:#e7edff;color:#3b5bdb}.qjg .qt-shop{background:#ffe9dc;color:#b4501d}
+.qjg .qt-quest{background:#efe6ff;color:#6d3fd0}.qjg .qt-free{background:#e6f6ea;color:#2b7a3b}.qjg .qt-gil{background:#fff4d6;color:#9a6c00}.qjg .qt-up{background:#e7edff;color:#3b5bdb}.qjg .qt-shop{background:#ffe9dc;color:#b4501d}.qjg .qt-craft{background:#e2f4f4;color:#1b6f75}
 .qjg .qjw{display:flex;flex-direction:column;min-width:0;word-break:keep-all}
 .qjg .qjh{color:var(--tx);font-weight:650}.qjg .qjw small{color:var(--sub);font-size:11.5px;line-height:17px}
 .qjg .qjn{margin:0;color:var(--sub);font-size:12.5px;line-height:19px}
@@ -216,7 +244,7 @@
 :root:not([data-theme="light"]) .qjg .qjc,:root:not([data-theme="light"]) .qjg .qjpl{background:#34313f;color:var(--sub)}:root:not([data-theme="light"]) .qjg .qjpl.qjil{background:#3a3120;color:#f0d79a}:root:not([data-theme="light"]) .qjg .qjpl.qjex{background:#26304f;color:#9db4ff}
 :root:not([data-theme="light"]) .qjg .qjph.qjic{background:radial-gradient(circle at 50% 35%,#4a4f63,#2b2e3b)}
 :root:not([data-theme="light"]) .qjg .qjup{background:#2b2440}:root:not([data-theme="light"]) .qjg .qjuh,:root:not([data-theme="light"]) .qjg .qjat{color:#c6b0ff}:root:not([data-theme="light"]) .qjg .qjpl.qjdy{background:#33284d;color:#c6b0ff}
-:root:not([data-theme="light"]) .qjg .qt-quest{background:#33284d;color:#c6b0ff}:root:not([data-theme="light"]) .qjg .qt-free{background:#1f3a29;color:#7fd296}:root:not([data-theme="light"]) .qjg .qt-gil{background:#3a3120;color:#f0d79a}:root:not([data-theme="light"]) .qjg .qt-up{background:#26304f;color:#9db4ff}:root:not([data-theme="light"]) .qjg .qt-shop{background:#3d2c1c;color:#f3b77a}}
+:root:not([data-theme="light"]) .qjg .qt-quest{background:#33284d;color:#c6b0ff}:root:not([data-theme="light"]) .qjg .qt-free{background:#1f3a29;color:#7fd296}:root:not([data-theme="light"]) .qjg .qt-gil{background:#3a3120;color:#f0d79a}:root:not([data-theme="light"]) .qjg .qt-up{background:#26304f;color:#9db4ff}:root:not([data-theme="light"]) .qjg .qt-shop{background:#3d2c1c;color:#f3b77a}:root:not([data-theme="light"]) .qjg .qt-craft{background:#1d3a3d;color:#83d3d8}}
 `;
   function mount(el, c) {
     host = el; ctx = c || {}; S = load();
