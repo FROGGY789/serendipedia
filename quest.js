@@ -690,7 +690,7 @@
 .jqs .tab:hover{border-color:#c9c4da}.jqs .tab.on{background:#1d1a2b;color:#fff;border-color:#1d1a2b}
 .jqs .tab small{font-weight:600;opacity:.6;margin-left:6px;font-size:11.5px}
 .jqs .vw{position:relative;display:inline-flex;gap:2px;padding:3px;margin-bottom:14px;border-radius:999px;background:var(--in);border:1px solid var(--ln);box-sizing:border-box;max-width:100%}
-.jqs .vw .ind{position:absolute;left:0;top:3px;height:34px;width:0;border-radius:999px;background:#1d1a2b;box-shadow:0 6px 14px -8px #1d1a2b;transition:transform .25s cubic-bezier(.3,.9,.3,1),width .25s cubic-bezier(.3,.9,.3,1);pointer-events:none}
+.jqs .vw .ind{position:absolute;left:0;top:3px;bottom:3px;width:0;border-radius:999px;background:#1d1a2b;box-shadow:0 6px 14px -8px #1d1a2b;transition:transform .25s cubic-bezier(.3,.9,.3,1),width .25s cubic-bezier(.3,.9,.3,1);pointer-events:none}
 .jqs .vw button{all:unset;position:relative;z-index:1;cursor:pointer;height:34px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:1.5px 18px 0;border-radius:999px;font:700 13.5px/1 ${F};white-space:nowrap;word-break:keep-all;color:var(--sub);transition:color .25s}
 .jqs .vw button:hover{color:var(--tx)}.jqs .vw button.on{color:#fff}.jqs .vw button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .jqs .g{display:grid;gap:16px}.jqs .card{background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--in);border-radius:22px;box-shadow:0 10px 30px rgba(40,30,80,.07);padding:18px;min-width:0}
