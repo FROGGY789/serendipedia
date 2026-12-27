@@ -615,8 +615,7 @@
     try { await fillZin(); } catch (e) {}
     const base = String(T.sq).split('#')[0], es = L.filter(e => ((e.g || '') + '|' + e.zone) === base);
     if (es.length) {
-      const { ids, R } = sqReels(es); let ids2 = ids;
-      if (String(T.sq).includes('#')) { const t0 = Math.min(...T.list.map(x => x.start || Infinity)); if (isFinite(t0)) ids2 = ids.filter(x => (x.start || 0) >= t0); } // 바뀐 멤버 카드면 그 뒤 판만
+      const { ids } = sqReels(es), SG = memSplit(ids.slice().reverse()), ids2 = (SG[+(String(T.sq).split('#')[1] || 0)] || SG[0] || []).slice().reverse(); // 멤버가 바뀌어 나뉜 카드면 그 카드 판만
       if (ids2.length) { const R2 = []; let pv = null; ids2.slice().reverse().forEach(x => { if (newReel(pv, x)) R2.push([]); R2[R2.length - 1].push(x); pv = x; });
         const d0 = R2[0][0].start ? dayOf(R2[0][0].start) : '', d1 = R2[R2.length - 1][0].start ? dayOf(R2[R2.length - 1][0].start) : '';
         S.tries = Object.assign({}, T, { list: ids2, sqDay: d0 === d1 ? d0 : `${d0} ~ ${d1}`, sqRange: `${R2.length}릴 · ${ids2.length}트` });
@@ -1141,6 +1140,17 @@
     asc.forEach(x => { if (newReel(pv, x)) R.push([]); const g = R[R.length - 1]; g.push(Object.assign({}, x, { n: g.length + 1 })); pv = x; });
     return { ids: R.flat().reverse(), R };
   }
+  // 멤버가 바뀌면 카드를 나눔 (오래된 판부터): 새 사람이 들어왔을 때만 · 몇 명이 빠진 판(중간에 끊긴 판 · 일부만 기록된 판)은 같은 멤버로 봄
+  //   대타가 하루 끼었다가 원래 멤버로 돌아오면 새 카드가 아니라 원래 카드에 이어 붙임
+  function memSplit(asc) {
+    const who = x => { const p = x.pt || PTM.get(x.id); return Array.isArray(p) ? p.map(q => String(Array.isArray(q) ? q[0] : q).trim()).filter(Boolean) : []; };
+    const SG = []; let c = null; const put = (w, x) => { c = { w: new Set(w), L: [x] }; SG.push(c); };
+    asc.forEach(x => { const w = who(x); if (!c) return put(w, x);
+      if (c.w.size && w.length && w.some(n => !c.w.has(n)) && w.length >= c.w.size - 1) { const o = SG.find(g => g !== c && g.w.size && w.every(n => g.w.has(n)) && w.length >= g.w.size - 1); if (!o) return put(w, x); c = o; }
+      else w.forEach(n => c.w.add(n));
+      c.L.push(x); });
+    return SG.map(g => g.L);
+  }
   // 공유 링크로 들어온 트라이: 공격대 카드에서 연 것처럼 그 던전 묶음(릴 · 트라이 번호)을 같이 실어서 엶
   async function openTry(el, id, month, who, mode) {
     let L = []; try { L = (await sqLoad()) || []; } catch (e) {} if (!ZIN.size) await fillZin();
@@ -1258,13 +1268,7 @@
       return Object.assign(C, { ids, R, last: ids.length ? ids[0].start || 0 : Math.max(...C.es.map(e => e.k || 0)) }); })
       // 같은 던전이라도 중간에 멤버(사람)가 바뀌면 바뀐 때부터 따로 카드 (이름 모르는 판은 앞 판 멤버로 봄)
       .flatMap(C => { const asc = C.ids.slice().reverse(); if (asc.length < 2) return [C];
-        // 새 사람이 들어왔을 때만 나눔 · 몇 명이 빠진 판(중간에 끊긴 판 · 일부만 기록된 판)은 같은 멤버로 봄
-        const who = x => { const p = x.pt || PTM.get(x.id); return Array.isArray(p) ? p.map(q => String(Array.isArray(q) ? q[0] : q).trim()).filter(Boolean) : []; };
-        const SG = []; let seen = null; asc.forEach(x => { const w = who(x);
-          if (!SG.length) { SG.push([]); seen = new Set(w); }
-          else if (w.length && w.filter(n => !seen.has(n)).length && w.length >= seen.size - 1) { SG.push([]); seen = new Set(w); }
-          else w.forEach(n => seen.add(n));
-          SG[SG.length - 1].push(x); });
+        const SG = memSplit(asc);
         if (SG.length < 2) return [C];
         return SG.map((g, i) => { const R = []; let pv = null; g.forEach(x => { if (newReel(pv, x)) R.push([]); const r = R[R.length - 1]; r.push(Object.assign({}, x, { n: r.length + 1 })); pv = x; });
           const ids = R.flat().reverse(), t0 = g[0].start ? new Date(g[0].start) : null;
