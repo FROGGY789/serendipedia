@@ -264,7 +264,10 @@ for k, r in FS.items():
             put(i, 'f', m, f(r['X']), f(r['Z']), '어부', int(r['GatheringLevel']), '', '1 낚시터')
 
 # 우호부족 납품 퀘스트의 목표 자리 넷 = [맡긴 사람, 광부 자리, 원예가 자리, 어부 자리] — 이미 찾은 채집 자리로 순서를 확인하고 씀
-def four(q): l = [level(Q[q].get(f'TodoParams[0].ToDoLocation[{j}]', '0')) for j in range(8)]; l = [p for p in l if p]; return l if len(l) == 4 else None
+def four(q):   # 엘리시온(오미크론 뒤쪽 퀘스트)은 첫 목표가 「맡긴 사람과 대화」뿐이고 둘째 목표에 넷이 있음
+    for t in (0, 1):
+        l = [p for p in (level(Q[q].get(f'TodoParams[{t}].ToDoLocation[{j}]', '0')) for j in range(8)) if p]
+        if len(l) == 4: return l
 okf = [0, 0]
 for i, l in PHR.items():
     for q, t, v in l:
