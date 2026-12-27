@@ -95,7 +95,7 @@
 .rv:has(.jf),dialog.rv:has(.jf){background:radial-gradient(60% 50% at 0% 0%,#dfe7ff 0%,transparent 70%),radial-gradient(50% 45% at 100% 0%,#efe2ff 0%,transparent 70%),radial-gradient(60% 55% at 85% 100%,#ffe4ee 0%,transparent 70%),radial-gradient(55% 50% at 0% 100%,#dff6ee 0%,transparent 70%),#f4f3fa fixed!important;color:#1b1420}
 .rv:has(.jf) .rv-hd{border-bottom-color:#ffffffaa}
 .rv:has(.jf) .rv-hd .tabs button:not([aria-pressed=true]){background:#ffffff8c}
-.jf section{background:#ffffffd9!important;border:1px solid #fff!important;border-radius:26px!important;box-shadow:0 18px 44px -30px #2a2a6a66}
+.jf section:not(.jdp section){background:#ffffffd9!important;border:1px solid #fff!important;border-radius:26px!important;box-shadow:0 18px 44px -30px #2a2a6a66}
 .jf section>h3{font-weight:800;color:#3b2e40}.jf section>h3 small,.jf .meta{color:#7d6f80}
 .jf .card{background:#ffffffc8!important;border:1px solid #fff;border-radius:22px!important;box-shadow:0 14px 34px -26px #7a3a5a77}
 .jf .tabs{border-bottom:0!important;background:#ffffff99;border-radius:999px;padding:4px;display:inline-flex!important;gap:2px;margin:14px 0 16px!important;max-width:100%}

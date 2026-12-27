@@ -67,11 +67,16 @@
     // 시점: 판 전체(+방위 글자)가 화면 비율에 맞게 꼭 들어오도록 거리를 계산
     let curView = 'free', moved = false, fitR = R, fitT = R; const fcT = [0, 0], fcC = [0, 0]; // fcT = 확대해서 볼 가운데(판 가운데 기준 m) — focus()
     const FT = o.arT && o.arT.segs && o.arT.segs.length ? o.arT : null, vC = new T.Vector3(); let vHW = HW, vHH = HH; // 바뀌는 판: 지금 판 가운데 · 크기 (update 에서 바꿈)
-    const view = v => { curView = v; moved = false; const vC0 = vC; { const vC = fcC[0] || fcC[1] ? vC0.clone().add(new T.Vector3(fcC[0], 0, fcC[1])) : vC0; ctl.target.copy(vC);
+    let zoomWant = null; // 휠로 바꾸는 목표 거리 (매 프레임 부드럽게 따라감)
+    const view = v => { curView = v; moved = false; zoomWant = null; const vC0 = vC; { const vC = fcC[0] || fcC[1] ? vC0.clone().add(new T.Vector3(fcC[0], 0, fcC[1])) : vC0; ctl.target.copy(vC);
       const asp = Math.max(0.3, cam.aspect || 1), half = Math.tan(cam.fov * Math.PI / 360), need = FT ? Math.max((vHH + 3) / half, (vHW + 3) / half / asp) : AR ? Math.max((HH * fitR / R + 3) / half, (HW * fitR / R + 3) / half / asp) : (fitR + 3) / half / Math.min(1, asp);
       const dir = v === 'top' ? [0, 1, 0.0001] : v === 'low' ? [0, 0.28, 1] : [0, 0.78, 0.82], L = Math.hypot(...dir), k = v === 'top' ? need : need * (v === 'low' ? 0.95 : 1.05);
       cam.position.set(vC.x + dir[0] / L * k, dir[1] / L * k, vC.z + dir[2] / L * k); cam.lookAt(vC); } };
     ctl.addEventListener('start', () => { moved = true; });
+    // 휠 확대·축소: OrbitControls 기본 휠은 브라우저 배율이 100% 아래면(devicePixelRatio | 0 = 0) 한 칸에 끝까지 확대됨 → 직접 받아 조금씩
+    root.addEventListener('wheel', ev => { if (ev.target !== renderer.domElement) return; ev.preventDefault(); ev.stopPropagation(); moved = true;
+      const dy = Math.max(-100, Math.min(100, ev.deltaY * (ev.deltaMode === 1 ? 33 : ev.deltaMode === 2 ? 400 : 1)));
+      zoomWant = Math.max(ctl.minDistance, Math.min(ctl.maxDistance, (zoomWant != null ? zoomWant : cam.position.distanceTo(ctl.target)) * (1 + dy / 100 * 0.08))); }, { passive: false, capture: true });
     // 빛
     scene.add(new T.HemisphereLight(0xffffff, 0x3a3550, 1.15));
     const sun = new T.DirectionalLight(0xffffff, 1.6); sun.position.set(R * 0.6, R * 2, R * 0.9); sun.castShadow = true;
@@ -522,6 +527,7 @@
       if (fol && last) { const p = (last.pl || []).find(q => q.id === fol); if (p) { ctr.copy(P3(p.x, p.y, 0)); const d = ctr.clone().sub(ctl.target).multiplyScalar(0.15); ctl.target.add(d); cam.position.add(d); } }
       if (Math.abs(fitT - fitR) > 0.02 || Math.abs(fcT[0] - fcC[0]) + Math.abs(fcT[1] - fcC[1]) > 0.02) { fitR += (fitT - fitR) * 0.08; fcC[0] += (fcT[0] - fcC[0]) * 0.08; fcC[1] += (fcT[1] - fcC[1]) * 0.08; if (!moved && !fol) view(curView); }
       { const tt = performance.now() / 1000; EN.forEach(g => { if (g.visible && g.userData.anim) g.userData.anim(tt); }); }
+      if (zoomWant != null) { const of = cam.position.clone().sub(ctl.target), d = of.length(), nd = d + (zoomWant - d) * 0.16; cam.position.copy(ctl.target).add(of.setLength(Math.abs(zoomWant - nd) < 0.05 ? zoomWant : nd)); if (Math.abs(zoomWant - nd) < 0.05) zoomWant = null; }
       ctl.update(); const cp0 = shake ? cam.position.clone() : null; if (shake) { cam.position.x += (Math.random() - .5) * shake; cam.position.y += (Math.random() - .5) * shake; } renderer.render(scene, cam); if (cp0) cam.position.copy(cp0); placeLabels();
     }
     frame();
