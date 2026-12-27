@@ -21,7 +21,7 @@
   const LB = n => (window.JamNoteLink && window.JamNoteLink.label ? window.JamNoteLink.label(n) : n);
   const FONT = '"Pretendard Variable",Pretendard,system-ui,sans-serif';
   const css = `
-.r3{position:absolute;inset:0;overflow:hidden;font-family:${FONT}}
+.r3{position:absolute;inset:0;overflow:hidden;font-family:${FONT}}.r3.lt{background:#f4f3f8}
 .r3 canvas{display:block;width:100%;height:100%;cursor:grab}.r3 canvas:active{cursor:grabbing}
 .r3 .ov{position:absolute;inset:0;pointer-events:none}
 .r3 .lb{position:absolute;left:0;top:0;transform:translate(-50%,-100%);white-space:nowrap;will-change:transform}
@@ -50,6 +50,30 @@
 .r3 .hint{position:absolute;left:10px;bottom:8px;color:rgba(255,255,255,.55);font-size:11.5px;pointer-events:none}
 `;
   let cssOn = false;
+  // 화질 단계(모든 다시보기 공통): 한 화면이 그리는 점 수에 한도를 두고, 끊기면 한 단계씩 낮춤 (글자는 따로 그려서 그대로 선명)
+  const PXB = [2.6e6, 1.8e6, 1.2e6, .8e6]; let QL = 0;
+  const prOf = (w, h) => Math.max(.6, Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(PXB[QL] / Math.max(1, w * h))));
+
+  // 모형 굳히기: 용 한 마리가 조각 160개라 조각마다 따로 그리면 느림 → 서로 안 움직이는 조각을 한 덩어리로 합침
+  //  - 움직이는 마디(날개 · 턱 · 꼬리 …)는 움직임을 여러 시각에 돌려 보고 찾아서 그대로 둠 · 빛깔은 점마다 칠해서 같은 재질끼리 합침
+  function bake(T, g, anims) {
+    const N = [], S0 = new Map(), MS = new Map(), mv = new Set(), mm = new Set(), sg = m => [m.opacity, m.visible, m.color && m.color.getHex(), m.emissive && m.emissive.getHex(), m.emissiveIntensity].join();
+    const snap = x => x.position.toArray().concat(x.quaternion.toArray(), x.scale.toArray(), x.visible ? 1 : 0);
+    g.traverse(x => { N.push(x); S0.set(x, snap(x)); if (x.material && !Array.isArray(x.material)) MS.set(x.material, sg(x.material)); });
+    if (anims.length) for (let i = 0; i < 28; i++) { const t = i * 1.37 + (i % 3) * .21; anims.forEach(f => f(t)); N.forEach(x => { if (mv.has(x)) return; const a = S0.get(x), b = snap(x); if (a.some((v, k) => Math.abs(v - b[k]) > 1e-5)) mv.add(x); }); MS.forEach((v, m) => { if (sg(m) !== v) mm.add(m); }); }
+    const B = new Map(), M0 = new T.Matrix4();
+    N.forEach(x => { const m = x.material, ge = x.geometry; if (!x.isMesh || x.isInstancedMesh || x.isSkinnedMesh || x.children.length || mv.has(x) || !m || Array.isArray(m) || m.transparent || m.map || m.wireframe || m.vertexColors || mm.has(m) || !(m.isMeshStandardMaterial || m.isMeshBasicMaterial) || !ge || !ge.attributes.position || !ge.attributes.normal || ge.morphAttributes.position || ge.drawRange.count !== Infinity || x.onBeforeRender !== T.Object3D.prototype.onBeforeRender) return;
+      let p = x, ok = 1; const mt = new T.Matrix4(); while (p && p !== g && !(mv.has(p) && p !== x)) { if (!p.visible) ok = 0; p.updateMatrix(); mt.premultiply(p.matrix); p = p.parent; } if (!ok || !p) return;
+      const k = [p.id, m.type, m.roughness, m.metalness, m.flatShading, m.side, m.emissive ? m.emissive.getHex() + '/' + m.emissiveIntensity : '', m.opacity, m.depthWrite, m.depthTest, m.blending, m.toneMapped, m.fog, x.castShadow, x.receiveShadow, x.renderOrder].join('|'); if (!B.has(k)) B.set(k, { p, m, x, L: [] }); B.get(k).L.push([x, mt]); });
+    let cut = 0; B.forEach(b => { if (b.L.length < 2) return; let nv = 0, ni = 0; b.L.forEach(([x]) => { const q = x.geometry; nv += q.attributes.position.count; ni += q.index ? q.index.count : q.attributes.position.count; });
+      const P = new Float32Array(nv * 3), Q = new Float32Array(nv * 3), C = new Float32Array(nv * 3), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), v = new T.Vector3(), nm = new T.Matrix3(); let o = 0, j = 0;
+      b.L.forEach(([x, mt]) => { const q = x.geometry, a = q.attributes.position, n = q.attributes.normal, c = x.material.color, flip = mt.determinant() < 0; nm.getNormalMatrix(mt);
+        for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(mt); P.set([v.x, v.y, v.z], (o + i) * 3); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); Q.set([v.x, v.y, v.z], (o + i) * 3); C[(o + i) * 3] = c.r; C[(o + i) * 3 + 1] = c.g; C[(o + i) * 3 + 2] = c.b; }
+        const cnt = q.index ? q.index.count : a.count, at = i => o + (q.index ? q.index.getX(i) : i); for (let i = 0; i < cnt; i += 3) { I[j++] = at(i); I[j++] = at(i + (flip ? 2 : 1)); I[j++] = at(i + (flip ? 1 : 2)); } o += a.count; });
+      const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(P, 3)); G.setAttribute('normal', new T.BufferAttribute(Q, 3)); G.setAttribute('color', new T.BufferAttribute(C, 3)); G.setIndex(new T.BufferAttribute(I, 1));
+      const mat = b.m.clone(); mat.color.setHex(0xffffff); mat.vertexColors = true; const me = new T.Mesh(G, mat); me.castShadow = b.x.castShadow; me.receiveShadow = b.x.receiveShadow; me.renderOrder = b.x.renderOrder; b.p.add(me); b.L.forEach(([x]) => { x.parent.remove(x); x.geometry.dispose(); }); cut += b.L.length - 1; });
+    return cut;
+  }
 
   async function mount(el, o) {
     const { T, OC } = await load();
@@ -57,7 +81,7 @@
     const R = o.R, AR = o.ar && o.ar.k === 'rect' ? o.ar : null, HW = AR ? AR.hw : R, HH = AR ? AR.hh : R, cx = o.cx, cy = o.cy, P3 = (x, y, h) => new T.Vector3(x - cx, h || 0, y - cy);
     const root = document.createElement('div'); root.className = 'r3' + (o.close ? ' big' : ''); el.appendChild(root);
     const renderer = new T.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
+    renderer.setPixelRatio(prOf(root.clientWidth || 1, root.clientHeight || 1)); renderer.shadowMap.enabled = QL < 2; renderer.shadowMap.type = T.PCFShadowMap;
     root.appendChild(renderer.domElement);
     const ov = document.createElement('div'); ov.className = 'ov'; root.appendChild(ov);
     root.insertAdjacentHTML('beforeend', `<div class="vw"><button type="button" data-v="free" aria-pressed="true">비스듬히</button><button type="button" data-v="top">위에서</button><button type="button" data-v="low">낮게</button><select class="fol" title="이 사람을 따라가며 보기"><option value="">따라가기 없음</option>${(o.players || []).map(p => `<option value="${esc(p.id)}">${esc(p.slot ? p.slot + ' ' : '')}${esc(p.name)}</option>`).join('')}</select></div><div class="hint">끌기 = 돌리기 · 오른쪽 끌기 = 옮기기 · 휠 = 확대</div>`);
@@ -256,7 +280,7 @@
       // 이름으로 실제 모습(가루다 · 타이탄 · 리바이어선 · 라무 · 시바 · 모그 · 이프리트 · 말뚝 · 간수 · 사하긴 …) — 공략 3D와 같은 모형(models3d.js)
       const md = window.JamMD && e.k !== 'bomb' && e.k !== 'gaol' ? JamMD.build(T, String(e.n || ''), e.k === 'boss' ? 14 : 8, (BC.find(b => b[0].test(String(e.n || ''))) || [0, 0x9a6a5a])[1], [(parseInt(e.id, 16) || 0) % 97, 0]) : null;
       if (md) { m = new T.Group(); m.add(md.g); md.g.scale.setScalar((e.k === 'boss' ? 7.5 : 3.4) / md.top); if (e.k === 'boss') md.g.position.y = -2.1;
-        md.g.traverse(x => { if (x.isMesh && !(x.material && x.material.blending === T.AdditiveBlending)) x.castShadow = true; }); if (md.anims.length) g.userData.anim = t => md.anims.forEach(f => f(t)); }
+        md.g.traverse(x => { if (x.isMesh && !(x.material && x.material.blending === T.AdditiveBlending)) x.castShadow = true; }); if (md.anims.length) g.userData.anim = t => md.anims.forEach(f => f(t)); try { bake(T, md.g, md.anims); } catch (x) {} }
       else if (e.k === 'boss') {
         m = new T.Mesh(new T.CylinderGeometry(1.5, 1.8, 3.6, 32), new T.MeshStandardMaterial({ color: 0xb0283a, roughness: 0.6 })); m.position.y = 2.1;
         const top = new T.Mesh(new T.ConeGeometry(1.2, 1.6, 4).rotateX(Math.PI / 2), new T.MeshStandardMaterial({ color: 0xffb3b8 })); top.position.set(0, 3.2, 1.9); // 얼굴이 정면을 보여 주니 뾰족이는 뺌
@@ -337,7 +361,7 @@
         if (c.q >= 0 && c.q < .25) shake = Math.max(shake, .06); label('claw' + i, P3(c.x, c.y, 4.6), 'zl', c.i + '타'); });
       for (let i = L.length; i < CLW.length; i++) CLW[i].visible = false; }
     function update(S) {
-      last = S; lblList = []; shake = 0; if (S.vr) fitT = Math.min(R, S.vr);
+      dirty = 1; upAt = performance.now(); last = S; lblList = []; shake = 0; if (S.vr) fitT = Math.min(R, S.vr);
       if (FT && S.fl) { const F = S.fl; FLG.forEach(g => { g.visible = false; }); BRG.forEach(m => { if (m) m.visible = false; });
         F.vis.forEach(V => { const g = FLG[V.i]; if (!g) return; g.visible = true; g.position.y = V.y; const sc = 0.92 + 0.08 * V.a; g.scale.set(sc, 1, sc);
           if (V.st) g.userData.tiles.forEach((tl, k) => { const st = V.st[k], fq = V.fall[k]; tl.ck.visible = st >= 1;
@@ -540,26 +564,41 @@
     vbs.forEach(b => b.addEventListener('click', () => { vbs.forEach(x => x.setAttribute('aria-pressed', String(x === b))); fol = ''; root.querySelector('.fol').value = ''; view(b.dataset.v); }));
     root.querySelector('.fol').addEventListener('change', e => { fol = e.target.value; });
     const ctr = new T.Vector3();
-    let raf = 0;
-    const fit = () => { const w = root.clientWidth || 1, h = root.clientHeight || 1; RW = w; RH = h; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (!moved && !fol) view(curView); };
-    const ro = new ResizeObserver(fit); ro.observe(root); fit();
+    let raf = 0, dead = 0, shown = 1, onScr = 1, dirty = 1, upAt = 0, drawAt = 0, qT = 0, qN = 0, qL = QL;
+    // 크기가 바뀌면 그 자리에서 바로 다시 그림(까만 화면이 비치지 않게) · 안 보이는 화면은 그림 메모리도 비움
+    const draw = () => { renderer.render(scene, cam); placeLabels(); drawAt = performance.now(); dirty = 0; };
+    const fit = () => { const w = root.clientWidth, h = root.clientHeight; if (!w || !h) { if (shown) { shown = 0; renderer.setPixelRatio(1); renderer.setSize(2, 2, false); } return; }
+      shown = 1; RW = w; RH = h; renderer.setPixelRatio(prOf(w, h)); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (!moved && !fol) view(curView); qN = 0; draw(); };
+    const ro = new ResizeObserver(fit); ro.observe(root);
+    const io = window.IntersectionObserver ? new IntersectionObserver(L => { onScr = L[L.length - 1].isIntersecting ? 1 : 0; }) : null; if (io) io.observe(root);
+    renderer.domElement.addEventListener('webglcontextlost', () => { if (!dead) QL = Math.min(3, QL + 1); }); renderer.domElement.addEventListener('webglcontextrestored', () => { if (!dead) fit(); });
+    const setQ = () => { qL = QL; if (QL >= 2 && renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; sun.castShadow = false; scene.traverse(x => [].concat(x.material || []).forEach(m => { m.needsUpdate = true; })); } fit(); };
+    fit();
     function frame() {
       raf = requestAnimationFrame(frame);
+      if (!shown || !onScr || (o.close && document.querySelector('.jdpp') && !root.closest('.jdpp'))) { qN = 0; return; }   // 숨겨졌거나 발표 화면에 가려졌으면 쉼
+      const now = performance.now(); if (now - drawAt < 9.5) return;   // 120 · 144Hz 모니터에서 두 배로 그리지 않게
+      if (qL !== QL) setQ();
       if (fol && last) { const p = (last.pl || []).find(q => q.id === fol); if (p) { ctr.copy(P3(p.x, p.y, 0)); const d = ctr.clone().sub(ctl.target).multiplyScalar(0.15); ctl.target.add(d); cam.position.add(d); } }
       if (o.close && !moved && !fol) { const ck = XP.length + '|' + (cam.aspect || 1).toFixed(3) + '|' + fitR.toFixed(1); if (ck !== CFk || (CF && CF._t)) { const t = ck !== CFk || !CF ? closeFit() : CF._t, z = CFk.split('|')[1] !== ck.split('|')[1] || !CF; CFk = ck; const n = z ? t : [CF[0] + (t[0] - CF[0]) * .12, CF[1] + (t[1] - CF[1]) * .12]; CF = Math.abs(t[0] - n[0]) < .05 ? t.slice() : n; if (CF[0] !== t[0]) CF._t = t; view(curView); } }
       if (Math.abs(fitT - fitR) > 0.02 || Math.abs(fcT[0] - fcC[0]) + Math.abs(fcT[1] - fcC[1]) > 0.02) { fitR += (fitT - fitR) * 0.08; fcC[0] += (fcT[0] - fcC[0]) * 0.08; fcC[1] += (fcT[1] - fcC[1]) * 0.08; if (!moved && !fol) view(curView); }
       { const tt = performance.now() / 1000; EN.forEach(g => { if (g.visible && g.userData.anim) g.userData.anim(tt); }); }
       if (zoomWant != null) { const of = cam.position.clone().sub(ctl.target), d = of.length(), nd = d + (zoomWant - d) * 0.16; cam.position.copy(ctl.target).add(of.setLength(Math.abs(zoomWant - nd) < 0.05 ? zoomWant : nd)); if (Math.abs(zoomWant - nd) < 0.05) zoomWant = null; }
-      ctl.update(); const cp0 = shake ? cam.position.clone() : null; if (shake) { cam.position.x += (Math.random() - .5) * shake; cam.position.y += (Math.random() - .5) * shake; } renderer.render(scene, cam); if (cp0) cam.position.copy(cp0); placeLabels();
+      if (ctl.update() || shake) dirty = 1;
+      if (!dirty && now - drawAt < 48) { qN = 0; return; }   // 멈춰 있을 때는 날갯짓 정도만 가끔 그림
+      const cp0 = shake ? cam.position.clone() : null; if (shake) { cam.position.x += (Math.random() - .5) * shake; cam.position.y += (Math.random() - .5) * shake; }
+      draw(); if (cp0) { cam.position.copy(cp0); }
+      // 재생 중 40장을 평균 내서 초당 40장이 안 되면 화질을 한 단계 낮춤
+      if (now - upAt > 200 || document.hidden) qN = 0; else if (!qN++) qT = now; else if (qN > 40) { const avg = (now - qT) / 40; qN = 0; if (avg > 25 && avg < 400 && QL < 3) { QL++; setQ(); } }
     }
     frame();
     return {
       update, setTheme: theme,
       // 심화 피드백(중계 화면): 한 곳을 확대해 보기 · 바닥 자리(게임 좌표)를 화면 점으로
       focus(x, y, r, now) { fitT = Math.min(R * 1.5, r || R); fcT[0] = x || 0; fcT[1] = y || 0; if (now) { fitR = fitT; fcC[0] = fcT[0]; fcC[1] = fcT[1]; view(curView); } },
-      project(x, y, h) { const q = P3(x, y, h || 0).project(cam); return [(q.x + 1) / 2 * root.clientWidth, (1 - q.y) / 2 * root.clientHeight, q.z]; },
-      dispose() { cancelAnimationFrame(raf); ro.disconnect(); ctl.dispose(); renderer.dispose(); root.remove(); scene.traverse(x => { try { if (x.geometry) x.geometry.dispose(); [].concat(x.material || []).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); } catch (e) {} }); }
+      project(x, y, h) { const q = P3(x, y, h || 0).project(cam); return [(q.x + 1) / 2 * RW, (1 - q.y) / 2 * RH, q.z]; },
+      dispose() { dead = 1; cancelAnimationFrame(raf); ro.disconnect(); if (io) io.disconnect(); ctl.dispose(); renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) {} root.remove(); scene.traverse(x => { try { if (x.geometry) x.geometry.dispose(); [].concat(x.material || []).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); } catch (e) {} }); }
     };
   }
-  window.JamReplay3D = { mount, preload: load };
+  window.JamReplay3D = { mount, preload: load, _bake: bake };
 })();

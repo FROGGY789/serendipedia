@@ -114,7 +114,7 @@
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* ---------- 마운트: <div id="sim-root" data-raid="uwu"> 가 생기면 ---------- */
-  const mo = new MutationObserver(scan);
+  const mo = new MutationObserver(ms => { if (ms.every(m => m.target.closest && m.target.closest('.r3,.rpv,.fbr,.flS'))) return; scan(); });
   function scan() { document.querySelectorAll('#sim-root').forEach(el => { if (el.getAttribute('data-on') !== el.getAttribute('data-raid')) mount(el); }); }
   if (document.body) { mo.observe(document.body, { childList: true, subtree: true }); scan(); }
   else addEventListener('DOMContentLoaded', () => { mo.observe(document.body, { childList: true, subtree: true }); scan(); });

@@ -1192,7 +1192,7 @@
         sce.lbl = lbl; outlined(lbl, x, y + r + 13 * uu, 11 * uu, gaol ? '#e3e0f0' : bomb ? '#ffcf99' : '#f0c6d2');
         ctx.globalAlpha = 1; });
       // 사람
-      const deadD = new Map(D.deaths.filter(d => d.t <= t && t < d.rv).map(d => [d.id, d])), dead = new Set(deadD.keys()), side = Math.floor(t / 150) !== lastSide || force;
+      const deadD = new Map(D.deaths.filter(d => d.t <= t && t < d.rv).map(d => [d.id, d])), dead = new Set(deadD.keys()), side = !opt.drive && (Math.floor(t / 150) !== lastSide || force);
       const PR = 18 * uu, scrPos = new Map();
       // 지금 어그로 잡은 사람 (마지막 보스 평타 대상, 10초 넘게 평타가 없으면 그대로 유지)
       let agI = -1; for (let i = 0; i < D.agg.length; i++) { if (D.agg[i][0] > t) break; agI = i; }

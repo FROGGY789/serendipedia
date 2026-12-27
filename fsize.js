@@ -110,7 +110,7 @@ html[data-fs] .jtm .bur .bi.bi.bi{line-height:34px}
     H.toggleAttribute('data-fs', !!lv); if (lv) H.setAttribute('data-fs', lv);
     if (!el) { if (!lv) return; el = document.createElement('style'); el.dataset.fs = '1'; }
     el.textContent = lv ? inl() + FIX : ''; if (!el.isConnected) (document.head || H).appendChild(el);
-    if (lv && !mo) { mo = new MutationObserver(() => { if (lv) scan(); }); document.addEventListener('load', onLoad, true); }
+    if (lv && !mo) { mo = new MutationObserver(ms => { if (ms.every(m => m.target.closest && m.target.closest('.r3,.rpv,.fbr,.flS'))) return; if (lv) scan(); }); document.addEventListener('load', onLoad, true); }
     if (lv) roots.forEach(look);
     scan(true);
   }
