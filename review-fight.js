@@ -1961,7 +1961,10 @@
     const hp = x.hpB != null ? Math.round(x.hpB) : null, gdm = uniq(x.mit.map(a => a.n).concat(x.en)).slice(0, 3);
     if (x.cat === 'heal') {
       L.push(['마지막 한 방', `HP의 ${pct(h.kbA / h.mxHp, 0)}`, `${num(h.kbA)} / ${num(h.mxHp)} · HP가 차 있었으면 버팀`, bar(h.kbA, h.mxHp), '#e58a00']);
-      (h.healers || []).filter(a => a.slack).slice(0, 2).forEach(a => { const u = uniq(a.unused || []).slice(0, 2).map(q).join(' '); L.push([jobKo(a.job), u ? u + ' 안 씀' : `공격만 ${a.dmgG}번`, u && a.dmgG >= 2 ? `그동안 공격 ${a.dmgG}번` : '']); });
+      // 개인 코칭이라 힐러면 본인 것만 · 힐러가 아니면 힐러 기술 이야기는 안 함
+      const a = (h.healers || []).find(q => String(q.id) === String(S.target));
+      if (a) { const u = uniq(a.unused || []).slice(0, 2).map(q).join(' '); L.push(['내 회복', u ? u + ' 안 씀' : `회복 ${a.healG}번 · 공격 ${a.dmgG}번`, u && a.dmgG >= 2 ? `그동안 공격 ${a.dmgG}번` : '']); }
+      else L.push(['내 실수', '아님', '회복이 더 들어올 수 있었던 장면']);
     } else if (x.cat === 'alloc') {
       L.push(['회복이 간 곳', `HP가 찬 사람에게 ${pct(h.oh / h.heal, 0)}`, '', bar(h.oh, h.heal), '#c27c0e']); L.push([x.id === S.target ? '내 HP' : '이 사람 HP', `${Math.round(h.vmin)}%까지 내려감`, '', h.vmin / 100, '#d6113f']);
     } else if (x.cat === 'over') {
@@ -1973,6 +1976,8 @@
     else { if (hp != null) L.push(['맞기 전 HP', hp + '%', hp < 70 ? 'HP가 덜 찬 채로 맞음' : '', hp / 100, hp < 70 ? '#d6113f' : '#3f9d6b']); if (h.gap != null && h.gap < 4000) L.push(['바로 앞 공격', `${(h.gap / 1000).toFixed(1)}초 전`, '회복이 들어갈 틈이 짧았음']); if (gdm.length) L.push(['경감', gdm.map(q).join(' '), '']); if (!L.length) L.push(['까닭', x.s, '']); }
     return L;
   }
+  // 「왜 이렇게 봤는지」 글에서도 다른 힐러 이야기는 뺌
+  const mineWhy = (S, x) => { const m = /^([\s\S]*간격이 있었음\.) ([\s\S]+)$/.exec(x.why || ''); if (x.cat !== 'heal' || !m) return x.why; const me = jobKo(tjob(S)) + ':', k = (x.hv && x.hv.healers || []).some(a => String(a.id) === String(S.target)); return m[1] + (k ? m[2].split(' / ').filter(t => t.startsWith(me)).map(t => ' ' + t).join('') : ''); };
   function hero(S) {
     const A = S.A, sc = S.SC; if (!sc) return '';
     const rings = [['실행', sc.ex, '#4b3bd6'], ['기믹', sc.mc, '#e0782f']];
@@ -1982,7 +1987,7 @@
     let head = '', sub = '', rows = [], cat = '';
     // 개인 코칭이라 그 사람 얘기만: 본인이 죽었으면 그 사망, 아니면 가장 아쉬운 항목
     const myD = dc ? dc.D.filter(x => x.id === S.target) : [];
-    if (myD.length) { const x = myD[0]; const kn = String((x.kb ? abName(S, x.kb.g) : x.d.by) || ''); head = `${mmss(x.d.t)} ${/^(공격|attack)$/i.test(kn) ? '보스 평타' : /^unknown_|^#/i.test(kn) || !kn ? '이름 없는 공격' : `「${kn}」`}에 쓰러짐`; cat = x.cat; sub = x.why; try { rows = whyRows(S, x); } catch (e) { rows = [['까닭', x.s, '']]; }
+    if (myD.length) { const x = myD[0]; const kn = String((x.kb ? abName(S, x.kb.g) : x.d.by) || ''); head = `${mmss(x.d.t)} ${/^(공격|attack)$/i.test(kn) ? '보스 평타' : /^unknown_|^#/i.test(kn) || !kn ? '이름 없는 공격' : `「${kn}」`}에 쓰러짐`; cat = x.cat; sub = mineWhy(S, x); try { rows = whyRows(S, x); } catch (e) { rows = [['까닭', x.s, '']]; }
       if (pk && pk.top.pts >= 3) rows.push(['가장 많이 깎인 점수', pk.top.k, `−${Math.round(pk.top.pts)}점`]); }
     else if (S.fight.kill) { head = '클리어! ' + (pk && pk.top.pts >= 3 ? `다음엔 「${pk.top.k}」만 챙기면 더 좋아요` : '크게 고칠 게 없는 판'); }
     else if (pk) { head = `가장 아쉬운 건 「${pk.top.k}」 (−${Math.round(pk.top.pts)}점)`; }
