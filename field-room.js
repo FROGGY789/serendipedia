@@ -72,7 +72,7 @@
   const lbar = (f, u, t) => { const v = Math.max(3, Math.min(100, Math.round((u - t) / (u - f) * 100))); return `<i class="br${u - t < 6e5 ? ' lo' : ''}" aria-hidden="true"><i style="width:${v}%"></i></i>`; }; // 남은 시간만큼 차 있는 바 (10분 아래면 주황)
   function calc() { // g = 묶음: 0 지금 · 1 날씨나 밤을 기다림 · 2 2시간을 기다림 · 3 인스턴스가 먼저 끝남
     const t = now(), L = Z().nms.map(n => { const x = Object.assign({ n }, nx(n, t)); x.g = x.at >= R.end ? 3 : x.go ? 0 : x.cd ? 2 : 1; return x; });
-    const by = M.o === 'lv' ? (a, b) => a.n.lv0 - b.n.lv0 : (a, b) => a.g - b.g || (a.go ? (a.until || Infinity) - (b.until || Infinity) || b.n.lv0 - a.n.lv0 : a.at - b.at || a.n.lv0 - b.n.lv0);
+    const by = M.o === 'lv' ? (a, b) => a.n.lv0 - b.n.lv0 : (a, b) => a.g - b.g || (a.go ? (a.until || 9e15) - (b.until || 9e15) || a.n.lv0 - b.n.lv0 : a.at - b.at || a.n.lv0 - b.n.lv0);
     const Q = [...L].sort((a, b) => by(a, b) || 0).map(x => x.n.fate);
     if (ord.length !== Q.length || M.o === 'lv' || (Date.now() > hold && Date.now() - mv > 3500)) { ord = Q; grp = {}; L.forEach(x => { grp[x.n.fate] = x.g; }); } // 방금 체크했거나 줄 위에서 고르는 중이면 순서와 묶음을 그대로 둠
     else L.forEach(x => { x.g = grp[x.n.fate]; });
