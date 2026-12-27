@@ -1,4 +1,4 @@
-/* 🤝 특수필드 · 에우레카 「같이 체크」 — 같은 인스턴스에 있는 사람들이 한 방에서 마물 나온 때를 같이 적음. field.js 가 처음 열 때만 받아 부름
+/* 🤝 특수필드 · 에우레카 「에우레카 레이더」 — 같은 인스턴스에 있는 사람들이 한 방에서 마물 나온 때를 같이 적음. field.js 가 처음 열 때만 받아 부름
  *   window.JamFieldRoom.mount(el, ctx) / off() — ctx = { D, okAt, wAt, isNight, areasOf, hm, mins, pct, patch, can, esc, BASE, VER, MAPURL, again }
  *   실시간: live.js 의 JamRT.open('/eu?r=코드') ↔ live/src/index.js Eu (로그인 표는 안 보냄 · 가입 없이 씀)
  *     → { t:'hi', u, n, p } · { t:'ck', f, m? } · { t:'un', f } · { t:'undo', i } · { t:'at', f }   ← all · who · op · at · no · gone
@@ -14,14 +14,17 @@
   const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return null; };
   let C = null, el = null, css = null, rt = null, tm = 0;
   let ph = 'out', R = null, who = [], me = -1, w = 0, skew = 0, on = false, fails = 0, code = '', pass = ''; // ph: out 들어가기 · wait 잇는 중 · in 방 안
-  let msg = '', pwMsg = '', F = { z: 0, m: 180, p: '', c: '', q: '', busy: 0 }, ed = 0, sel = 0; // F = 들어가기 칸
+  let msg = '', pwMsg = '', F = { z: 0, m: 180, c: '', busy: 0 }, ed = 0, sel = 0; // F = 들어가기 칸
   let ord = [], hold = 0, mv = 0, fl = {}, rows = new Map(), lastV = '', foc = 0, focT = 0, sent = 0;
   const E = s => C.esc(s), now = () => Date.now() + skew;
   const M = (() => { const o = ls(K2) || {}; if (!/^[a-z0-9]{10,24}$/.test(o.u || '')) o.u = [...crypto.getRandomValues(new Uint8Array(14))].map(b => (b % 36).toString(36)).join(''); return Object.assign({ n: '', v: 'l', o: 't' }, o); })();
   const keepM = () => ls(K2, M), col = k => window.JamRT ? window.JamRT.color(k) : '#6d4fe0';
   const nick = () => M.n || (window.JamAuth && window.JamAuth.user && window.JamAuth.user.nick || '').slice(0, 8);
   const Z = () => C.D.zones[R.z], SHORT = i => C.D.zones[i].short, nmOf = f => Z().nms.find(n => n.fate === f);
-  const link = r => location.origin + location.pathname.replace(/index\.html$/, '') + '#eu=' + r;
+  const link = () => location.origin + location.pathname.replace(/index\.html$/, '') + '#eu=' + R.r + (w && pass ? '-' + pass : ''); // 링크에 열쇠까지 → 누르면 바로 같이 체크
+  const parse = s => { const m = String(s || '').trim().match(/(?:^|#eu=)([a-z0-9]{5})(?:-(\d{4}))?$/i); return m ? [m[1].toUpperCase(), m[2] || ''] : null; };
+  // 방 안에서는 주소창 주소 = 초대 링크 (그대로 복사해서 보내도 됨)
+  const bar = h => { try { if (h ? location.hash !== h : /^#eu=/.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) {} };
 
   /* ---------- 연결 ---------- */
   function join(r, p) {
@@ -33,11 +36,11 @@
     rt = window.JamRT.open('/eu?r=' + r, { anon: 1, up: hi, on: recv, down: b => { on = false; sent = 0; if (ph === 'wait' && !b && ++fails >= 4) { leave(true); msg = '실시간 서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.'; draw(); return; } draw(); } });
   }
   const hi = () => rt && rt.send({ t: 'hi', u: M.u, n: nick(), p: pass });
-  function leave(quiet) { if (rt) { const x = rt; rt = null; x.close(); } on = false; ph = 'out'; R = null; who = []; w = 0; me = -1; sel = 0; ord = []; rows.clear(); lastV = ''; fl = {}; sent = 0; ed = 0; if (!quiet) { ls(K1, null); draw(); } }
+  function leave(quiet) { bar(''); if (rt) { const x = rt; rt = null; x.close(); } on = false; ph = 'out'; R = null; who = []; w = 0; me = -1; sel = 0; ord = []; rows.clear(); lastV = ''; fl = {}; sent = 0; ed = 0; if (!quiet) { ls(K1, null); draw(); } }
   function recv(j) {
     if (j.now) skew = j.now - Date.now();
-    if (j.t === 'gone') { const was = ph === 'in' || (ls(K1) || {}).r === code; leave(true); ls(K1, null); msg = was ? '방이 닫혔어요. 인스턴스 시간이 끝나면 방도 저절로 닫혀요.' : '그런 방이 없어요. 코드가 맞는지, 이미 닫힌 방은 아닌지 확인해 주세요.'; return draw(); }
-    if (j.t === 'all') { const f = ph !== 'in'; R = j.r; who = j.who; me = j.me; w = j.w; on = true; ph = 'in'; if (w) pwMsg = ''; else if (!pwMsg) pass = ''; ls(K1, { r: R.r, p: w ? pass : '', end: R.end }); if (f) { ord = []; hold = 0; } return draw(); }
+    if (j.t === 'gone') { const was = ph === 'in' || (ls(K1) || {}).r === code; leave(true); ls(K1, null); msg = was ? '방이 닫혔어요. 인스턴스 시간이 끝나면 방도 저절로 닫혀요.' : '그런 방이 없어요. 이미 닫힌 방인지 확인해 주세요.'; return draw(); }
+    if (j.t === 'all') { const f = ph !== 'in'; R = j.r; who = j.who; me = j.me; w = j.w; on = true; ph = 'in'; if (w) pwMsg = ''; else if (!pwMsg) pass = ''; ls(K1, { r: R.r, p: w ? pass : '', end: R.end }); bar(link().slice(link().indexOf('#'))); if (f) { ord = []; hold = 0; } return draw(); }
     if (!R) { if (j.t === 'no') bad(j.e); return; }
     if (j.t === 'who') who = j.who;
     else if (j.t === 'at') { const x = who.find(q => q.k === j.k); if (x) x.f = j.f; }
@@ -46,11 +49,11 @@
     draw();
   }
   function bad(e) {
-    if (e === 'pw') { pass = ''; pwMsg = '비밀번호가 맞지 않아요.'; } else if (e === 'wait') { pass = ''; pwMsg = '여러 번 틀려서 잠시 막혔어요. 10분 뒤에 다시 해 주세요.'; }
-    else toast(e === 'done' ? '다른 사람이 먼저 고쳤어요.' : e === 'old' ? '그 뒤에 다시 고친 마물이라 되돌릴 수 없어요.' : e === 'view' ? '보기만 하는 중이에요. 비밀번호를 넣으면 체크할 수 있어요.' : '다시 해 주세요.');
+    if (e === 'pw') { pass = ''; pwMsg = '초대 링크가 맞지 않아요. 링크를 다시 받아 주세요.'; } else if (e === 'wait') { pass = ''; pwMsg = '여러 번 틀려서 잠시 막혔어요. 10분 뒤에 다시 해 주세요.'; }
+    else toast(e === 'done' ? '다른 사람이 먼저 고쳤어요.' : e === 'old' ? '그 뒤에 다시 고친 마물이라 되돌릴 수 없어요.' : e === 'view' ? '보기만 하는 중이에요. 초대 링크로 들어오면 체크할 수 있어요.' : '다시 해 주세요.');
   }
   function op(o, f, d) {
-    if (!w) { toast('보기만 하는 중이에요. 비밀번호를 넣으면 체크할 수 있어요.'); const i = el.querySelector('[data-ri="pw"]'); if (i) { i.scrollIntoView({ block: 'center', behavior: 'smooth' }); i.focus({ preventScroll: true }); } return; }
+    if (!w) { toast('보기만 하는 중이에요. 초대 링크로 들어오면 체크할 수 있어요.'); return; }
     if (!on || !rt || !rt.send(o)) return toast('연결이 끊겨서 다시 잇는 중이에요. 이어지면 눌러 주세요.');
     if (f) { if (d) R.d[f] = [d, nick(), me, 0]; else delete R.d[f]; hold = Date.now() + 5000; draw(); } // 내 화면은 바로 · 서버 답이 오면 그 값으로
   }
@@ -122,7 +125,6 @@
   function mini(x, t) { const n = x.n, y = why(x, t), g = tag(n.fate); return `<div class="mc${x.go ? ' go' : ''}${g ? ' lv' : ''}"${g ? ` style="--u:${col(g.k)}"` : ''}>${g ? g.h : ''}<button type="button" class="mb" data-rs="${n.fate}">${im(n, 46)}<span class="nm"><b class="nw">${E(n.ko)}</b><small class="nw">${n.trig && n.trig.ko ? E(n.trig.ko) + (n.trig.n ? ` ${E(n.trig.n)}마리쯤` : '') : '레벨 ' + n.lv0}</small></span><span class="wy"><b class="nw tn">${x.go ? '지금' : left(x.at, t) + ' 뒤'}</b><small class="nw">${x.go && !x.until ? '&nbsp;' : y[1]}</small></span></button>${ckB(x, n)}</div>`; }
   const chat = O => { const q = O.Q.map(f => O.L.find(x => x.n.fate === f)).filter(x => x.at < R.end), g = q.filter(x => x.go).slice(0, 3).map(x => `${x.n.ko} ${x.n.x.toFixed(1)},${x.n.y.toFixed(1)}`), s = q.filter(x => !x.go).slice(0, 3).map(x => `${x.n.ko} ${left(x.at, O.t)} 뒤`); return [g.length ? '지금: ' + g.join(' / ') : '', s.length ? '곧: ' + s.join(', ') : ''].filter(Boolean).join(' · '); };
   const conn = () => on ? `<span class="on1">${who.length}명 같이 보는 중</span>` : '<span class="on1 off">다시 잇는 중</span>';
-  const pwForm = () => `<form class="pf" data-rf="pw"><label for="jfr-pw">비밀번호를 넣으면 같이 체크할 수 있어요</label><div><input id="jfr-pw" data-ri="pw" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="숫자 4자리"><button class="b k">체크하기</button></div>${pwMsg ? `<p class="er">${pwMsg}</p>` : ''}</form>`;
   function head(t) {
     const z = Z(), s = Math.floor(t / P) * P, c = C.wAt(z, t); let i = 1; while (i < 40 && C.wAt(z, s + i * P) === c) i++; const nt = C.isNight(t); let b = Math.floor(t / H) * H + H; while (C.isNight(b) === nt) b += H;
     return `<b class="ck1 tn">${C.hm(t)}</b><div class="tt"><h2>${E(z.short)} · 다음에 갈 곳</h2><span class="sb">${M.v === 'm' ? '고리가 다 차면 부를 수 있어요' : M.o === 'lv' ? '레벨이 낮은 순서' : '먼저 부를 수 있는 순서'}</span></div><div class="wn"><div><span class="sb nw">지금 날씨</span><b class="nw">${E(c)}</b></div><div><span class="sb nw">다음 날씨</span><b class="nw tn">${C.hm(s + i * P)} ${E(C.wAt(z, s + i * P))}</b></div><div><span class="sb nw">${nt ? '밤이 끝나요' : '다음 밤'}</span><b class="nw tn">${C.hm(b)}</b></div></div>`;
@@ -132,8 +134,8 @@
     const lg = R.log.slice(0, 5);
     return `${S ? `<div class="c sl"><button type="button" class="x" data-rx aria-label="닫기"><svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>${mini(S, t)}<div class="dcn">${tags(S.n)}</div>${detail(S, t)}</div>` : ''}
       ${M.v === 'm' ? `<div class="c"><h3>${G.length ? '지금 부를 수 있어요' : '곧 나와요'}</h3>${(G.length ? G.slice(0, 4) : N.slice(0, 4)).map(x => mini(x, t)).join('')}</div>${G.length && N.length ? `<div class="c"><h3>곧 나와요</h3>${N.slice(0, 3).map(x => mini(x, t)).join('')}</div>` : ''}` : ''}
-      <div class="c rmc"><div class="rh"><span class="sb nw">${E(Z().short)} 방</span>${conn()}</div><div class="cr"><b class="code">${R.r}</b><button type="button" class="b" data-rc="link">링크 복사</button></div>
-        ${w ? `<div class="cr"><span class="nw">비밀번호 <b class="tn">${E(pass)}</b></span><button type="button" class="b" data-rc="inv">초대 글 복사</button></div>` : pwForm()}
+      <div class="c rmc"><div class="rh"><span class="sb nw">${E(Z().short)} 방</span>${conn()}</div><div class="cr"><b class="code">${R.r}</b>${w ? '<button type="button" class="b" data-rc="link">초대 링크 복사</button>' : ''}</div>
+        ${w ? '<p class="sb">링크를 누르면 바로 들어와서 같이 체크해요.</p>' : `<p class="pf">${pwMsg || '보기만 하는 중이에요. 초대 링크로 들어오면 체크할 수 있어요.'}</p>`}
         <div class="ps">${who.map(p => p.k === me && ed ? `<form class="pr" data-rf="nm">${av(p.n, p.k)}<input data-ri="nm" maxlength="8" value="${E(p.n)}" aria-label="방에서 쓸 이름"><button class="b">바꾸기</button></form>` : `<div class="pr">${av(p.n, p.k)}<b class="nw">${E(p.n)}</b>${p.k === me ? '<button type="button" class="ln" data-red>이름 바꾸기</button>' : ''}<span class="sb nw">${p.w ? '체크' : '보기'}</span></div>`).join('')}</div>
         <div class="ft"><span class="sb nw">${C.hm(R.end)}에 닫혀요</span><button type="button" class="ln" data-rl>나가기</button></div></div>
       <div class="c"><h3>게임 채팅에 붙이기</h3><p class="ct">${E(chat(O))}</p><button type="button" class="b w" data-rc="chat">복사</button></div>
@@ -146,7 +148,7 @@
     if (!el || !el.isConnected) return;
     if (ph !== 'in') return entry();
     if (lastV !== M.v + R.r) { lastV = M.v + R.r; rows.clear();
-      el.innerHTML = `<div class="jfr"><div class="c tb"><b class="code">${R.r}</b><div class="avs" data-r2="avs"></div><button type="button" class="b k" data-rc="${'inv'}">초대</button></div>
+      el.innerHTML = `<div class="jfr"><div class="c tb"><b class="code">${R.r}</b><div class="avs" data-r2="avs"></div><button type="button" class="b k" data-rc="link">초대 링크 복사</button></div>
         <div class="g${M.v === 'm' ? ' m' : ''}"><div class="bd"><div class="bh" data-r2="head"></div><div class="bs" data-r2="sw"></div>${M.v === 'm' ? `<div class="rmap" data-pz="eur:${R.z}"><div class="ml" data-pz-layer><div class="mi" style="${(q => `left:${(-q.x * q.k).toFixed(3)}%;top:${(-q.y * q.k).toFixed(3)}%;width:${(q.k * 100).toFixed(3)}%;height:${(q.k * 100).toFixed(3)}%`)(crop())}"><img alt="${E(Z().short)} 지도" src="${C.MAPURL(Z().img)}" draggable="false"><div class="pc0" data-r2="pins"></div></div></div></div><div class="wb" data-r2="wb"></div>` : '<div class="rl" data-r2="list"></div>'}</div><div class="sd" data-r2="side"></div></div></div>`;
       const m = el.querySelector('.rmap'); if (m && window.JamPZ) window.JamPZ.restore(m); }
     const O = calc();
@@ -158,23 +160,22 @@
   function entry() {
     if (lastV !== 'entry') { lastV = 'entry'; el.innerHTML = '<div class="jfr"><div data-r2="ent"></div></div>'; }
     const e = el.querySelector('[data-r2="ent"]'); if (ph === 'wait') { e._h = ''; e.innerHTML = `<div class="c wt"><i class="sp"></i><b>${E(code)} 방에 들어가는 중</b><button type="button" class="b" data-rl>그만두기</button></div>`; return; }
-    const end = Date.now() + F.m * 60000, tx = F.m >= 60 ? Math.floor(F.m / 60) + '시간' + (F.m % 60 ? ' ' + F.m % 60 + '분' : '') : F.m + '분', okc = F.c.length === 5;
+    const end = Date.now() + F.m * 60000, tx = F.m >= 60 ? Math.floor(F.m / 60) + '시간' + (F.m % 60 ? ' ' + F.m % 60 + '분' : '') : F.m + '분', okc = !!parse(F.c);
     put('ent', `${msg ? `<div class="c ms" role="status">${msg}</div>` : ''}<div class="c nr"><label for="jfr-n"><b>방에서 쓸 이름</b><span class="sb">안 적으면 「손님」으로 보여요</span></label><input id="jfr-n" data-ri="n" maxlength="8" autocomplete="off" value="${E(nick())}" placeholder="이름"></div>
       <div class="eg"><form class="c" data-rf="mk"><h2>방 만들기</h2><p class="sb">같은 인스턴스에 있는 사람들과 함께 쓰는 방이에요.</p>
         <b class="lb">지역</b><div class="zs">${C.D.zones.map((z, i) => `<button type="button" data-rz="${i}" aria-pressed="${i === F.z}" class="${i === F.z ? 'on' : ''}">${E(z.short)}</button>`).join('')}</div>
         <label class="lb" for="jfr-m"><b>인스턴스 남은 시간</b><span class="tn">${tx}</span></label><input type="range" id="jfr-m" class="rg0" data-ri="m" min="5" max="180" step="5" value="${F.m}" style="--v:${((F.m - 5) / 175 * 100).toFixed(1)}%"><p class="sb tn">${C.hm(end)}에 방이 저절로 닫혀요</p>
-        <label class="lb" for="jfr-p"><b>체크 비밀번호</b><span>아는 사람만 체크해요</span></label><input id="jfr-p" class="in tn" data-ri="p" inputmode="numeric" autocomplete="off" maxlength="4" value="${E(F.p)}" placeholder="숫자 4자리">
-        <button class="b k big"${F.p.length === 4 && !F.busy ? '' : ' disabled'}>${F.busy ? '만드는 중' : '방 만들기'}</button></form>
-      <form class="c" data-rf="jn"><h2>코드로 들어가기</h2><p class="sb">받은 다섯 글자를 넣어 주세요.</p>
-        <input class="in cd5" data-ri="c" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${E(F.c)}" placeholder="K7Q2M" aria-label="방 코드 다섯 글자">
-        <label class="lb" for="jfr-q"><b>체크 비밀번호</b><span>보기만 할 거면 비워 두세요</span></label><input id="jfr-q" class="in tn" data-ri="q" inputmode="numeric" autocomplete="off" maxlength="4" value="${E(F.q)}" placeholder="숫자 4자리">
-        <button class="b k big"${okc && (!F.q || F.q.length === 4) ? '' : ' disabled'}>${F.q ? '같이 체크하기' : '보기만 들어가기'}</button></form></div>`);
+        <button class="b k big"${F.busy ? ' disabled' : ''}>${F.busy ? '만드는 중' : '방 만들기'}</button></form>
+      <form class="c" data-rf="jn"><h2>받은 링크로 들어가기</h2><p class="sb">링크를 누르면 바로 들어와요. 안 열리면 여기에 붙여 넣어 주세요.</p>
+        <input class="in lk" data-ri="c" maxlength="200" autocomplete="off" spellcheck="false" value="${E(F.c)}" placeholder="초대 링크 붙여 넣기" aria-label="초대 링크">
+        <button class="b k big"${okc ? '' : ' disabled'}>들어가기</button></form></div>`);
   }
   async function make() {
+    // p = 링크에 실리는 열쇠 (저절로 정함)
     if (F.busy) return; const b = window.JamRT && window.JamRT.http; if (!b) { msg = '실시간 서버에 연결하지 못했어요. 새로고침 해 주세요.'; return draw(); }
-    F.busy = 1; msg = ''; draw(); const ac = new AbortController(), to = setTimeout(() => ac.abort(), 12000); let j = null, s = 0;
-    try { const r = await fetch(b + '/eu', { method: 'POST', body: JSON.stringify({ z: F.z, p: F.p, m: F.m }), signal: ac.signal }); s = r.status; j = await r.json(); } catch (e) {} clearTimeout(to); F.busy = 0; if (!el) return;
-    if (j && j.r) return join(j.r, F.p); msg = s === 429 ? '방을 너무 많이 만들었어요. 10분 뒤에 다시 해 주세요.' : '방을 만들지 못했어요. 잠시 뒤 다시 해 주세요.'; draw();
+    F.busy = 1; msg = ''; draw(); const p = String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000); const ac = new AbortController(), to = setTimeout(() => ac.abort(), 12000); let j = null, s = 0;
+    try { const r = await fetch(b + '/eu', { method: 'POST', body: JSON.stringify({ z: F.z, p, m: F.m }), signal: ac.signal }); s = r.status; j = await r.json(); } catch (e) {} clearTimeout(to); F.busy = 0; if (!el) return;
+    if (j && j.r) return join(j.r, p); msg = s === 429 ? '방을 너무 많이 만들었어요. 10분 뒤에 다시 해 주세요.' : '방을 만들지 못했어요. 잠시 뒤 다시 해 주세요.'; draw();
   }
   function toast(t) { let e = document.querySelector('.jfr-t'); if (!e) { e = document.createElement('div'); e.className = 'jfr-t'; e.setAttribute('role', 'status'); document.body.appendChild(e); } e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600); }
   async function copy(t, b) { let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try { ok = document.execCommand('copy'); } catch (x) {} a.remove(); } toast(ok ? '복사했어요.' : '복사하지 못했어요.'); if (b) b.focus({ preventScroll: true }); }
@@ -194,20 +195,18 @@
     if (d.rv) { M.v = d.rv; keepM(); return draw(); }
     if (d.ro) { M.o = d.ro; keepM(); hold = 0; mv = 0; ord = []; return draw(); }
     if (d.red != null) { ed = 1; draw(); const i = el.querySelector('[data-ri="nm"]'); if (i) { i.focus(); i.select(); } return; }
-    if (d.rc) return copy(d.rc === 'link' ? link(R.r) : d.rc === 'chat' ? chat(calc()) : `에우레카 ${Z().short} 같이 체크해요 ${link(R.r)}${w && pass ? ' 비밀번호 ' + pass : ''}`, b);
+    if (d.rc) return copy(d.rc === 'link' ? link() : chat(calc()), b);
   }
   function input(e) {
     const i = e.target, k = i.dataset && i.dataset.ri; if (!k) return; e.stopPropagation(); if (e.isComposing && k !== 'n' && k !== 'nm') return;
-    if (k === 'p' || k === 'q' || k === 'pw') { const v = i.value.replace(/\D/g, '').slice(0, 4); if (v !== i.value) i.value = v; if (k === 'pw') return; F[k] = v; draw(); }
-    else if (k === 'c') { const v = i.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); if (v !== i.value) i.value = v; F.c = v; draw(); }
+    if (k === 'c') { F.c = i.value; draw(); }
     else if (k === 'm') { F.m = +i.value; draw(); }
     else if (k === 'n') { M.n = i.value.trim().slice(0, 8); keepM(); }
   }
   function submit(e) {
     e.preventDefault(); e.stopPropagation(); const k = e.target.dataset.rf;
-    if (k === 'mk') { if (F.p.length === 4) make(); }
-    else if (k === 'jn') { if (F.c.length === 5) join(F.c, F.q); }
-    else if (k === 'pw') { const v = e.target.querySelector('input').value; if (v.length !== 4) { pwMsg = '숫자 네 자리를 넣어 주세요.'; return draw(); } pwMsg = ''; pass = v; hi(); }
+    if (k === 'mk') make();
+    else if (k === 'jn') { const g = parse(F.c); if (g) { F.c = ''; join(...g); } }
     else if (k === 'nm') { M.n = e.target.querySelector('input').value.trim().slice(0, 8); keepM(); ed = 0; hi(); draw(); }
   }
   // 내가 보고 있는 줄을 다른 사람에게 (마우스를 올린 줄 · 폰은 누른 줄 · 25초 가만히 있으면 끔)
@@ -219,8 +218,8 @@
     C = c; if (!css) { css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css); }
     if (el !== e) { el = e; lastV = ''; rows.clear(); el.addEventListener('click', click); el.addEventListener('input', input); el.addEventListener('submit', submit); el.addEventListener('pointermove', move); el.addEventListener('pointerleave', out); el.addEventListener('jampz', zoomed); }
     clearInterval(tm); tm = setInterval(() => { if (!document.hidden && ph === 'in') draw(); }, 2000); addEventListener('resize', zoomed);
-    const g = window.JamEuGo; window.JamEuGo = ''; const s = ls(K1);
-    if (g && !(s && s.r === g)) { if (ph !== 'in' || R.r !== g) return join(g, ''); }
+    const g = parse(window.JamEuGo); window.JamEuGo = ''; const s = ls(K1);
+    if (g && !(s && s.r === g[0] && (s.p || !g[1]))) { if (ph !== 'in' || R.r !== g[0] || (!w && g[1])) return join(...g); }
     if (ph === 'out' && !msg && s && s.r && s.end > Date.now()) return join(s.r, s.p);
     draw();
   }
@@ -245,7 +244,7 @@
 .jfr .dt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:4px 0 14px 84px}.jfr .dq{display:flex;gap:12px;align-items:center}.jfr .dq :is(b,small){display:block}.jfr .dq div>span{display:flex;flex-wrap:wrap;gap:0 10px;font-size:13.5px;color:#cfc9ea}.jfr .df{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13.5px}.jfr .df>span{margin-right:4px}.jfr .rm{all:unset;box-sizing:border-box;cursor:pointer;height:32px;line-height:32px;padding:0 11px;border-radius:9px;background:#383158;color:#fff;font-size:13.5px;font-weight:650;white-space:nowrap}.jfr .rm:hover{background:#4a4274}.jfr .rm:disabled{opacity:.4;cursor:default}.jfr .rm.go{margin-left:auto}
 .jfr .sd{display:grid;gap:14px;min-width:0}.jfr .rh,.jfr .cr,.jfr .ft{display:flex;align-items:center;justify-content:space-between;gap:10px}.jfr .cr{margin-top:8px;min-height:36px}.jfr .ps{margin:12px 0 10px;max-height:240px;overflow:auto}.jfr .pr{display:flex;align-items:center;gap:10px;padding:5px 0}.jfr .pr>.sb{margin-left:auto}.jfr .pr b{overflow:hidden;text-overflow:ellipsis}.jfr .pr input{flex:1;min-width:0}.jfr .ft{border-top:1px solid var(--ln);padding-top:12px}
 .jfr .ct{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;margin:4px 0 12px;user-select:text}.jfr .lg{display:flex;gap:11px;align-items:center;padding:8px 0}.jfr .lg>div{min-width:0}.jfr .lg b,.jfr .lg div>.sb{display:block;overflow:hidden;text-overflow:ellipsis}.jfr .lg .b{margin-left:auto;height:32px;line-height:32px;padding:0 12px;font-size:13.5px}
-.jfr :is(.in,.nr input,.pf input,.pr input){all:unset;box-sizing:border-box;height:46px;line-height:46px;border-radius:12px;background:var(--soft);padding:0 16px;font-size:16px;color:var(--tx);cursor:text}.jfr ::placeholder{color:var(--sub);opacity:.75}.jfr .pf{margin-top:12px}.jfr .pf label{font-size:13.5px;color:var(--sub)}.jfr .pf div{display:flex;gap:8px;margin-top:6px}.jfr .pf div input,.jfr .pr.pr input{height:36px;line-height:36px;padding:0 12px;flex:1;min-width:0;font-size:15px}.jfr .er{color:var(--bad);font-size:13.5px;margin-top:6px}
+.jfr :is(.in,.nr input,.pf input,.pr input){all:unset;box-sizing:border-box;height:46px;line-height:46px;border-radius:12px;background:var(--soft);padding:0 16px;font-size:16px;color:var(--tx);cursor:text}.jfr ::placeholder{color:var(--sub);opacity:.75}.jfr .in.lk{margin-top:14px}.jfr .big.big{margin-top:16px}.jfr .pf{margin-top:12px;color:var(--sub);font-size:13.5px}.jfr .pr.pr input{height:36px;line-height:36px;padding:0 12px;flex:1;min-width:0;font-size:15px}.jfr .er{color:var(--bad);font-size:13.5px;margin-top:6px}
 .jfr .rmap{position:relative;width:100%;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:#cfc6b0}.jfr .rmap .ml,.jfr .pc0{position:absolute;inset:0}.jfr .mi{position:absolute}.jfr .mi>img{position:absolute;inset:0;width:100%;height:100%}
 .jfr .pn{all:unset;cursor:pointer;position:absolute;transform:translate(-50%,-50%);width:var(--s);height:var(--s)}.jfr .rg{display:block;width:100%;height:100%;box-sizing:border-box;border-radius:50%;padding:max(3px,calc(var(--s) * .085));background:conic-gradient(var(--c) var(--p),#ffffffdb 0);box-shadow:0 3px 10px #2b1e0566}.jfr .rg img{width:100%;height:100%;border-radius:50%}.jfr .pn:not(.go) img{filter:saturate(.55)}.jfr .pn.go{z-index:2}.jfr .pn.sel{z-index:3}.jfr .pn.sel .rg{box-shadow:0 0 0 4px #6d4fe0,0 3px 10px #2b1e0566}
 .jfr .pn b{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);height:21px;line-height:21px;padding:0 7px;border-radius:7px;background:#221c3c;color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap}.jfr .pn.go b{background:var(--gk)}.jfr .pn .tg{left:70%;top:-8px;z-index:5}.jfr .pn.rt .tg{left:auto;right:70%;border-radius:6px 6px 0 6px}.jfr .pn:has(.tg){z-index:4}.jfr .pn:has(.tg) .rg{box-shadow:0 0 0 3px var(--u),0 3px 10px #2b1e0566}
