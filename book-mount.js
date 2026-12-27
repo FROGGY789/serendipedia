@@ -26,22 +26,22 @@
   // 종류마다 다른 것: 이름과 조사 · 「혼자 차근차근」에 넣을 얻는 법
   const KC = { mount: { n: '탈것', y: '이에요', e: '을', u: '은', i: '이', solo: ['q'] }, minion: { n: '꼬마 친구', y: '예요', e: '를', u: '는', i: '가', solo: ['q', 'ga', 'fa', 'is', 'co', 'sk'] } };
   const freshV = () => ({ md: '', at: 0, src: '', own: '', q: '', kind: null, set: '', pm: 0 });
-  let X = null, root = null, esc = String, j = null, BY = {}, MORE = null, SOF = {}, NOPIC = new Set(), kd = 'mount', N = KC.mount;
+  let X = null, root = null, esc = String, j = null, BY = {}, MORE = null, SOF = {}, NOPIC = new Set(), PHO = new Set(), kd = 'mount', N = KC.mount;
   const moreP = {}, moreC = {}, VS = {}; // 종류마다 따로 두는 덧자료 · 보던 자리
   let V = freshV(), PL = {};
   let deck = [], cur = [], shown = 0, io = null, ro = null, dlg = null, sheetId = 0, back = null, nav = null, T = 0, swipe = null;
 
   const has = i => !!X.own()[i], lack = i => !has(i), goal = i => !!X.goal()[i], MM = i => (MORE && MORE.M[i]) || {};
   const cnt = s => s.m.filter(has).length, nameOf = s => s.r && BY[s.r] ? BY[s.r][1] : s.n;
-  const pic = (i, c, eager) => { const e = BY[i]; return NOPIC.has(+i) || !e ? '<span class="mq-im mq-ni"></span>' : `<img class="mq-im${c ? ' ' + c : ''}" data-ic="${e[2]}" src="./assets/${kd}/${c === 's' ? 's/' : ''}${i}.webp" alt="" width="384" height="384" ${eager ? '' : 'loading="lazy" '}decoding="async" draggable="false">`; };
+  const pic = (i, c, eager) => { const e = BY[i]; return NOPIC.has(+i) || !e ? '<span class="mq-im mq-ni"></span>' : `<img class="mq-im${c ? ' ' + c : ''}${PHO.has(+i) ? ' ph' : ''}" data-ic="${e[2]}" src="./assets/${kd}/${PHO.has(+i) ? 'p/' : ''}${c === 's' ? 's/' : ''}${i}.webp" alt="" width="384" height="384" ${eager ? '' : 'loading="lazy" '}decoding="async" draggable="false">`; };
   const ck = i => `<button type="button" class="mq-ck" data-ck="${i}" aria-pressed="${has(i)}" aria-label="${esc(BY[i][1])} 가진 것 표시">${I.ck}</button>`;
 
   /* ---------- 자료 ---------- */
   function loadMore() {
-    const k = kd, by = BY, use = () => { if (kd === k && moreC[k]) ({ MORE, SOF, NOPIC } = moreC[k]); };
+    const k = kd, by = BY, use = () => { if (kd === k && moreC[k]) ({ MORE, SOF, NOPIC, PHO } = moreC[k]); };
     return (moreP[k] || (moreP[k] = fetch(X.base() + k + '-more.json?v=' + X.VER).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(m => {
       const S = (Array.isArray(m.S) ? m.S : []).map(s => Object.assign({}, s, { m: (s.m || []).filter(i => by[i]), r: by[s.r] ? s.r : 0, o: (s.o || []).filter(i => by[i]) })).filter(s => s.m.length), F = {};
-      S.forEach(s => s.m.concat(s.r || []).forEach(i => (F[i] = F[i] || []).push(s))); moreC[k] = { MORE: { S, M: m.M || {}, C: m.C || {} }, SOF: F, NOPIC: new Set((m.N || []).map(Number)) };
+      S.forEach(s => s.m.concat(s.r || []).forEach(i => (F[i] = F[i] || []).push(s))); moreC[k] = { MORE: { S, M: m.M || {}, C: m.C || {} }, SOF: F, NOPIC: new Set((m.N || []).map(Number)), PHO: new Set(m.P || []) }; // PHO: 게임 안 실제 모습 사진이 있는 번호 (없으면 수첩 그림)
     }).catch(() => { moreP[k] = null; }))).then(use);
   }
   const okW = (i, q) => { const s = MM(i).s; return !s || s[q] === 'y'; }; // 그 얻는 법이 지금 되는지
@@ -255,7 +255,7 @@
     if (t.matches('.mq-nb')) { const L = $$('.mq-pg .mq-nb'), n = L[L.indexOf(t) + d]; if (n) { ev.preventDefault(); n.focus(); if (!PH()) pickNode(+n.dataset.pm); } }
   }
   function onInput(ev) { if (ev.target.matches('[data-mq]')) { V.q = ev.target.value; clearTimeout(T); T = setTimeout(() => { if (root) list(); }, 110); } }
-  function onErr(ev) { const m = ev.target; if (m.tagName === 'IMG' && m.dataset.ic) m.outerHTML = `<span class="mq-im mq-ni"><img src="${X.ICO(m.dataset.ic)}" alt="" width="40" height="40" onerror="this.remove()"></span>`; }
+  function onErr(ev) { const m = ev.target; if (m.tagName !== 'IMG' || !m.dataset.ic) return; if (m.classList.contains('ph')) { m.classList.remove('ph'); m.src = m.getAttribute('src').replace('/p/', '/'); return; } m.outerHTML = `<span class="mq-im mq-ni"><img src="${X.ICO(m.dataset.ic)}" alt="" width="40" height="40" onerror="this.remove()"></span>`; }
   function onDown(ev) { const d = ev.target.closest('.mq-dk'); swipe = d && !ev.target.closest('button') ? [ev.clientX, ev.clientY] : null; }
   function onUp(ev) { if (!swipe) return; const x = ev.clientX - swipe[0], y = ev.clientY - swipe[1]; swipe = null; if (Math.abs(x) > 36 && Math.abs(x) > Math.abs(y) * 1.4) { const stop = e => { e.stopPropagation(); e.preventDefault(); }; addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => removeEventListener('click', stop, true), 60); go(x < 0 ? 1 : -1); } }
 
@@ -264,7 +264,7 @@
     deck = listOf(V.md); heroHead(); hero(); sets(); if (V.set && MORE) { $('.mq-jw').classList.add('op'); path(true); } else { V.set = ''; $('.mq-jw').classList.remove('op'); } $('.mq-jw').inert = !V.set; slide();
   }
   function mount(el, x) {
-    if (root) unmount(); const k = x.kd || 'mount'; if (k !== kd) { VS[kd] = V; kd = k; N = KC[k]; V = VS[k] || freshV(); PL = {}; MORE = null; SOF = {}; NOPIC = new Set(); deck = []; cur = []; nav = null; }
+    if (root) unmount(); const k = x.kd || 'mount'; if (k !== kd) { VS[kd] = V; kd = k; N = KC[k]; V = VS[k] || freshV(); PL = {}; MORE = null; SOF = {}; NOPIC = new Set(); PHO = new Set(); deck = []; cur = []; nav = null; }
     X = x; esc = X.esc; j = X.j; BY = {}; j.E.forEach(e => { BY[e[0]] = e; }); addCss();
     el.innerHTML = `<div class="jmq${kd === 'minion' ? ' mq-sq' : ''}"><section class="mq-hero"><div class="mq-q"></div><div class="mq-st"></div></section><section class="mq-ss" hidden><div class="mq-sh"></div><div class="mq-ts"></div><div class="mq-jw"><div class="mq-ji"></div></div></section><section class="mq-al"><div class="mq-ah"></div><div class="mq-gl"></div><div class="mq-sn"></div></section><dialog class="mq-dlg" tabindex="-1" aria-labelledby="mq-dt"></dialog></div>`;
     root = el.firstChild; dlg = $('dialog'); const me = root;
@@ -290,7 +290,7 @@
 .jmq{--mq-tr:#e9e5f6;--mq-th:#fff;--mq-off:#ebe7f7;--mq-txt:#5d5873;--mq-dot:#d6cffc;--mq-fl:#ddd6f3;--mq-on:#f1eeff;word-break:keep-all}
 .jmq h3,.jmq h4,.jmq p{margin:0}.jmq button{font:inherit;color:inherit}.jmq button:focus-visible,.jmq .mq-dk:focus-visible{outline:2px solid var(--pri);outline-offset:2px}.jmq .mq-dk:focus:not(:focus-visible){outline:none}
 .jmq h3{font-size:22px;font-weight:850;letter-spacing:-.5px;line-height:1.3;white-space:nowrap}.jmq em{font-style:normal;font-variant-numeric:tabular-nums}
-.jmq .mq-im{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;user-select:none;-webkit-user-select:none}.jmq .mq-ni{display:grid;place-items:center;border-radius:22%;background:var(--mq-off);box-shadow:inset 0 0 0 1.5px var(--mq-dot)}.jmq .mq-ni img{width:42%;height:auto;aspect-ratio:1;border-radius:22%}
+.jmq .mq-im{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;user-select:none;-webkit-user-select:none}.jmq .mq-im.ph{border-radius:15%;object-fit:cover}.jmq .mq-ni{display:grid;place-items:center;border-radius:22%;background:var(--mq-off);box-shadow:inset 0 0 0 1.5px var(--mq-dot)}.jmq .mq-ni img{width:42%;height:auto;aspect-ratio:1;border-radius:22%}
 .jmq .mq-sw{overflow-x:auto;scrollbar-width:none;min-width:0;max-width:100%;border-radius:19px}.jmq .mq-sw::-webkit-scrollbar{display:none}
 .jmq .mq-sg{position:relative;display:inline-flex;vertical-align:top;background:var(--mq-tr);border-radius:19px;padding:3px}
 .jmq .mq-sg i{position:absolute;left:0;top:3px;height:32px;border-radius:16px;background:var(--mq-th);box-shadow:0 1px 4px #2b1f6a26;transition:transform .3s cubic-bezier(.3,1.15,.5,1),width .3s cubic-bezier(.3,1.15,.5,1)}

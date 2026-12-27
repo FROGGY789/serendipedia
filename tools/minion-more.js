@@ -145,7 +145,8 @@ const json = f => JSON.parse(fs.readFileSync(f, 'utf8'));
   const KIND = ['토벌전', '레이드', '딥 던전', '변형 던전', '던전', '우호부족', '특수 필드', '마물 사냥', '돌발 임무', '보물', '우주 개척', '무인도', '창천 거리', '골드 소서', '탐사', '제작', '퀘스트', '업적', '공상 수첩', '그 밖', 'PvP', '유료', 'PC방', '행사'];
   S.forEach(s => must(KIND.includes(s.c), '갈래 ' + s.c)); const inS = new Set(S.flatMap(s => s.m)), out = E.filter(e => !inS.has(e[0])); must(!out.length || process.argv.includes('--list'), '묶음에 없는 꼬마 친구 ' + out.map(e => e[0] + e[1]));
   const PIC = path.join(ROOT, 'assets', 'minion'), N = fs.existsSync(PIC) ? E.filter(e => !fs.existsSync(path.join(PIC, e[0] + '.webp'))).map(e => e[0]) : [];
-  const f = path.join(OUT, 'minion-more.json'), t = JSON.stringify({ v: 1, D: HM.date, S, N, C, M });
+  const PH = path.join(PIC, 'p'), P = fs.existsSync(PH) ? E.filter(e => fs.existsSync(path.join(PH, e[0] + '.webp'))).map(e => e[0]) : []; // 실제 모습 사진이 있는 번호 (tools/minion-photos.py)
+  const f = path.join(OUT, 'minion-more.json'), t = JSON.stringify({ v: 1, D: HM.date, S, N, P, C, M });
   const bad = t.match(/https?:|teamcraft|ffxivcollect|garland|inven|xivapi|치지직|twitch/i); must(!bad, '사이트 이름 ' + bad); must(Buffer.byteLength(t) < 150000, '크기 ' + Buffer.byteLength(t));
   fs.writeFileSync(f, t);
   console.log('크기', Buffer.byteLength(t), '묶음', S.length, '묶음에 없는 것', out.map(e => e[0] + e[1]).join(', ') || '없음', '· 그림 없음', fs.existsSync(PIC) ? N.join(',') || '0' : '(그림 폴더가 아직 없음)');
