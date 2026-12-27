@@ -109,6 +109,9 @@
     return '';
   }
   const wxPill = w => `<span class="pl wx">${esc(w)}</span>`;
+  // 지역 왕 마물: 고대무기 재료(파주주 깃털 · 로우히의 얼음 조각 · 펜테실레이아의 불씨 · 수정룡의 비늘)를 주는 마물
+  const KING = new Set([1329, 1364, 1404, 1423]), CROWN = '<svg class="kg" viewBox="0 0 20 16" role="img" aria-label="지역 왕 마물"><path d="M2.600 14.500 1 4.200l5 3.600L10 1l4 6.800 5-3.600-1.600 10.300z"/></svg>';
+  const shortPill = (s, now) => s.any ? '' : s.live ? `<span class="pl ok">${mins(s.until, now)} 남음</span>` : s.next ? `<span class="pl ac" title="${hm(s.next)}">${mins(s.next, now)} 뒤</span>` : ''; // 목록 한 줄용
   const condPills = n => n.w.map(wxPill).join('') + (n.night ? '<span class="pl warn">밤</span>' : '');
   const xy = (x, y) => x != null && x !== '' ? `<span class="xy">${(+x).toFixed(1)}, ${(+y).toFixed(1)}</span>` : '';
   const dots = n => n.els.map(e => `<i class="el" style="background:${EL[e] || '#888'}"></i>`).join('');
@@ -129,7 +132,7 @@
     h += A.map(a => `<span class="mk tga" style="${at(z, a[0], a[1])};width:${(a[2] * 2 * (z.sf || 100) / 100 / 41 * 100).toFixed(2)}%"></span>`).join('');
     if (L.ae) h += (z.aetherytes || []).map(a => `<span class="mk ae" style="${at(z, a.x, a.y)}" aria-label="에테라이트 ${esc(a.ko)}"></span>`).join('');
     if (L.nm || sel) h += z.nms.filter(n => n.x && (L.nm || n === sel)).map(n => { const s = stat(z, n, now);
-      return `<button type="button" class="mk nm${s.live ? ' live' : ''}${n === sel ? ' sel' : ''}" data-sel="${n.fate}" style="${at(z, n.x, n.y)};background:${EL[n.els[0]] || '#777'}" aria-label="${esc(n.ko)} Lv ${n.lv0}">${n.lv0}</button>`; }).join('');
+      return `<button type="button" class="mk nm${KING.has(n.fate) ? ' kng' : ''}${s.live ? ' live' : ''}${n === sel ? ' sel' : ''}" data-sel="${n.fate}" style="${at(z, n.x, n.y)};background:${EL[n.els[0]] || '#777'}" aria-label="${esc(n.ko)} Lv ${n.lv0}">${KING.has(n.fate) ? CROWN : ''}${n.lv0}</button>`; }).join('');
     h += A.map((a, i) => `<span class="mk tgp" style="${at(z, a[0], a[1])}"><i></i><span class="tgb">${sel.ph & 2 ? `<img src="${BASE}assets/eumob/t${sel.fate}.webp?v=${VER}" alt="">` : ''}<span><b>${esc(sel.trig.ko)}</b><small>${A.length > 1 ? `잡을 곳 ${i + 1}` : '여기서 잡기'}</small></span></span></span>`).join('');
     return h + '</div><span class="mmsg">지도 불러오는 중…</span></div>';
   }
@@ -208,7 +211,7 @@
     const els = ['불', '얼음', '바람', '땅', '번개', '물'].filter(e => z.nms.some(n => (n.els || []).includes(e)));
     const leg = els.length ? `<div class="elg" aria-label="점 색 = 마물 속성"><span class="nw">점 색 = 속성</span>${els.map(e => `<span class="nw"><i class="el" style="background:${EL[e]}"></i>${e}</span>`).join('')}</div>` : '';
     if (!L.length) return head + leg + '<div class="none">찾는 마물이 없어요</div>';
-    return head + leg + L.map(({ n, s }) => `<div class="it${S.sel === n.fate ? ' sel' : ''}"><button type="button" class="ib" data-sel="${n.fate}"><span class="r1"><span class="lvn">${n.lv0}</span>${dots(n)}<span class="nmn">${esc(n.ko)}</span></span>${n.w.length || n.night ? `<span class="r2">${condPills(n)}${stPill(s, now)}</span>` : ''}</button></div>`).join('');
+    return head + leg + L.map(({ n, s }) => `<div class="it${KING.has(n.fate) ? ' kng' : ''}${S.sel === n.fate ? ' sel' : ''}"><button type="button" class="ib" data-sel="${n.fate}"><span class="r1"><span class="lvn">${n.lv0}</span>${dots(n)}${KING.has(n.fate) ? CROWN : ''}<span class="nmn">${esc(n.ko)}</span>${n.w.length || n.night ? `<span class="r2">${condPills(n)}${shortPill(s, now)}</span>` : ''}</span></button></div>`).join('');
   }
   // 기믹 그림 (보라 점 = 보스 · 주황 = 위험한 곳 · 초록 = 안전한 곳)
   const MO = '#ff8a5c', MB = '<circle cx="20" cy="20" r="4.2" fill="#7c5cf0"/>', AR = 'fill="none" stroke="#e8752f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"';
@@ -293,7 +296,7 @@
     p.style.left = (L + mb.offsetLeft) + 'px'; p.style.top = (T + mb.offsetTop) + 'px';
   }
   function legend() {
-    return `<div class="mleg"><span><i class="sw-ae"></i>에테라이트</span><span><i class="sw-nm"></i>악명 높은 마물 (숫자 = 레벨 · 색 = 속성)</span><span><i class="sw-ta"></i>고른 마물의 조건 몬스터가 모인 곳</span><span><i class="sw-tr"></i>다른 마물의 조건 몬스터</span><span><i class="sw-lv"></i>지금 나올 수 있음</span></div>`;
+    return `<div class="mleg"><span><i class="sw-ae"></i>에테라이트</span><span><i class="sw-nm"></i>악명 높은 마물 (숫자 = 레벨 · 색 = 속성)</span><span><i class="sw-ta"></i>고른 마물의 조건 몬스터가 모인 곳</span><span><i class="sw-tr"></i>다른 마물의 조건 몬스터</span><span><i class="sw-lv"></i>지금 나올 수 있음</span><span>${CROWN}지역 왕 마물 (고대무기 재료)</span></div>`;
   }
   function sideHtml(z, now) {
     const lay = [['ae', '에테라이트', (z.aetherytes || []).length], ['nm', '악명 높은 마물', z.nms.length], ['tr', '조건 몬스터', z.nms.filter(n => n.trig && n.trig.x).length], ['ar', '지역 이름', z.areas.length]];
@@ -623,7 +626,8 @@
 .jfd .r1{display:flex;align-items:center;gap:7px;min-width:0;min-height:28px}
 .jfd .lvn{width:28px;height:22px;line-height:22px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;border-radius:7px;background:var(--soft);font:800 12px/1 ${F};color:var(--sub);flex:none}
 .jfd .nmn{font-weight:700;font-size:14px;white-space:nowrap;word-break:keep-all;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.jfd .r2{display:flex;gap:4px;flex-wrap:wrap;padding-left:35px}
+.jfd .r2{display:flex;gap:4px;flex:none}.jfd .r1 .r2 .pl.pl{padding-left:7px;padding-right:7px}.jfd .r1 .nmn{flex:0 1 auto}
+.jfd .kg{flex:none;width:18px;height:15px;fill:#f0b429;stroke:#8a5a00;stroke-width:1.3;stroke-linejoin:round}.jfd .it.kng{background:linear-gradient(90deg,rgba(240,180,41,.2),rgba(240,180,41,.05));border-radius:12px;border-top-color:transparent}.jfd .it.kng+.it{border-top-color:transparent}.jfd .it.kng .lvn{background:#8a5a00;color:#fff}.jfd .it.kng.sel{box-shadow:inset 0 0 0 2px var(--ac)}.jfd .mk.nm.kng{border-color:#f0b429}.jfd .mk.nm.kng .kg{position:absolute;left:50%;bottom:calc(100% - 1px);width:20px;height:16px;transform:translateX(-50%)}
 /* 지도 */
 .jfd .mapc{padding:12px;position:relative}
 .jfd .mbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.jfd .pl.wt2{background:var(--in);color:var(--tx);box-shadow:inset 0 0 0 1px var(--ln)}
@@ -757,6 +761,7 @@
   let css = null;
   function mount(el) {
     host = el; S = load();
+    S.room = /^#(eu=|radar$)/.test(location.hash) ? 1 : 0; // 특수필드로 들어오면 늘 세부 페이지부터 · 레이더는 단추 · 링크 · 뒤로 가기로만
     if (!css) { css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css); }
     el.innerHTML = '<div class="jb-in jfd-root"></div>'; root = el.firstChild; const at = openAt();
     root.addEventListener('click', onClick); root.addEventListener('input', onInput);
