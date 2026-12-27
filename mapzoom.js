@@ -189,7 +189,7 @@
 
   window.JamPZ = {
     get: f => Object.assign({}, st(f)),
-    set: (f, k, ox, oy) => apply(f, k, ox, oy),
+    set: (f, k, ox, oy, anim) => { stopSmooth(f); apply(f, k, ox, oy, anim); },
     reset: f => apply(f, 1, 0, 0, true),
     // 확대돼 있을 때 그 점(지도 % 0–100)이 틀 안에 보이게 옮김
     focus(f, x, y) {
