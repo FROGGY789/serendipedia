@@ -49,7 +49,7 @@ const SCOPE = /극|진 |귀신|투신|선왕|스사노오|바하무트|차원의
       const inside = (S, px, py, pad) => { const dx = px - S.x, dy = py - S.y, sh = S.sh, fx = Math.sin(S.h), fy = Math.cos(S.h);
         const along = dx * fx + dy * fy, side = -dx * fy + dy * fx, d = Math.hypot(dx, dy);
         if (sh.k === 'c' || sh.k === 'tgt') return d <= sh.r + pad;
-        if (sh.k === 'donut') return d <= sh.ro + pad && d >= sh.ri - pad;
+        if (sh.k === 'donut') return d <= sh.ro + pad && d >= sh.ri - pad && (!sh.deg || Math.abs(Math.atan2(side, along)) <= sh.deg * Math.PI / 360 + pad / Math.max(d, 1));
         if (sh.k === 'line') return along >= -pad && along <= sh.l + pad && Math.abs(side) <= sh.w / 2 + pad;
         if (sh.k === 'line2') return Math.abs(along) <= sh.l + pad && Math.abs(side) <= sh.w / 2 + pad;
         if (sh.k === 'tri') { const q = sh.r / 2 + pad; return along <= q && -0.5 * along + 0.866 * side <= q && -0.5 * along - 0.866 * side <= q; }

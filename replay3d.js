@@ -211,7 +211,7 @@
       const k = JSON.stringify(sh); let g = GEO.get(k); if (g) return g;
       const half = (sh.deg || 90) * Math.PI / 360;
       if (sh.k === 'c' || sh.k === 'tgt') g = new T.CircleGeometry(sh.r, 64);
-      else if (sh.k === 'donut') g = new T.RingGeometry(sh.ri, sh.ro, 64);
+      else if (sh.k === 'donut') g = sh.deg ? new T.RingGeometry(sh.ri, sh.ro, 48, 1, -Math.PI / 2 - half, half * 2) : new T.RingGeometry(sh.ri, sh.ro, 64);
       else if (sh.k === 'line') g = new T.PlaneGeometry(sh.w, sh.l).translate(0, -sh.l / 2, 0);
       else if (sh.k === 'line2') g = new T.PlaneGeometry(sh.w, sh.l * 2);
       else if (sh.k === 'tri') { const s = new T.Shape(), R = sh.r; s.moveTo(0, R); s.lineTo(R * 0.866, -R / 2); s.lineTo(-R * 0.866, -R / 2); s.closePath(); g = new T.ShapeGeometry(s); }
