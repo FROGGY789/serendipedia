@@ -174,6 +174,10 @@
 .jf .scx .ev .d{flex:none;box-sizing:border-box;min-width:44px;height:22px;padding:0 6px 0;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;line-height:22px;color:#fff;background:#c0392b;font-variant-numeric:tabular-nums}
 .jf .scx .ev .d.z{background:#b9b5c6}.jf .scx .ev .d.q{background:#e7a93a}.jf .scx .ev b{font-size:13px}.jf .scx .ev small{display:block;color:var(--sub,#6f6c78);font-size:12px;margin-top:2px;line-height:1.45}
 .jf .scx .note{font-size:12px;line-height:1.45;color:var(--sub,#6f6c78);margin:10px 0 0}
+.jf .hero .story h2 .wcat{display:inline-flex;align-items:center;height:26px;line-height:26px;padding:1px 11px 0;margin-left:10px;border-radius:999px;box-sizing:border-box;font-size:13px;font-weight:700;letter-spacing:0;color:color-mix(in srgb,var(--c) 72%,#1c1430);background:color-mix(in srgb,var(--c) 15%,#fff);vertical-align:middle;white-space:nowrap}
+.jf .hero .wrows{list-style:none;margin:10px 0 0;padding:0;display:grid}.jf .hero .wrows li{display:grid;grid-template-columns:148px minmax(0,1fr);gap:14px;align-items:baseline;padding:9px 0;border-top:1px solid #6b5b8a1f}.jf .hero .wrows .wk{color:#6b6478;font-size:13.5px;white-space:nowrap}.jf .hero .wrows .wv{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0;word-break:keep-all}.jf .hero .wrows .wv b{font-size:16.5px;font-weight:750;letter-spacing:-.01em}.jf .hero .wrows .wv small{color:#6b6478;font-size:13.5px}.jf .hero .wrows .wv u{flex:0 0 100%;max-width:340px;height:7px;margin-top:5px;border-radius:9px;background:#6b5b8a1f;overflow:hidden}.jf .hero .wrows .wv u i{display:block;height:100%;border-radius:9px}
+.jf .hero .wmore{margin-top:12px}.jf .hero .wmore summary{cursor:pointer;color:#6b6478;font-size:13px;width:max-content}.jf .hero .wmore p{margin-top:6px;font-size:13.5px}
+@media(max-width:640px){.jf .hero .wrows li{grid-template-columns:minmax(0,1fr);gap:2px}.jf .hero .story h2 .wcat{margin-left:0;display:flex;width:max-content;margin-top:6px}}
 .jf .hero .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.jf .hero .chips span{background:#fff;border-radius:999px;padding:calc(7.5px + .14em) 12px calc(6.5px + .14em);line-height:normal;font-size:12.5px;font-weight:700;box-shadow:0 4px 14px -8px #7a3a5a66}
 .jf section.whip{background:#fff6f6d8!important;border:1px solid #ffd9dd!important}
 .jf .chip{border-radius:999px}
@@ -1950,16 +1954,36 @@
   }
   /* 맨 위 요약 (밝은 파스텔): 링 2개(실행 · 기믹) + 가운데 총점 · 진도(파티 공동)는 따로 + 이번 판 한 줄 + 숫자 칩 + 점수 해설(펼치기) */
   const ROLE_KO = { T: '탱커', H: '힐러', D: '딜러' };
+  // 쓰러진 까닭을 [이름, 큰 글, 작은 글, 막대(0~1), 막대 색] 줄 두세 개로 — 긴 근거는 「자세히」 안에
+  const uniq = a => [...new Set(a.filter(Boolean))];
+  function whyRows(S, x) {
+    const h = x.hv || {}, L = [], q = v => `「${v}」`, bar = (v, m) => m > 0 ? Math.min(1, v / m) : null;
+    const hp = x.hpB != null ? Math.round(x.hpB) : null, gdm = uniq(x.mit.map(a => a.n).concat(x.en)).slice(0, 3);
+    if (x.cat === 'heal') {
+      L.push(['마지막 한 방', `HP의 ${pct(h.kbA / h.mxHp, 0)}`, `${num(h.kbA)} / ${num(h.mxHp)} · HP가 차 있었으면 버팀`, bar(h.kbA, h.mxHp), '#e58a00']);
+      (h.healers || []).filter(a => a.slack).slice(0, 2).forEach(a => { const u = uniq(a.unused || []).slice(0, 2).map(q).join(' '); L.push([jobKo(a.job), u ? u + ' 안 씀' : `공격만 ${a.dmgG}번`, u && a.dmgG >= 2 ? `그동안 공격 ${a.dmgG}번` : '']); });
+    } else if (x.cat === 'alloc') {
+      L.push(['회복이 간 곳', `HP가 찬 사람에게 ${pct(h.oh / h.heal, 0)}`, '', bar(h.oh, h.heal), '#c27c0e']); L.push([x.id === S.target ? '내 HP' : '이 사람 HP', `${Math.round(h.vmin)}%까지 내려감`, '', h.vmin / 100, '#d6113f']);
+    } else if (x.cat === 'over') {
+      L.push(['받은 피해', `힐러가 채울 수 있는 양의 ${h.ratio.toFixed(1)}배`, '힐러는 쉬지 않고 회복 중이었음']); L.push(['다음엔', gdm.length ? '경감을 더 겹치기' : '경감 하나라도 넣기', gdm.length ? `이번엔 ${gdm.map(q).join(' ')}` : '이번엔 경감 없음']);
+    } else if (x.cat === 'mit') { L.push(['경감', gdm.length ? gdm.map(q).join(' ') + '뿐' : '하나도 없었음', `${x.n}명이 함께 맞은 공격`]); L.push(['다음엔', gdm.length ? '경감을 더 겹치기' : '맞기 전에 경감 넣기', '']); }
+    else if (x.cat === 'tank') { L.push(['생존기', '켜 둔 게 없었음', '']); L.push(['다음엔', '맞기 전에 생존기 켜기', '']); }
+    else if (x.cat === 'burst') L.push(['3초 안에', `${(x.s.match(/\d+번/) || ['여러 번'])[0]} 연속으로 맞음`, uniq(x.ev.filter(e => e.t >= x.d.t - 3000).map(e => abName(S, e.g))).slice(0, 3).join(' → ')]);
+    else if (x.cat === 'mech') L.push(['까닭', x.s, x.own ? '' : '내 감점은 없음']);
+    else { if (hp != null) L.push(['맞기 전 HP', hp + '%', hp < 70 ? 'HP가 덜 찬 채로 맞음' : '', hp / 100, hp < 70 ? '#d6113f' : '#3f9d6b']); if (h.gap != null && h.gap < 4000) L.push(['바로 앞 공격', `${(h.gap / 1000).toFixed(1)}초 전`, '회복이 들어갈 틈이 짧았음']); if (gdm.length) L.push(['경감', gdm.map(q).join(' '), '']); if (!L.length) L.push(['까닭', x.s, '']); }
+    return L;
+  }
   function hero(S) {
     const A = S.A, sc = S.SC; if (!sc) return '';
     const rings = [['실행', sc.ex, '#4b3bd6'], ['기믹', sc.mc, '#e0782f']];
     const ring = (r, v, c) => { const L = 2 * Math.PI * r, f = v == null ? 0 : v / 100; return `<circle cx="100" cy="100" r="${r}" stroke="${c}26"/>${f > 0.005 ? `<circle cx="100" cy="100" r="${r}" stroke="${c}" style="stroke-dasharray:${(L * f).toFixed(1)} ${L.toFixed(1)}"/>` : ''}`; };
     // 한 줄: 전멸 원인 → 회초리 제목 순
     const pk = whipPick(S), dc = S.dc && !S.dc.err ? S.dc : null;
-    let head = '', sub = '';
+    let head = '', sub = '', rows = [], cat = '';
     // 개인 코칭이라 그 사람 얘기만: 본인이 죽었으면 그 사망, 아니면 가장 아쉬운 항목
     const myD = dc ? dc.D.filter(x => x.id === S.target) : [];
-    if (myD.length) { const x = myD[0]; head = `${mmss(x.d.t)} 「${x.kb ? abName(S, x.kb.g) : x.d.by}」에 쓰러짐 · ${CAT[x.cat][0]}`; sub = x.why + (pk && pk.top.pts >= 3 ? ` · 점수로는 「${pk.top.k}」에서 가장 많이 잃음(−${Math.round(pk.top.pts)}점)` : ''); }
+    if (myD.length) { const x = myD[0]; const kn = String((x.kb ? abName(S, x.kb.g) : x.d.by) || ''); head = `${mmss(x.d.t)} ${/^(공격|attack)$/i.test(kn) ? '보스 평타' : /^unknown_|^#/i.test(kn) || !kn ? '이름 없는 공격' : `「${kn}」`}에 쓰러짐`; cat = x.cat; sub = x.why; try { rows = whyRows(S, x); } catch (e) { rows = [['까닭', x.s, '']]; }
+      if (pk && pk.top.pts >= 3) rows.push(['가장 많이 깎인 점수', pk.top.k, `−${Math.round(pk.top.pts)}점`]); }
     else if (S.fight.kill) { head = '클리어! ' + (pk && pk.top.pts >= 3 ? `다음엔 「${pk.top.k}」만 챙기면 더 좋아요` : '크게 고칠 게 없는 판'); }
     else if (pk) { head = `가장 아쉬운 건 「${pk.top.k}」 (−${Math.round(pk.top.pts)}점)`; }
     const me = S.deaths.filter(d => d.id === S.target), tb = dc && roleOf(tjob(S)) === 'T' ? dc.big.filter(b => b.tankMit && b.tankMit.some(x => x.who === tname(S))) : [];
@@ -1971,7 +1995,7 @@
         <div class="leg">${rings.map(r => `<div><i style="background:${r[2]}"></i><span>${r[0]} <small>${r[0] === '실행' ? '60%' : '40%'}</small></span><b>${r[1] == null ? '-' : r[1]}</b></div>`).join('')}
         <div class="prog" title="진도는 파티가 함께 만든 기록이라 개인 점수에는 넣지 않음" data-jsm="1"><span>진도 <small>파티 공동</small></span><u><i style="width:${pgW.toFixed(1)}%"></i></u><b>${esc(pgTxt)}</b></div>
         <button type="button" class="dtog">${downOn() ? '칠 수 없는 구간 빼지 않고 보기' : '칠 수 없는 구간 빼고 보기'}</button></div></section>
-      <section class="story"><h3>이번 판 한 줄 <small>${esc(tname(S))} · ${esc(jobKo(tjob(S)))}</small></h3><h2>${esc(head || '분석하는 중…')}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}<div class="chips">${chips.map(c => `<span>${esc(c)}</span>`).join('')}</div></section></div>`+scExplain(S)+reelLine(S);
+      <section class="story"><h3>이번 판 한 줄 <small>${esc(tname(S))} · ${esc(jobKo(tjob(S)))}</small></h3><h2>${esc(head || '분석하는 중…')}${cat ? `<span class="wcat" style="--c:${CAT[cat][1]}">${CAT[cat][0]}</span>` : ''}</h2>${rows.length ? `<ul class="wrows">${rows.map(w => `<li><span class="wk">${esc(w[0])}</span><span class="wv"><b>${esc(w[1])}</b>${w[2] ? `<small>${esc(w[2])}</small>` : ''}${w[3] != null && isFinite(w[3]) ? `<u><i style="width:${(w[3] * 100).toFixed(0)}%;background:${w[4]}"></i></u>` : ''}</span></li>`).join('')}</ul>` : ''}<div class="chips">${chips.map(c => `<span>${esc(c)}</span>`).join('')}</div>${sub ? `<details class="wmore"><summary>왜 이렇게 봤는지</summary><p>${esc(sub)}</p></details>` : ''}</section></div>`+scExplain(S)+reelLine(S);
   }
   /* 점수 해설(개인 코칭 맨 위 · 펼치기): 실행 항목 막대(역할별 비중) + 기믹 사건 목록(−15 · −30 · ±0) */
   function scExplain(S) {
