@@ -510,7 +510,7 @@
   }
   function onOpenAt() { if (openAt()) { draw(true); if (host) host.scrollTop = 0; aim(); } }
   function tabs() { return TABS.filter(t => can('field.' + t[0])); }
-  const TB = (T, no) => `<div class="tabs">${T.map(t => `<button type="button" class="tab${S.tab === t[0] ? ' on' : ''}" data-ft="${t[0]}">${no ? '' : t[1] + ' '}${esc(t[2])}</button>`).join('')}</div>`;
+  const TB = (T, no) => `<div class="tabs">${T.map(t => `<button type="button" class="tab${S.tab === t[0] ? ' on' : ''}" data-ft="${t[0]}">${no ? '' : `<i class="em" aria-hidden="true">${t[1]}</i>`}<span>${esc(t[2])}</span></button>`).join('')}</div>`;
   function draw(fresh) {
     if (!root) return;
     const T = tabs(); if (!T.length) { root.innerHTML = '<div class="jfd"><h1 class="nw">특수필드</h1><div class="card"><div class="none">지금 볼 수 있는 탭이 없어요.</div></div></div>'; return; }
@@ -628,8 +628,8 @@
 .jfd .pl.sv{height:28px;line-height:28px;padding:1px 12px 0;font-size:12px;margin-top:14px}.jfd .pl.sv.on{background:var(--okb);color:var(--okt)}.jfd .pl.sv.bad{background:var(--badb);color:var(--bad)}
 .jfd .xy{height:20px;line-height:20px;padding:0 7px;border-radius:6px;background:var(--soft);color:var(--sub);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
 .jfd .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.jfd .tab{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:nowrap;line-height:1;height:36px;padding:1.5px 16px 0;border-radius:999px;background:var(--in);border:1px solid var(--ln);font:700 14px/1 ${F};color:var(--tx);gap:6px}
-.jfd .tab.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}.jfd .tab small{font-size:11px;font-weight:600;opacity:.65}
+.jfd .tab{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:nowrap;line-height:1;height:36px;padding:0 16px;border-radius:999px;background:var(--in);border:1px solid var(--ln);font:700 14px/1 ${F};color:var(--tx);gap:6px}
+.jfd .tab .em{flex:none;display:flex;justify-content:center;width:1.12em;font-style:normal}.jfd .tab.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}.jfd .tab small{font-size:11px;font-weight:600;opacity:.65}
 .jfd .zbar{display:flex;gap:2px;padding:3px;border-radius:13px;background:var(--soft);margin-bottom:14px;max-width:100%;overflow-x:auto;width:max-content}
 .jfd .zt{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:nowrap;line-height:1;height:34px;padding:1.5px 13px 0;border-radius:10px;font:700 13.5px/1 ${F};color:var(--sub);gap:6px}
 .jfd .zt.on{background:var(--in);color:var(--tx);box-shadow:0 1px 0 var(--ln),0 4px 14px rgba(40,30,80,.08)}.jfd .zt i{font-style:normal;font-size:11px;font-weight:600;opacity:.75}
@@ -668,6 +668,7 @@
 .jfd .sld{position:absolute;left:0;top:0;z-index:0;pointer-events:none;transition:transform .25s ease,width .25s ease,height .25s ease,opacity .2s}
 .jfd .sld-go{animation:jfdSlC .25s ease}@keyframes jfdSlC{from{color:var(--sub)}}
 @media(prefers-reduced-motion:reduce){.jfd .sld{transition:none}.jfd .sld-go{animation:none}}
+@media(min-width:761px){@media(max-resolution:.95dppx){.jfd .tabs>.tab{padding-top:1px}}@media(min-resolution:.88dppx) and (max-resolution:.92dppx){html:not([data-fs]) .jfd .zbar>.zt.zt{padding-top:2.5px}}}html[data-fs="1"] .jfd .tabs>.tab{padding-top:1px}@media(max-width:560px){.jfd .zbar>.zt.zt:has(i){padding-top:.9px}}
 .jfd .tabs>.sld{background:var(--tx)}.jfd .zbar>.sld{background:var(--in);box-shadow:0 1px 0 var(--ln),0 4px 14px rgba(40,30,80,.08)}.jfd .bands>.sld{background:var(--ac)}
 .jfd .lh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-bottom:8px}.jfd .elg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:0 2px 8px;font-size:12px;color:var(--sub)}.jfd .elg span{display:inline-flex;align-items:center;gap:5px}.jfd .elg span:first-child{font-weight:700}.jfd .lh b{font-size:15px;margin-right:2px}
 .jfd .ord{margin-left:auto;display:inline-flex;padding:2px;border-radius:9px;background:var(--soft);gap:2px}
