@@ -317,6 +317,7 @@
       const show = mobs.slice(0, 4);
       out.push(`<div class="step"><span class="dot">${r[0]}</span><h4><span class="nw">Lv ${esc(String(b.lv).replace('-', '~'))} 사냥터</span></h4>${b.where && b.where.length ? `<p>${b.where.map(esc).join(' · ')}</p>` : ''}${show.length ? `<div class="mobs">${show.map(m => `<span class="mob"><span class="nw">${esc(m.ko)}</span><em>Lv ${esc(m.lv)}</em>${m.x ? xy(m.x, m.y) : ''}</span>`).join('')}${mobs.length > show.length ? `<span class="pl">외 ${mobs.length - show.length}종</span>` : ''}</div>` : ''}</div>`);
       mine.forEach(s => out.push(`<div class="step"><span class="dot s">${s.lv}</span><h4><span class="nw">이야기 · 엘리멘탈레벨 ${s.lv}</span>${s.xy ? xy(s.xy.x, s.xy.y) : ''}</h4><p>${esc(s.t)}</p>${s.un ? `<p class="un">🔓 ${esc(s.un)}</p>` : ''}${s.tip ? `<p class="tp">💡 ${esc(s.tip)}</p>` : ''}</div>`));
+      const g = z.forge; if (g && g.lv >= r[0] && (g.lv <= r[1] || last)) out.push(`<div class="step"><span class="dot s">${g.lv}</span><h4><span class="nw">${esc(g.ko)}</span>${xy(g.x, g.y)}</h4><p>${esc(g.at)}</p><div class="fgw"><ol class="ol">${g.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><img src="./assets/eumap/${g.img}.webp" width="360" height="450" loading="lazy" alt="지열 연구실에서 ${esc(g.at)}까지 가는 길"></div><p class="tp">💡 ${esc(g.tip)}</p></div>`); // 혼합 에테르 결정화
     });
     steps.forEach(s => delete s._u);
     return `${z.levelNote ? `<p class="note">${esc(z.levelNote)}</p>` : ''}<div class="steps">${out.join('') || '<div class="none">이 구간 자료가 없어요</div>'}</div>${z.storyNote ? `<p class="note">${esc(z.storyNote)}</p>` : ''}`;
@@ -702,6 +703,7 @@
 .jfd .step .dot{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--ac);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:800 10.5px/1 ${F};padding-top:1.5px;box-sizing:border-box}
 .jfd .step .dot.s{background:var(--wt)}
 .jfd .step h4{margin:0;font-size:14.5px;display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;min-height:24px}
+.jfd .fgw{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start;margin-top:6px}.jfd .fgw .ol{flex:1 1 210px;min-width:0;margin:0}.jfd .fgw img{flex:0 1 270px;width:270px;max-width:100%;height:auto;border-radius:12px;display:block}
 .jfd .step p{margin:3px 0 0;font-size:13px;color:var(--sub)}.jfd .step p.un{color:var(--okt);font-weight:600}
 .jfd .step h5,.jfd .bd h5{margin:10px 0 4px;font-size:13px}
 .jfd .mobs{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
