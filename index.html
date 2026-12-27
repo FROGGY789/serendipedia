@@ -440,7 +440,7 @@ class Component extends DCLogic {
   componentDidMount(){
     this._pv=this.state.view;
     try{const g=localStorage.getItem('jml-learned-v1');if(g)this.setState({learned:JSON.parse(g)})}catch(e){}
-    window.JamOpenRaid=(id,drop)=>{if(RAIDS.some(r=>r.id===id)){this.open(id);if(drop)this.openDrop(id,drop)}}; // 다른 화면에서 공략으로 바로 가기 (drop: 「드랍템」 칸까지 · 아이템 번호면 그 템까지)
+    window.JamOpenRaid=(id,drop,n)=>{n=n|0;if(RAIDS.some(r=>r.id===id)){this.open(id);if(drop)this.openDrop(id,drop)}else if(n<100)setTimeout(()=>window.JamOpenRaid(id,drop,n+1),100)}; // 목록을 아직 받는 중이면 기다렸다가 엶 // 다른 화면에서 공략으로 바로 가기 (drop: 「드랍템」 칸까지 · 아이템 번호면 그 템까지)
     this.applyTheme();
     if(!window.UWU)this._t=setInterval(()=>{if(window.UWU){clearInterval(this._t);this.forceUpdate()}},120);
     this._onRaids=()=>this.forceUpdate();addEventListener('jam-raids',this._onRaids);

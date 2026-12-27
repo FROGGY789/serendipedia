@@ -2,6 +2,8 @@
  *
  * 화면 전체를 늘리지 않고 「작은 글자」만 키움: 17px(크게) · 19px(아주 크게) 이상은 그대로, 작을수록 조금 더 큼 → 줄 · 칸 모양이 거의 그대로 남음.
  *  - 스타일 규칙의 px 글자 크기를 그 자리에서 바꿔 씀 (원래 값은 기억해 두고 되돌림) · 그림 글자(svg)는 안 건드림
+ *  - 글자가 커진 만큼 칸도 같이: 칸 높이 · 줄 높이 · 위아래 여백 · 줄 사이를 모두 같은 비율(V)로 늘림 → 알약처럼 높이 = 줄 높이인 곳은 가운데 맞춤이 그대로 남음
+ *    (아이콘 · 동그라미 · 스위치처럼 가로세로가 정해진 것, 그림 · 지도 · 3D 는 그대로)
  *  - 태그에 바로 적은 글자 크기(style="font-size:12px")는 아래 inl() 규칙이 맡음
  *  - 나중에 불러온 화면의 스타일도 그려지기 전에 바로 바꿈 (보통이면 지켜보지도 않음 → 원래 사이트와 똑같음)
  *  - 커진 글자 때문에 자리가 모자란 곳은 FIX 에 html[data-fs] 로만 적음 → 보통에는 영향 없음
@@ -12,17 +14,29 @@
   const KEY = 'jamkeon.fs', H = document.documentElement, P = [null, [17, .32, 2], [19, .44, 3.25]];
   let lv = 0; try { lv = Math.max(0, Math.min(2, +localStorage.getItem(KEY) || 0)); } catch (e) {}
   const size = (f, l) => { const p = P[l == null ? lv : l]; return !p || f >= p[0] || f < 6 ? f : Math.round((f + Math.min(p[2], (p[0] - f) * p[1])) * 2) / 2; };
+  const V = [1, 1.14, 1.26], gv = v => Math.round(v * V[lv]);
+  const BOX = [['height', 17, 72], ['min-height', 17, 90], ['line-height', 15, 64], ['padding-top', 5.5, 44], ['padding-bottom', 5.5, 44], ['margin-top', 3.5, 34], ['margin-bottom', 3.5, 34], ['row-gap', 3, 30]];
+  const PX = /^-?[\d.]+px$/, NOBOX = /(^|[\s>,+~(])(img|canvas|video|picture|iframe|hr)\b[^\s>]*$|::?(before|after|-webkit|-moz|marker)/, KEEP = /^$|\.jnav|\.jh-/; // 위쪽 메뉴 · 입구 단축바는 옆 아이콘과 높이가 맞아야 해서 그대로
+  const OB = new WeakMap();
+  function box(st, sel) {
+    let o = OB.get(st);
+    if (!o) {
+      if (!lv) return; o = []; OB.set(st, o); if (NOBOX.test(sel) || KEEP.test(sel)) return;
+      const w = st.width, h = st.height, fix = PX.test(h) && (PX.test(w) && (parseFloat(w) < 60 || w === h) || /\d/.test(st.aspectRatio) || st.borderRadius === '50%');
+      for (const [k, a, b] of BOX) { const v = st.getPropertyValue(k); if (!PX.test(v)) continue; const n = parseFloat(v); if (n < a || n > b || fix && /height$/.test(k)) continue; o.push([k, n, st.getPropertyPriority(k)]); }
+    }
+    for (const [k, n, im] of o) { st.setProperty(k, (lv ? gv(n) : n) + 'px', im); chg = 1; }
+  }
   let chg = 0; // 이번에 바꾼 글자 크기가 있는지
   const O = new WeakMap(), SH = new WeakMap(), roots = new Set([document]);
   function one(st) {
     let o = O.get(st);
-    if (!o) { if (!lv) return; const f = st.fontSize, h = st.lineHeight; o = { f: /^[\d.]+px$/.test(f) ? parseFloat(f) : 0, c: /^clamp\(.*, *1[0-8](\.\d+)?px\)$/.test(f) ? f : '', h: /^[\d.]+px$/.test(h) ? parseFloat(h) : 0 }; O.set(st, o); }
+    if (!o) { if (!lv) return; const f = st.fontSize; o = { f: /^[\d.]+px$/.test(f) ? parseFloat(f) : 0, c: /^clamp\(.*, *1[0-8](\.\d+)?px\)$/.test(f) ? f : '' }; O.set(st, o); }
     if (o.c) { chg = 1; st.setProperty('font-size', lv ? o.c.replace(/([\d.]+)px/g, (m, v) => size(+v) + 'px') : o.c, st.getPropertyPriority('font-size')); return; }
     if (!o.f) return; const n = size(o.f); if (n === (o.n || o.f)) return; o.n = n; chg = 1;
     st.setProperty('font-size', n + 'px', st.getPropertyPriority('font-size'));
-    if (o.h && o.h < 40) st.setProperty('line-height', (lv ? Math.max(o.h, Math.ceil(n * 1.36)) : o.h) + 'px', st.getPropertyPriority('line-height')); // 줄 높이는 글자가 닿을 때만 늘림
   }
-  const walk = R => { for (const r of R) { const s = r.style; if (s && r.type !== 5 && r.type !== 8 && (!s.fill || s.fill === 'unset' || s.fill === 'inherit') && !/(^|[\s>,+~])(svg|text|tspan)\b/.test(r.selectorText || '')) one(s); if (r.cssRules && r.cssRules.length && r.type !== 7) walk(r.cssRules); } };
+  const walk = R => { for (const r of R) { const s = r.style; if (s && r.type !== 5 && r.type !== 8 && (!s.fill || s.fill === 'unset' || s.fill === 'inherit') && !/(^|[\s>,+~])(svg|text|tspan)\b|\.jmq \.(st|here|cn)\b/.test(r.selectorText || '')) one(s), box(s, r.selectorText || ''); if (r.cssRules && r.cssRules.length && r.type !== 7) walk(r.cssRules); } };
   function sheet(s, all) { if (s.ownerNode && s.ownerNode.dataset && s.ownerNode.dataset.fs) return; let R; try { R = s.cssRules; } catch (e) { return; } if (!R || !all && SH.get(s) === R.length) return; SH.set(s, R.length); walk(R); }
   const scan = all => { chg = 0; roots.forEach(r => { for (const s of r.styleSheets) sheet(s, all); (r.adoptedStyleSheets || []).forEach(s => sheet(s, all)); }); if (chg) again(); };
   // 글자가 커지면 칸 폭이 달라지므로: 폭을 재서 그리는 것들을 다시 재게 하고, 고른 칸 밑의 미끄럼 바탕을 새 자리에 맞춤
@@ -86,6 +100,10 @@ html[data-fs="2"] .jgt .kv.kv{grid-template-columns:104px minmax(0,1fr)}
 @media(max-width:560px){html[data-fs] .qm figcaption .nm{font-size:13px;letter-spacing:-.05em;white-space:normal;word-break:keep-all}}
 @media(max-width:560px){html[data-fs] .jgt .ch.ch{font-size:13.5px;padding:1px 6px 0}}
 @media(max-width:560px){html[data-fs="2"] .jgt .kv.kv{grid-template-columns:80px minmax(0,1fr)}}
+/* 보물지도: 곡괭이 그림 · 폰에서 탭 다섯 개 */
+html[data-fs] .jtm .bur .bi.bi.bi{line-height:34px}
+@media(max-width:700px){html[data-fs] .jtm .seg.seg{overflow-x:auto;scrollbar-width:none}html[data-fs] .jtm .seg.seg button{flex:none;padding-inline:11px}}
+@media(max-width:640px){html[data-fs] .ja-need.ja-need{flex:0 1 auto;max-width:100%;white-space:normal}html[data-fs] .jsb .band .bsw>.ja-need{align-self:flex-start;left:0!important}html[data-fs] .jfd .wbox .nw{white-space:normal}html[data-fs] .jdx .dgs b.se.se{font-size:15px;letter-spacing:-.06em}html[data-fs] .jgw .xr .ts{font-size:12.5px;letter-spacing:-.05em}}
 `;
   let el = null;
   function apply() {
