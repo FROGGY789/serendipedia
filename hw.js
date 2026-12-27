@@ -27,7 +27,11 @@
   // 1회용(k:'o'): 초기화가 없는 묶음 'one' — 체크하면 끝 · 끝낸 날(다음 일일 초기화까지)만 「내 숙제」에 남음
   function mergeC() { if (!D || !S) return; D.B = D.B || D.T; D.R.one = D.R.one || { t: '한 번만 하는 숙제', k: 'o' };
     D.T = D.B.concat(S.c.map(([id, k, n, ui, du]) => Object.assign({ id, n, r: k === 'w' ? 'w' : k === 't' ? 'tv' : k === 'o' ? 'one' : 'd', c: 'my', u: k }, ui ? { ui } : {}, du ? { du } : {}, k === 't' ? { hrs: UHRS } : {}))); }
-  function keep() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function keep() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} rate(); }
+  // 위쪽 숙제 아이콘에 차오르는 물 높이: 체크한 만큼 0~1 (여러 번 하는 숙제는 한 번마다 조금씩) · 고른 숙제가 없으면 -1
+  let rate0 = null;
+  function rate() { if (!D || !S) return; mergeC(); const M = mine(), v = M.length ? M.reduce((a, t) => a + Math.min(1, doneN(t) / (t.cnt || 1)), 0) / M.length : -1; if (v !== rate0) { rate0 = v; dispatchEvent(new CustomEvent('jam:hw-rate', { detail: v })); } }
+  async function meter() { if (!S) { S = load(); last = maps(); } await data(); rate(); pull(); if (!meter.t) meter.t = setInterval(() => { if (!document.hidden) rate(); }, 20000); }
   const tok = () => { try { return (JSON.parse(localStorage.getItem('jamkeon.auth') || 'null') || {}).t || ''; } catch (e) { return ''; } };
   function call(method, path, data) {
     const t = tok();
@@ -84,8 +88,8 @@
   addEventListener('pagehide', () => { if (!S || !sync() || !hasQ() || busy || Date.now() - seenAt > 6e5) return; try { fetch(String(window.JAM_AUTH_URL || '') + '/api/hw', { method: 'PUT', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok() }, body: JSON.stringify(enc(oldSrv)) }).catch(() => {}); } catch (e) {} });
   addEventListener('online', () => { waitN = 0; if (S && hasQ()) later(0); });
   // 다른 창에서 체크하면 이 창도 바로 따라감
-  addEventListener('storage', e => { if (e.key !== KEY || !S || !e.newValue) return; S = load(); last = maps(); redraw(); });
-  addEventListener('jam:auth', () => { if (S && D && (root || panelOn() || (PW && !PW.closed))) pull(); });
+  addEventListener('storage', e => { if (e.key !== KEY || !S || !e.newValue) return; S = load(); last = maps(); redraw(); rate(); });
+  addEventListener('jam:auth', () => { if (S && D && (root || meter.t || panelOn() || (PW && !PW.closed))) pull(); });
   function badge(err) {
     const b = root && root.querySelector('.jhw .sv'); if (!b) return;
     if (err) { b.className = 'sv pl warn'; b.textContent = err; return; }
@@ -607,7 +611,7 @@
     return false;
   }
 
-  function data() { return dLoad || (dLoad = fetch('./data/hw/tasks.json?v=' + VER).then(r => { if (!r.ok) throw new Error('숙제 목록을 못 받았어요'); return r.json(); }).then(j => { D = j; return j; }).catch(e => { dLoad = null; throw e; })); }
+  function data() { return dLoad || (dLoad = fetch('./data/hw/tasks.json?v=' + VER).then(r => { if (!r.ok) throw new Error('숙제 목록을 못 받았어요'); return r.json(); }).then(j => { D = j; rate(); return j; }).catch(e => { dLoad = null; throw e; })); }
 
   const CSS = `
 .jhw-host{background:radial-gradient(60% 50% at 0% 0%,#fff1d6,transparent 70%),radial-gradient(50% 50% at 100% 10%,#e3f1ff,transparent 70%),#f6f5f8!important}
@@ -988,5 +992,5 @@
     clearInterval(tick); tick = setInterval(tickCd, 1000);
   }
   function unmount() { clearInterval(tick); tick = 0; }
-  window.JamHw = { mount, unmount, open: mount, hide: unmount, pip, panel, panelOn, left: () => { if (!D || !S || !S.p) return 0; mergeC(); return mine().filter(t => !isDone(t)).length; } };
+  window.JamHw = { mount, unmount, open: mount, hide: unmount, pip, panel, panelOn, meter, left: () => { if (!D || !S || !S.p) return 0; mergeC(); return mine().filter(t => !isDone(t)).length; } };
 })();

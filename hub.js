@@ -133,7 +133,10 @@ body:has(.jal:not([hidden])) .jbell,body:has(.fbppt,.fbrp,.jdpp,.jlec,.jgl,.tppt
 .jbell[hidden]{display:none}
 html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147483100}
 .jbell.jpip.on{background:#6d4fe0;border-color:#6d4fe0;color:#fff}
-.jbell svg{width:19px;height:19px}
+.jbell svg{width:19px;height:19px}.jpip svg{position:relative}
+.jwt{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .4s}.jpip.wt .jwt{opacity:1}.jwt i{position:absolute;left:0;top:100%;width:200%;height:120%;transform:translateY(0)}.jwt i::before{content:"";position:absolute;inset:-5px 0 0;background:#cdbdff;-webkit-mask:var(--wv) 0 0/50% 100% repeat-x;mask:var(--wv) 0 0/50% 100% repeat-x;animation:jwtX 3.4s linear infinite}.jwt i:first-child::before{background:#e2d8ff;inset:-7px 0 0;animation-duration:5.2s;animation-direction:reverse}
+.jwt{--wv:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 50' preserveAspectRatio='none'%3E%3Cpath d='M0 3.500C7 0 13 0 20 3.500S33 7 40 3.500V50H0z'/%3E%3C/svg%3E")}.jwt i{top:calc(100% - var(--wt,0%));transition:top 1.1s cubic-bezier(.3,1.5,.5,1)}@keyframes jwtX{to{transform:translateX(-50%)}}.jpip:not(.wt) .jwt i::before{animation:none}
+.jpip.on .jwt i::before{background:#a48cf5}.jpip.on .jwt i:first-child::before{background:#8b70ec}@media(prefers-reduced-motion:reduce){.jwt i,.jwt i::before{animation:none!important;transition:none}}
 .jbell.ring svg{animation:jbellR 1s ease-in-out 2}@keyframes jbellR{0%,100%{transform:rotate(0)}20%{transform:rotate(16deg)}40%{transform:rotate(-14deg)}60%{transform:rotate(9deg)}80%{transform:rotate(-5deg)}}
 .jbell b{position:absolute;top:-4px;right:-4px;display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;box-sizing:border-box;padding:1px 5px 0;line-height:14px;border-radius:999px;background:#e5484d;color:#fff;font-size:10.5px;font-weight:800;white-space:nowrap;border:2px solid #fff}
 .jbell b[hidden]{display:none}
@@ -163,6 +166,7 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
 .jbp .ch:hover{color:var(--ink)}.jbp .ch.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px -3px #2a2a6a55}.jbp .ch:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
 @media(max-width:560px){.jbp{top:58px;right:8px;width:calc(100vw - 16px)}}
 @media(prefers-color-scheme:dark){
+.jpip:not(.on) .jwt i::before{background:#6f5bb8}.jpip:not(.on) .jwt i:first-child::before{background:#4e4185}
 .jbell{background:rgba(31,29,40,.7);border-color:#3a3650;color:#eceaf3}.jbell:hover{background:rgba(42,39,52,.9)}.jbell b{border-color:#1f1d28}
 .jbp{--ink:#eceaf3;--sub:#a09cb0;--line:#34313f;--card:#1f1d28d8;background:rgba(24,23,31,.92);border-color:#34313f}
 .jbp .card{border-color:#2e2b3a}.jbp .chs{background:#2a2734}.jbp .ch{color:#c9c5d8}.jbp .ch.on{background:#3a3650;color:#fff}.jbp .ice{background:#2e2b3a}.jbp .lst{background:#1f1d28e6}.jbp .pl{background:#2e2b3a}.jbp .jbp-x:hover{background:#ffffff12}
@@ -427,6 +431,13 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
     pipEl = document.createElement('button'); pipEl.type = 'button'; pipEl.className = 'jbell jpip'; pipEl.dataset.jtip = '내 숙제 켜기 · 끄기'; pipEl.setAttribute('aria-label', '내 숙제 패널 켜기'); pipEl.setAttribute('aria-pressed', 'false'); pipEl.innerHTML = PIPSVG;
     pipEl.addEventListener('click', e => { e.stopPropagation(); if (xOff('hw')) return; loadX('hw').then(M => M && M.panel && M.panel()).catch(err => { if (window.JamUI && window.JamUI.toast) window.JamUI.toast(err.message); }); });
     document.body.appendChild(pipEl);
+    // 숙제 아이콘에 체크한 만큼 차오르는 물 (hw.js 가 'jam:hw-rate' 0~1 로 알려 줌 · 새로고침하면 지난 높이를 먼저 보여 주고, 한가할 때 숙제 파일을 받아 맞춤)
+    pipEl.insertAdjacentHTML('afterbegin', '<span class="jwt" aria-hidden="true"><i></i><i></i></span>');
+    const wtr = v => { pipEl.classList.toggle('wt', v > 0); pipEl.style.setProperty('--wt', v > 0 ? (6 + Math.min(1, v) * 88).toFixed(1) + '%' : '0%'); };
+    try { wtr(+localStorage.getItem('jamkeon.hw.rate') || 0); } catch (e) {}
+    addEventListener('jam:hw-rate', e => { wtr(e.detail); try { if (e.detail > 0) localStorage.setItem('jamkeon.hw.rate', e.detail.toFixed(3)); else localStorage.removeItem('jamkeon.hw.rate'); } catch (x) {} });
+    { let got = 0; const go = () => { if (got) return; let has = !!(window.JamAuth && window.JamAuth.active && window.JamAuth.user); try { has = has || ((JSON.parse(localStorage.getItem('jamkeon.hw') || 'null') || {}).p || []).length > 0; } catch (e) {} if (!has || xOff('hw')) { if (!has) wtr(0); return; } got = 1; loadX('hw').then(M => M && M.meter && M.meter()).catch(() => { got = 0; }); };
+      const soon = () => setTimeout(() => window.requestIdleCallback ? requestIdleCallback(go, { timeout: 4000 }) : go(), 2500); if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true }); addEventListener('jam:auth', () => { if (document.readyState === 'complete') go(); }); }
     // 공격대 화면처럼 <dialog> 모달이 열리면 브라우저가 그 창만 맨 위 층으로 올림 → 알람 · 숙제 버튼과 창을 그 모달 안으로 옮겨서 어느 화면에서든 보이게 함
     const liftTop = () => { const ds = [...document.querySelectorAll('dialog[open]')].filter(d => { try { return d.matches(':modal'); } catch (e) { return false; } }); const host = ds[ds.length - 1] || document.body;
       [bellEl, pipEl, bpEl, document.querySelector('.jhw-panel'), document.querySelector('.jam-mini'), ...document.querySelectorAll('.jtr,.jtr-hi,.jtr-toast,.jtr-sim,.jtr-q')].forEach(x => { if (x && x.parentNode !== host) host.appendChild(x); });
