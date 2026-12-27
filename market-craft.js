@@ -185,6 +185,9 @@
 .mkc .wf b{text-align:right;font-variant-numeric:tabular-nums}
 .mkc .wf .tot{border-top:1.5px dashed #d8d4e6;padding-top:9px;margin-top:2px}
 .mkc .wf .tot b{font-size:17px}
+.mkc .stk-t{margin:0 0 10px;font-size:15px;font-weight:600}.mkc .stk-t b{font-weight:800;color:var(--good)}.mkc .stk-t small{display:block;margin-top:3px;font-size:13px;font-weight:500;color:var(--sub)}.mkc .stk-n{color:var(--sub);font-size:13.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mkc .stk .wf div{grid-template-columns:82px minmax(0,1fr) 150px}.mkc .stk .wf span{white-space:nowrap}.mkc .stk .wf i{background:#c9c1f2;min-width:0}.mkc .stk .wf .on i{background:#5b4be0}.mkc .stk .wf b{display:grid;grid-template-columns:1fr 92px;white-space:nowrap}.mkc .stk .wf small{font-size:12px;font-weight:500;color:var(--sub)}
+.mkc .stk-x{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 0;font-size:13px;color:var(--sub)}.mkc .stk-x b{display:inline-flex;align-items:center;gap:6px;height:30px;box-sizing:border-box;padding:1px 12px 0;border-radius:10px;background:var(--soft);color:var(--ink);font-size:13.5px;line-height:29px;font-weight:700;white-space:nowrap}.mkc .stk-x small{font-size:12px;font-weight:500;color:var(--sub);line-height:29px}
 .mkc .bdg{display:grid;gap:6px}
 .mkc .bdg div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;font-size:12.5px;line-height:1.5;color:#4b4760;font-weight:500}
 .mkc .chart{width:100%;height:auto;display:block;touch-action:pan-y;cursor:crosshair}
@@ -591,6 +594,29 @@ ${cartPlus(r)}
       ${noCost ? '' : `<div><span>− 재료비</span><i style="width:${w(cost)};background:#e5747a"></i><b>−${gil(cost)}</b></div>`}
       <div class="tot"><span>= 남는 돈</span><i style="width:${w(net)};background:${net >= 0 ? '#1f9d55' : '#d93d42'}"></i><b style="color:${net >= 0 ? 'var(--good)' : 'var(--bad)'}">${sgn(net)}</b></div>${XX && x && x.perCur != null ? `<div class="tot"><span>${(x.r.resultAmount || 1) > 1 ? `×${x.r.resultAmount}개 ` : ''}÷ ${esc(curShort(x.r.job))} ${gil(EX ? x.r.level : x.r.spend)}</span><i style="width:2%;background:#7c6cf0"></i><b style="color:#5b34b0">${perTxt(x.perCur)} / 개</b></div>` : ''}</div>`;
   }
+  /* ---------- 📦 몇 개씩 팔리나 (채집): 거래 한 건 = 매물 한 묶음 → 최근 30일 거래를 묶음 크기로 나눠 셈 · 구매자 이름은 안 남김 ---------- */
+  const STK = {}, STKD = 30; let stkT = 0;
+  function stkLoad(id, dc) {
+    const c = STK[id]; if (c && (c.wait === 2 || c.L && Date.now() - c.at < 6e5)) return; STK[id] = { wait: 1 }; clearTimeout(stkT);
+    stkT = setTimeout(() => { // 줄을 빠르게 넘길 때는 마지막 것만 받음
+      Object.keys(STK).forEach(k => { if (k !== String(id) && STK[k].wait === 1) delete STK[k]; }); STK[id] = { wait: 2 };
+      const ac = new AbortController(), to = setTimeout(() => ac.abort(), 20000);
+      fetch(`${UNI}/history/${encodeURIComponent(dc)}/${id}?entriesWithin=${STKD * 86400}&entriesToReturn=1800`, { signal: ac.signal }).then(q => { if (q.status === 404) return { entries: [] }; if (!q.ok) throw new Error(q.status); return q.json(); })
+        .then(j => { STK[id] = { at: Date.now(), L: (j.entries || []).map(o => [o.quantity, o.pricePerUnit, String(o.worldID), !!o.hq, o.timestamp]) }; }, () => { STK[id] = { er: 1 }; })
+        .then(() => { clearTimeout(to); const e = host && host.querySelector(`.stk[data-i="${id}"]`); if (e && lastC) { const x = lastC.all.find(o => o.r.item === id); if (x) e.outerHTML = stkHtml(x, lastC); } });
+    }, 200);
+  }
+  function stkHtml(x, C) {
+    const id = x.r.item, c = STK[id], wrap = (t, h) => `<section class="stk" data-i="${id}"><div class="sec">📦 몇 개씩 팔리나 <small>${t}</small></div>${h}</section>`;
+    if (!c || !c.L) { if (c && c.er) return wrap('', `<div class="stk-n">판매 기록을 못 받았어요 <button type="button" class="btn2 ghost" data-stk="${id}">다시 받기</button></div>`); stkLoad(id, C.meta.dc); return wrap('', '<div class="loading"><span class="spin"></span>판매 기록 받는 중…</div>'); }
+    const L = c.L.filter(o => (C.key === 'dc' || o[2] === String(C.key)) && (x.r.hq == null || o[3] === x.r.hq)), n = L.length; if (!n) return wrap(`최근 ${STKD}일`, `<div class="stk-n">최근 ${STKD}일 동안 팔린 기록이 없어요.</div>`);
+    const days = Math.min(STKD, Math.max(1, Math.ceil((Date.now() / 1000 - Math.min(...L.map(o => o[4]))) / 86400))), full = c.L.length >= 1800 ? days : STKD, big = L.some(o => o[0] > 99);
+    const B = (big ? [[1, 99], [100, 499], [500, 999], [1000, 4999], [5000, 9999]] : [[1, 1], [2, 5], [6, 10], [11, 20], [21, 50], [51, 98], [99, 99]]).map(([a, b]) => { const l = L.filter(o => o[0] >= a && o[0] <= b), p = l.map(o => o[1]).sort((q, w) => q - w), m = p.length >> 1; return { a, b, n: l.length, q: l.reduce((z, o) => z + o[0], 0), p: p.length ? (p.length % 2 ? p[m] : (p[m - 1] + p[m]) / 2) : null }; });
+    const top = B.reduce((q, w) => w.n > q.n ? w : q), vol = B.reduce((q, w) => w.q > q.q ? w : q), Q = {}; L.forEach(o => { Q[o[0]] = (Q[o[0]] || 0) + 1; }); const ex = Object.entries(Q).map(([q, k]) => [+q, k]).sort((q, w) => w[1] - q[1] || w[0] - q[0]).slice(0, 3).filter(q => q[1] > 1), nm = o => o.a === o.b ? `${gil(o.a)}개` : `${gil(o.a)}~${gil(o.b)}개`, few = n < 8, TOP = B.filter(o => o.n === top.n).slice(0, 2), tn = TOP.map(nm).join(' · ');
+    return wrap(`최근 ${full}일 · 거래 ${gil(n)}건`, `<p class="stk-t">${few ? `거래가 적어요. 지금까지는 <b>${tn}</b>씩 산 사람이 많아요` : `<b>${tn}</b> 묶음이 제일 자주 팔려요${!TOP.includes(vol) && vol.n > 2 ? `<small>팔린 양은 ${nm(vol)} 묶음이 ${Math.round(vol.q / B.reduce((z, o) => z + o.q, 0) * 100)}%로 제일 많아요</small>` : ''}`}</p>
+      <div class="wf">${B.map(o => `<div class="${TOP.includes(o) ? 'on' : ''}"><span>${nm(o)}</span><i style="width:${o.n ? Math.max(1.5, o.n / top.n * 100).toFixed(1) : 0}%"></i><b>${gil(o.n)}건<small>${o.p == null ? '' : `개당 ${gil(o.p)}길`}</small></b></div>`).join('')}</div>
+      ${ex.length ? `<p class="stk-x"><span>많이 나온 개수</span>${ex.map(q => `<b>${gil(q[0])}개<small>${gil(q[1])}건</small></b>`).join('')}</p>` : ''}`);
+  }
   function srvHtml(ds, x, C) {
     const meta = C.meta, rows = (meta.servers || []).filter(s => s.key !== 'dc').map(s => { const v = view(ds, x.r, s.key); const net = v.sell != null && x.cost != null ? v.sell * (1 - C.tax) - x.cost : null; return { s, v, net, per: net == null || !XX ? null : net * (x.r.resultAmount || 1) / ((EX ? x.r.level : x.r.spend) || 1) }; });
     const mx = Math.max(1, ...rows.map(o => o.v.sell || 0)), best = rows.reduce((a, o) => o.net != null && (!a || o.net > a.net) ? o : a, null);
@@ -666,7 +692,7 @@ ${cartPlus(r)}
     const cur = XX ? curShort(r.job) : '', den = EX ? r.level : r.spend;
     const tr = d && d.views && d.views[C.key] && d.views[C.key].trend;
     // 교환 장소(📍)는 아래 「어디서 바꾸나」에 따로 있어서 알아둘 것에선 뺌
-    const bds = (r.badges || []).concat(x.s.badges || []).filter(b => !(XX && /^📍/.test(b.text || '')));
+    const bds = (r.badges || []).concat(x.s.badges || []).filter(b => !(XX && /^📍/.test(b.text || '')) && !(G && /^📦/.test(b.text || ''))); // 묶음 크기는 「몇 개씩 팔리나」에
     const bigX = () => `<div class="big${x.net < 0 ? ' neg' : ''}"><div><div class="k">${esc(cur)} 1개당</div><div class="v">${x.perCur >= 0 ? '+' : ''}${perTxt(x.perCur)}<small>길</small></div></div><div class="r">${EX ? `1개 팔면 남는 돈 ${sgn(x.net)}길` : `1회 만들어 팔면 ${sgn(x.net * (r.resultAmount || 1))}길`}<br>하루 ${perDayTxt(x.perDay)}개 팔림 (시장 전체)</div></div>`;
     // 교환 흐름: 화폐 → 받는 것 → 팔면
     const flow = !XX ? '' : `<div class="xchg"><span class="cur">${ICON_X[r.cat] || '🎟'} ${esc(cur)} ${gil(den)}개</span><span class="ar">→</span><span>${EX ? `${esc(r.name)} ${gil(r.resultAmount || 1)}개` : `${esc(r.mat || '')} ${gil(r.matQty || 0)}개`}</span>${EC ? `<span class="ar">+ 나머지 재료 ${gil(x.cost * (r.resultAmount || 1))}길 →</span><span>${esc(r.name)} ${gil(r.resultAmount || 1)}개</span>` : ''}${x.net != null ? `<span class="ar">→ 팔면</span><span>${sgn(x.net * (r.resultAmount || 1))}길</span>` : ''}</div>`;
@@ -680,6 +706,7 @@ ${cartPlus(r)}
       <p class="meta">${EX ? `${esc(r.job)}로 교환 · NQ로 받음 · ${esc(srvName)} 기준</p>` : EC ? `${esc(r.craftJob)} Lv${r.level}${r.stars ? ' ' + '★'.repeat(r.stars) : ''}${r.resultAmount > 1 ? ` · 한 번에 ${r.resultAmount}개` : ''} · ${esc(r.job)} 재료 · ${esc(srvName)} 기준</p>` : `${esc(r.job)} Lv${r.level}${r.stars ? ' ' + '★'.repeat(r.stars) : ''} · ${G ? esc(r.cat === '일반' ? '언제든 캘 수 있음' : r.cat === '시간 한정' ? '⏰ 정해진 시간에만 캘 수 있음' : r.cat) : esc(r.cat)}${r.sub ? ' · ' + esc(r.sub) : ''}${r.resultAmount > 1 ? ` · 한 번에 ${r.resultAmount}개` : ''}${tierTag(r) ? ` · ${r.tier}차 제작템` : ''} · ${esc(srvName)} 기준</p>`}
       ${addBar(r)}${flow}${big}
       <div class="facts"><div><span>하루 판매</span><b>${perDayTxt(x.perDay)}개</b></div><div><span>지금 매물</span><b>${gil(x.s.listings)}건</b></div><div><span>최저 매물</span><b>${gil(x.s.minListing)}</b></div><div><span>다 팔리는 데</span><b>${x.s.sellDays == null ? '-' : '~' + Math.ceil(x.s.sellDays) + '일'}</b></div></div>
+      ${G ? stkHtml(x, C) : ''}
       ${!x.scope ? `<div class="why" style="margin-top:8px">내 설정 레벨 밖이에요 (${esc(EC ? r.craftJob : r.job)} Lv${r.level}) — ⚙️ 내 설정에서 바꿀 수 있어요.</div>` : x.reasons && x.reasons.length ? `<div class="why" style="margin-top:8px">지금 필터에서 빠져요: ${esc(x.reasons.join(' · '))}</div>` : ''}
       <div class="sec">돈 계산 <small>판매가는 ${periodTxt(meta)} 판매 중앙값·매물 보정</small></div>${wfHtml(x.s.sell, C.tax, x.cost, x.net, x)}
       <div style="margin-top:12px">${liveHtml(x, C)}</div>${EX ? where : ''}${usesHtml(r, C)}
@@ -884,6 +911,7 @@ ${cartPlus(r)}
       if (t.closest('[data-qx]')) { q = ''; draw(); return; }
       if (t.closest('[data-reload]')) { dsErr = null; draw(); return; }
       const mk = t.closest('[data-mk]'); if (mk) { const id = +mk.dataset.mk, to = mk.dataset.to; const base = (lastDs.details[sel] && (lastDs.details[sel].materials || []).find(o => o.id === id)); const isDefault = base && ((base.source === '직접 제작') === (to === 'craft')); setMake(id, isDefault ? null : to); return; }
+      { const q = t.closest('[data-stk]'); if (q) { delete STK[q.dataset.stk]; draw(); return; } }
       if (t.closest('[data-live]')) {
         const x = lastC && lastC.all.find(o => o.r.id === sel); if (!x) return;
         const id = x.r.id; liveMap[id] = { loading: true }; draw();
