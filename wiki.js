@@ -213,9 +213,9 @@
       if (L.length && !(sh && R.x.length === 1 && !R.x[0][4] && L.every(p => sh.some(q => q.t === p.t && q.z === p.z)))) S.x = () => hh('교환하는 자리', spotS(L)) + (R.x.length === 1 ? `<p class="nd ic">${L[0].c}</p>` : '') + spots('x', L);
     }
     // 미끼: 처음 끼우는 것 → 이어서 생미끼로 쓸 물고기 (이름을 누르면 그 미끼 화면 = 파는 곳)
-    const baitH = a => { if (!a) return ''; const B = a[13], c = B[0], it = (i, t) => `<li>${pic(i, 36)}<div><b>${link(i)}</b><small>${t}</small></div></li>`, tg = a[14] ? `입질 ${'!'.repeat(a[14])}${a[15] ? ` · ${a[15] === 1 ? '강력한 낚아채기' : '섬세한 낚아채기'}` : ''}` : '';
+    const baitH = a => { if (!a) return ''; const B = a[13], c = B[0], it = (i, t) => `<li>${pic(i, 36)}<div><b>${link(i)}</b>${t ? `<small>${t}</small>` : ''}</div></li>`, tg = a[14] ? `입질 ${'!'.repeat(a[14])}${a[15] ? ` · ${a[15] === 1 ? '강력한 낚아채기' : '섬세한 낚아채기'}` : ''}` : '';
       return c.length > 1 ? `<div class="jwk-bc"><p>미끼 순서${tg ? `<span>${tg}</span>` : ''}</p><ol>${c.map((i, k) => it(i, k ? '낚으면 생미끼로 다시 던져요' : '처음 끼우는 미끼')).join('')}</ol></div>`
-        : `<div class="jwk-bc"><p>미끼${tg ? `<span>${tg}</span>` : ''}</p><ol>${B.filter(b => b.length === 1).map((b, k) => it(b[0], k ? '이걸로도 낚여요' : '처음부터 끼우고 던져요')).join('')}</ol></div>`; };
+        : `<div class="jwk-bc"><p>미끼${tg ? `<span>${tg}</span>` : ''}</p><ol>${B.filter(b => b.length === 1).map((b, k) => it(b[0], k ? '이걸로도 낚여요' : '')).join('')}</ol></div>`; };
     const g = (R.g || []).filter(isP), KS = new Set(g.map(x => x[0]));
     if (g.length) S.get = () => {
       const L = g.map(a => ({ t: a[0] === 'f' && a[5] ? a[5] : gJob(a), z: a[1], x: a[2], y: a[3], r: a[0] === 'f' ? gJob(a) : a[0] === 'm' || a[0] === 'q' ? (a[4] ? `레벨 ${a[4]}` : '') : '', s: a[0] === 'f' ? [a[10] && '작살 낚시', a[6] && `미끼 ${a[6]}${a[13] && a[13][0] && a[13][0].length > 1 ? '부터 이어 낚기' : ''}`, whenT(a)].filter(Boolean).join(' · ') : whenT(a) || (a[0] === 'g' && a[10] ? a[10] : '') })), T = F.hoursOf(id), x = F.nextOf(id);
