@@ -229,9 +229,9 @@
   let CURZ = ''; const DON = new Map();
   // 지금 지역의 공략 키 (극 이프리트 토벌전 → ifex) — 모양표는 지역 이름이나 공략 키로 찾음
   let CKZ = null, CKV = ''; const curKey = () => { if (CKZ === CURZ) return CKV; CKZ = CURZ; try { const M = window.JAM_MECH; CKV = (M && M.setKeyOf && M.setKeyOf(CURZ)) || ''; } catch (e) { CKV = ''; } return CKV; };
-  const cardDonut = n => { if (!n || !CURZ) return false; const k = CURZ + '|' + n; if (DON.has(k)) return DON.get(k); let v = false;
-    try { const NL = window.JamNoteLink, r = NL && NL.raidOf(CURZ), f = r && NL.cardOf(r, n); if (f) { const d = document.createElement('div'); d.innerHTML = (f.card.h || '') + ' · ' + (f.card.cap || ''); const seg = d.textContent.split(/\s[·→]\s|\s*→\s*/).filter(x => x.includes(n)); v = seg.some(x => /도넛|donut/i.test(x)); } } catch (e) {}
-    DON.set(k, v); return v; };
+  const cardDonut = n => { if (!n || !CURZ) return false; const k = CURZ + '|' + n; if (DON.has(k)) return DON.get(k); let v = false, got = false;
+    try { const NL = window.JamNoteLink, r = NL && NL.raidOf(CURZ), f = r && NL.cardOf(r, n); st = r && window.JamNotes && JamNotes.forRaid(r); got = !!(st && st.PH && st.PH.length); if (f) { const d = document.createElement('div'); d.innerHTML = (f.card.h || '') + ' · ' + (f.card.cap || ''); const seg = d.textContent.split(/\s[·→]\s|\s*→\s*/).filter(x => x.includes(n)); v = seg.some(x => /도넛|donut/i.test(x)); } } catch (e) {}
+    if (v || got) DON.set(k, v); return v; }; // 공략 글을 아직 못 받았으면 「도넛 아님」으로 굳히지 않음
   // 같은 자리에서 동시에 여러 갈래로 쏘는 부채꼴(열전자 폭발 8갈래 등): 게임 데이터 각도(90°)보다 갈래 사이 간격이 좁으면 그 간격이 실제 폭
   let FANW = {};
   const fanW = (n, t, sh) => { if (!sh || sh.k !== 'cone') return sh; const L = FANW[n]; if (!L) return sh; let b = null; for (const q of L) if (Math.abs(q[0] - t) < 6000 && (!b || Math.abs(q[0] - t) < Math.abs(b[0] - t))) b = q; return b && b[1] < (sh.deg || 90) ? Object.assign({}, sh, { deg: b[1] }) : sh; };
@@ -288,7 +288,7 @@
     FLC.set(zone, out); return out;
   }
   const inSh = (sh, x0, y0, hd, px, py) => { const dx = px - x0, dy = py - y0, fx = Math.sin(hd || 0), fy = Math.cos(hd || 0), f = dx * fx + dy * fy, sd = -dx * fy + dy * fx, d = Math.hypot(dx, dy);
-    if (sh.k === 'c') return d <= sh.r; if (sh.k === 'donut') return d <= sh.ro && d >= sh.ri;
+    if (sh.k === 'c') return d <= sh.r; if (sh.k === 'donut') return d <= sh.ro && d >= sh.ri && (!sh.deg || Math.acos(Math.max(-1, Math.min(1, f / (d || 1)))) <= sh.deg * Math.PI / 360);
     if (sh.k === 'line') return f >= 0 && f <= sh.l && Math.abs(sd) <= sh.w / 2; if (sh.k === 'line2') return Math.abs(f) <= sh.l && Math.abs(sd) <= sh.w / 2;
     if (sh.k === 'cross') return (Math.abs(f) <= sh.l && Math.abs(sd) <= sh.w / 2) || (Math.abs(sd) <= sh.l && Math.abs(f) <= sh.w / 2);
     if (sh.k === 'cone') return d <= sh.r && Math.acos(Math.max(-1, Math.min(1, f / (d || 1)))) <= (sh.deg || 90) * Math.PI / 360; return false; };
@@ -741,7 +741,7 @@
       // 카드 하나에 기술이 여럿 묶이면 그 기술 이름이 나오는 줄을 보여 줌 ([이름] 머리말 > 이름이 들어간 줄 > 첫 줄)
       const pick = ST.find(x => x.includes('[' + nm + ']')) || ST.find(x => nm && x.includes(nm)) || ((f.card.more || []).find(m => m[0] === nm) || [])[1] || ST[0] || ''; const one = String(pick).replace(/<[^>]+>/g, '').replace(/^\s*\[[^\]]+\]\s*/, '').split(/(?<=[.!?。])\s(?![^(]*\))|:\s(?![^(]*\))/)[0].trim(); return { t: f.title, s: one.length > 70 ? one.slice(0, 68) + '…' : one }; };
     const inShape = (h, gx, gy) => { const sh = h.sh, dx = gx - h.x, dy = gy - h.y, fx = Math.sin(h.h || 0), fy = Math.cos(h.h || 0), f = dx * fx + dy * fy, sd = -dx * fy + dy * fx, d = Math.hypot(dx, dy);
-      if (sh.k === 'c' || sh.k === 'tgt') return d <= sh.r; if (sh.k === 'donut') return d <= sh.ro && d >= sh.ri;
+      if (sh.k === 'c' || sh.k === 'tgt') return d <= sh.r; if (sh.k === 'donut') return d <= sh.ro && d >= sh.ri && (!sh.deg || Math.acos(Math.max(-1, Math.min(1, f / (d || 1)))) <= sh.deg * Math.PI / 360);
       if (sh.k === 'line') return f >= 0 && f <= sh.l && Math.abs(sd) <= sh.w / 2; if (sh.k === 'line2') return Math.abs(f) <= sh.l && Math.abs(sd) <= sh.w / 2;
       if (sh.k === 'tri') { const q = sh.r / 2; return f <= q && -0.5 * f + 0.866 * sd <= q && -0.5 * f - 0.866 * sd <= q; }
       if (sh.k === 'cross') return (Math.abs(f) <= sh.l && Math.abs(sd) <= sh.w / 2) || (Math.abs(sd) <= sh.l && Math.abs(f) <= sh.w / 2);
@@ -800,6 +800,7 @@
       const k = cw / 2 / (VR * 1.08), [sx, sy] = toS(x, y), fx = Math.sin(h), fy = Math.cos(h); // 게임 방향 0 = 남쪽
       ctx.beginPath();
       if (sh.k === 'c' || sh.k === 'tgt') ctx.arc(sx, sy, sh.r * k, 0, Math.PI * 2);
+      else if (sh.k === 'donut' && sh.deg) { const d = Math.atan2(fy, fx), w = sh.deg * Math.PI / 360; ctx.arc(sx, sy, sh.ro * k, d - w, d + w); ctx.arc(sx, sy, sh.ri * k, d + w, d - w, true); ctx.closePath(); } // 정면만 터지는 고리
       else if (sh.k === 'donut') { ctx.moveTo(sx + sh.ro * k, sy); ctx.arc(sx, sy, sh.ro * k, 0, Math.PI * 2); ctx.moveTo(sx + sh.ri * k, sy); ctx.arc(sx, sy, sh.ri * k, 0, Math.PI * 2, true); }
       else if (sh.k === 'line') { const px = -fy * sh.w / 2 * k, py = fx * sh.w / 2 * k, ex = sx + fx * sh.l * k, ey = sy + fy * sh.l * k; ctx.moveTo(sx + px, sy + py); ctx.lineTo(ex + px, ey + py); ctx.lineTo(ex - px, ey - py); ctx.lineTo(sx - px, sy - py); ctx.closePath(); }
       else if (sh.k === 'tri') { const R = sh.r * k, d = Math.atan2(fy, fx) + Math.PI; [0, 1, 2].forEach(i => { const a = d + i * Math.PI * 2 / 3; (i ? ctx.lineTo : ctx.moveTo).call(ctx, sx + Math.cos(a) * R, sy + Math.sin(a) * R); }); ctx.closePath(); }
