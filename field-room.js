@@ -260,7 +260,7 @@
   // 창이 넓으면 화면을 꽉 채우고 글씨 · 사진 · 단추를 통째로 키움 (zoom) · 지도 높이는 창 아래 끝까지 (좁은 화면은 그대로)
   let ZM = 1;
   function big() {
-    const j = el && el.querySelector('.jfr'); if (!j) return; ZM = SMQ.matches ? 1 : Math.max(1, Math.min(1.45, Math.floor(Math.min(innerWidth / 1400, (innerHeight - 110) / 700) * 20) / 20));
+    const j = el && el.querySelector('.jfr'); if (!j) return; ZM = SMQ.matches ? 1 : Math.max(1, Math.min(1.2, Math.round((1 + (Math.min(innerWidth / 1400, (innerHeight - 110) / 700) - 1) * .4) * 20) / 20));
     if (j.style.zoom !== '' + ZM) j.style.zoom = ZM;
     const g = j.querySelector('.sg'); if (g) { const y = g.getBoundingClientRect().top + (el.closest('.jb') || document.documentElement).scrollTop, h = SMQ.matches ? '' : Math.max(560, Math.floor((innerHeight - y - 20) / ZM)) + 'px'; if (g.style.height !== h) g.style.height = h; }
   }
