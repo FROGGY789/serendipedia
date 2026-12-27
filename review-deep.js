@@ -463,7 +463,7 @@ svg.pen path{fill:none;stroke-linecap:round;stroke-linejoin:round}svg.pen text{f
 /* 다시보기 엔진: 판만 남기고 나머지는 숨김 */
 .rpv .jrp.bare{display:block!important;position:absolute;inset:0;padding:0!important;margin:0;background:none;border:0}.rpv .jrp.bare>div:first-child{position:absolute;inset:0;display:block;padding:0;margin:0}
 .rpv .jrp.bare .stage{position:absolute!important;inset:0;width:auto!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;background:#f4f3f8!important;margin:0!important}
-.rpv .jrp.bare .stl,.rpv .jrp.bare .ctl,.rpv .jrp.bare .cban,.rpv .jrp.bare .mbh,.rpv .jrp.bare .cast,.rpv .jrp.bare .dban,.rpv .jrp.bare .bft{display:none!important}
+.rpv .jrp.bare .side,.rpv .jrp.bare .stl,.rpv .jrp.bare .ctl,.rpv .jrp.bare .cban,.rpv .jrp.bare .mbh,.rpv .jrp.bare .cast,.rpv .jrp.bare .dban,.rpv .jrp.bare .bft{display:none!important}
 /* 고칠 것 */
 .rpv .pd{grid-area:pd;display:flex;flex-direction:column;gap:10px;min-height:0}
 .rpv h3{font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.35;color:var(--ink)}.rpv h3 small{font-size:14.5px;font-weight:600;color:var(--sb);letter-spacing:0;margin-left:8px}
@@ -1116,7 +1116,7 @@ html.jprinting .jdprint{display:block;color:#151320;font:13px/1.55 "Pretendard",
     const st = load(S, S._api), M = model(S, st), C = M.C, zone = S.opt.pick.zone, T = tlPick(M, S), E = evs(C, T), V = S._dV; if (!st.done) return;
     const $ = q => box.querySelector(q), ps = $('.ps'), nwB = $('.rnw b'), nwS = $('.rnw span'), pinB = $('.pins'), pen = $('svg.pen'), fi = $('.fi'), hd = $('.rhd'), hdT = $('.rhd span'), pl = $('[data-rp]'), its = [...box.querySelectorAll('.rit')], ic = [...box.querySelectorAll('.e')], tw = $('.tw3');
     const pat = (C.pats || []).find(p => p.n === ((T && T.ck && T.ck.pat) || M.patTop)) || (C.pats || [])[0] || {}, TR = track(C, pat), SS = steps(C);
-    let mode = T ? V.mode : 'b', t = 0, on = 0, sp = 1, stop = null, sel = -1, dead = 0, raf = 0, last = 0, la = null, lb = null, A = null, B = null, aOff = null, sum = null, SM = {}, ids = {}, penT = 0, penK = null, nk = '', mA = 0, mB = 0;
+    let mode = T ? V.mode : 'b', t = 0, on = 0, sp = 1, stop = null, sel = -1, dead = 0, raf = 0, last = 0, la = null, lb = null, A = null, B = null, aOff = null, sum = null, SM = {}, ids = {}, penT = 0, penK = null, nk = '', mA = 0, mB = 0, twW = 0, twV = 0;
     const mx = () => mode === 'b' || !T ? C.win[1] : Math.max(1, Math.min(C.win[1], T.tl.end + 1.5));
     /* 우리: 진짜 다시보기 엔진을 화면만 빌려서 (이름 대신 칸 이름) */
     const mountA = async () => { if (mA || !T) return; mA = 1; const host = $('[data-ra]'); host.innerHTML = '<p class="ld">그 판을 불러오는 중…</p>';
@@ -1146,13 +1146,13 @@ html.jprinting .jdprint{display:block;color:#151320;font:13px/1.55 "Pretendard",
       if (A && mode !== 'b' && la !== t) { la = t; A.seek((T.T0s + t) * 1000); }
       let SC = null; if (B && mode !== 'a' && lb !== t) { lb = t; SC = idealScene(C, TR, t, V.fo || null); B.update(SC); }
       const e = plate(); pins(e); if (mode !== 'a') { const p = pensAt(); if (p !== penK) { penK = p; penT = now; } drawPen(pen, B && B.project ? B : null, p && p[1], (now - penT) / 1000 * 1.6, SC || (p ? idealScene(C, TR, t, null) : null), pat, 1); }
-      const x = px(C, t).toFixed(2) + '%'; if (fi._x !== x) { fi._x = x; fi.style.width = x; hd.style.left = x; hdT.textContent = secK(t); if (tw.scrollWidth > tw.clientWidth + 4) tw.scrollLeft = px(C, t) / 100 * tw.scrollWidth - tw.clientWidth / 2; }
+      const x = px(C, t).toFixed(2) + '%'; if (fi._x !== x) { fi._x = x; fi.style.width = x; hd.style.left = x; const s = secK(t); if (hdT._s !== s) { hdT._s = s; hdT.textContent = s; } if (twW > 0) tw.scrollLeft = px(C, t) / 100 * twW - twV / 2; }
       const p0 = sel; if (on || p0 < 0) { mark(); } if (sel !== box._s) { box._s = sel; showSel(sel); } };
     const go = (i, auto) => { const e = E[i]; if (!e) return; if (e.st === 'na') { if (mode !== 'b') setMode('b'); } t = Math.max(C.win[0], e.t - 5); stop = Math.min(mx(), e.t + (e.st === 'bad' ? .3 : .6)); sel = i; box._s = -2; la = lb = null; play(auto === 0 ? 0 : 1); if (auto === 0) stop = null; };
     const seek = v => { t = Math.max(C.win[0], Math.min(mx(), v)); stop = null; la = lb = null; sel = -1; };
     const toggle = () => { if (on) play(0); else { if (t >= mx() - .05) t = C.win[0]; stop = null; play(1); } };
     const inV = () => { const r = ps.getBoundingClientRect(); return r.bottom > 80 && r.top < innerHeight - 80; };
-    const key = e => { if (dead || !box.isConnected || document.querySelector('.jdpp,.fbppt,.fbrp') || !box.offsetParent || !inV()) return; const a = document.activeElement || {}; if (/^(TEXTAREA|SELECT|INPUT)$/.test(a.tagName || '') || a.isContentEditable) return;
+    const key = e => { if (dead || !box.isConnected || document.querySelector('.jdpp,.fbppt,.fbrp') || !box.getClientRects().length || !inV()) return; const a = document.activeElement || {}; if (/^(TEXTAREA|SELECT|INPUT)$/.test(a.tagName || '') || a.isContentEditable) return;
       if (e.key === 'Escape' && box.classList.contains('big')) { e.preventDefault(); e.stopPropagation(); full(); } else if (e.key === ' ') { if (a.closest && a.closest('.rpv .cd')) return; e.preventDefault(); e.stopPropagation(); if (!e.repeat) toggle(); } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); play(0); seek(t + (e.key === 'ArrowRight' ? 5 : -5)); } };
     const ku = e => { if (e.key === ' ' && box.isConnected && !document.querySelector('.jdpp') && document.activeElement && box.contains(document.activeElement)) e.preventDefault(); };
     document.addEventListener('keydown', key, true); document.addEventListener('keyup', ku, true);
@@ -1175,7 +1175,7 @@ html.jprinting .jdprint{display:block;color:#151320;font:13px/1.55 "Pretendard",
     const br = $('[data-rb]'), tr3 = $('.tr3'); let drag = 0; const mv = e => { const r = br.getBoundingClientRect(); play(0); seek(C.win[0] + Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (C.win[1] - C.win[0])); };
     tr3.addEventListener('pointerdown', e => { if (e.button > 0 || e.target.closest('.e')) return; drag = 1; try { tr3.setPointerCapture(e.pointerId); } catch (x) {} mv(e); }); tr3.addEventListener('pointermove', e => { if (drag) mv(e); }); ['pointerup', 'pointercancel'].forEach(n => tr3.addEventListener(n, () => { drag = 0; }));
     // 아이콘 이름이 겹치지 않게 위 · 아래로 나눠 놓기
-    const lay = () => { const W = tr3.clientWidth, R = [[], []]; ic.forEach((b, i) => { const n = b.querySelector('.n'), w = Math.max(48, n.scrollWidth + 8), x = +b.style.left.slice(0, -1) / 100 * W, a = x - w / 2, z = x + w / 2, fit = k => !R[k].some(q => a < q[1] && z > q[0]), p = i % 2, k = fit(p) ? p : fit(1 - p) ? 1 - p : p; b.classList.toggle('nl', !fit(k)); b.classList.toggle('dw', k === 1); R[k].push(fit(k) ? [a, z] : [x - 24, x + 24]); }); };
+    const lay = () => { twV = tw.clientWidth; twW = tw.scrollWidth > twV + 4 ? tw.scrollWidth : 0; const W = tr3.clientWidth, R = [[], []]; ic.forEach((b, i) => { const n = b.querySelector('.n'), w = Math.max(48, n.scrollWidth + 8), x = +b.style.left.slice(0, -1) / 100 * W, a = x - w / 2, z = x + w / 2, fit = k => !R[k].some(q => a < q[1] && z > q[0]), p = i % 2, k = fit(p) ? p : fit(1 - p) ? 1 - p : p; b.classList.toggle('nl', !fit(k)); b.classList.toggle('dw', k === 1); R[k].push(fit(k) ? [a, z] : [x - 24, x + 24]); }); };
     // 한 화면에 다 들어오게: 스크롤 칸에서 남은 높이만큼
     const sc = (() => { let n = box.parentNode; while (n && n !== document.body) { const o = getComputedStyle(n).overflowY; if (/auto|scroll/.test(o)) return n; n = n.parentNode; } return document.scrollingElement; })();
     const size = () => { const top = box.getBoundingClientRect().top - (sc === document.scrollingElement ? 0 : sc.getBoundingClientRect().top) + sc.scrollTop; box.style.setProperty('--ph', Math.max(640, sc.clientHeight - Math.min(top, 8) - 10) + 'px'); lay(); };
@@ -1357,10 +1357,10 @@ html.jprinting .jdprint{display:block;color:#151320;font:13px/1.55 "Pretendard",
   function flowPlayer(el, C, M, run) {
     const $ = q => el.querySelector(q), FA = C.flowAt || {}, st = q => FA[q.t] !== undefined ? FA[q.t] : q.c !== undefined ? q.c : q.t, SS = steps(C).sort((a, b) => st(a) - st(b)), [A, B] = C.win, P = C.flow || [], pats = C.pats || [];
     let pat = pats.find(q => q.n === M.patTop) || pats[0] || {}, TR = track(C, pat), t = A, on = 1, sp = 1, last = 0, fo = '', li = -1;
-    const rg = $('input[type=range]'), pp = $('[data-pp]'), spd = $('[data-spd]'), pen = $('.pen'), now = $('.now');
+    const rg = $('input[type=range]'), pp = $('[data-pp]'), spd = $('[data-spd]'), pen = $('.pen'), now = $('.now'), nt = $('.now .t');
     const roleOf = k => { const q = SLOTS(C).find(z => z[0] === k); return !q ? null : q[2] === 'T' ? k : q[2] === 'H' ? '힐' : /^D[12]$/.test(k) ? '근딜' : '원딜'; };
     const play = v => { if (v && t >= B) t = A; on = v; last = 0; pp.classList.toggle('on', !!on); pp.setAttribute('aria-label', on ? '멈춤' : '재생'); };
-    const side = f => { const i = SS.reduce((a, q, k) => st(q) <= t + .05 ? k : a, 0), q = SS[i]; $('.now .t').textContent = secK(t); if (i === li && !f) return; const mv = i !== li; li = i;
+    const side = f => { const i = SS.reduce((a, q, k) => st(q) <= t + .05 ? k : a, 0), q = SS[i], sk = secK(t); if (nt._s !== sk) { nt._s = sk; nt.textContent = sk; } if (i === li && !f) return; const mv = i !== li; li = i;
       const [w, d] = sh(C, q), me = fo ? roleOf(fo) : null; $('.now h1').textContent = w; $('.now p').textContent = d; $('.now h1').classList.toggle('hot', !!q.hot);
       $('.rs').innerHTML = C.roles.map((r, k) => (q.do || [])[k] && (!me || me === r[0]) ? `<div><b style="--rc:${ROLEP[r[0]] || '#888'}">${esc(r[0])}</b><span>${esc(q.do[k])}</span></div>` : '').join('');
       $('.nx').innerHTML = SS.slice(i + 1, i + 2).map(n => `<li><b>${secK(Math.max(n.t, st(n)))}</b><span>${esc(sh(C, n)[0])}</span></li>`).join('');
