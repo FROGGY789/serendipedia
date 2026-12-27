@@ -80,7 +80,7 @@
         n.els = String(n.el || '').split(/\s*·\s*/).filter(Boolean);
       }
       z.bands = (z.level || []).map(b => { const m = String(b.lv).split(/[~\-]/).map(Number); return [m[0], m[1] || m[0]]; });
-      z.steps = (z.story || []).map(s => ({ lv: s.elementalLevel != null ? s.elementalLevel : s.level, t: s.task || s.steps || '', un: s.unlocks || '', tip: s.tip || '', xy: s.coords || null }));
+      z.steps = (z.story || []).map(s => ({ lv: s.elementalLevel != null ? s.elementalLevel : s.level, t: s.task || s.steps || '', un: s.unlocks || '', tip: s.tip || '', xy: s.coords || null, go: s.go || null }));
     }
   }
   const zone = () => D.zones[Math.max(0, Math.min(D.zones.length - 1, S.z | 0))];
@@ -307,6 +307,8 @@
       <div class="mrow me"><div class="mbox">${mapHtml(z, now)}</div>${sel ? popHtml(z, sel, now) : '<div class="phint">목록이나 지도에서 마물을 누르면 여기에 돌발 · 조건 몬스터 · 조건 · 보상 · 기믹이 나와요.</div>'}</div>${legend()}
       <div class="aes">${(z.aetherytes || []).map(a => `<span class="ae1"><i class="sw-ae"></i><b class="nw">${esc(a.ko)}</b>${xy(a.x, a.y)}${a.unlockLv ? pill('', '엘리멘탈레벨 ' + a.unlockLv) : ''}</span>`).join('')}</div>`;
   }
+  // 가는 길: 순서 + 지도 그림 (assets/eumap)
+  const goHtml = (g, to) => `<div class="fgw"><ol class="ol">${g.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><img src="./assets/eumap/${g.img}.webp" width="360" height="450" loading="lazy" alt="지열 연구실에서 ${esc(to)}까지 가는 길"></div>`;
   function stepsHtml(z) {
     const steps = z.steps.slice(), out = [];
     z.level.forEach((b, i) => {
@@ -316,8 +318,8 @@
       const mobs = (b.mobs || []).filter(m => m.ko);
       const show = mobs.slice(0, 4);
       out.push(`<div class="step"><span class="dot">${r[0]}</span><h4><span class="nw">Lv ${esc(String(b.lv).replace('-', '~'))} 사냥터</span></h4>${b.where && b.where.length ? `<p>${b.where.map(esc).join(' · ')}</p>` : ''}${show.length ? `<div class="mobs">${show.map(m => `<span class="mob"><span class="nw">${esc(m.ko)}</span><em>Lv ${esc(m.lv)}</em>${m.x ? xy(m.x, m.y) : ''}</span>`).join('')}${mobs.length > show.length ? `<span class="pl">외 ${mobs.length - show.length}종</span>` : ''}</div>` : ''}</div>`);
-      mine.forEach(s => out.push(`<div class="step"><span class="dot s">${s.lv}</span><h4><span class="nw">이야기 · 엘리멘탈레벨 ${s.lv}</span>${s.xy ? xy(s.xy.x, s.xy.y) : ''}</h4><p>${esc(s.t)}</p>${s.un ? `<p class="un">🔓 ${esc(s.un)}</p>` : ''}${s.tip ? `<p class="tp">💡 ${esc(s.tip)}</p>` : ''}</div>`));
-      const g = z.forge; if (g && g.lv >= r[0] && (g.lv <= r[1] || last)) out.push(`<div class="step"><span class="dot s">${g.lv}</span><h4><span class="nw">${esc(g.ko)}</span>${xy(g.x, g.y)}</h4><p>${esc(g.at)}</p><div class="fgw"><ol class="ol">${g.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><img src="./assets/eumap/${g.img}.webp" width="360" height="450" loading="lazy" alt="지열 연구실에서 ${esc(g.at)}까지 가는 길"></div><p class="tp">💡 ${esc(g.tip)}</p></div>`); // 혼합 에테르 결정화
+      mine.forEach(s => out.push(`<div class="step"><span class="dot s">${s.lv}</span><h4><span class="nw">이야기 · 엘리멘탈레벨 ${s.lv}</span>${s.xy ? xy(s.xy.x, s.xy.y) : ''}</h4><p>${esc(s.t)}</p>${s.go ? goHtml(s.go, s.go.to) + `<p class="tp">💡 ${esc(s.go.tip)}</p>` : ''}${s.un ? `<p class="un">🔓 ${esc(s.un)}</p>` : ''}${s.tip ? `<p class="tp">💡 ${esc(s.tip)}</p>` : ''}</div>`));
+      const g = z.forge; if (g && g.lv >= r[0] && (g.lv <= r[1] || last)) out.push(`<div class="step"><span class="dot s">${g.lv}</span><h4><span class="nw">${esc(g.ko)}</span>${xy(g.x, g.y)}</h4><p>${esc(g.at)}</p>${goHtml(g, g.at)}<p class="tp">💡 ${esc(g.tip)}</p></div>`); // 혼합 에테르 결정화
     });
     steps.forEach(s => delete s._u);
     return `${z.levelNote ? `<p class="note">${esc(z.levelNote)}</p>` : ''}<div class="steps">${out.join('') || '<div class="none">이 구간 자료가 없어요</div>'}</div>${z.storyNote ? `<p class="note">${esc(z.storyNote)}</p>` : ''}`;
