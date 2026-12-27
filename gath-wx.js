@@ -271,7 +271,8 @@
     C = ctx; addCss(); host = el; host.innerHTML = '<div class="jgw"></div>'; root = host.firstChild; op = '';
     root.addEventListener('click', onClick); root.addEventListener('change', onChange); root.addEventListener('input', e => { if (e.target.dataset.yx === 'q') { fi = 0; sugg(); } });
     clearInterval(tick); tick = setInterval(upd, 1000);
-    draw(); if (D) ready(); else load().then(ready, draw);
+    if (D && GA()) return ready(); // 자료가 먼저 와 있으면 고른 것부터 정하고 그림 (안 그러면 빈 화면)
+    draw(); load().then(ready, draw);
   }
   function unmount() { clearInterval(tick); tick = 0; }
 
