@@ -56,5 +56,5 @@ exports.write = X => {
   const w = cut(W, 'w'), u = cut(U, 'u');
   P.l.forEach(p => uz.add(p[1])); for (const i in W) (W[i].g || []).forEach(e => { if ('gfm'.includes(e[0])) uz.add(e[1]); }); const Z2 = {}; [...uz].sort((a, b) => a - b).forEach(k => { const z = Z[k]; if (z) Z2[k] = [z[0], z[1], z[2], z[3].map(a => a[3] && a[3] !== a[0] ? a.slice(0, 4) : a.slice(0, 3))]; });
   const ix = wr('ix.json', { v: 1, w, u, M: (l => [l.map((x, k) => x[0] - (k ? l[k - 1][0] : 0)), l.map(x => String.fromCharCode(48 + Math.min(7, Math.floor(Math.log2(x[1]))))).join('')])(Object.keys(U).map(Number).sort((a, b) => a - b).map(i => [i, cnt(i)]).filter(x => x[1] > 3)), J: JOBS, R: RANK, Z: Z2, P: P.l, C: CO.l, K: K.l, E: E.l, N });
-  console.log('검색 아이템', Object.keys(W).length, JSON.stringify(st), '· 쓰이는 재료', Object.keys(U).length, '· 상인 자리', P.l.length, '· 목차에 없는 이름', Object.keys(N).length); console.log('크기: ix', ix, '· w', w.length, '조각 · u', u.length, '조각 · 모두', tot + ix); require('./bait-build.js').write();
+  console.log('검색 아이템', Object.keys(W).length, JSON.stringify(st), '· 쓰이는 재료', Object.keys(U).length, '· 상인 자리', P.l.length, '· 목차에 없는 이름', Object.keys(N).length); console.log('크기: ix', ix, '· w', w.length, '조각 · u', u.length, '조각 · 모두', tot + ix); require('./bait-build.js').write(); require('./page-build.js').write();
 };

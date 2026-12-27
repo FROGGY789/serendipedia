@@ -1395,6 +1395,7 @@ button.prc:hover b{text-decoration:underline;text-underline-offset:3px}.jgt .prc
     window.JamOpenAt = null;
     if (o.q) { Object.assign(F, { lj: 'fsh', lv: 'spot', lq: o.q, lx: [], ll: false, lb: false, lc: true, lo: false, lnz: '' }); saveF(); } // 낚시터 이름: 어부 도감에서 그 낚시터만
     else if (o.tab === 'log' && o.id) F.lj = 'fsh';
+    if (o.fish) giSel = +o.fish; // 직감 낚시: 고를 물고기
     if (o.tab && o.tab !== F.tab) setTab(o.tab); else draw(false);
     if (o.item) loadGL().then(() => { const e = GL.byId(2000000 + o.item) || GL.byId(2100000 + o.item); if (!e || !root) return; F.lj = e.job; draw(false); openDlg(e.id); }, () => {}); // 광부 · 원예가 도감
     else if (o.id) show({ id: o.id });
