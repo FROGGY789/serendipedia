@@ -22,7 +22,7 @@
  *     레시피 = { j 직업(0~7 · 8 부대), l 레벨, s? 별, y 나오는 개수, i:[재료, 개수 …], a?:[다른 직업], b? 비전서 번호, q? 퀘스트, sp? 전문가 }
  *     조건 = [부족, 단계] | '글'
  *     구하기 = ['g', 지도, x, y, 레벨, 별, 직업(0 광부 · 1 원예가), 채집터 번호, [ET 시…]|0, 유지 분, 전승록?, 정제할 재료?]
- *            | ['f', 지도, x, y, 레벨, 낚시터, 미끼, ET 시작(-1 언제나), ET 끝, 날씨 조건 1, 작살 1, 짧은 말?, 한 문장?]   (뒤 둘은 --wiki 에서 채운 자리만)
+ *            | ['f', 지도, x, y, 레벨, 낚시터, 미끼, ET 시작(-1 언제나), ET 끝, 날씨 조건 1, 작살 1, 짧은 말?, 한 문장?, 미끼 순서들 [[처음 끼우는 미끼, 이어 낚을 물고기 …] …]?, 입질 1~3?, 낚아채기 1 강력한 2 섬세한?]   (뒤 다섯은 --wiki 만)
  *            | ['m', 지도, x, y, 레벨, 마물] | ['d', 임무, 누구에게서] | ['o', 종류, 자세히, 덧붙임?]
  */
 'use strict';
@@ -181,7 +181,8 @@ const gRow = (n, id, lv, st, job, red) => { const z = zi(LG, n[0]); if (!z) retu
 LG.items.forEach(x => { if (!want.has(x[1])) return; let k = 0; x[9].forEach(nid => { const n = LG.nodes[nid]; if (!n || k >= (WIKI ? 12 : 4)) return; const e = gRow(n, +nid, x[4], x[5], x[0]); if (e) { gadd(x[1], e); k++; } }); });
 ND.nodes.forEach(n => n.items.forEach(x => (x.reduce || []).forEach(r => { if (!want.has(r.id) || !nm(x.id) || (G[r.id] || []).length >= 4) return; const z = zi(ND, n.z); if (z) gadd(r.id, ['g', z, n.x, n.y, n.lv, n.stars || 0, n.job === 'min' ? 0 : 1, n.id, n.t && n.t.length ? n.t : 0, n.up || 0, (n.folklore && n.folklore.ko) || 0, nm(x.id)]); })));
 const bait = id => nm(id);
-FI.fish.forEach(f => { if (!want.has(f.id)) return; f.s.slice(0, 3).forEach(s => { const sp = FI.spots[s.s]; if (!sp) return; const z = zi(FI, sp.z); if (!z) return; const b = s.b && s.b[0] && s.b[0][0]; gadd(f.id, ['f', z, sp.x, sp.y, sp.lv || f.lv || 0, sp.ko, b ? bait(b) : '', s.t ? s.t[0] : -1, s.t ? s.t[1] : -1, s.w || s.pw ? 1 : 0, 0]); }); });
+const DQ = WIKI ? J('quest/dol.json') : null, DQN = i => { if (!DQ || !(DQ.I[i] || {}).qo) return ''; const q = Object.values(DQ.Q).find(q => (q.need || []).some(x => x.i === i)), c = q && q.t.charCodeAt(q.t.length - 1) - 0xac00; return q ? `퀘스트 「${q.t}」${c >= 0 && c < 11172 && !(c % 28) ? '를' : '을'} 받은 동안에만 낚여요` : ''; };
+FI.fish.forEach(f => { if (!want.has(f.id)) return; f.s.slice(0, 3).forEach(s => { const sp = FI.spots[s.s]; if (!sp) return; const z = zi(FI, sp.z); if (!z) return; const b = s.b && s.b[0] && s.b[0][0]; gadd(f.id, ['f', z, sp.x, sp.y, sp.lv || f.lv || 0, sp.ko, b ? bait(b) : '', s.t ? s.t[0] : -1, s.t ? s.t[1] : -1, s.w || s.pw ? 1 : 0, 0].concat(WIKI ? ['', DQN(f.id), (s.b || []).slice(0, 5), s.tg || 0, s.hs || 0] : [])); }); });
 { const mn = {}, ks = MI.k.split('|'); let id = 0; MI.i.forEach((d, i) => { id += d; mn[id] = ks[i]; });
   const of = {}; for (const m in DR) DR[m].forEach(d => { if (want.has(d[0])) (of[m] = of[m] || []).push(d[0]); });
   const hit = {}; for (const zm of MZ) { let d; try { d = J(`mob/z/${zm.id}.json`); } catch (e) { continue; } const m = byId[zm.map]; if (!m) continue; const fld = use(m.t) === 1; (d.m || []).forEach(q => { if (of[q[0]] && !q[5]) of[q[0]].forEach(it => (hit[it] = hit[it] || []).push([fld ? 0 : 1, q[4] || 0, m, q, mn[q[0]]])); }); }
