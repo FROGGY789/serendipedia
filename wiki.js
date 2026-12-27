@@ -159,7 +159,7 @@
     }
     const g = (R.g || []).filter(isP); if (g.length) {
       const a = g[0], k = a[0], tm = F.nextOf(id), w = zone(a[1])[0];
-      o.push({ k: 'get', t: k === 'g' ? '직접 캐기' : k === 'f' ? '직접 낚기' : k === 'q' ? '찾아 얻기' : '직접 잡기', big: `<span class="tx">${esc(gJob(a))}</span>`, n: '0' + G, w: `${w}${g.length > 1 ? ` 외 ${g.length - 1}곳` : ` ${a[2]}, ${a[3]}`}`, c: whenT(a) ? `에오르제아 ${whenT(a)}` : k === 'f' && (a[6] || a[11]) ? a[11] || `미끼 ${a[6]}` : (k === 'm' || k === 'q') && a[4] ? `레벨 ${a[4]}` : '없음', b: tm && F.alOk(id) ? alB(id, 'jwk-bt') : btn('data-to="get"', '지도에서 보기') });
+      o.push({ k: 'get', t: k === 'g' ? '직접 캐기' : k === 'f' ? '직접 낚기' : k === 'q' ? '찾아 얻기' : '직접 잡기', big: `<span class="tx">${esc(gJob(a))}</span>`, n: '0' + G, w: `${w}${g.length > 1 ? ` 외 ${g.length - 1}곳` : ` ${a[2]}, ${a[3]}`}`, c: whenT(a) ? `에오르제아 ${whenT(a)}` : k === 'f' && (a[6] || a[10]) ? (a[10] ? '작살 낚시' : `미끼 ${a[6]}`) : (k === 'm' || k === 'q') && a[4] ? `레벨 ${a[4]}` : '없음', b: tm && F.alOk(id) ? alB(id, 'jwk-bt') : btn('data-to="get"', '지도에서 보기') });
     }
     const V = o.filter(w => w.v != null), wait = o.some(w => w.big === ld || w.wt); if (V.length > 1 && !wait) V.reduce((a, b) => b.v < a.v ? b : a).on = 1; return o;
   }
@@ -214,7 +214,7 @@
     }
     const g = (R.g || []).filter(isP), KS = new Set(g.map(x => x[0]));
     if (g.length) S.get = () => {
-      const L = g.map(a => ({ t: a[0] === 'f' && a[5] ? a[5] : gJob(a), z: a[1], x: a[2], y: a[3], r: a[0] === 'f' ? gJob(a) : a[0] === 'm' || a[0] === 'q' ? (a[4] ? `레벨 ${a[4]}` : '') : '', s: a[0] === 'f' ? [a[11], a[6] && `미끼 ${a[6]}`, whenT(a)].filter(Boolean).join(' · ') : whenT(a) || (a[0] === 'g' && a[10] ? a[10] : '') })), T = F.hoursOf(id), x = F.nextOf(id);
+      const L = g.map(a => ({ t: a[0] === 'f' && a[5] ? a[5] : gJob(a), z: a[1], x: a[2], y: a[3], r: a[0] === 'f' ? gJob(a) : a[0] === 'm' || a[0] === 'q' ? (a[4] ? `레벨 ${a[4]}` : '') : '', s: a[0] === 'f' ? [a[10] && '작살 낚시', a[6] && `미끼 ${a[6]}`, whenT(a)].filter(Boolean).join(' · ') : whenT(a) || (a[0] === 'g' && a[10] ? a[10] : '') })), T = F.hoursOf(id), x = F.nextOf(id);
       return `<div class="hh jwk-hj"><h2>${KS.size > 1 ? '얻는 자리' : KS.has('g') ? '캐는 자리' : KS.has('f') ? '낚는 자리' : KS.has('q') ? '얻는 자리' : '잡는 자리'}</h2>${x && F.alOk(id) ? alB(id, 'jwk-bt s') : `<small>${spotS(L)}</small>`}</div>${x && T.length ? clock(T, F.nodes(id)[0].up / 60, x) : ''}` + (g[0][12] ? `<p class="nd wr">${esc(g[0][12])}</p>` : '') + spots('get', L);
     };
     if (!R.t && can('market.price')) S.sv = () => {
