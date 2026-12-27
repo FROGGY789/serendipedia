@@ -22,7 +22,7 @@
  *     레시피 = { j 직업(0~7 · 8 부대), l 레벨, s? 별, y 나오는 개수, i:[재료, 개수 …], a?:[다른 직업], b? 비전서 번호, q? 퀘스트, sp? 전문가 }
  *     조건 = [부족, 단계] | '글'
  *     구하기 = ['g', 지도, x, y, 레벨, 별, 직업(0 광부 · 1 원예가), 채집터 번호, [ET 시…]|0, 유지 분, 전승록?, 정제할 재료?]
- *            | ['f', 지도, x, y, 레벨, 낚시터, 미끼, ET 시작(-1 언제나), ET 끝, 날씨 조건 1, 작살 1]
+ *            | ['f', 지도, x, y, 레벨, 낚시터, 미끼, ET 시작(-1 언제나), ET 끝, 날씨 조건 1, 작살 1, 짧은 말?, 한 문장?]   (뒤 둘은 --wiki 에서 채운 자리만)
  *            | ['m', 지도, x, y, 레벨, 마물] | ['d', 임무, 누구에게서] | ['o', 종류, 자세히, 덧붙임?]
  */
 'use strict';
@@ -233,6 +233,23 @@ const npc = (id, n) => { must(npN(id) === n && POS[id], '상인 ' + n); return {
   const SI = sheet('SpearfishingItem'), GB = sheet('GatheringPointBase'), SB2 = sheet('SpearfishingNotebook'), bi = rng(8, k => GB.c(`Item[${k}]`));
   for (const s of SI.rows) { const it = +s[SI.c('Item')]; if (!BARE.has(it)) continue; const bs = new Set(GB.rows.filter(r => r[GB.c('GatheringType')] === '5' && bi.some(c => r[c] === s[0])).map(r => r[0]));
     SB2.rows.filter(r => bs.has(r[SB2.c('GatheringPointBase')]) && r[SB2.c('IsShadowNode')] !== 'True').slice(0, 3).forEach(r => { const m = mapOf[TT.by[r[SB2.c('TerritoryType')]][TT.c('Map')]], f = v => r1(41 / (m.sf / 100) * (+v / 2048) + 1); gadd(it, ['f', useZ(m.k), f(r[SB2.c('X')]), f(r[SB2.c('Y')]), +r[SB2.c('GatheringLevel')], pn(r[SB2.c('PlaceName')]), '', -1, -1, 0, 1]); }); } }
+if (WIKI) { // 「검색」 화면만: 다른 얻는 곳(분해 · 집사 · 퀘스트)이 있어서 위에서 건너뛴 물고기의 낚는 자리. [11] 짧은 말 · [12] 한 문장
+  const SI = sheet('SpearfishingItem'), GB = sheet('GatheringPointBase'), SB2 = sheet('SpearfishingNotebook'), bi = rng(8, k => GB.c(`Item[${k}]`)), hasF = it => (G[it] || []).some(e => e[0] === 'f'), eul = s => { const c = s.charCodeAt(s.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
+  // 숨은 자리(IsShadowNode)를 불러내는 물고기: 채집 자리 번호 → 아이템. 공개 자료 두 곳이 같은 것만 (899 · 900 · 1012 · 1013 은 공개 위키 물고기 쪽 한 곳). 마릿수는 곳마다 7~17 로 달라서 적지 않음
+  const CALL = { 480: [20217, '제비활치'], 481: [20228, '물고기도마뱀'], 482: [20222, '꺽저기'], 483: [20236, '용병게'], 530: [21179, '이치몬지'], 645: [27531, '귀족어'], 646: [27551, '솔디아 루비'], 647: [27569, '나무비늘'], 899: [36553, '호랑상어'], 900: [36531, '낙원어'], 1012: [43810, '리가카 채색어'], 1013: [43836, '황금 원반어'] }, ET = { 21180: [2, 12] }; // 물메기: 공개 자료의 시간
+  for (const k in CALL) must(nm(CALL[k][0]) === CALL[k][1], '숨은 자리 물고기 ' + CALL[k][1]);
+  const call = b => CALL[b] ? `「${CALL[b][1]}」${eul(CALL[b][1])} 여러 마리 잡으면` : '다른 물고기를 먼저 여러 마리 잡으면', row = (r, y, note, long, xy) => { const m = mapOf[TT.by[r[SB2.c('TerritoryType')]][TT.c('Map')]], f = v => r1(41 / (m.sf / 100) * (+v / 2048) + 1), e = ['f', useZ(m.k), ...(xy || [f(r[SB2.c('X')]), f(r[SB2.c('Y')])]), +r[SB2.c('GatheringLevel')], pn(r[SB2.c('PlaceName')]), '', y[0], y[1], 0, 1, note]; if (long) e.push(long); return e; };
+  // 1 작살 낚시: SpearfishingItem → GatheringPointBase → SpearfishingNotebook. 보통 자리가 있으면 그것만, 없으면 숨은 자리
+  for (const s of SI.rows) { const it = +s[SI.c('Item')]; if (!want.has(it) || hasF(it)) continue; const bs = new Set(GB.rows.filter(r => r[GB.c('GatheringType')] === '5' && bi.some(c => r[c] === s[0])).map(r => r[0]));
+    const L = SB2.rows.filter(r => bs.has(r[SB2.c('GatheringPointBase')])), sh = r => r[SB2.c('IsShadowNode')] === 'True', L0 = L.filter(r => !sh(r));
+    (L0.length ? L0 : L).slice(0, 3).forEach(r => gadd(it, row(r, ET[it] || [-1, -1], '작살 낚시', sh(r) && `${call(r[SB2.c('GatheringPointBase')])} 나타나는 자리예요`))); }
+  // 2 퀘스트를 받은 동안에만 나오는 물고기: 낚시터 표에 없음. 자리 · 미끼 = 직업 퀘스트 자료(data/quest/dol.json · tools/jobquest), 레벨 = 그 낚시터의 표
+  //   17951 퀘스트 글 「침몰선 주변에서 낚시를 하여 숨은 물고기가 나타나면」 = 숨은 자리 481 「침몰선 남쪽」 (공개 자료 두 곳도 481) · 43915 퀘스트 글 「쓴물 세노테에서 미끼용 꿀벌」 · 43916 퀘스트 글 「수몰된 구시가지에서 포퍼 루어」 (공개 위키: 낚시터 326 의 자리)
+  const QI = J('quest/dol.json').I;
+  for (const [it, q, spear, spot, place] of [[17951, 68434, 1, 481, 3629], [43915, 70536, 0, 317, 5060], [43916, 70538, 0, 326, 4692]]) { if (hasF(it)) continue;
+    const fa = ((QI[it] || {}).fa || [])[0]; must(fa && qN(q) && fa[3] === pn(place), '퀘스트 물고기 ' + nm(it)); const during = `퀘스트 「${qN(q)}」${eul(qN(q))} 받은 동안`;
+    if (spear) { const r = SB2.rows.find(r => r[SB2.c('GatheringPointBase')] === String(spot)); must(r && r[SB2.c('PlaceName')] === String(place), '퀘스트 작살 자리'); const e = row(r, [-1, -1], '작살 낚시', `${during} ${call(spot)} 나타나요`, [fa[1], fa[2]]); must(Z[e[1]][0] === fa[0], '퀘스트 물고기 지역'); gadd(it, e); }
+    else { const sp = FI.spots[spot], z = zi(FI, sp.z); must(z && Z[z][0] === fa[0] && Math.hypot(sp.x - fa[1], sp.y - fa[2]) < 2 && I.rows.some(r => clean(r[iN]) === fa[4][0]), '퀘스트 낚시 자리 ' + nm(it)); gadd(it, ['f', z, fa[1], fa[2], sp.lv, fa[3], fa[4][0], -1, -1, 0, 0, '', `${during}에만 낚여요`]); } } }
 { // 부대 잠수함 · 비공정: 우리 전리품 자료(data/sub-drops.json · 확률 높은 곳부터) → 없으면 공개 자료의 지점 번호
   const SD = J('sub-drops.json').pts, SX = sheet('SubmarineExploration'), AX = sheet('AirshipExplorationPoint'), sn = i => clean((SX.by[i] || [])[SX.c('Destination')]).replace(/^[A-Z]{1,2}\s+/, ''), an = i => clean((AX.by[i] || [])[AX.c('Name')]);
   must(sn(5) === '익몰해 03' && an(2) === '구름바다 3', '탐사 지점 이름');
