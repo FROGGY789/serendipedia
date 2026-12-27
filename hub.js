@@ -75,15 +75,14 @@
 .jnav::before{content:'';position:absolute;left:50%;top:50%;width:64px;height:5px;margin:-2.5px 0 0 -32px;border-radius:3px;background:rgba(255,255,255,.88);box-shadow:0 0 0 1px rgba(15,30,45,.22),0 2px 8px rgba(10,20,30,.4);opacity:0;pointer-events:none;transition:opacity .16s}
 .jnav.slim:not(.open)::before{opacity:1}
 .jnav.jnav.slim:not(.open) .cur{opacity:0;left:0;top:0;width:100%;height:100%;padding:0;transform:none;overflow:hidden;transition-delay:0s}
-.jnf{--w:120px;all:unset;box-sizing:border-box;position:fixed;z-index:70;top:12px;left:calc(50% + var(--w)/2 + 8px);width:40px;height:40px;padding:5px;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent;background:rgba(253,253,255,.78);border:1px solid #fff;-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 14px 30px -18px rgba(10,40,70,.6);transition:left .34s cubic-bezier(.3,1.2,.4,1),top .22s,opacity .16s,visibility 0s}
-.jnf.jnf[hidden]{display:none}.jnf svg{display:block;width:28px;height:28px;overflow:visible;transition:transform .16s cubic-bezier(.2,.8,.2,1)}.jnf:hover svg{transform:scale(1.12)}.jnf:focus-visible{outline:2px solid #6d4fe0;outline-offset:3px}
+.jnf{all:unset;box-sizing:border-box;position:fixed;z-index:70;top:8px;left:12px;width:48px;height:48px;padding:5px;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent;background:rgba(253,253,255,.78);border:1px solid #fff;-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 14px 30px -18px rgba(10,40,70,.6);transition:transform .22s,opacity .16s,visibility 0s}
+.jnf.jnf[hidden]{display:none}.jnf svg{display:block;width:36px;height:36px;overflow:visible;transition:transform .16s cubic-bezier(.2,.8,.2,1)}.jnf:hover svg{transform:scale(1.12)}.jnf:focus-visible{outline:2px solid #6d4fe0;outline-offset:3px}
 .jnav.slim:not(.open)+.jnf,.jnf.on{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s,visibility 0s .12s}.jnav.sf{opacity:0;visibility:hidden;pointer-events:none}
-.jnf-h{position:fixed;z-index:2147483200;top:8px;left:50%;width:min(620px,calc(100vw - 24px));height:57px;margin-left:calc(min(620px,100vw - 24px)/-2);pointer-events:none}.jnf-h .jfn{pointer-events:auto}
-@media(max-width:560px){.jnf{left:calc(20px + var(--w))}}
+.jnf-h{position:fixed;z-index:2147483200;top:8px;left:12px;width:min(620px,calc(100vw - 24px));height:57px;pointer-events:none}.jnf-h .jfn{pointer-events:auto}@media(min-width:561px){.jnf-h .jfn.inl .pal.pal{left:0;transform:none}}
 @media(prefers-color-scheme:dark){.jnf{background:rgba(30,34,44,.72);border-color:rgba(255,255,255,.14);box-shadow:0 14px 30px -18px #000}}
 @media(prefers-reduced-motion:reduce){.jnf,.jnf *{transition:none!important}}
 .jnav.slim:not(.open):focus-within::before{box-shadow:0 0 0 2px #6d4fe0,0 2px 8px rgba(10,20,30,.4)}
-@media(max-width:560px){.jnav,.jnav.open{left:12px;transform:none}.jnav.slim:not(.open){left:50%;transform:translateX(-50%)}.jnav.jnav.gd .row{left:0;transform:none;width:min(366px,calc(100vw - 24px))}}
+@media(max-width:560px){.jnav,.jnav.open{left:66px;transform:none}.jnav.slim:not(.open){left:50%;transform:translateX(-50%)}.jnav.jnav.gd .row{left:-54px;transform:none;width:min(366px,calc(100vw - 24px))}}
 @media(prefers-color-scheme:dark){.jnav{background:rgba(30,34,44,.72);border-color:rgba(255,255,255,.14);box-shadow:0 14px 30px -18px #000;color:#e8ecf3}.jnav .t[aria-current="page"] .ic::before{background:#e8ecf3}.jnav.jnav.gd .row{background:#1e222c;border-color:rgba(255,255,255,.14)}}
 @media(prefers-reduced-motion:reduce){.jnav,.jnav *{transition:none!important}}
 html.jh-pad body{padding-top:0}
@@ -622,11 +621,9 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
     nav.innerHTML = `<button type="button" class="cur" aria-expanded="false" aria-controls="jnav-row"><span class="ci" aria-hidden="true"></span><span class="cn"></span><svg class="cv" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="row" id="jnav-row">${tile('hub', '처음으로', '')}${PAGES.map(p => tile(p.k, p.t, shut(p.k))).join('')}</div>`;
     document.body.appendChild(nav);
-    // 🔍 늘 옆에 있는 검색: 누르면 이 자리에서 검색 막대로 펴짐 (펴지는 틀 .jnf-h 는 find.js 가 씀)
+    // 🔍 검색은 늘 화면 맨 왼쪽 위에 고정 (메뉴가 펴져도 안 움직임): 누르면 이 자리에서 검색 막대로 펴짐 (펴지는 틀 .jnf-h 는 find.js 가 씀)
     nf = document.createElement('button'); nf.type = 'button'; nf.className = 'jnf'; nf.hidden = true; nf.setAttribute('aria-label', FIND_NAME); nf.setAttribute('aria-keyshortcuts', '/ Control+K'); nf.innerHTML = navIc('find', '_f'); nav.after(nf);
     { const h = document.createElement('div'); h.className = 'jnf-h'; nf.after(h); }
-    nf.addEventListener('pointerenter', () => clearTimeout(navT));
-    nf.addEventListener('pointerleave', e => { if (e.pointerType !== 'mouse') return; clearTimeout(navT); navT = setTimeout(() => navOpen(false), 260); });
     nf.addEventListener('click', () => { navOpen(false); if (cur === 'find' && window.JamWiki && window.JamWiki.focus()) return; openFind(); });
     const cb = nav.querySelector('.cur');
     nav.querySelectorAll('.t').forEach(b => b.addEventListener('click', () => { navOpen(false); b.blur(); go(b.dataset.go); }));
@@ -647,13 +644,11 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
     const n = [...nav.querySelectorAll('.t')].filter(b => getComputedStyle(b).display !== 'none').length, w1 = n * 48 - 6 + 30;
     nav.classList.toggle('gd', innerWidth < w1 + 330); // 오른쪽 위 🔔 · 숙제 · ❓ 와 안 겹치게
     const c0 = nav.querySelector('.cur'); let w0 = 2 + 19 + 7 * 2; for (const x of c0.children) w0 += x.offsetWidth || +x.getAttribute('width') || 11; if (!nav.classList.contains('slim')) w0 = c0.offsetWidth + 2; // 막대로 접혀 있을 땐 안쪽 글자로 셈
-    nav.style.setProperty('--w0', w0 + 'px'); nav.style.setProperty('--w1', w1 + 'px'); nfAt();
+    nav.style.setProperty('--w0', w0 + 'px'); nav.style.setProperty('--w1', w1 + 'px');
   }
-  // 검색 아이콘은 메뉴가 펴지면 그 오른쪽 끝으로 같이 밀려남
-  function nfAt() { const o = nav.classList.contains('open') && !nav.classList.contains('gd'); nf.style.setProperty('--w', nav.style.getPropertyValue(o ? '--w1' : '--w0')); nf.style.top = o ? '16px' : ''; }
   function navOpen(on) {
     if (!nav) return; if (on) navFit();
-    nav.classList.toggle('open', !!on); nav.querySelector('.cur').setAttribute('aria-expanded', !!on); nfAt();
+    nav.classList.toggle('open', !!on); nav.querySelector('.cur').setAttribute('aria-expanded', !!on);
   }
   function navMark(k) {
     if (!nav) return;
