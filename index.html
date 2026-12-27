@@ -35,7 +35,7 @@
   var stub=window.JamOpenRaid=function(id,drop){return J.root().then(function(){if(window.JamOpenRaid!==stub)window.JamOpenRaid(id,drop)})};
   J.root=function(){ return q||(q=J.need().then(function(){return new Promise(function(ok){var t0=Date.now(),t=setInterval(function(){if(window.JamOpenRaid!==stub||Date.now()-t0>20000){clearInterval(t);ok()}},40)})}))};
   J.rootOn=function(){return window.JamOpenRaid!==stub};
-  var hot=(location.hash&&!/^#(survey$|eu=)/.test(location.hash))||/[?&](code|a3ddebug)\b/.test(location.search);
+  var hot=(location.hash&&!/^#(survey$|eu=|radar$)/.test(location.hash))||/[?&](code|a3ddebug)\b/.test(location.search);
   var ph=window.matchMedia&&matchMedia('(pointer:coarse)').matches,sv=navigator.connection&&navigator.connection.saveData;
   var go=function(){ if(hot) return J.need(); if(sv) return; setTimeout(function(){window.requestIdleCallback?requestIdleCallback(J.need,{timeout:2000}):J.need()},ph?2500:700)};
   if(document.readyState==='complete') go(); else if(hot) document.addEventListener('DOMContentLoaded',go); else addEventListener('load',go);
