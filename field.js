@@ -11,8 +11,8 @@
  *   데이터: data/field/eureka.json (한섭 게임 데이터 번호로 이름 맞춤)
  *   지도 좌표 → 그림 위 위치: (좌표 − 1) × (sf / 100) / 41 — gath.js 와 같음 (게임 좌표는 이미 오프셋이 반영된 값)
  *   날씨: 표준 에오르제아 날씨 계산식 (한 칸 = 8 에오르제아 시 = 실제 23분 20초)
- *   저장: 로그인 + field.sync 면 계정(/api/field · 본인 것만), 아니면 이 브라우저(localStorage)
- *   권한: field(입구) · field.eureka(에우레카 탭) · field.bz(보즈야 탭) · field.cr(초승달 탭) · field.dd(딥던전 탭) · field.sync(계정 저장) · field.room(같이 체크)
+ *   저장: 화면 상태만 이 브라우저(localStorage) · 마물 나온 때 체크는 「같이 체크」 방에서만
+ *   권한: field(입구) · field.eureka(에우레카 탭) · field.bz(보즈야 탭) · field.cr(초승달 탭) · field.dd(딥던전 탭) · field.room(같이 체크)
  */
 (() => {
   'use strict';
@@ -43,68 +43,24 @@
   const fmt = n => Math.round(n).toLocaleString('ko-KR');
   const AU = () => !!(window.JamAuth && window.JamAuth.active);
   const can = k => !AU() || !window.JamAuth.ready || window.JamAuth.can(k) !== 'h';
-  const sync = () => AU() && window.JamAuth.ready && window.JamAuth.user && window.JamAuth.can('field.sync') === 'w' && window.JamAuth.fieldGet;
   const TABS = [['dd', '🏰', '딥던전', 0], ['eureka', '🌀', '에우레카', 0], ['bz', '⚔️', '보즈야', 0], ['cr', '🌙', '초승달', 0]];
   const EL = { 불: 'var(--e-fire)', 얼음: 'var(--e-ice)', 바람: 'var(--e-wind)', 땅: 'var(--e-earth)', 번개: 'var(--e-bolt)', 물: 'var(--e-water)' };
   const WX = { 맑음: '☀️', 쾌청: '☀️', 폭풍: '🌪️', 폭우: '🌧️', 비: '🌧️', 눈: '❄️', 눈보라: '🌨️', 안개: '🌫️', '요마의 안개': '🌫️', 번개: '⚡', 뇌우: '⛈️', 작열파: '🔥', 그림자바람: '🌬️' };
-  let D = null, dP = null, host = null, root = null, S = null, saveT = 0, tickT = 0, popT = 0;
+  let D = null, dP = null, host = null, root = null, S = null, tickT = 0, popT = 0;
 
   /* ---------- 저장 ---------- */
-  // S = { v:1, tab, z(지역 순번), sel(고른 마물 돌발 번호), pt(설명 탭 0 부르기 · 1 기믹 · 2 보상), band(-1=전체), q, ord:'t'|'lv', L:{ae,nm,tr,ar}, done:{ 돌발 번호: 나온 때(ms) } · 2시간 뒤 저절로 풀림, ba(무기고 펼침), arm(무기고 탭), box(상자 확률 탭), bxs(상자 확률: 고른 상자 · 순서), lz(로고스 지역) }
+  // S = { v:1, tab, z(지역 순번), sel(고른 마물 돌발 번호), pt(설명 탭 0 부르기 · 1 기믹 · 2 보상), q, ord:'t'|'lv', L:{ae,nm,tr,ar}, ba(무기고 펼침), arm(무기고 탭), box(상자 확률 탭), bxs(상자 확률: 고른 상자 · 순서), lz(로고스 지역) }
   function load() {
     let j = null; try { j = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-    const o = Object.assign({ v: 1, tab: 'eureka', z: 0, sel: 0, band: -1, q: '', ord: 't', L: { ae: 1, nm: 1, tr: 1, ar: 1 }, done: {}, arm: 0, lz: '', dk: 'potd', df: {} }, j && j.v === 1 ? j : {});
+    const o = Object.assign({ v: 1, tab: 'eureka', z: 0, sel: 0, q: '', ord: 't', L: { ae: 1, nm: 1, tr: 1, ar: 1 }, arm: 0, lz: '', dk: 'potd', df: {} }, j && j.v === 1 ? j : {});
     if (!o.L || typeof o.L !== 'object') o.L = { ae: 1, nm: 1, tr: 1, ar: 1 };
-    if (!o.done || typeof o.done !== 'object') o.done = {}; prune(o.done);
+    delete o.done; delete o.band; // 예전 체크 · 레벨 구간 (지운 기능)
     if (typeof o.dk !== 'string' || o.dk === 'start') o.dk = 'potd';
     if (!o.df || typeof o.df !== 'object') o.df = {}; delete o.db;
     return o;
   }
-  function keep() { try { localStorage.setItem(KEY, JSON.stringify(Object.assign({}, S, { q: '' }))); } catch (e) {} }
-  function save(remote) {
-    keep();
-    if (!remote || !sync()) return;
-    clearTimeout(saveT); saveT = setTimeout(push, 1200);
-  }
-  // 나온 때: 체크 = 방금 나옴 → 2시간 동안 다시 안 나옴 · 그 뒤 1시간은 「다시 나올 수 있음」 표시만 남김
-  const CD = 7200000, CDX = CD + 3600000;
-  function prune(o) { const t = Date.now(); for (const k in o) if (!(o[k] > 1e12) || o[k] > t + 60000 || t - o[k] >= CDX) delete o[k]; return o; }
-  let ED = null; // 나온 때 고치는 중 { id, L: 그때 목록 순서 } (고치는 동안 줄이 자리를 안 옮기게)
-  const popAt = n => S.done[n.fate] || 0;
-  const agoMin = id => Math.max(0, Math.min(119, Math.floor((Date.now() - S.done[id]) / 60000)));
-  const agoTx = m => m ? `${m >= 60 ? '1시간' + (m % 60 ? ' ' + m % 60 + '분' : '') : m + '분'} 전` : '방금';
-  function edOpen(id) { const z = zone(); ED = { id, L: sorted(z, Date.now()).map(o => o.n.fate) }; }
-  function setAgo(id, m) { S.done[id] = Date.now() - Math.max(0, Math.min(119, m)) * 60000 - (m > 0 ? 500 : 0); save(true); const y = host ? host.scrollTop : 0; tick(); if (host) host.scrollTop = y; }
-  // 나온 때 고치기: 끌거나 1분씩
-  function edHtml(n) {
-    const m = agoMin(n.fate);
-    return `<div class="ced" role="group" aria-label="${esc(n.ko)} 나온 때"><div class="cet"><span class="nw">언제 나왔어요?</span><b class="nw">${agoTx(m)} <small>${hm(popAt(n))}</small></b><button type="button" class="ceo" data-ceo>확인</button></div>
-      <div class="ces"><button type="button" class="ceb" data-ce="-1" aria-label="1분 늦게"${m <= 0 ? ' disabled' : ''}>−</button><input type="range" class="cer" min="0" max="119" step="1" value="${m}" data-cer="${n.fate}" style="--v:${(m / 119 * 100).toFixed(1)}%" aria-label="몇 분 전에 나왔는지" aria-valuetext="${agoTx(m)}"><button type="button" class="ceb" data-ce="1" aria-label="1분 이르게"${m >= 119 ? ' disabled' : ''}>+</button></div>
-      <div class="cel"><span>방금</span><span>30분</span><span>1시간</span><span>1시간 30분</span><span>2시간 전</span></div></div>`;
-  }
-  const cooling = (n, now) => { const t = popAt(n); return t && now - t < CD ? t + CD : 0; };
-  // 서버 모양: e = 쉼표로 이은 36진수 6자 = (돌발 번호 - 1300) × 2^24 + 2026-01-01 부터 10초 단위 (예전 모양 = 돌발 번호만 4자 이하 → 때를 모르니 버림)
-  const E0 = Date.UTC(2026, 0, 1), EM = 2 ** 24, F0 = 1300;
-  const enc = () => ({ e: Object.keys(S.done).map(k => [k - F0, Math.floor((S.done[k] - E0) / 1e4)]).filter(([f, u]) => f >= 0 && f < 129 && u > 0 && u < EM).map(([f, u]) => (f * EM + u).toString(36)).filter(t => t.length > 4 && t.length < 7).sort().join(',') });
-  const dec = o => { const x = {}; for (const t of String((o && o.e) || '').split(',')) { const v = t.length > 4 ? parseInt(t, 36) : 0; if (v > 0) x[Math.floor(v / EM) + F0] = E0 + v % EM * 1e4; } return prune(x); };
-  function push() { saveT = 0; if (!sync()) return; window.JamAuth.fieldSave(enc()).then(() => badge()).catch(() => badge('저장 실패 — 이 브라우저에는 남아 있어요')); }
-  function pull() {
-    if (!sync()) { badge(); return; }
-    window.JamAuth.fieldGet().then(o => {
-      if (!o) return; const x = dec(o), before = enc().e;
-      for (const k in x) if (!S.done[k] || x[k] > S.done[k] + 1e4) S.done[k] = x[k]; // 합치기: 더 늦게 체크한 쪽
-      keep(); if (root) draw(); badge();
-      if (enc().e !== (o.e || '')) { clearTimeout(saveT); saveT = setTimeout(push, 600); } // 이 브라우저에만 있던 체크를 계정에도
-      return before;
-    }).catch(() => badge());
-  }
-  function badge(err) {
-    const b = root && root.querySelector('.jfd .sv'); if (!b) return;
-    if (err) { b.className = 'pl sv bad'; b.textContent = err; return; }
-    if (S.tab === 'bz' || S.tab === 'cr') { b.className = 'pl sv'; b.textContent = '💾 이 브라우저에만 저장'; return; } // 보즈야 · 초승달 체크는 이 브라우저에만
-    if (sync()) { b.className = 'pl sv on'; b.textContent = '☁️ 계정에 저장'; }
-    else { b.className = 'pl sv'; b.textContent = AU() && window.JamAuth.user ? '💾 이 브라우저에만 저장 (권한 없음)' : '💾 이 브라우저에만 저장'; }
-  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(Object.assign({}, S, { q: '' }))); } catch (e) {} }
+  function badge() { const b = root && root.querySelector('.jfd .sv'); if (b) b.textContent = '💾 이 브라우저에만 저장'; } // 보즈야 · 초승달 체크
 
   /* ---------- 데이터 ---------- */
   function data() {
@@ -139,13 +95,7 @@
   const mins = (ms, now) => { const m = Math.max(0, Math.round((ms - now) / 60000)); return m >= 60 ? Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + m % 60 + '분' : '') : m + '분'; };
   const okAt = (z, n, ms) => (!n.w.length || n.w.includes(wAt(z, ms))) && (!n.night || isNight(ms));
   // 지금 되면 {live, until} · 아니면 {next} · 조건 없으면 {any}
-  function stat(z, n, now, raw) { // raw = 체크를 빼고 본 상태 (목록 순서용)
-    const cd = raw ? 0 : cooling(n, now);
-    if (cd) { // 아직 다시 안 나옴 → 2시간이 지난 뒤 조건이 맞는 첫 때
-      if ((!n.w.length && !n.night) || okAt(z, n, cd)) return { next: cd, cd };
-      const c = Math.floor(cd / H) * H; for (let i = 1; i < 2400; i++) if (okAt(z, n, c + i * H)) return { next: c + i * H, cd };
-      return { next: cd, cd };
-    }
+  function stat(z, n, now) {
     if (!n.w.length && !n.night) return { any: true };
     const s = Math.floor(now / H) * H;
     if (okAt(z, n, now)) { let e = s + H; for (let i = 0; i < 400 && okAt(z, n, e); i++) e += H; return { live: true, until: e }; }
@@ -153,7 +103,6 @@
     return {};
   }
   function stPill(s, now) {
-    if (s.cd) return `<span class="pl cd">⏳ ${mins(s.next, now)} 남음 · ${hm(s.next)}</span>`;
     if (s.any) return '';
     if (s.live) return `<span class="pl ok">지금 가능 · ${mins(s.until, now)} 남음</span>`;
     if (s.next) return `<span class="pl ac">${mins(s.next, now)} 뒤 · ${hm(s.next)}</span>`;
@@ -168,23 +117,23 @@
   /* ---------- 지도 ---------- */
   const pct = (v, z) => (v - 1) * (z.sf || 100) / 100 / 41 * 100;
   const at = (z, x, y) => `left:${pct(x, z).toFixed(3)}%;top:${pct(y, z).toFixed(3)}%`;
-  // 부르는 몹이 모여 있는 곳 [[x, y, 반지름], …] (자료에 폭이 없으면 좌표 둘레 1.2칸)
+  // 조건 몬스터가 모여 있는 곳 [[x, y, 반지름], …] (자료에 폭이 없으면 좌표 둘레 1.2칸)
   const areasOf = n => n.trig && n.trig.x ? n.trig.ar || [[n.trig.x, n.trig.y, 1.2]] : [];
   function mapHtml(z, now) {
-    const L = S.L, band = S.band >= 0 && z.bands[S.band], sel = z.nms.find(n => n.fate === S.sel);
+    const L = S.L, sel = z.nms.find(n => n.fate === S.sel);
     let h = `<div class="map" data-pz="fd:${esc(z.ko)}"><div class="ml" data-pz-layer><img alt="${esc(z.ko)} 지도" src="${MAPURL(z.img)}" draggable="false"><svg class="ln" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">`;
     h += '</svg>';
     if (L.ar) h += z.areas.map(a => `<span class="mk ar" style="${at(z, a.x, a.y)}">${esc(a.ko)}</span>`).join('');
-    if (L.tr) h += z.nms.filter(n => n.trig && n.trig.x && n !== sel).map(n => `<span class="mk tr" style="${at(z, n.trig.x, n.trig.y)}" aria-label="부르는 몹 ${esc(n.trig.ko)}"></span>`).join('');
-    const A = sel ? areasOf(sel) : []; // 고른 마물을 부르는 몹이 모여 있는 곳 = 보라 동그라미 + 몹 사진 이름표
+    if (L.tr) h += z.nms.filter(n => n.trig && n.trig.x && n !== sel).map(n => `<span class="mk tr" style="${at(z, n.trig.x, n.trig.y)}" aria-label="조건 몬스터 ${esc(n.trig.ko)}"></span>`).join('');
+    const A = sel ? areasOf(sel) : []; // 고른 마물의 조건 몬스터가 모여 있는 곳 = 보라 동그라미 + 몹 사진 이름표
     h += A.map(a => `<span class="mk tga" style="${at(z, a[0], a[1])};width:${(a[2] * 2 * (z.sf || 100) / 100 / 41 * 100).toFixed(2)}%"></span>`).join('');
     if (L.ae) h += (z.aetherytes || []).map(a => `<span class="mk ae" style="${at(z, a.x, a.y)}" aria-label="에테라이트 ${esc(a.ko)}"></span>`).join('');
-    if (L.nm || sel) h += z.nms.filter(n => n.x && (L.nm || n === sel)).map(n => { const s = stat(z, n, now), dim = band && (n.lv0 < band[0] || n.lv0 > band[1]);
-      return `<button type="button" class="mk nm${s.live ? ' live' : ''}${n === sel ? ' sel' : ''}${dim ? ' dim' : ''}${s.cd ? ' dn' : ''}" data-sel="${n.fate}" style="${at(z, n.x, n.y)};background:${EL[n.els[0]] || '#777'}" aria-label="${esc(n.ko)} Lv ${n.lv0}">${n.lv0}</button>`; }).join('');
+    if (L.nm || sel) h += z.nms.filter(n => n.x && (L.nm || n === sel)).map(n => { const s = stat(z, n, now);
+      return `<button type="button" class="mk nm${s.live ? ' live' : ''}${n === sel ? ' sel' : ''}" data-sel="${n.fate}" style="${at(z, n.x, n.y)};background:${EL[n.els[0]] || '#777'}" aria-label="${esc(n.ko)} Lv ${n.lv0}">${n.lv0}</button>`; }).join('');
     h += A.map((a, i) => `<span class="mk tgp" style="${at(z, a[0], a[1])}"><i></i><span class="tgb">${sel.ph & 2 ? `<img src="${BASE}assets/eumob/t${sel.fate}.webp?v=${VER}" alt="">` : ''}<span><b>${esc(sel.trig.ko)}</b><small>${A.length > 1 ? `잡을 곳 ${i + 1}` : '여기서 잡기'}</small></span></span></span>`).join('');
     return h + '</div><span class="mmsg">지도 불러오는 중…</span></div>';
   }
-  // 부르는 몹 사진 이름표: 동그라미 밖 빈자리에 두고 가는 선으로 이음 (번호 · 지도 단추 · 다른 이름표를 안 가리게)
+  // 조건 몬스터 사진 이름표: 동그라미 밖 빈자리에 두고 가는 선으로 이음 (번호 · 지도 단추 · 다른 이름표를 안 가리게)
   function placeTp(m, R) {
     const T = [...m.querySelectorAll('.mk.tgp')]; if (!T.length) return;
     const C = [...m.querySelectorAll('.mk.tga')], rel = e => { const r = e.getBoundingClientRect(); return [r.left - R.left, r.top - R.top, r.width, r.height]; };
@@ -246,24 +195,20 @@
       <div class="wbox"><div class="wt"><b class="nw">${esc(z.short)} 날씨</b><span class="nw">한 칸 = 실제 23분 20초 · 밤 = 에오르제아 19시~6시</span>${z.territory ? `<button type="button" class="wxgo" data-wxgo="${sn && sn.w.length ? `nm:${sn.fate}:${z.territory}` : `z:${z.territory}`}">더 멀리 보기</button>` : ''}</div><div class="wl">${cells}</div></div>`;
   }
   function sorted(z, now) {
-    const L = z.nms.map(n => ({ n, s: stat(z, n, now), o: stat(z, n, now, 1) }));
-    const k = x => x.o.live ? 0 : x.o.next ? 1 : 2; // 순서는 체크와 상관없이 (체크해도 그 자리 그대로)
+    const L = z.nms.map(n => ({ n, s: stat(z, n, now) }));
+    const k = x => x.s.live ? 0 : x.s.next ? 1 : 2;
     if (S.ord === 'lv') return L.sort((a, b) => a.n.lv0 - b.n.lv0);
-    if (ED && !(now - S.done[ED.id] < CD)) ED = null;
-    if (ED && L.some(o => o.n.fate === ED.id)) return L.sort((a, b) => ED.L.indexOf(a.n.fate) - ED.L.indexOf(b.n.fate));
-    return L.sort((a, b) => k(a) - k(b) || (a.o.live ? a.o.until - b.o.until : 0) || (a.o.next || 0) - (b.o.next || 0) || a.n.lv0 - b.n.lv0);
+    return L.sort((a, b) => k(a) - k(b) || (a.s.live ? a.s.until - b.s.until : 0) || (a.s.next || 0) - (b.s.next || 0) || a.n.lv0 - b.n.lv0);
   }
   function listHtml(z, now) {
-    const q = S.q.trim(), band = S.band >= 0 && z.bands[S.band];
+    const q = S.q.trim();
     const L = sorted(z, now).filter(({ n }) => !q || [n.ko, n.fk, n.trig && n.trig.ko].some(t => t && t.includes(q)));
-    const live = z.nms.filter(n => stat(z, n, now).live).length, dn = z.nms.filter(n => cooling(n, now)).length;
+    const live = z.nms.filter(n => stat(z, n, now).live).length;
     const head = `<div class="lh"><b class="nw">마물 ${z.nms.length}마리</b>${live ? pill('ok', '지금 가능 ' + live) : ''}<span class="ord"><button type="button" class="${S.ord !== 'lv' ? 'on' : ''}" data-ord="t">나오는 때</button><button type="button" class="${S.ord === 'lv' ? 'on' : ''}" data-ord="lv">레벨</button></span></div>`;
     const els = ['불', '얼음', '바람', '땅', '번개', '물'].filter(e => z.nms.some(n => (n.els || []).includes(e)));
-    let leg = els.length ? `<div class="elg" aria-label="점 색 = 마물 속성"><span class="nw">점 색 = 속성</span>${els.map(e => `<span class="nw"><i class="el" style="background:${EL[e]}"></i>${e}</span>`).join('')}</div>` : '';
-    leg = `<div class="cdh">${dn ? `<b class="nw">⏳ ${dn}마리 기다리는 중</b><button type="button" class="cdx" data-cdx title="다른 방에 새로 들어갔을 때 누르세요">모두 지우기</button>` : '<span>마물이 나오면 체크하세요. 2시간 뒤 다시 나올 때까지 시간을 재 드려요.</span>'}</div>` + leg;
+    const leg = els.length ? `<div class="elg" aria-label="점 색 = 마물 속성"><span class="nw">점 색 = 속성</span>${els.map(e => `<span class="nw"><i class="el" style="background:${EL[e]}"></i>${e}</span>`).join('')}</div>` : '';
     if (!L.length) return head + leg + '<div class="none">찾는 마물이 없어요</div>';
-    return head + leg + L.map(({ n, s }) => { const dim = band && (n.lv0 < band[0] || n.lv0 > band[1]), d = !!s.cd, bk = !d && popAt(n), ed = d && ED && ED.id === n.fate;
-      return `<div class="it${S.sel === n.fate ? ' sel' : ''}${dim ? ' dim' : ''}${d ? ' dn' : ''}${ed ? ' ed' : ''}"><button type="button" class="ck${d ? ' on' : ''}" data-done="${n.fate}" aria-pressed="${d}" aria-label="${esc(n.ko)} 나옴">${d ? '✓' : ''}</button><button type="button" class="ib" data-sel="${n.fate}"><span class="r1"><span class="lvn">${n.lv0}</span>${dots(n)}<span class="nmn">${esc(n.ko)}</span></span>${n.w.length || n.night || !s.any || bk ? `<span class="r2">${condPills(n)}${bk ? '<span class="pl ok">다시 나올 수 있음</span>' : ''}${stPill(s, now)}</span>` : ''}</button>${d && !ed ? `<button type="button" class="cdt" data-cdt="${n.fate}" aria-label="${esc(n.ko)} 나온 때 고치기">시각 고치기</button>` : ''}${ed ? edHtml(n) : ''}</div>`; }).join('');
+    return head + leg + L.map(({ n, s }) => `<div class="it${S.sel === n.fate ? ' sel' : ''}"><button type="button" class="ib" data-sel="${n.fate}"><span class="r1"><span class="lvn">${n.lv0}</span>${dots(n)}<span class="nmn">${esc(n.ko)}</span></span>${n.w.length || n.night ? `<span class="r2">${condPills(n)}${stPill(s, now)}</span>` : ''}</button></div>`).join('');
   }
   // 기믹 그림 (보라 점 = 보스 · 주황 = 위험한 곳 · 초록 = 안전한 곳)
   const MO = '#ff8a5c', MB = '<circle cx="20" cy="20" r="4.2" fill="#7c5cf0"/>', AR = 'fill="none" stroke="#e8752f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"';
@@ -312,14 +257,14 @@
     return `${un ? `<div class="pun">${chk}<span>이용자 자료로 정리했어요. 실제와 조금 다를 수 있어요.</span></div>` : ''}${M.map(m => `<div class="pm"><svg viewBox="0 0 40 40" aria-hidden="true">${MI[m.k] || MI.warn}</svg><div>${m.ko || m.en || m.unverified ? `<i>${esc(m.ko || m.en || '')}${m.unverified ? chk : ''}</i>` : ''}<b>${esc(m.do)}</b><p>${esc(m.d)}</p></div></div>`).join('')}`;
   }
   const eul = w => { const c = w.charCodeAt(w.length - 1) - 44032; return w + (c >= 0 && c % 28 ? '을' : '를'); };
-  // 부르는 법: 부르는 몹 → 몇 마리 → 순서 (조건은 자료의 날씨 · 밤에서)
+  // 부르는 법: 조건 몬스터 → 몇 마리 → 순서 (조건은 자료의 날씨 · 밤에서)
   function callHtml(n) {
     const t = n.trig && n.trig.ko ? n.trig : null, tw = t && t.weather || [], cw = (n.cond && n.cond.weather || []).filter(w => !tw.includes(w)), st = [];
     if (t) st.push(tw.length ? `<b>${esc(tw.join(' · '))} 날씨</b>에만 나오는 ${esc(eul(t.ko))} 잡으세요` : t.night ? `<b>밤(에오르제아 19시~6시)</b>에만 나오는 ${esc(eul(t.ko))} 잡으세요` : `<b>${esc(eul(t.ko))}</b> 잡으세요. 아무 때나 있어요`);
     if (cw.length && t) st.push(`마물은 <b>${esc(cw.join(' · '))} 날씨</b>에만 나와요${n.call ? '' : '. 날씨가 오기 전에 미리 잡아 두세요'}`);
     if (n.call) st.push(esc(n.call));
-    if (n.respawnMin) st.push(`한 번 나왔으면 <b>실제 ${Math.round(n.respawnMin / 60)}시간</b> 뒤에 다시 나올 수 있어요. 목록에 체크하면 시간을 재 드려요`);
-    return `${t ? `<div class="pcl">${n.ph & 2 ? `<img src="${BASE}assets/eumob/t${n.fate}.webp?v=${VER}" alt="${esc(t.ko)} 생김새" draggable="false">` : ''}<div><small class="nw">부르는 몹</small><b class="nw">${esc(t.ko)}</b><span class="prw">${t.lv ? pill('', '레벨 ' + t.lv) : ''}${areasOf(n).map(a => xy(a[0], a[1])).join('')}</span></div></div><div class="pwh"><i></i><span>지도의 <b class="nw">보라 동그라미</b> ${areasOf(n).length > 1 ? `${areasOf(n).length}곳에 나와요. 가까운 곳에서 잡으세요` : '안에 모여 있어요'}</span></div>${t.n ? `<div class="pbg"><b class="nw">${esc(t.n)}마리</b><span><span class="nw">쯤 잡으면 나와요</span> <span class="nw">(이용자 경험)</span></span></div>` : ''}` : '<div class="pno">부르는 몹 없이 조건이 맞으면 나와요</div>'}
+    if (n.respawnMin) st.push(`한 번 나왔으면 <b>실제 ${Math.round(n.respawnMin / 60)}시간</b> 뒤에 다시 나올 수 있어요. 「같이 체크」 방에서 체크하면 시간을 재 드려요`);
+    return `${t ? `<div class="pcl">${n.ph & 2 ? `<img src="${BASE}assets/eumob/t${n.fate}.webp?v=${VER}" alt="${esc(t.ko)} 생김새" draggable="false">` : ''}<div><small class="nw">조건 몬스터</small><b class="nw">${esc(t.ko)}</b><span class="prw">${t.lv ? pill('', '레벨 ' + t.lv) : ''}${areasOf(n).map(a => xy(a[0], a[1])).join('')}</span></div></div><div class="pwh"><i></i><span>지도의 <b class="nw">보라 동그라미</b> ${areasOf(n).length > 1 ? `${areasOf(n).length}곳에 나와요. 가까운 곳에서 잡으세요` : '안에 모여 있어요'}</span></div>${t.n ? `<div class="pbg"><b class="nw">${esc(t.n)}마리</b><span><span class="nw">쯤 잡으면 나와요</span> <span class="nw">(이용자 경험)</span></span></div>` : ''}` : '<div class="pno">조건 몬스터 없이 조건이 맞으면 나와요</div>'}
       <ol class="pst">${st.map((x, i) => `<li><u>${i + 1}</u><span>${x}</span></li>`).join('')}</ol>`;
   }
   const dropHtml = n => n.drops && n.drops.length ? n.drops.map(x => `<div class="pdr"><span>${esc(x.ko)}</span>${x.n ? `<em class="nw">${fmt(x.n)}개</em>` : ''}</div>`).join('') : '<div class="none">보상 자료가 없어요</div>';
@@ -346,36 +291,33 @@
     p.style.left = (L + mb.offsetLeft) + 'px'; p.style.top = (T + mb.offsetTop) + 'px';
   }
   function legend() {
-    return `<div class="mleg"><span><i class="sw-ae"></i>에테라이트</span><span><i class="sw-nm"></i>악명 높은 마물 (숫자 = 레벨 · 색 = 속성)</span><span><i class="sw-ta"></i>고른 마물을 부르는 몹이 모인 곳</span><span><i class="sw-tr"></i>다른 부르는 몹</span><span><i class="sw-lv"></i>지금 나올 수 있음</span></div>`;
+    return `<div class="mleg"><span><i class="sw-ae"></i>에테라이트</span><span><i class="sw-nm"></i>악명 높은 마물 (숫자 = 레벨 · 색 = 속성)</span><span><i class="sw-ta"></i>고른 마물의 조건 몬스터가 모인 곳</span><span><i class="sw-tr"></i>다른 마물의 조건 몬스터</span><span><i class="sw-lv"></i>지금 나올 수 있음</span></div>`;
   }
   function sideHtml(z, now) {
-    const lay = [['ae', '에테라이트', (z.aetherytes || []).length], ['nm', '악명 높은 마물', z.nms.length], ['tr', '부르는 몹', z.nms.filter(n => n.trig && n.trig.x).length], ['ar', '지역 이름', z.areas.length]];
-    return `<input class="srch" type="search" placeholder="악명 높은 마물 · 돌발 · 부르는 몹" value="${esc(S.q)}" aria-label="마물 찾기">
+    const lay = [['ae', '에테라이트', (z.aetherytes || []).length], ['nm', '악명 높은 마물', z.nms.length], ['tr', '조건 몬스터', z.nms.filter(n => n.trig && n.trig.x).length], ['ar', '지역 이름', z.areas.length]];
+    return `<input class="srch" type="search" placeholder="악명 높은 마물 · 돌발 · 조건 몬스터" value="${esc(S.q)}" aria-label="마물 찾기">
       <div class="lays">${lay.map(([k, t, c]) => `<button type="button" class="lay${S.L[k] ? '' : ' off'}" data-lay="${k}" aria-pressed="${!!S.L[k]}"><span class="ck${S.L[k] ? ' on' : ''}">${S.L[k] ? '✓' : ''}</span><span class="nw">${t}</span><em>${c}</em></button>`).join('')}</div>
-      <div><div class="cap">레벨 구간 (엘리멘탈레벨)</div><div class="bands"><button type="button" class="lvb${S.band < 0 ? ' on' : ''}" data-band="-1">전체</button>${z.level.map((b, i) => `<button type="button" class="lvb${i === S.band ? ' on' : ''}" data-band="${i}">${esc(String(b.lv).replace('-', '~'))}</button>`).join('')}</div></div>
       <div class="lst" data-r="list">${listHtml(z, now)}</div>`;
   }
   function mapCard(z, now) {
     const sel = z.nms.find(n => n.fate === S.sel), sync = (D.systems.overview.zones || []).find(x => x.ko === z.ko);
     return `<div class="mbar"><span class="pl wt2 nw">${esc(z.short)}</span>${sync ? `<span class="pl wt2">레벨 맞춤 ${sync.syncCap}</span>` : ''}<span class="pl wt2">지금 ${esc(wAt(z, now))}</span></div>
-      <div class="mrow me"><div class="mbox">${mapHtml(z, now)}</div>${sel ? popHtml(z, sel, now) : '<div class="phint">목록이나 지도에서 마물을 누르면 여기에 돌발 · 부르는 몹 · 조건 · 보상 · 기믹이 나와요.</div>'}</div>${legend()}
+      <div class="mrow me"><div class="mbox">${mapHtml(z, now)}</div>${sel ? popHtml(z, sel, now) : '<div class="phint">목록이나 지도에서 마물을 누르면 여기에 돌발 · 조건 몬스터 · 조건 · 보상 · 기믹이 나와요.</div>'}</div>${legend()}
       <div class="aes">${(z.aetherytes || []).map(a => `<span class="ae1"><i class="sw-ae"></i><b class="nw">${esc(a.ko)}</b>${xy(a.x, a.y)}${a.unlockLv ? pill('', '엘리멘탈레벨 ' + a.unlockLv) : ''}</span>`).join('')}</div>`;
   }
   function stepsHtml(z) {
     const steps = z.steps.slice(), out = [];
-    const bi = S.band;
     z.level.forEach((b, i) => {
       const r = z.bands[i], last = i === z.level.length - 1;
       const mine = steps.filter(s => s.lv >= r[0] && (s.lv <= r[1] || last) && !s._u);
-      if (bi >= 0 && bi !== i) { mine.forEach(s => (s._u = 1)); return; }
       mine.forEach(s => (s._u = 1));
       const mobs = (b.mobs || []).filter(m => m.ko);
-      const show = bi >= 0 ? mobs : mobs.slice(0, 4);
+      const show = mobs.slice(0, 4);
       out.push(`<div class="step"><span class="dot">${r[0]}</span><h4><span class="nw">Lv ${esc(String(b.lv).replace('-', '~'))} 사냥터</span></h4>${b.where && b.where.length ? `<p>${b.where.map(esc).join(' · ')}</p>` : ''}${show.length ? `<div class="mobs">${show.map(m => `<span class="mob"><span class="nw">${esc(m.ko)}</span><em>Lv ${esc(m.lv)}</em>${m.x ? xy(m.x, m.y) : ''}</span>`).join('')}${mobs.length > show.length ? `<span class="pl">외 ${mobs.length - show.length}종</span>` : ''}</div>` : ''}</div>`);
       mine.forEach(s => out.push(`<div class="step"><span class="dot s">${s.lv}</span><h4><span class="nw">이야기 · 엘리멘탈레벨 ${s.lv}</span>${s.xy ? xy(s.xy.x, s.xy.y) : ''}</h4><p>${esc(s.t)}</p>${s.un ? `<p class="un">🔓 ${esc(s.un)}</p>` : ''}${s.tip ? `<p class="tp">💡 ${esc(s.tip)}</p>` : ''}</div>`));
     });
     steps.forEach(s => delete s._u);
-    return `${z.levelNote && bi < 0 ? `<p class="note">${esc(z.levelNote)}</p>` : ''}<div class="steps">${out.join('') || '<div class="none">이 구간 자료가 없어요</div>'}</div>${z.storyNote ? `<p class="note">${esc(z.storyNote)}</p>` : ''}`;
+    return `${z.levelNote ? `<p class="note">${esc(z.levelNote)}</p>` : ''}<div class="steps">${out.join('') || '<div class="none">이 구간 자료가 없어요</div>'}</div>${z.storyNote ? `<p class="note">${esc(z.storyNote)}</p>` : ''}`;
   }
   const acc = (id, t, body, open) => `<details class="acc" data-acc="${id}"${open ? ' open' : ''}><summary><span class="nw">${t}</span></summary><div class="bd">${body}</div></details>`;
   const ul = a => a && a.length ? `<ul class="ul">${a.map(x => `<li>${esc(typeof x === 'string' ? x : x.ko || '')}</li>`).join('')}</ul>` : '';
@@ -414,7 +356,7 @@
   let baP = null;
   function bax() {
     const el = root && root.querySelector('[data-bax]'); if (!el) return;
-    if (window.JamFieldBa) { window.JamFieldBa.mount(el, { S: () => S, save: () => save(), slide, esc, BASE, VER, MAPURL, ovni: () => { S.arm = 0; S.box = 0; S.z = D.zones.findIndex(z => z.key === 'hydatos'); S.sel = 1424; S.band = -1; S.q = ''; aimF = true; save(); draw(); aim(); } }); return; }
+    if (window.JamFieldBa) { window.JamFieldBa.mount(el, { S: () => S, save: () => save(), slide, esc, BASE, VER, MAPURL, ovni: () => { S.arm = 0; S.box = 0; S.z = D.zones.findIndex(z => z.key === 'hydatos'); S.sel = 1424; S.q = ''; aimF = true; save(); draw(); aim(); } }); return; }
     if (!baP) baP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = BASE + 'field-ba.js?v=' + VER; s.onload = () => (window.JamFieldBa ? ok() : no()); s.onerror = () => { s.remove(); no(); }; document.head.appendChild(s); })
       .then(() => bax()).catch(() => { baP = null; const e = root && root.querySelector('[data-bax] .none'); if (e) e.innerHTML = '무기고 화면을 못 받았어요 <button type="button" class="bt gh" data-ddre>다시 받기</button>'; });
   }
@@ -505,7 +447,7 @@
     if (o.tab === 'bz' || o.tab === 'cr') { S.tab = o.tab; if (!S[o.tab] || typeof S[o.tab] !== 'object') S[o.tab] = {}; S[o.tab].bx = o.box ? 1 : 0; if (o.box) window.JamOpenAt = null; save(); return true; } // 어느 마물 · 기술인지는 field-bz.js · field-cr.js 가 읽고 비움
     window.JamOpenAt = null;
     if (o.tab === 'dd' || o.dd) { const k = ['potd', 'hoh', 'eo', 'pt'].includes(o.dd) ? o.dd : S.dk; if (k === 'eo') { S.tab = 'eureka'; S.eo = 1; S.room = 0; } else { S.tab = 'dd'; S.dk = k; } if (o.floor != null) S.df[k] = Math.max(0, o.floor | 0); }
-    else if (TABS.some(t => t[0] === o.tab)) { S.tab = o.tab; if (o.tab === 'eureka') { S.room = o.room ? 1 : 0; if (typeof o.room === 'string') window.JamEuGo = o.room; S.eo = 0; S.box = o.box ? 1 : 0; S.arm = o.arm ? 1 : 0; if (o.arm) S.as = o.as | 0; if (o.z != null) { S.z = +o.z; S.band = -1; S.q = ''; S.sel = +o.fate || 0; aimF = !!o.fate; } } }
+    else if (TABS.some(t => t[0] === o.tab)) { S.tab = o.tab; if (o.tab === 'eureka') { S.room = o.room ? 1 : 0; if (typeof o.room === 'string') window.JamEuGo = o.room; S.eo = 0; S.box = o.box ? 1 : 0; S.arm = o.arm ? 1 : 0; if (o.arm) S.as = o.as | 0; if (o.z != null) { S.z = +o.z; S.q = ''; S.sel = +o.fate || 0; aimF = !!o.fate; } } }
     save(); return true;
   }
   function onOpenAt() { if (openAt()) { draw(true); if (host) host.scrollTop = 0; aim(); } }
@@ -519,7 +461,7 @@
     const body = S.tab === 'eureka' ? eureka(now) : S.tab === 'dd' ? DDX : ext(S.tab, now);
     const y = host ? host.scrollTop : 0, wy = window.scrollY;
     const open = [...root.querySelectorAll('details.acc')].reduce((o, d) => (o[d.dataset.acc] = d.open, o), {});
-    root.innerHTML = `<div class="jfd">${S.tab === 'dd' ? `<div class="top2"><h1 class="nw">특수필드</h1>${TB(T, 1)}<button type="button" class="intro" data-ddlec="${esc(S.dk)}"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.6v10.8c0 .5.6.8 1 .5l8-5.4a.6.6 0 0 0 0-1L5 2.1c-.4-.3-1 0-1 .5z" fill="currentColor"/></svg>처음이라면 · 소개 보기</button></div>` : `<div class="hd"><div><h1 class="nw">특수필드</h1><p class="lead">딥던전 · 에우레카 · 보즈야 · 초승달 섬을 한곳에서 봐요. 지금 날씨로 나올 수 있는 마물, 지도 위치, 레벨 구간마다 할 일을 정리했어요.</p></div>${inRoom() ? '' : '<span class="pl sv"></span>'}</div>
+    root.innerHTML = `<div class="jfd">${S.tab === 'dd' ? `<div class="top2"><h1 class="nw">특수필드</h1>${TB(T, 1)}<button type="button" class="intro" data-ddlec="${esc(S.dk)}"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.6v10.8c0 .5.6.8 1 .5l8-5.4a.6.6 0 0 0 0-1L5 2.1c-.4-.3-1 0-1 .5z" fill="currentColor"/></svg>처음이라면 · 소개 보기</button></div>` : `<div class="hd"><div><h1 class="nw">특수필드</h1><p class="lead">딥던전 · 에우레카 · 보즈야 · 초승달 섬을 한곳에서 봐요. 지금 날씨로 나올 수 있는 마물, 지도 위치, 레벨 구간마다 할 일을 정리했어요.</p></div>${S.tab === 'bz' || S.tab === 'cr' ? '<span class="pl sv"></span>' : ''}</div>
       ${TB(T)}`}${body}</div>`;
     ddx(fresh === true); if (window.JamFieldBa) window.JamFieldBa.off(); bax(); boxx(); roomx();
     for (const k in open) { const d = root.querySelector(`details.acc[data-acc="${k}"]`); if (d) d.open = open[k]; }
@@ -558,9 +500,9 @@
   function tick() {
     const xm = S && (S.tab === 'bz' ? BZ : S.tab === 'cr' ? CR : null); if (root && xm) { xm.tick(Date.now()); return; }
     if (!root || !D || S.tab !== 'eureka') return;
-    const z = zone(), now = Date.now(); prune(S.done);
+    const z = zone(), now = Date.now();
     const st = root.querySelector('[data-r="strip"]'); if (st) patch(st, strip(z, now));
-    const ls = root.querySelector('[data-r="list"]'); if (ls) { patch(ls, listHtml(z, now)); const cr = ls.querySelector('.cer'); if (cr) cr.value = cr.getAttribute('value'); }
+    const ls = root.querySelector('[data-r="list"]'); if (ls) patch(ls, listHtml(z, now));
     const mp = root.querySelector('[data-r="map"]'); if (mp) { const p = mp.querySelector('.pop'), sc = p ? p.scrollTop : 0; patch(mp, mapCard(z, now)); const p2 = mp.querySelector('.pop'); if (p2) p2.scrollTop = sc; wireMap(); placePop(); slide(root, '.ptb', '.ptn.on'); }
   }
   function redrawPart() { // 목록 · 지도만 (검색 입력 중)
@@ -582,23 +524,18 @@
     if (d.arm != null) { S.room = 0; S.arm = 1; S.eo = 0; S.box = 0; S.sel = 0; save(); draw(); return; }
     if (d.boxx != null) { S.room = 0; S.box = 1; S.arm = 0; S.eo = 0; S.sel = 0; save(); draw(); return; }
     if (d.zeo != null) { S.room = 0; S.eo = 1; S.arm = 0; S.box = 0; S.sel = 0; save(); draw(); return; }
-    if (d.z != null) { ED = null; S.room = 0; S.eo = 0; S.arm = 0; S.box = 0; S.z = +d.z; S.sel = 0; S.band = -1; S.q = ''; save(); draw(); return; }
-    if (d.ce) { setAgo(ED.id, agoMin(ED.id) + +d.ce); return; }
-    if (d.ceo != null || d.cdt) { ED = null; if (d.cdt) edOpen(+d.cdt); const y = host ? host.scrollTop : 0; tick(); if (host) host.scrollTop = y; return; }
-    if (d.cdx != null) { ED = null; zone().nms.forEach(n => delete S.done[n.fate]); save(true); const y = host ? host.scrollTop : 0; tick(); if (host) host.scrollTop = y; return; }
-    if (d.done) { const k = +d.done; if (S.done[k] && Date.now() - S.done[k] < CD) { delete S.done[k]; if (ED && ED.id === k) ED = null; } else { ED = null; S.done[k] = Date.now(); } save(true); const y = host ? host.scrollTop : 0; tick(); if (host) host.scrollTop = y; return; }
+    if (d.z != null) { S.room = 0; S.eo = 0; S.arm = 0; S.box = 0; S.z = +d.z; S.sel = 0; S.q = ''; save(); draw(); return; }
     if (d.sel) { const k = +d.sel; S.sel = S.sel === k && b.classList.contains('nm') ? 0 : k; save(); tick();
       if (S.sel && b.classList.contains('ib')) { const mc = root.querySelector('.jfd .mapc'), r = mc && mc.getBoundingClientRect(); if (r && (r.top < 0 || r.top > innerHeight * .5) && getComputedStyle(root.querySelector('.jfd .grid')).gridTemplateColumns.split(' ').length < 2) mc.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       return; }
     if (d.pt != null) { S.pt = +d.pt; save(); const p = b.closest('.pop'), h = p && p.querySelector('.ptw'), top = h ? h.offsetTop : 0; if (p) p.scrollTop = Math.min(p.scrollTop, top); tick(); const bd = root.querySelector('.jfd .pbd'); if (bd) { bd.classList.remove('go'); void bd.offsetWidth; bd.classList.add('go'); } return; }
     if (d.close != null) { S.sel = 0; save(); tick(); return; }
     if (d.lay) { S.L[d.lay] = S.L[d.lay] ? 0 : 1; save(); const y = host ? host.scrollTop : 0; const sd = root.querySelector('.jfd .side'); if (sd) { sd.innerHTML = sideHtml(zone(), Date.now()); } tick(); if (host) host.scrollTop = y; return; }
-    if (d.band != null) { S.band = +d.band; save(); draw(); return; }
     if (d.ord) { S.ord = d.ord; save(); redrawPart(); return; }
     if (d.lz != null) { S.lz = d.lz; save(); draw(); return; }
   }
   function onInput(e) {
-    const t = e.target; if (t.dataset && t.dataset.cer) { setAgo(+t.dataset.cer, +t.value); return; }
+    const t = e.target;
     if (!t.classList || !t.classList.contains('srch')) return;
     if (S.tab === 'bz' && BZ && BZ.input(t)) return;
     if (S.tab === 'cr' && CR && CR.input(t)) return;
@@ -625,7 +562,7 @@
 .jfd .lecbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#1b2444,#3a2a78);color:#fff}.jfd .lecbar>div{display:flex;flex-direction:column;gap:4px;min-width:0}.jfd .lecbar .sub{word-break:keep-all}.jfd .lecbar b{font-size:15px}.jfd .lecbar .sub{font-size:12.5px;color:#c9cfe6}.jfd .h3l{display:flex;align-items:center;justify-content:space-between;gap:10px}.jfd .lecz{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:30px;line-height:30px;padding:0 13px;border-radius:999px;background:var(--acb);color:var(--act);font-size:12.5px;font-weight:800;white-space:nowrap;flex:none}.jfd .lecz:hover{filter:brightness(1.06)}.jfd .lecz:focus-visible{outline:2px solid var(--act);outline-offset:2px}.jfd .lecgo{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:38px;line-height:38px;padding:0 18px;border-radius:999px;background:#7dd3fc;color:#0f1426;font-weight:800;font-size:14px;white-space:nowrap;flex:none;transition:transform .15s}.jfd .lecgo:hover{transform:translateY(-1px)}.jfd .lecgo:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .jfd .pl.ok{background:var(--okb);color:var(--okt)}.jfd .pl.wx{background:var(--wb);color:var(--wt)}.jfd .pl.ac{background:var(--acb);color:var(--act)}.jfd .pl.warn{background:var(--warnb);color:var(--warn)}
 .jfd .pl.ck2{height:18px;line-height:18px;padding:1px 6px 0;font-size:10.5px;background:transparent;box-shadow:inset 0 0 0 1px var(--ln);color:var(--sub);margin-left:6px;font-weight:600}
-.jfd .pl.sv{height:28px;line-height:28px;padding:1px 12px 0;font-size:12px;margin-top:14px}.jfd .pl.sv.on{background:var(--okb);color:var(--okt)}.jfd .pl.sv.bad{background:var(--badb);color:var(--bad)}
+.jfd .pl.sv{height:28px;line-height:28px;padding:1px 12px 0;font-size:12px;margin-top:14px}
 .jfd .xy{height:20px;line-height:20px;padding:0 7px;border-radius:6px;background:var(--soft);color:var(--sub);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
 .jfd .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .jfd .tab{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:nowrap;line-height:1;height:36px;padding:0 16px;border-radius:999px;background:var(--in);border:1px solid var(--ln);font:700 14px/1 ${F};color:var(--tx);gap:6px}
@@ -675,22 +612,7 @@
 .jfd .ord button{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:24px;padding:2.5px 8px 0;border-radius:7px;font:700 11.5px/1 ${F};color:var(--sub);white-space:nowrap}
 .jfd .ord button.on{background:var(--in);color:var(--tx);box-shadow:0 1px 3px rgba(40,30,80,.1)}
 .jfd .it{display:flex;align-items:flex-start;gap:8px;padding:8px 4px;border-top:1px solid var(--ln)}
-.jfd .it>.ck{margin-top:3px}
 .jfd .it.sel{background:var(--acb);border-radius:12px;border-top-color:transparent;padding-left:8px;padding-right:8px}.jfd .it.sel+.it{border-top-color:transparent}
-.jfd .it.dim{opacity:.45}.jfd .it.dn .nmn{color:var(--sub)}
-.jfd .pl.cd{background:var(--soft);color:var(--tx);font-variant-numeric:tabular-nums}.jfd .cdh{display:flex;align-items:center;gap:8px;min-height:26px;margin:0 0 8px;font-size:12.5px;line-height:20px;color:var(--sub);word-break:keep-all}.jfd .cdh b{color:var(--tx)}
-.jfd .it{position:relative}.jfd .it.dn .r1{padding-right:84px}.jfd .it.ed{flex-wrap:wrap}.jfd .it.ed .r1{padding-right:0}
-.jfd .cdt{all:unset;cursor:pointer;position:absolute;right:4px;top:9px;height:26px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:1.5px 10px 0;border-radius:999px;border:1px solid var(--ln);background:var(--in);color:var(--sub);font:700 12px/1 ${F};white-space:nowrap}.jfd .cdt:hover{color:var(--tx);border-color:var(--ac)}
-.jfd .ced{flex:1 0 100%;box-sizing:border-box;margin:2px 0 4px;padding:12px 14px 10px;border-radius:14px;background:var(--in);border:1.5px solid var(--ac);color:var(--tx)}
-.jfd .cet{display:flex;align-items:center;gap:8px;font-size:13px;line-height:20px;color:var(--sub)}.jfd .cet b{font-size:15px;color:var(--act);font-variant-numeric:tabular-nums}.jfd .cet b small{font-size:12px;font-weight:600;color:var(--sub);margin-left:2px}
-.jfd .ceo{all:unset;cursor:pointer;margin-left:auto;height:28px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:1.5px 13px 0;border-radius:999px;background:#5a3fd0;color:#fff;font:700 12.5px/1 ${F};white-space:nowrap}.jfd .ceo:hover{background:#4a31bb}
-.jfd .ces{display:flex;align-items:center;gap:10px;margin-top:10px}.jfd .ceb{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;flex:none;font:700 18px/1 ${F};color:var(--tx);box-sizing:border-box;padding-bottom:1px;user-select:none}.jfd .ceb:hover{background:var(--acb)}.jfd .ceb:disabled{opacity:.35;cursor:default}
-.jfd .cer{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:30px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
-.jfd .cer::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#6d4fe0 var(--v),var(--soft) var(--v))}.jfd .cer::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#6d4fe0 var(--v),var(--soft) var(--v))}
-.jfd .cer::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border-radius:50%;background:#fff;border:3px solid #6d4fe0;box-shadow:0 2px 6px rgba(20,14,50,.3);box-sizing:border-box}.jfd .cer::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #6d4fe0;box-sizing:border-box}
-.jfd .cel{display:flex;justify-content:space-between;margin:2px 40px 0;font-size:11px;line-height:16px;color:var(--sub);white-space:nowrap}.jfd .cel span{width:0;display:flex;justify-content:center}
-.jfd :is(.cdt,.ceo,.ceb,.cer):focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.jfd .cdx{all:unset;cursor:pointer;margin-left:auto;height:26px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:1.5px 11px 0;border-radius:999px;border:1px solid var(--ln);background:var(--in);color:var(--sub);font:700 12px/1 ${F};white-space:nowrap}.jfd .cdx:hover{color:var(--tx);border-color:var(--ac)}.jfd .cdx:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .jfd .ib{all:unset;cursor:pointer;flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .jfd .ib:focus-visible,.jfd .ck:focus-visible,.jfd .lay:focus-visible,.jfd .mk.nm:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .jfd .r1{display:flex;align-items:center;gap:7px;min-width:0;min-height:28px}
@@ -710,7 +632,7 @@
 .jfd .mk.ae{width:20px;height:20px;border-radius:5px;transform:translate(-50%,-50%) rotate(45deg);background:#2f6fdb;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);pointer-events:none}
 .jfd .mk.nm{all:unset;position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;box-sizing:border-box;cursor:pointer;width:24px;height:24px;border-radius:50%;border:2px solid #fff;color:#fff;font:800 10.5px/1 ${F};padding-top:1.5px;box-shadow:0 2px 6px rgba(0,0,0,.35);z-index:2;transition:transform .15s}
 @media(min-resolution:1.9dppx){.jfd .mk.nm{padding-top:.5px}}.jfd .mk.nm:hover{transform:translate(-50%,-50%) scale(1.15)}
-.jfd .mk.nm.dim{opacity:.4}.jfd .mk.nm.dn{filter:grayscale(.6) brightness(.9)}
+
 .jfd .mk.nm.live{box-shadow:0 0 0 4px rgba(22,163,106,.6),0 2px 6px rgba(0,0,0,.35)}
 .jfd .mk.nm.sel{width:32px;height:32px;font-size:12.5px;outline:3px solid var(--ac);outline-offset:1px;z-index:3;opacity:1}
 .jfd .mk.ar{color:#3d3424;font:700 11px/1 ${F};text-shadow:0 0 3px #f3ecd9,0 0 3px #f3ecd9,0 0 3px #f3ecd9;padding-top:1px;pointer-events:none}
@@ -835,9 +757,9 @@
     root.addEventListener('jampz', onResize); // 지도 확대 · 이동 뒤 이름표 · 창 자리 다시
     addEventListener('resize', onResize); addEventListener('jam:openat', onOpenAt);
     draw(at);
-    data().then(() => { draw(); pull(); aim(); }).catch(e => { if (root) root.innerHTML = `<div class="jfd"><div class="card"><div class="none">${esc(e.message)} — 새로고침 해 주세요.</div></div></div>`; });
+    data().then(() => { draw(); aim(); }).catch(e => { if (root) root.innerHTML = `<div class="jfd"><div class="card"><div class="none">${esc(e.message)} — 새로고침 해 주세요.</div></div></div>`; });
     clearInterval(tickT); tickT = setInterval(tick, 30000);
   }
-  function unmount() { if (saveT) { clearTimeout(saveT); push(); } clearInterval(tickT); if (window.JamFieldBa) window.JamFieldBa.off(); if (window.JamFieldRoom) window.JamFieldRoom.off(); removeEventListener('resize', onResize); removeEventListener('jam:openat', onOpenAt); host = null; root = null; }
+  function unmount() { clearInterval(tickT); if (window.JamFieldBa) window.JamFieldBa.off(); if (window.JamFieldRoom) window.JamFieldRoom.off(); removeEventListener('resize', onResize); removeEventListener('jam:openat', onOpenAt); host = null; root = null; }
   window.JamField = { mount, unmount };
 })();

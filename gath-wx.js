@@ -44,7 +44,7 @@
   const P0 = ms => Math.floor(ms / GA().WP) * GA().WP;
   const short = z => z.ko.replace('검은장막 숲 ', '').replace('기라바니아 ', '').replace('에우레카: ', '').replace(' 지대', '');
   const uIc = (u, n) => u.ic ? `<img class="xu" src="${C.ICO(u.ic)}" width="${n}" height="${n}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">` : `<i class="xu g" style="width:${n}px;height:${n}px;background:${KC[u.k]}" aria-hidden="true"><svg viewBox="0 0 24 24" width="${n * .6}" height="${n * .6}" fill="#fff"><path d="${GL[u.k]}"/></svg></i>`;
-  const uSub = u => u.k === 'fish' ? `${u.big ? '터주 · ' : ''}${u.at}` : u.k === 'ss' ? `${small() ? '' : '탐험'}수첩 ${u.no}번` : u.k === 's' ? 'S급 마물' : u.k === 'nm' ? (u.pre ? `부르는 몹 ${u.by}의 조건` : `Lv ${u.lv} · 부르는 몹 ${u.by}`) : u.k === 'mob' ? `날씨 마물${u.lv ? ` · Lv ${u.lv}` : ''}` : u.k === 'isle' ? `무인도 동물 · ${u.sz}형` : `우주 임무 · ${u.job.join(' · ')}`;
+  const uSub = u => u.k === 'fish' ? `${u.big ? '터주 · ' : ''}${u.at}` : u.k === 'ss' ? `${small() ? '' : '탐험'}수첩 ${u.no}번` : u.k === 's' ? 'S급 마물' : u.k === 'nm' ? (u.pre ? `조건 몬스터 ${u.by}의 조건` : `Lv ${u.lv} · 조건 몬스터 ${u.by}`) : u.k === 'mob' ? `날씨 마물${u.lv ? ` · Lv ${u.lv}` : ''}` : u.k === 'isle' ? `무인도 동물 · ${u.sz}형` : `우주 임무 · ${u.job.join(' · ')}`;
   const uNote = u => u.mo ? `${u.mo}에 나온다고 알려져 있어요 · 달 모양은 계산에 넣지 않았어요` : !u.chk ? '' : u.k === 'fish' ? '바로 전 날씨 조건은 확인 안 됨' : '날씨 조건은 확인 안 됨';
 
   /* ---------- 고른 것 ---------- */
