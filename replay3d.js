@@ -4,6 +4,7 @@
  *   SC.pl  파티원 {id, x, y, h, role, slot, name, dd(쓰러짐), jl(감옥), hit, me, fo}
  *   SC.en  적 {id, x, y, h, n, k: boss|bomb|gaol|add, jailed, lbl}
  *   SC.z   바닥 장판 {sh, x, y, h, kind: cast|tgt|hit, u(진행 0~1), later, a(투명도), n, label}
+ *   SC.claw 할퀴기 {b 보스 id, x, y 맞는 사람 자리, i 몇 타째, q 맞은 지 몇 초(-0.5~0.62)}
  *   SC.wm  필드 마커 {i, x, y} · SC.te 선 {a, b, f} · SC.mk 머리 위 징 {id, s} · SC.casts 보스 시전 {n, s, e, cnt}
  * 좌표: 게임 (x, y) → 3D (x - cx, 0, y - cy). 북쪽 = -z. 방향 h: 앞 = (sin h, cos h)
  */
@@ -28,6 +29,7 @@
 .r3 .pn i{font-style:normal;font-size:12.5px;font-weight:900;border-radius:999px;padding:0 5px;color:#fff}
 .r3 .pn.dd{background:rgba(80,78,90,.85);color:#c9c6d4}.r3 .pn.me{outline:2px solid #8ab4ff}
 .r3 .dbs{display:flex;gap:3px;margin-bottom:3px}.r3 .db{display:inline-flex;align-items:center;gap:4px;height:18px;padding:0 4px 0 7px;border-radius:999px;background:#5b2a8ee6;color:#fff;font-size:11px;font-weight:800;line-height:1;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35)}.r3 .db b{display:inline-flex;align-items:center;justify-content:center;min-width:14px;height:14px;padding:0 3px;box-sizing:border-box;border-radius:999px;background:#fff;color:#5b2a8e;font-size:10px;font-weight:900;font-variant-numeric:tabular-nums}
+.r3.big .db{height:24px;font-size:14.5px;padding:0 6px 0 9px}.r3.big .db b{min-width:18px;height:18px;font-size:12.5px}.r3.big .bn{font-size:18px}.r3.big .el,.r3.big .zl{font-size:14.5px}.r3.big .cp{font-size:19px}.r3.big .wl{font-size:18px}
 .r3 .jl{background:#e4e1f2;color:#1c1a24;font-size:11.5px;font-weight:900;padding:1px 7px;border-radius:999px;margin-bottom:3px;text-align:center}
 .r3 .ag{color:#ffd23f;font-size:22px;line-height:1;text-shadow:0 0 3px #3a2a00,0 0 2px #3a2a00;margin-bottom:1px;animation:r3ag .45s ease-out}.r3 .ag.sub{font-size:17px;animation:none}.r3 .ag.fly{font-size:32px;animation:none;filter:drop-shadow(0 0 6px #ffd23f)}@keyframes r3ag{from{transform:translateY(-14px) scale(1.6);opacity:.2}}
 .r3 .cis{display:flex;flex-direction:column-reverse;align-items:center}.r3 .ci.fo{background:rgba(30,60,140,.94);color:#fff;font-size:13px;box-shadow:0 0 0 1.5px #8ab4ff;animation:r3ag .3s ease-out}.r3 .ci.fo img{width:22px;height:22px}.r3 .ci{display:flex;align-items:center;gap:4px;background:rgba(12,10,18,.82);color:#cfe3ff;font-size:11px;font-weight:800;padding:3px 9px;border-radius:7px;margin-bottom:3px;justify-content:center;text-align:center;line-height:1.25;white-space:nowrap}.r3 .ci:has(img){padding:2px 9px 2px 2px;gap:5px}.r3 .ci span{display:block}.r3 .ci img{width:22px;height:22px;border-radius:5px;display:block}
@@ -53,7 +55,7 @@
     const { T, OC } = await load();
     if (!cssOn) { const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); cssOn = true; }
     const R = o.R, AR = o.ar && o.ar.k === 'rect' ? o.ar : null, HW = AR ? AR.hw : R, HH = AR ? AR.hh : R, cx = o.cx, cy = o.cy, P3 = (x, y, h) => new T.Vector3(x - cx, h || 0, y - cy);
-    const root = document.createElement('div'); root.className = 'r3'; el.appendChild(root);
+    const root = document.createElement('div'); root.className = 'r3' + (o.close ? ' big' : ''); el.appendChild(root);
     const renderer = new T.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
     root.appendChild(renderer.domElement);
@@ -71,7 +73,12 @@
     const view = v => { curView = v; moved = false; zoomWant = null; const vC0 = vC; { const vC = fcC[0] || fcC[1] ? vC0.clone().add(new T.Vector3(fcC[0], 0, fcC[1])) : vC0; ctl.target.copy(vC);
       const asp = Math.max(0.3, cam.aspect || 1), half = Math.tan(cam.fov * Math.PI / 360), need = FT ? Math.max((vHH + 3) / half, (vHW + 3) / half / asp) : AR ? Math.max((HH * fitR / R + 3) / half, (HW * fitR / R + 3) / half / asp) : (fitR + 3) / half / Math.min(1, asp);
       const dir = v === 'top' ? [0, 1, 0.0001] : v === 'low' ? [0, 0.28, 1] : [0, 0.78, 0.82], L = Math.hypot(...dir), k = v === 'top' ? need : need * (v === 'low' ? 0.95 : 1.05);
-      cam.position.set(vC.x + dir[0] / L * k, dir[1] / L * k, vC.z + dir[2] / L * k); cam.lookAt(vC); } };
+      let d = k, sz = 0;
+      if (o.close && v !== 'top' && !AR && !FT && !fcC[0] && !fcC[1]) { // 판이 칸에 꽉 차게: 판 가장자리와 바깥 용이 모두 보이는 가장 가까운 거리
+        const cy = dir[1] / L, cz = dir[2] / L, fit = d => { let lo = 1e9, hi = -1e9, w = 0; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, x = Math.sin(a) * (fitR + .8), z = Math.cos(a) * (fitR + .8), q = d - z * cz, y = -z * cy / q / half; lo = Math.min(lo, y); hi = Math.max(hi, y); w = Math.max(w, Math.abs(x) / q / half / asp); } return [lo, hi, w]; };
+        let a = 10, b = k * 1.3; for (let i = 0; i < 18; i++) { const m = (a + b) / 2, q = fit(m); if ((q[1] - q[0]) / 2 > .94 || q[2] > .97 || m < (fitR + 2) * 1.2) a = m; else b = m; } d = b;
+        const q = fit(d); sz = (q[1] + q[0]) / 2 * half * d; } // 위아래 가운데로
+      cam.position.set(vC.x + dir[0] / L * d, dir[1] / L * d, vC.z + dir[2] / L * d); cam.lookAt(vC); if (sz) { const u = new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion).multiplyScalar(sz); cam.position.add(u); ctl.target.add(u); } } };
     ctl.addEventListener('start', () => { moved = true; });
     // 휠 확대·축소: OrbitControls 기본 휠은 브라우저 배율이 100% 아래면(devicePixelRatio | 0 = 0) 한 칸에 끝까지 확대됨 → 직접 받아 조금씩
     root.addEventListener('wheel', ev => { if (ev.target !== renderer.domElement) return; ev.preventDefault(); ev.stopPropagation(); moved = true;
@@ -205,7 +212,7 @@
       const eyeW = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 }), eyeB = new T.MeshBasicMaterial({ color: 0x111111 });
       [-1, 1].forEach(sx => { const ew = new T.Mesh(new T.SphereGeometry(0.13, 14, 10), eyeW); ew.position.set(sx * 0.17, 0.42, 0.33); body.add(ew); const pu = new T.Mesh(new T.SphereGeometry(0.065, 10, 8), eyeB); pu.position.set(sx * 0.17, 0.43, 0.44); body.add(pu); });
       nose.material.color.set(0xffa928);
-      g.scale.setScalar(1.5); g.userData = { mat, body, nose, base, cage, col, plate, pk: '' }; scene.add(g); g.userData.pick = { k: 'pl', id: p.id }; PL.set(p.id, g); return g;
+      g.scale.setScalar(o.close ? 1.9 : 1.5); g.userData = { mat, body, nose, base, cage, col, plate, pk: '' }; scene.add(g); g.userData.pick = { k: 'pl', id: p.id }; PL.set(p.id, g); return g;
     }
     // 필드 기물·쫄: 이름으로 실제 모습에 가깝게 (골렘 · 심핵 · 물거품/회오리 · 불/물 구체 · 모그 · 촉수 · 꼬리 · 사하긴 …)
     const SM = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.8 }, o || {}));
@@ -319,6 +326,15 @@
         Object.defineProperty(g, 'visible', { set(v) { if (!v) { g.all.forEach(m => { m.visible = false; }); if (g.el && g.elOn) { g.el.hide(); g.elOn = 0; } } }, get() { return true; } }); }
       if (g._bm) { g._bm = 0; g.dot.material.color.set(0x000000); g.flash.material.color.set(0xffb070); g.wave.material.color.set(0xffd7a8); } // 빔 쉐어가 바꾼 색 되돌림
       g.all.forEach(m => { m.visible = false; }); if (g.el && g.elOn) { g.el.hide(); g.elOn = 0; } return g; }
+    // 발톱 자국: 맞은 사람 위에 세 줄이 휙 그어졌다 사라짐
+    const clawK = q => q < -.12 ? -.6 * Math.sin(Math.PI / 2 * Math.min(1, (q + .5) / .38)) : q < .05 ? -.6 + 1.6 * (q + .12) / .17 : Math.max(0, 1 - (q - .05) / .5) ** 2;
+    const CLW = []; const clawGeo = (r, w) => { const N = 26, v = [], ix = []; for (let i = 0; i <= N; i++) { const s = i / N, a = -.95 + 1.9 * s, h = w * Math.sin(Math.PI * Math.pow(s, .75)) / 2; [r - h, r + h].forEach(q => v.push(Math.cos(a) * q - r, -Math.sin(a) * q, 0)); if (i < N) { const k = i * 2; ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setIndex(ix); return g; };
+    function clawFx(L) {
+      L.forEach((c, i) => { let G = CLW[i]; if (!G) { G = new T.Group(); G.userData.ms = []; [[.95, 0xffffff], [.62, 0xe0142f], [.2, 0xffe08a]].forEach(([w, col], z) => [-1, 0, 1].forEach(k => { const m = new T.Mesh(clawGeo(3.4 + (k ? 0 : .35), w), new T.MeshBasicMaterial({ color: col, transparent: true, depthTest: false, depthWrite: false, side: T.DoubleSide })); m.position.set(k * 1.25, k ? -.15 : .2, 0); m.renderOrder = 40 + z; G.add(m); G.userData.ms.push(m); })); scene.add(G); CLW[i] = G; }
+        const on = c.q >= -.06 && c.q < .62; G.visible = on; if (!on) return; const u = Math.min(1, (c.q + .06) / .16), al = c.q < .3 ? 1 : Math.max(0, 1 - (c.q - .3) / .32);
+        G.position.copy(P3(c.x, c.y, 1.7)); G.quaternion.copy(cam.quaternion); G.rotateZ((c.i % 2 ? 1 : -1) * .6); G.scale.set(c.i % 2 ? 1 : -1, 1, 1); G.userData.ms.forEach(m => { m.geometry.setDrawRange(0, Math.ceil(26 * u) * 6); m.material.opacity = al; });
+        if (c.q >= 0 && c.q < .25) shake = Math.max(shake, .06); label('claw' + i, P3(c.x, c.y, 4.6), 'zl', c.i + '타'); });
+      for (let i = L.length; i < CLW.length; i++) CLW[i].visible = false; }
     function update(S) {
       last = S; lblList = []; shake = 0; if (S.vr) fitT = Math.min(R, S.vr);
       if (FT && S.fl) { const F = S.fl; FLG.forEach(g => { g.visible = false; }); BRG.forEach(m => { if (m) m.visible = false; });
@@ -437,7 +453,10 @@
           if (e.age < 200) shake = Math.max(shake, 0.3 * (1 - e.age / 200)); } }
       // 적
       const enSeen = new Set(), jailed = new Set();
+      clawFx(S.claw || []);
       let bossLbl = false; (S.en || []).forEach(e => { enSeen.add(e.id); const g = enemyMesh(e); g.visible = true; g.position.copy(P3(e.x, e.y, 0)); if (e.h != null && (e.k === 'boss' || e.k === 'add')) g.rotation.y = e.h;
+        // 할퀴기: 몸을 젖혔다가 맞는 사람 쪽으로 확 틀며 덤벼듦 (SC.claw)
+        { const c = (S.claw || []).find(q => q.b === e.id); if (c) { const dx = c.x - e.x, dy = c.y - e.y, l = Math.hypot(dx, dy) || 1, k = clawK(c.q), sd = c.i % 2 ? 1 : -1; if (l > .5) g.rotation.y = Math.atan2(dx, dy); g.rotation.y += sd * .55 * k; g.rotation.z = -sd * .2 * k; g.rotation.x = .16 * Math.max(0, k); g.position.x += dx / l * 1.7 * k; g.position.z += dy / l * 1.7 * k; g.userData.clw = 1; } else if (g.userData.clw) { g.userData.clw = 0; g.rotation.x = g.rotation.z = 0; } }
         if (e.gc) { const u = g.userData; if (!u.gr) { u.gr = new T.Mesh(new T.RingGeometry(2.1, 2.7, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ transparent: true, opacity: 0.9, depthWrite: false })); u.gr.position.y = 0.06; g.add(u.gr);
             u.gd = new T.Mesh(new T.CircleGeometry(2.1, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ transparent: true, opacity: 0.28, depthWrite: false })); u.gd.position.y = 0.05; g.add(u.gd); }
           if (u.gk !== e.gk) { u.gk = e.gk; u.gr.material.color.set(e.gc); u.gd.material.color.set(e.gc); u.gSw = performance.now(); }

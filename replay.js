@@ -710,7 +710,7 @@
       if (!window.JamReplay3D) { alert('3D 보기를 불러오지 못함. 새로고침(Ctrl+F5) 후 다시 해 주세요.'); return; }
       const d = document.createElement('div'); d.className = 'v3d'; el.querySelector('.stage').appendChild(d);
       b3.setAttribute('aria-pressed', 'true'); s2.setAttribute('aria-pressed', 'false');
-      window.JamReplay3D.mount(d, { R: D.R, ar: D.ar, arT: D.arT, cx: D.cx, cy: D.cy, light, boss: String((D.boss && D.boss.name) || ''), zone: String(opt.zone || ''), tip: hover3, players: D.PL.map(p => ({ id: String(p.id), name: String(p.name || '').replace(/'$/, ''), role: p._role, slot: p._slot || '', me: !!p.me })) }).then(h => { if (!d.isConnected) { h.dispose(); return; } v3 = h; draw(true); }).catch(e => { d.innerHTML = '<p style="color:#fff;padding:20px">3D 불러오기 실패: ' + esc(e.message || e) + '</p>'; });
+      window.JamReplay3D.mount(d, { close: !!opt.drive, R: D.R, ar: D.ar, arT: D.arT, cx: D.cx, cy: D.cy, light, boss: String((D.boss && D.boss.name) || ''), zone: String(opt.zone || ''), tip: hover3, players: D.PL.map(p => ({ id: String(p.id), name: String(p.name || '').replace(/'$/, ''), role: p._role, slot: p._slot || '', me: !!p.me })) }).then(h => { if (!d.isConnected) { h.dispose(); return; } v3 = h; draw(true); }).catch(e => { d.innerHTML = '<p style="color:#fff;padding:20px">3D 불러오기 실패: ' + esc(e.message || e) + '</p>'; });
     });
     const isFs = () => jrp.classList.contains('fsm');
     // 전체보기: 왼쪽은 판만 크게, 나머지(보스 체력·조작·시간바·사망 바로 가기)는 오른쪽 목록 쪽으로 옮김
@@ -1290,6 +1290,10 @@
       // 선(테더): 생긴 뒤 10초 동안 두 대상 사이 노란 선
       D.te.forEach(q => { const age = t - q[0], end = q._e || q[0] + 10000; if (age < 0 || t > end) return; const a = posAt2(q[1], t), b = posAt2(q._to && q._to !== String(q[2]) && t > end - 1700 ? q._to : q[2], t); if (!a || !b) return; SC.te.push({ a, b, f: Math.min(1, (end - t) / (q._e ? 400 : 1500)) }); const [ax, ay] = toS(a[0], a[1]), [bx, by] = toS(b[0], b[1]);
         ctx.globalAlpha = Math.min(1, (10000 - age) / 1500); ctx.strokeStyle = '#ffe14d'; ctx.lineWidth = 4 * uu; ctx.setLineDash([10 * uu, 6 * uu]); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; });
+      // 발톱 연타(바하무트의 발톱): 보스가 한 대마다 할퀴는 모습 + 맞은 사람 위에 발톱 자국
+      { const CL = D._claw || (D._claw = (() => { let n = 0, l = -1e9, lt = 0; return (sum.er || []).filter(r => /^(바하무트의 발톱|Bahamut's Claw)$/i.test(r[1] || '') && r[6]).sort((x, y) => x[0] - y[0]).filter(r => { const ok = r[0] - lt > 600; if (ok) lt = r[0]; return ok; }).map(r => { n = r[0] - l < 3000 ? n + 1 : 1; l = r[0]; return { t: r[0], b: String(r[2]), tg: r[6], i: n }; }); })());
+        SC.claw = []; CL.forEach(c => { const q = (t - c.t) / 1000; if (q < -.5 || q > .62) return; const a = posAt2(c.tg, t), en = SC.en.find(e => String(e.id) === c.b) || SC.en.find(e => e.k === 'boss'); if (!a || !en) return; SC.claw.push({ b: en.id, x: a[0], y: a[1], i: c.i, q }); if (q < 0) return;
+          const [x, y] = toS(a[0], a[1]), al = q < .3 ? 1 : 1 - (q - .3) / .32, sd = c.i % 2 ? 1 : -1, r = 22 * uu; ctx.save(); ctx.translate(x, y); ctx.rotate(sd * .6); ctx.globalAlpha = Math.max(0, al); ctx.lineCap = 'round'; [-1, 0, 1].forEach(k => [['#fff', 8], ['#e0142f', 4.5]].forEach(([col, w]) => { ctx.strokeStyle = col; ctx.lineWidth = w * uu; ctx.beginPath(); ctx.moveTo(k * 11 * uu, -r); ctx.quadraticCurveTo((k * 11 + 9 * sd) * uu, 0, k * 11 * uu, -r + 2 * r * Math.min(1, q / .1)); ctx.stroke(); })); ctx.restore(); ctx.globalAlpha = 1; }); }
       // 머리 위 징: 6초 동안 대상 머리 위 표시
       // 머리 위 징: 뒤따르는 기술의 성격(기술 성격표)으로 색·모양을 나눔 — 뭉치기(초록·화살표 모임) · 산개(보라·퍼짐) · 탱버(빨강·방패) · 대상 지정/피하기(주황·과녁) · 모름(노랑)
       D.mk.forEach(q => { const age = t - q[0], h = q[3], end = h ? Math.max(h.t - q[0] + 600, 2500) : 6000; if (age < 0 || age > end) return; const a = posAt2(q[1], t); if (!a) return;
