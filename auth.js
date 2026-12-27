@@ -1080,8 +1080,6 @@ ul.ja-pts{margin:6px 0 0;padding-left:18px;color:#3d3760;line-height:1.7;font-si
     liveMe: () => api('GET', '/api/live'), // 실시간 서버에 붙기 전: 나 · 우리 부대 · 권한
     fcsubGet: () => api('GET', '/api/fcsub'), fcsubSave: d => api('PUT', '/api/fcsub', d),
     questGet: () => api('GET', '/api/quest'), questSave: d => api('PUT', '/api/quest', d),
-    // 특수필드 잡은 마물 (본인 것만 · 권한 field.sync)
-    fieldGet: () => api('GET', '/api/field'), fieldSave: d => api('PUT', '/api/field', d),
     // 장비 (본인 것만 · 권한 gear.save)
     gearGet: () => api('GET', '/api/gear'), gearSave: d => api('PUT', '/api/gear', d)
   };
