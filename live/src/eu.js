@@ -1,0 +1,28 @@
+/* 에우레카 같이 체크하는 방의 규칙 (네트워크 없음 · live/test/eu.test.mjs 가 봄)
+ *  방 = { r 코드, z 지역 0~3, at 만든 때, end 닫히는 때, d: { 돌발 번호: [나온 때, 이름, 사람 번호, 일 번호] }, log: [{ i 일 번호, f 돌발, a 'ck'|'un', n 이름, k 사람 번호, t 한 때, p 그 전 값 }], c 다음 일 번호 }
+ *  시각은 모두 서버 시계 (사람마다 컴퓨터 시계가 달라도 같은 남은 시간) */
+export const EU_CODE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 헷갈리는 0 O 1 I L 없음
+export const EU_PID = /^[a-z0-9]{10,24}$/;
+const LOG = 24, CD = 7200000;
+export const euCode = s => { s = String(s || '').trim().toUpperCase(); return s.length === 5 && [...s].every(c => EU_CODE.includes(c)) ? s : ''; };
+export const euName = s => typeof s === 'string' ? [...s.normalize('NFC').replace(/[\p{C}\p{Z}]+/gu, ' ').replace(/[<>"&]/g, '').trim()].slice(0, 8).join('').trim() : '';
+export const euNew = (r, z, now, end) => ({ r, z, at: now, end, d: {}, log: [], c: 1 });
+// 지역마다 있는 돌발 번호 (data/field/eureka.json 과 같음 — 시험이 맞춰 봄)
+export const EU_NM = [[1328, 1348], [1351, 1369], [1388, 1404], [1412, 1424]];
+const okF = (r, f) => Number.isInteger(f) && f >= EU_NM[r.z][0] && f <= EU_NM[r.z][1];
+/* j: { t:'ck', f, m? 몇 분 전 } · { t:'un', f } · { t:'undo', i } → { f } 또는 { e } */
+export function euOp(r, j, who, now) {
+  const put = (f, a, v) => { const L = { i: r.c++, f, a, n: who.n, k: who.k, t: now, p: r.d[f] || null }; if (v) r.d[f] = [v, who.n, who.k, L.i]; else delete r.d[f]; r.log.unshift(L); if (r.log.length > LOG) r.log.length = LOG; return { f }; };
+  if (j.t === 'ck') {
+    const m = j.m == null ? 0 : j.m; if (!okF(r, j.f) || !Number.isInteger(m) || m < 0 || m > 119) return { e: 'bad' };
+    const c = r.d[j.f]; if (j.m == null && c && now - c[0] < CD) return { e: 'done' }; // 둘이 동시에 체크: 먼저 온 사람 것을 그대로
+    return put(j.f, 'ck', now - m * 60000);
+  }
+  if (j.t === 'un') { if (!okF(r, j.f)) return { e: 'bad' }; if (!r.d[j.f]) return { e: 'done' }; return put(j.f, 'un', 0); }
+  if (j.t === 'undo') {
+    const k = r.log.findIndex(x => x.i === j.i); if (k < 0) return { e: 'old' }; const L = r.log[k];
+    if (r.log.findIndex(x => x.f === L.f) !== k) return { e: 'old' }; // 그 뒤에 누가 또 고쳤으면 못 되돌림
+    if (L.p) r.d[L.f] = L.p; else delete r.d[L.f]; r.log.splice(k, 1); return { f: L.f };
+  }
+  return { e: 'bad' };
+}

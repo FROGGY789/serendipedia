@@ -1,0 +1,52 @@
+/* 에우레카 같이 체크하는 방 시험 — node live/test/eu.test.mjs [http://127.0.0.1:8799]
+ * 주소가 없으면 규칙만, 있으면 wrangler dev 로 띄운 서버에 여러 명이 동시에 붙어 봄 (Node 22 의 WebSocket 은 Origin 을 못 넣어서 작은 손님을 직접 씀) */
+import fs from 'node:fs'; import net from 'node:net'; import crypto from 'node:crypto';
+import { euNew, euOp, euName, euCode, EU_NM } from '../src/eu.js';
+let ok = 0, ng = 0; const T = (c, m, x) => { if (c) ok++; else { ng++; console.log('✗', m, x === undefined ? '' : JSON.stringify(x)); } };
+const Z = JSON.parse(fs.readFileSync(new URL('../../data/field/eureka.json', import.meta.url))).zones;
+Z.forEach((z, i) => { const F = z.nms.map(n => n.fate); T(Math.min(...F) === EU_NM[i][0] && Math.max(...F) === EU_NM[i][1], z.key + ' 돌발 번호 범위', EU_NM[i]); });
+{ const a = { n: '루나', k: 0 }, b = { n: '모모', k: 1 }, r = euNew('K7Q2M', 0, 1e12, 1e12 + 1e7), t = 1e12 + 5e6;
+  T(euOp(r, { t: 'ck', f: 1328 }, a, t).f === 1328 && r.d[1328][0] === t && r.d[1328][1] === '루나', '체크'); T(euOp(r, { t: 'ck', f: 1328 }, b, t + 50).e === 'done' && r.d[1328][1] === '루나', '동시에 체크하면 먼저 온 사람');
+  T(euOp(r, { t: 'ck', f: 1328, m: 30 }, b, t).f && r.d[1328][0] === t - 18e5, '시각 고치기'); T(euOp(r, { t: 'undo', i: 1 }, a, t).e === 'old', '뒤에 고친 것이 있으면 못 되돌림'); T(euOp(r, { t: 'undo', i: 2 }, a, t).f && r.d[1328][0] === t && r.log.length === 1, '되돌리기');
+  T(euOp(r, { t: 'un', f: 1328 }, a, t).f && !r.d[1328], '풀기'); T(euOp(r, { t: 'undo', i: r.log[0].i }, a, t).f && r.d[1328][0] === t, '푼 것 되돌리기'); T(euOp(r, { t: 'ck', f: 1328 }, a, t + 72e5).f, '2시간 지나면 다시 체크');
+  for (const j of [{ t: 'ck', f: 1412 }, { t: 'ck', f: '1328' }, { t: 'ck', f: 1330, m: 120 }, { t: 'ck', f: 1330, m: -1 }, { t: 'ck', f: 1330, m: 1.5 }, { t: 'un', f: 1331 }, { t: 'x' }, { t: 'undo' }]) T(euOp(r, j, a, t).e, '이상한 값', j);
+  for (let i = 0; i < 60; i++) euOp(r, { t: 'ck', f: 1330, m: i }, a, t); T(r.log.length === 24, '기록은 24개까지');
+  T(euName(' <b>루나\n\u200b모모&키키보리하루 ') === 'b루나 모모키키', '이름 다듬기', euName(' <b>루나\n\u200b모모&키키보리하루 ')); T(euName(3) === '' && euName('   ') === '', '빈 이름'); T(euCode(' k7q2m ') === 'K7Q2M' && !euCode('K0Q2M') && !euCode('K7Q2') && !euCode(null), '코드'); }
+if (process.argv[2]) {
+  const U = new URL(process.argv[2]), OR = 'http://localhost:8840', wait = ms => new Promise(r => setTimeout(r, ms)), all = [];
+  const ws = (path, origin = OR) => new Promise(res => {
+    const s = net.connect(+U.port, U.hostname), o = { in: [], st: 0, open: false }; let buf = Buffer.alloc(0); all.push(o);
+    s.on('connect', () => s.write(`GET ${path} HTTP/1.1\r\nHost: ${U.host}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: ${crypto.randomBytes(16).toString('base64')}\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: jam\r\n${origin ? 'Origin: ' + origin + '\r\n' : ''}\r\n`));
+    o.send = j => { const b = Buffer.from(typeof j === 'string' ? j : JSON.stringify(j)), h = b.length < 126 ? Buffer.from([0x81, 0x80 | b.length]) : Buffer.from([0x81, 0x80 | 126, b.length >> 8, b.length & 255]); s.write(Buffer.concat([h, Buffer.alloc(4), b])); };
+    o.end = () => s.destroy(); o.last = t => [...o.in].reverse().find(m => m.t === t); s.on('error', () => res(o)); s.on('close', () => { o.closed = true; res(o); });
+    s.on('data', d => { buf = Buffer.concat([buf, d]);
+      if (!o.open) { const i = buf.indexOf('\r\n\r\n'); if (i < 0) return; o.st = +buf.toString('latin1', 9, 12); buf = buf.subarray(i + 4); if (o.st !== 101) return res(o); o.open = true; res(o); }
+      for (;;) { if (buf.length < 2) return; let l = buf[1] & 127, h = 2; if (l === 126) { if (buf.length < 4) return; l = buf.readUInt16BE(2); h = 4; } else if (l === 127) { if (buf.length < 10) return; l = Number(buf.readBigUInt64BE(2)); h = 10; } if (buf.length < h + l) return;
+        const op = buf[0] & 15, t = buf.toString('utf8', h, h + l); buf = buf.subarray(h + l); if (op === 1 && t !== 'pong') o.in.push(JSON.parse(t)); if (op === 8) { o.closed = true; s.end(); } } });
+  });
+  const mk = async (b, origin = OR) => { const r = await fetch(new URL('/eu', U), { method: 'POST', headers: origin ? { Origin: origin } : {}, body: typeof b === 'string' ? b : JSON.stringify(b) }); return { s: r.status, j: await r.json().catch(() => null), c: r.headers.get('access-control-allow-origin') }; };
+  const join = async (r, n, p, u) => { const o = await ws('/eu?r=' + r); o.send({ t: 'hi', u: u || 'pid' + crypto.randomBytes(6).toString('hex'), n, p }); await wait(120); return o; };
+  T((await mk({ z: 0, p: '4821', m: 180 }, 'https://evil.example')).s === 403, '다른 사이트에서는 못 만듦');
+  for (const b of ['', '{', { z: 4, p: '4821', m: 180 }, { z: 0, p: '48', m: 180 }, { z: 0, p: 4821, m: 180 }, { z: 0, p: '4821', m: 900 }]) T((await mk(b)).s === 400, '이상한 방', b);
+  const R = await mk({ z: 0, p: '4821', m: 180 }), r = R.j && R.j.r; T(R.s === 200 && /^[A-HJ-NP-Z2-9]{5}$/.test(r) && R.c === OR && R.j.end - Date.now() > 179 * 6e4, '방 만들기', R);
+  T((await ws('/eu?r=' + r, 'https://evil.example')).st === 403 && (await ws('/eu?r=abc')).st === 400, '다른 사이트 · 이상한 코드');
+  const X = await join('ZZZZZ', '루나'); await wait(150); T(X.last('gone') && X.closed, '없는 방이면 알려 주고 끊음', X.in);
+  const A = await join(r, '루나', '4821', 'lunalunaluna1'), B = await join(r.toLowerCase(), '모모', '4821'), C = await join(r, '키키', ''), D = await join(r, '', '');
+  T(A.last('all').w === 1 && B.last('all').w === 1 && C.last('all').w === 0, '비밀번호를 알면 체크 · 모르면 보기'); T(!JSON.stringify([A.in, B.in, C.in]).match(/salt|"pw"|4821/), '비밀번호가 새지 않음'); T(A.last('who').who.length === 4 && A.last('who').who.some(x => x.n === '손님 4'), '넷이 보는 중 · 이름 없으면 손님', A.last('who'));
+  A.send({ t: 'ck', f: 1342 }); await wait(100); T(C.last('op').f === 1342 && C.last('op').d[1] === '루나' && D.last('op'), '체크가 모두에게');
+  C.send({ t: 'ck', f: 1343 }); await wait(80); T(C.last('no').e === 'view' && !B.in.some(m => m.t === 'op' && m.f === 1343), '보기만은 체크 못 함');
+  A.send({ t: 'ck', f: 1344 }); B.send({ t: 'ck', f: 1344 }); await wait(120); const nb = [A, B].filter(x => x.last('no')); T(nb.length === 1 && nb[0].last('no').e === 'done', '동시에 체크하면 하나만');
+  B.send({ t: 'at', f: 1342 }); await wait(80); T(A.last('at').f === 1342 && A.last('at').k === B.last('all').me, '보고 있는 줄');
+  C.send({ t: 'hi', u: 'whatever12345', n: '키키', p: '0000' }); await wait(80); T(C.last('no').e === 'pw' && C.last('all').w === 0, '틀린 비밀번호'); C.send({ t: 'hi', u: 'whatever12345', n: '키키', p: '4821' }); await wait(80); T(C.last('all').w === 1, '나중에 비밀번호를 넣어도 됨');
+  const Two = await join(r, '루나', '', 'lunalunaluna1'); T(B.last('who').who.length === 4, '같은 브라우저 창 둘은 한 사람', B.last('who')); Two.end(); await wait(100);
+  A.send({ t: 'undo', i: A.last('op').log[0].i }); await wait(80); T(B.last('op').a === 'undo' && B.last('op').d === null && B.last('op').f === 1344, '되돌리기가 모두에게');
+  const L = []; for (let i = 0; i < 20; i++) { const n = D.in.length, t = performance.now(); A.send({ t: 'ck', f: 1345, m: i }); while (D.in.length === n) await wait(1); L.push(performance.now() - t); } L.sort((a, b) => a - b); console.log('다른 사람 화면까지', L[10].toFixed(1) + 'ms');
+  await Promise.all(Array.from({ length: 30 }, (_, i) => (i % 2 ? A : B).send({ t: 'ck', f: 1328 + (i % 15) + (i % 15 ? 1 : 0), m: i }))); await wait(400); const E = await join(r, '보리'); T(JSON.stringify(E.last('all').r.d) === JSON.stringify((await join(r, '하루')).last('all').r.d) && Object.keys(E.last('all').r.d).length >= 15, '한꺼번에 고쳐도 모두 남음');
+  for (const m of ['{{{', 'x'.repeat(5000), 'null', '[]', '{"t":"ck","f":"<b>"}', '{"t":"at","f":-4}', '{"t":"hi","u":"<x>"}']) A.send(m); await wait(150); T(!A.closed, '이상한 말에도 안 끊김');
+  B.end(); await wait(150); T(!A.last('who').who.some(x => x.n === '모모'), '나가면 명단에서 빠짐');
+  const F = await join(r, '시험'); for (let i = 0; i < 12; i++) F.send({ t: 'hi', u: 'whatever99999', n: '시험', p: String(1000 + i) }); await wait(300); T(F.last('no').e === 'wait', '비밀번호를 계속 틀리면 잠깐 막음', F.last('no'));
+  for (let i = 0; i < 170; i++) E.send({ t: 'at', f: i % 2 ? 1328 : 0 }); await wait(400); T(E.closed, '너무 많이 보내면 끊음');
+  let many = 0; for (let i = 0; i < 13; i++) many = (await mk({ z: 1, p: '1111', m: 60 })).s; T(many === 429, '방을 너무 많이 만들면 막음', many);
+  all.forEach(o => o.end());
+}
+console.log(`통과 ${ok} · 실패 ${ng}`); process.exit(ng ? 1 : 0);

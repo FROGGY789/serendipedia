@@ -78,6 +78,7 @@
     if (k === 'book.card') return can('book.coll'); // 워커를 다시 올리기 전에는 「수집 도감」 권한을 따라가요
     if ((k === 'book.craft' || k === 'book.coll') && 'book.sslog' in P) return P['book.sslog']; // 워커를 다시 올리기 전: 제작수첩 · 수집 도감은 탐험수첩 권한을 따라가요
     if (['quest.tool', 'quest.msq', 'quest.ult', 'quest.jobgear', 'quest.bq', 'quest.unlock', 'quest.tribe', 'quest.dol'].includes(k) && 'quest.relic' in P) return P['quest.relic']; // 워커를 다시 올리기 전: 새 퀘스트 탭은 고대무기 권한을 따라가요
+    if (k === 'field.room' && !(k in P)) return can('field.eureka'); // 워커를 다시 올리기 전: 같이 체크 탭은 에우레카 탭 권한을 따라가요
     if ((k === 'field.bz' || k === 'field.cr') && 'field.eureka' in P) return P['field.eureka']; // 워커를 다시 올리기 전: 보즈야 · 초승달 탭은 에우레카 탭 권한을 따라가요
     if (k === 'hw.fc' && !(k in P)) return 'hw.view' in P && P['hw.view'] === 'h' ? 'h' : 'v'; // 워커를 다시 올리기 전: 패션체크 탭은 숙제 보기를 따라가요
     if (k === 'sub.make') return P['sub.route'] === 'h' ? 'h' : 'w'; // 워커를 다시 올리기 전: 잠수함 제작은 이 브라우저에만 저장
@@ -196,7 +197,7 @@
     ['hw', '.jh-card[data-go="hw"],.jnav button[data-go="hw"],.jpip'], ['hw.fc', '.jhw .seg [data-tab="fc"]'],
     ['album', '.jh-card[data-go="album"],.jnav button[data-go="album"]'], // 앨범 안쪽(앙케이트 · 롤링페이퍼 · 적기)은 서버가 준 can 값으로 album.js 가 가림
     ['etc', '.jh-card[data-go="etc"],.jnav button[data-go="etc"]'], ['etc.macro', '.jet .seg [data-et="macro"]'], ['etc.dye', '.jet .seg [data-et="dye"]'], ['etc.phr', '.jet .seg [data-et="phr"]'],
-    ['field', '.jh-card[data-go="field"],.jnav button[data-go="field"]'], ['field.eureka', '.jfd [data-ft="eureka"]'], ['field.bz', '.jfd [data-ft="bz"]'], ['field.cr', '.jfd [data-ft="cr"]'], ['field.dd', '.jfd [data-ft="dd"]'],
+    ['field', '.jh-card[data-go="field"],.jnav button[data-go="field"]'], ['field.eureka', '.jfd [data-ft="eureka"]'], ['field.bz', '.jfd [data-ft="bz"]'], ['field.cr', '.jfd [data-ft="cr"]'], ['field.dd', '.jfd [data-ft="dd"]'], ['field.room', '.jfd [data-rmt]'],
     ['gear', '.jh-card[data-go="gear"],.jnav button[data-go="gear"]'], ['gear.calc', '.jgr .seg [data-gt="calc"]'], ['gear.bis', '.jgr .bisurl'],
     ['sub.route', '.jsb .seg [data-tab="route"]'], ['sub.make', '.jsb .seg [data-tab="make"]'], ['sub.alarm', '.jsb [data-a="al"]'],
     ['notes.3d', 'button[title*="3D"],button[data-jtip*="3D"]'],

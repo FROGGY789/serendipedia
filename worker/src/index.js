@@ -118,6 +118,7 @@ export const PERMS = [
   // 특수필드 (2027-01 추가) — 딥던전 · 에우레카 · 보즈야 · 초승달 · 잡은 마물 계정 저장은 field.sync
   { k: 'field', g: 1, t: '특수필드' },
   { k: 'field.eureka', p: 'field', t: '에우레카', d: ['v', 'v', 'v'] },
+  { k: 'field.room', p: 'field', t: '에우레카 같이 체크', d: ['v', 'v', 'v'] },
   { k: 'field.bz', p: 'field', t: '보즈야', d: ['v', 'v', 'v'] },
   { k: 'field.cr', p: 'field', t: '초승달', d: ['v', 'v', 'v'] },
   { k: 'field.dd', p: 'field', t: '딥던전', d: ['v', 'v', 'v'] },

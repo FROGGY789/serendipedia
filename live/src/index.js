@@ -2,27 +2,52 @@
  *  GET  /            살아 있는지
  *  WS   /make        잠수함 제작 표 — 부대마다 한 방 (로그인 · 부대원 · 권한 sub.make)
  *  WS   /album       연말 앨범 — 서로의 커서 · 「새로 올라왔어요」 신호만 (내용은 계정 서버가 권한을 보고 줌)
+ *  POST /eu          에우레카 같이 체크하는 방 만들기 — 가입 없이 · 다섯 글자 코드를 돌려줌
+ *  WS   /eu?r=코드   그 방 — 보기는 코드만, 체크는 비밀번호를 아는 사람만 · 정한 시각이 되면 방이 통째로 지워짐
  *  WS   /lobby       접속 중인 사람 — 주인(owner)에게만 명단을 보냄 · 손님은 수만 셈
  *  로그인 표는 WebSocket 하위 규약 칸으로 받음: new WebSocket(url, ['jam', 표]) → 계정 서버(AUTH)의 GET /api/live 로 확인
  *  쉬는 연결은 잠재워 둠 (Hibernation) — 'ping' 에는 깨지 않고 'pong' */
 import { DurableObject } from 'cloudflare:workers';
 import { smNew, smOp, smInt } from './core.js';
+import { euNew, euOp, euName, euCode, EU_CODE, EU_PID } from './eu.js';
 
 const okOrigin = o => !!o && (/^https:\/\/(froggy789\.github\.io|(www\.)?serendipedia\.com)$/i.test(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o));
 const J = JSON.stringify;
 const parse = m => { if (typeof m !== 'string' || m.length > 2000) return null; try { const j = JSON.parse(m); return j && typeof j === 'object' && !Array.isArray(j) ? j : null; } catch (e) { return null; } };
 const send = (ws, o) => { try { ws.send(typeof o === 'string' ? o : J(o)); } catch (e) {} };
 const no = (s, m) => new Response(m, { status: s });
+const okHere = (o, url) => okOrigin(o) && !(/^http:/.test(o) && /\.workers\.dev$/.test(url.hostname));
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
+const ipKey = async req => (await sha('eu|' + (req.headers.get('CF-Connecting-IP') || ''))).slice(0, 16); // 주소 그대로는 어디에도 안 남김
+
+// 에우레카 방 만들기: { z 지역 0~3, p 비밀번호 숫자 4자리, m 인스턴스 남은 시간(분) } → { r 코드, end 닫히는 때 }
+async function euMake(req, env, url, o) {
+  if (!okHere(o, url)) return no(403, 'origin');
+  const back = (s, b) => new Response(J(b), { status: s, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': o, 'Vary': 'Origin' } });
+  const t = await req.text(); let j = null; if (t.length < 300) try { j = JSON.parse(t); } catch (e) {}
+  if (!j || !smInt(j.z, 0, 3) || !smInt(j.m, 5, 180) || typeof j.p !== 'string' || !/^\d{4}$/.test(j.p)) return back(400, { e: 'bad' });
+  if (!await env.EU.get(env.EU.idFromName('gate')).pass(await ipKey(req))) return back(429, { e: 'many' });
+  for (let i = 0; i < 6; i++) {
+    const r = [...crypto.getRandomValues(new Uint8Array(5))].map(b => EU_CODE[b % EU_CODE.length]).join('');
+    const end = await env.EU.get(env.EU.idFromName(r)).make(r, j.z, j.p, j.m); if (end) return back(200, { r, end });
+  }
+  return back(503, { e: 'busy' });
+}
 
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), o = req.headers.get('Origin');
     if (url.pathname === '/') return new Response(J({ ok: 1 }), { headers: Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, okOrigin(o) ? { 'Access-Control-Allow-Origin': o, 'Vary': 'Origin' } : {}) });
-    if (!['/make', '/lobby', '/album'].includes(url.pathname)) return no(404, 'not found');
+    if (url.pathname === '/eu' && req.method === 'POST') return euMake(req, env, url, o);
+    if (!['/make', '/lobby', '/album', '/eu'].includes(url.pathname)) return no(404, 'not found');
     if ((req.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return no(426, 'websocket only');
-    if (!okOrigin(o) || (/^http:/.test(o) && /\.workers\.dev$/.test(url.hostname))) return no(403, 'origin'); // 진짜 서버에는 시험용 localhost 가 못 붙음 (접속자 수가 부풀지 않게)
+    if (!okHere(o, url)) return no(403, 'origin'); // 진짜 서버에는 시험용 localhost 가 못 붙음 (접속자 수가 부풀지 않게)
     const pr = (req.headers.get('Sec-WebSocket-Protocol') || '').split(',').map(x => x.trim());
     if (pr[0] !== 'jam') return no(400, 'protocol');
+    if (url.pathname === '/eu') { // 로그인 표는 받지도 보지도 않음
+      const r = euCode(url.searchParams.get('r')); if (!r) return no(400, 'code');
+      return env.EU.get(env.EU.idFromName(r)).fetch('https://do/', { headers: new Headers({ Upgrade: 'websocket', 'X-Jam': encodeURIComponent('{}'), 'X-Ip': await ipKey(req) }) });
+    }
     let me = null;
     if (pr[1]) {
       if (!/^[A-Za-z0-9_-]{8,600}\.[A-Za-z0-9_-]{8,200}$/.test(pr[1])) return no(401, 'token');
@@ -138,4 +163,56 @@ export class Album extends Room {
     else if (j.t === 'new' && at.w && smInt(j.y, 2020, 2100)) this.all({ t: 'new', y: j.y, n: at.n }, ws);
   }
   webSocketClose(ws) { this.all({ t: 'who', who: this.who(ws) }, ws); }
+}
+
+/* ---------- 에우레카 같이 체크하는 방 (코드마다 하나 · 정한 시각에 통째로 지움) ----------
+ * 저장: 'r' = 방 하나 (core 모양은 eu.js) · 'f' = 비밀번호를 틀린 횟수 { 주소 지문: [횟수, 첫 때] }
+ * 들어오면 화면이 먼저 { t:'hi', u: 이 브라우저 번호, n: 이름, p: 비밀번호(없으면 보기만) } 를 보냄 → 그때부터 명단에 뜨고 소식을 받음 */
+export class Eu extends Room {
+  constructor(ctx, env) { super(ctx, env); this.g = new Map(); ctx.blockConcurrencyWhile(async () => { this.r = await ctx.storage.get('r') || null; this.f = await ctx.storage.get('f') || {}; }); }
+  // 방을 너무 많이 만드는 것 막기 (한 곳에서 10분에 12개)
+  pass(ip) { const t = Date.now(); if (this.g.size > 5000) this.g.clear(); let b = this.g.get(ip); if (!b || t - b.t > 600000) this.g.set(ip, b = { t, n: 0 }); return ++b.n <= 12; }
+  async make(r, z, p, m) {
+    if (this.r) return 0; const now = Date.now(), salt = crypto.randomUUID();
+    this.r = euNew(r, z, now, now + m * 60000); this.r.salt = salt; this.r.pw = await sha(salt + '|' + p);
+    await this.ctx.storage.put('r', this.r); await this.ctx.storage.setAlarm(this.r.end); return this.r.end;
+  }
+  fetch(req) { return this.accept(req, 200, { ip: req.headers.get('X-Ip') || '', ok: 0 }); }
+  hello(ws) { if (!this.live()) { send(ws, { t: 'gone' }); try { ws.close(4004, 'gone'); } catch (e) {} } }
+  live() { return this.r && Date.now() < this.r.end; }
+  socks(skip) { return this.ctx.getWebSockets().filter(w => w !== skip).map(w => [w, w.deserializeAttachment()]).filter(x => x[1] && x[1].ok); }
+  all(o, skip) { const m = J(o); for (const [w] of this.socks(skip)) send(w, m); }
+  // 같은 브라우저에서 창을 여러 개 열면 한 사람 (k = 사람 번호 · 색)
+  who(skip) { const M = new Map(); for (const [, a] of this.socks(skip)) { const x = M.get(a.k); if (!x) M.set(a.k, { k: a.k, n: a.n, w: a.w, f: a.f || 0 }); else { x.w = x.w || a.w; x.f = x.f || a.f || 0; } } return [...M.values()].sort((a, b) => b.w - a.w || a.k - b.k); }
+  view() { const r = this.r; return { r: r.r, z: r.z, at: r.at, end: r.end, d: r.d, log: r.log }; }
+  async pw(ws, at, p) {
+    const now = Date.now(), f = this.f[at.ip], k = f && now - f[1] < 600000 ? f : [0, now]; let n = 0; for (const i in this.f) if (now - this.f[i][1] < 600000) n += this.f[i][0]; else delete this.f[i];
+    if (k[0] >= 8 || n >= 150) { send(ws, { t: 'no', e: 'wait' }); return false; }
+    if (typeof p === 'string' && /^\d{4}$/.test(p) && await sha(this.r.salt + '|' + p) === this.r.pw) return true;
+    k[0]++; this.f[at.ip] = k; await this.ctx.storage.put('f', this.f); send(ws, { t: 'no', e: 'pw' }); return false;
+  }
+  async webSocketMessage(ws, m) {
+    let at = ws.deserializeAttachment(); const j = parse(m); if (!at || this.busy(ws) || !j) return;
+    if (!this.live()) { send(ws, { t: 'gone' }); try { ws.close(4004, 'gone'); } catch (e) {} return; }
+    if (j.t === 'hi') {
+      if (typeof j.u !== 'string' || !EU_PID.test(j.u)) return;
+      const w = j.p ? (await this.pw(ws, at, j.p) ? 1 : 0) : 0; at = ws.deserializeAttachment() || at;
+      if (!at.ok) { const S = this.socks(), me = S.find(x => x[1].u === j.u), U = new Set(S.map(x => x[1].k)); let k = 0; if (me) k = me[1].k; else while (U.has(k)) k++; at.u = j.u; at.k = k; at.ok = 1; }
+      at.n = euName(j.n) || '손님 ' + (at.k + 1); at.w = w || (at.w ? 1 : 0); ws.serializeAttachment(at);
+      send(ws, { t: 'all', now: Date.now(), me: at.k, w: at.w, r: this.view(), who: this.who() }); this.all({ t: 'who', who: this.who() }, ws); return;
+    }
+    if (!at.ok) return;
+    if (j.t === 'at') { const f = smInt(j.f, 0, 9999) ? j.f : 0; if (f !== (at.f || 0)) { at.f = f; ws.serializeAttachment(at); this.all({ t: 'at', k: at.k, f }, ws); } return; }
+    if (j.t !== 'ck' && j.t !== 'un' && j.t !== 'undo') return;
+    if (!at.w) return send(ws, { t: 'no', e: 'view', d: this.r.d });
+    const now = Date.now(), r = euOp(this.r, j, { n: at.n, k: at.k }, now); if (r.e) return send(ws, { t: 'no', e: r.e, now, d: this.r.d, log: this.r.log });
+    this.all({ t: 'op', now, f: r.f, d: this.r.d[r.f] || null, log: this.r.log, k: at.k, a: j.t }); // 먼저 모두에게 (저장은 이어서 · 저장이 끝나야 실제로 나감)
+    await this.ctx.storage.put('r', this.r);
+  }
+  webSocketClose(ws) { const a = ws.deserializeAttachment(); if (a && a.ok) this.all({ t: 'who', who: this.who(ws) }, ws); }
+  async alarm() {
+    if (this.r && Date.now() < this.r.end - 1000) return this.ctx.storage.setAlarm(this.r.end);
+    this.r = null; this.f = {}; for (const w of this.ctx.getWebSockets()) { send(w, { t: 'gone' }); try { w.close(4004, 'end'); } catch (e) {} }
+    await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll();
+  }
 }
