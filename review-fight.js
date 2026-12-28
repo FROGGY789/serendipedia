@@ -580,7 +580,7 @@
   // 파티원 순서: 공대에서 정한 자리(T1·T2·H1·H2·D1~D4)가 있으면 그 순서, 없으면 탱 → 힐 → 딜
   function partySort(L) { const order = { T: 0, H: 1, D: 2, L: 3 }, SO = ['T1', 'T2', 'H1', 'H2', 'D1', 'D2', 'D3', 'D4'];
     let SM = null; try { SM = window.JamLive && window.JamLive.slotMap ? window.JamLive.slotMap(L.map(p => String(p.name || ''))) : null; } catch (e) {}
-    const k = p => { const r = order[roleOf(p.job)]; const sl = SM && SM[p.name]; const i = sl ? SO.indexOf(sl) : -1; return r * 100 + (i >= 0 && sl[0] === 'THD'[r] ? i : 50); };
+    const k = p => { const r = order[roleOf(p.job)]; const sl = SM && SM[p.name]; const i = sl ? SO.indexOf(sl) : -1; return r * 100 + (i >= 0 && sl[0] === 'THD'[r] ? i : 50 + (r !== 2 || /^(MNK|DRG|NIN|SAM|RPR|VPR|PGL|LNC|ROG)$/.test(p.job) ? 0 : /^(BRD|MCH|DNC|ARC)$/.test(p.job) ? 1 : 2)); };
     L.sort((a, b) => k(a) - k(b)); return L; }
   // 유리 알약: 눌린 버튼 뒤로 미끄러져 감. 화면을 새로 그려도 직전 자리에서 이어서 움직임
   // 줄마다 따로 기억 (위 줄 요약/깊게 보기와 아래 줄 세부 탭이 서로의 자리에서 출발하면 번쩍 튐)

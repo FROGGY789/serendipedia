@@ -544,8 +544,10 @@
         <span style="flex:1;min-width:0"><b>${esc(r.zone || '')}</b> ${esc(r.boss || '')}<br><small class="hint">${new Date(r.start).toLocaleString('ko-KR')} · ${mmss(r.dur)}${r.me ? ' · ' + esc(JOB_KO[r.me] || r.me) : ''}</small></span></button>`).join('');
     box.querySelectorAll('.lv-row').forEach(b => b.addEventListener('click', () => openFight(b.dataset.id, b.dataset.m)));
   }
+  // 공대 자리표(T1~D4)를 아직 안 읽었으면 같이 읽어 둠 — 안 그러면 판을 바로 열었을 때 자리가 직업 순서로 매겨짐 (최대 1.5초만 기다림)
+  const slReady = () => sqGroups ? null : Promise.race([sqLoad().catch(() => null), new Promise(r => setTimeout(r, 1500))]);
   async function getSum(id, month) {
-    const s = lsGet(LOCAL_KEY, []).find(x => x.id === id) || await getFight(id, month);
+    const sl = slReady(), s = lsGet(LOCAL_KEY, []).find(x => x.id === id) || await getFight(id, month); if (sl) await sl;
     try { await wmFill(s); } catch (e) {}
     return window.JamUnk ? window.JamUnk.fix(s) : s;
   }
@@ -805,6 +807,8 @@
   }
   // 이 파티 이름들과 가장 많이 겹치는 공대의 자리표 (3명 이상 겹칠 때만)
   function slotMap(names) { let best = null, bn = 2; (sqGroups || lsGet(SQG_KEY, []) || []).forEach(g => { if (!g || !g.sl) return; const n = (names || []).filter(x => g.sl[x]).length; if (n > bn) { bn = n; best = g.sl; } }); return best; }
+  // 자리표가 바뀌면 달라지는 짧은 값 (심화 피드백 계산 다시 하기용)
+  const slotSig = () => { const t = JSON.stringify((sqGroups || lsGet(SQG_KEY, []) || []).map(g => g && g.sl ? Object.entries(g.sl).sort() : 0)); let h = 7; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
   function sqXGet() { if (!sqX) { const o = lsGet(SQX_KEY, null); sqX = { ck: (o && o.ck && typeof o.ck === 'object') ? o.ck : {}, mem: o && Array.isArray(o.mem) ? o.mem : null, xid: o && Array.isArray(o.xid) ? o.xid : [] }; } return sqX; }
   function sqXSet(j) { if (!j) return; sqX = { ck: (j.ck && typeof j.ck === 'object') ? j.ck : {}, mem: Array.isArray(j.mem) ? j.mem : null, xid: Array.isArray(j.xid) ? j.xid : [] }; lsSet(SQX_KEY, sqX); }
   // 묶음 하나의 전투 id 들 — 여러 페이즈 판이면 앞 페이즈(extra: [{ id, m }])까지
@@ -1558,5 +1562,5 @@
 
   function openIn(el, id, month, who, mode) { host = el; modeNext = mode || null; openFight(id, month, who); }
 
-  window.JamLive = { slotMap, _sq: { apply: sqApply, idsOf: sqIdsOf, keep: pruneKeep, pend: sqPend, flush: sqFlush, save: sqSave, publish: sqPublish, summarize, idxUpdate }, pruneOld, PARSER_V, clearOf, useOverlay, importLog, compare, getSum, zoneKind, setBack: f => { backTo = f; }, members, setMembers, ckGet, ckSet, canShare: () => !!D(), openTry, sq2: { status: sq2Status, migrate: sq2Migrate, groupOf: id => SQF.get(id) || null, file: SQ2F }, render, feed, connect, stop, list, mountSummary, isSq, sqLoad, sqGroups: () => sqGroups || [], openIn, get state() { return S; }, _end: () => S.fight && endFight(S.fight.last, 'test'), _dmgOf: dmgOf };
+  window.JamLive = { slotMap, slotSig, slReady, _sq: { apply: sqApply, idsOf: sqIdsOf, keep: pruneKeep, pend: sqPend, flush: sqFlush, save: sqSave, publish: sqPublish, summarize, idxUpdate }, pruneOld, PARSER_V, clearOf, useOverlay, importLog, compare, getSum, zoneKind, setBack: f => { backTo = f; }, members, setMembers, ckGet, ckSet, canShare: () => !!D(), openTry, sq2: { status: sq2Status, migrate: sq2Migrate, groupOf: id => SQF.get(id) || null, file: SQ2F }, render, feed, connect, stop, list, mountSummary, isSq, sqLoad, sqGroups: () => sqGroups || [], openIn, get state() { return S; }, _end: () => S.fight && endFight(S.fight.last, 'test'), _dmgOf: dmgOf };
 })();
