@@ -1461,6 +1461,8 @@
     raf = requestAnimationFrame(loop);
     // 기본 보기 = 3D · opt.mini = 오른쪽 패널(보스 HP·시전·파티) 숨기고 판만
     if (opt.mini) { const j = el.querySelector('.jrp'); if (j) j.classList.add('mini'); }
+    // opt.hook: 부르는 쪽이 그 순간으로 옮기고 재생할 수 있게 (우리 공대 「장면 보기」)
+    if (opt.hook) opt.hook({ seek: v => { t = Math.max(0, Math.min(D.dur, v)); holdUntil = 0; if (cw) draw(true); }, play: v => { if (play !== !!v) ppB.click(); } });
     // 사용자 요청: 모든 다시보기는 늘 3D로 시작 (2D는 눌러야만) · 3D가 뜨기 전 2D가 번쩍 보이지 않게 잠깐 숨김
     if (window.JamReplay3D) { cv.style.opacity = '0'; const show = () => { cv.style.opacity = ''; };
       s2.addEventListener('click', show); setTimeout(() => { if (el.isConnected && !v3) b3.click(); let k = 0; const w = setInterval(() => { if (++k > 40 || !el.isConnected || el.querySelector('.v3d canvas')) { clearInterval(w); setTimeout(show, 150); } }, 100); }, 0); }

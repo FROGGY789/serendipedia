@@ -345,6 +345,7 @@
     const coach0 = !!(opt.cfg && opt.cfg.name && opt.meName && opt.cfg.name !== opt.meName);
     const m0 = opt.mode === 'coach' || opt.mode === 'party' || opt.mode === 'fb' || (opt.mode === 'prog' && opt.pick && window.JamProg) ? opt.mode : (coach0 ? 'coach' : 'party');
     const S = { opt, code: opt.code, fid: opt.fid, mode: m0, tab: m0 === 'coach' ? 'sum' : m0 === 'fb' ? 'fbp' : m0 === 'prog' ? 'prog' : 'ps', pc: new Map(), target: null, diag: {}, party: opt.src === 'act' ? {} : null };
+    if (askOn(S)) window.JamAsk.start(S, opt.mode);
     root.innerHTML = '<div class="jf"><p class="loading">전투 기록 불러오는 중…</p></div>';
     const el = root.firstChild;
     loadBase(S).then(() => loadTime(S, true)).then(() => { pick(S, S.meId); }).catch(e => {
@@ -513,9 +514,11 @@
   const DEEP = [['an', '딜사이클·점검'], ['aura', '버프·디버프'], ['tl', '타임라인'], ['why', '점수 해설']];
   const TTABS = [['short', '⚡ 단기속성반', '이 트라이 한 판'], ['long', '📚 장기집중반', '그날 릴 전체']];
   const TABS = [['sum', '개요'], ['an', '분석'], ['death', '사망·전멸'], ['mit', '큰 공격·경감'], ['dmg', '딜량'], ['heal', '치유량'], ['taken', '받은 피해'], ['aura', '버프·디버프'], ['tl', '시전 타임라인']];
+  // 질문 넷 화면(review-ask.js) — 설정에서 「예전 화면」을 고르면 꺼지고 아래 예전 머리를 그대로 씀
+  const askOn = S => !!(window.JamAsk && window.JamAsk.use(S));
   function head(S) {
     const f = S.fight, R = S.R;
-    if (AUF() && S.el && S.el.dataset) S.el.dataset.tme = AUF().isMe(tname(S)) ? '1' : '0'; // 지금 고른 사람이 「나」인지 (auth.js 가 1:1 과외 탭을 내 것일 때만 보여 줌 · 사람 고르기 칸이 없는 공대원 화면에서도)
+    if (AUF() && S.el && S.el.dataset) S.el.dataset.tme = AUF().isMe(tname(S)) ? '1' : '0'; if (askOn(S)) return window.JamAsk.head(S, askApi); // 지금 고른 사람이 「나」인지 (auth.js 가 1:1 과외 탭을 내 것일 때만 보여 줌 · 사람 고르기 칸이 없는 공대원 화면에서도)
     return `<div class="top"><button type="button" class="back">← 기록으로</button>
       <h2>${esc(f.name)}</h2><span class="chip ${f.kill ? 'kill' : 'wipe'}">${f.kill ? (S.deaths.length === 0 ? '완벽 클리어' : S.deaths.length / Math.max(1, S.players.length || 8) <= 0.25 ? '무난 클리어' : '간신히 클리어') : '전멸 ' + (f.fightPercentage != null ? f.fightPercentage.toFixed(1) + '%' : '')}</span>
       <span class="meta">${esc(((n) => window.JamZoneKo && S.opt.src !== 'act' ? window.JamZoneKo(n, f.name) : n)((f.gameZone && f.gameZone.name) || (R.zone && R.zone.name) || ''))} · ${mmss(S.dur)} · ${new Date(R.startTime + f.startTime).toLocaleString('ko-KR')}</span>
@@ -540,7 +543,7 @@
     const P = S.opt.pick, w = S.el.querySelector('.jpick'); if (!P || !w) return;
     const same = x => String(x.id) === String(P.cur), ri = Math.max(0, P.R.findIndex(g => g.list.some(same))), L = P.R[ri].list;
     const who = () => { const p = S.mode === 'coach' && S.players.find(q => q.id === S.target); return p ? p.name : null; };
-    const to = x => x && P.go(x.id, x.m, S.mode, who());
+    const to = x => { if (!x) return; if (askOn(S)) window.JamAsk.hold(); P.go(x.id, x.m, S.mode, who()); };
     w.querySelectorAll('[data-pr]').forEach(b => b.addEventListener('click', () => { const g = P.R[+b.dataset.pr]; if (g && +b.dataset.pr !== ri) to(g.list[g.list.length - 1]); }));
     w.querySelectorAll('[data-pt]').forEach(b => b.addEventListener('click', () => to(L[+b.dataset.pt])));
     { const sl = w.querySelector('select'); if (sl) sl.addEventListener('change', () => to(L[+sl.value])); }
@@ -549,7 +552,7 @@
   const tuRow = S => `<div class="turow"><div class="tusub" role="tablist" aria-label="1:1 과외">${TTABS.map(([k, n, d]) => `<button type="button" role="tab" data-tusub="${k}" aria-selected="${S.tuSub === k}">${n}<small>${d}</small></button>`).join('')}</div><button type="button" class="tuppt" data-tuppt title="슬라이드로 보기">🎞 한눈에 보기</button></div>`;
   function bindHead(S) {
     S.el.querySelector('.back').addEventListener('click', S.opt.back);
-    bindPick(S); bindReelLine(S);
+    bindPick(S); bindReelLine(S); if (askOn(S)) window.JamAsk.bindHead(S);
     S.el.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => pick(S, +b.dataset.p)));
     S.el.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', async () => {
       const i = +b.dataset.w, w = S.bossWins[i];
@@ -616,15 +619,17 @@
     // 1:1 과외 탭(개인 코칭 안) = 단기속성반(이 판) · 장기집중반(그날 릴) 두 칸
     if (S.tab === 'reel') { S.tab = 'tutor'; S.tuSub = 'long'; } if (S.tab === 'tutor') S.mode = 'coach'; if (!S.tuSub) S.tuSub = 'short';
     if (window.JamAuth && window.JamAuth.active) window.JamAuth.fixFight(S); // 계정 모드: 숨긴 보기 · 탭이면 볼 수 있는 쪽으로
+    if (askOn(S)) window.JamAsk.fix(S, askApi);
     if (S.mode === 'coach' && DEEP.some(d => d[0] === S.tab)) { S.dSub = S.tab; S.tab = 'deep'; }
-    const FB = S.tab === 'fbp' || S.tab === 'fbn';
+    const FB = S.tab === 'fbp' || S.tab === 'fbn', AQ = askOn(S) && window.JamAsk.has(S);
     const PG = S.tab === 'prog' && window.JamProg && S.opt.pick;
     if (S.tab === 'prog' && !PG) { S.mode = 'party'; S.tab = 'ps'; }
-    const body = PG ? window.JamProg.view(S, fbApi) : FB ? (window.JamFB ? window.JamFB.view(S, fbApi) : '') : S.tab === 'rp' ? '<section><h3>리플레이 <small>위에서 내려다본 판 · 반투명 원 = 그 순간 보스 기술에 맞는 공략 카드의 자리</small></h3><div class="rp-host"></div></section>' : { deep: S => { const d = DEEP.some(x => x[0] === S.dSub) ? S.dSub : 'an'; return `<div class="dsub" role="tablist">${DEEP.map(([k, t]) => `<button type="button" role="tab" data-dsub="${k}" aria-selected="${k === d}">${t}</button>`).join('')}</div>` + { an: vAn, aura: vAura, tl: vTl, why: vWhy }[d](S); }, tutor: S => (S.tuSub === 'long' ? (window.JamReel ? window.JamReel.view(S, tuApi) : '<p class="empty">장기집중반을 불러오지 못함</p>') : (window.JamTutor ? window.JamTutor.view(S, tuApi) : '<p class="empty">1:1 과외를 불러오지 못함</p>')), gd: vGd, ps: vPS, pdmg: vPDmg, ppl: vPpl, why: vWhy, sum: vSum, an: vAn, dmg: vDmg, heal: vHeal, taken: vTaken, death: vDeath, mit: vMit, aura: vAura, tl: vTl }[S.tab](S);
-    S.el.classList.toggle('pmode', S.mode === 'party');
+    const body = AQ ? window.JamAsk.view(S) : PG ? window.JamProg.view(S, fbApi) : FB ? (window.JamFB ? window.JamFB.view(S, fbApi) : '') : S.tab === 'rp' ? '<section><h3>리플레이 <small>위에서 내려다본 판 · 반투명 원 = 그 순간 보스 기술에 맞는 공략 카드의 자리</small></h3><div class="rp-host"></div></section>' : { deep: S => { const d = DEEP.some(x => x[0] === S.dSub) ? S.dSub : 'an'; return `<div class="dsub" role="tablist">${DEEP.map(([k, t]) => `<button type="button" role="tab" data-dsub="${k}" aria-selected="${k === d}">${t}</button>`).join('')}</div>` + { an: vAn, aura: vAura, tl: vTl, why: vWhy }[d](S); }, tutor: S => (S.tuSub === 'long' ? (window.JamReel ? window.JamReel.view(S, tuApi) : '<p class="empty">장기집중반을 불러오지 못함</p>') : (window.JamTutor ? window.JamTutor.view(S, tuApi) : '<p class="empty">1:1 과외를 불러오지 못함</p>')), gd: vGd, ps: vPS, pdmg: vPDmg, ppl: vPpl, why: vWhy, sum: vSum, an: vAn, dmg: vDmg, heal: vHeal, taken: vTaken, death: vDeath, mit: vMit, aura: vAura, tl: vTl }[S.tab](S);
+    S.el.classList.toggle('pmode', S.mode === 'party'); S.el.classList.toggle('aq', askOn(S));
     S.el.innerHTML = head(S) + `<div class="jbody${S._anim ? ' jin' : ''}">` + (S.perr && !S.P ? `<p class="err">이 사람 기록을 못 읽음: ${esc(S.perr)}</p>` : '') + body + '</div>';
     S._anim = 0;
     bindHead(S); glass(S.el.querySelector('.jmode')); tabGlide(S);
+    if (askOn(S)) window.JamAsk.bind(S, askApi);
     if (FB && window.JamFB) window.JamFB.bind(S, fbApi);
     if (PG) window.JamProg.bind(S, fbApi);
     if (S.tab === 'tutor') { if (S.tuSub === 'long') { if (window.JamReel) window.JamReel.bind(S, tuApi); } else if (window.JamTutor) window.JamTutor.bind(S, tuApi);
@@ -2325,6 +2330,7 @@
   // 파티 피드백 화면에 넘겨 주는 도구들
   const tuApi = { mechEvents, deathSplit, esc, mmss, num, pct, jobTag, roleOf, jobKo, ROLE_C, JO, zoneOf: S => zoneOf(S), nl: (S, n) => nl(S, n), render: S => render(S), swap: S => swap(S), abName: (S, g) => abName(S, g), icon: (S, g) => icon(S, g), loadDC: S => loadDC(S), tname, tjob, lvOf: S => lvOf(S), bursts: S => bursts(S), CAT, FORCED, VULN, BURST, HEALER, RBUF, gdSet: S => gdSet(S) };
   const fbApi = { mechEvents, deathSplit, esc, mmss, num, pct, jobTag, jobIc, roleOf, jobKo, ROLE_C, digest, zoneOf: S => zoneOf(S), nl: (S, n) => nl(S, n), render: S => render(S), swap: S => swap(S), JO };
+  const askApi = Object.assign({}, tuApi, fbApi, { pick: (S, id) => pick(S, id), pickRow: S => pickRow(S), tuRow: S => tuRow(S) });
   async function analyzeOnly(opt) {
     const S = { opt, code: opt.code, fid: opt.fid, pc: new Map(), diag: {} };
     await loadBase(S); await loadTime(S, false);
