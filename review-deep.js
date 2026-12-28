@@ -196,7 +196,8 @@
     const mk = P.mk.filter(m => m[3] <= t && t < m[4]).map(m => ({ id: m[0], s: m[1], c: m[2] }));
     const te = P.te.filter(q => q[1] <= t && t < q[2]).map(q => ({ a: [0, 0], b: at(q[0]), f: 1 }));
     const cs = (C.steps || []).filter(s => s.c != null && s.c <= t && t < s.t).map(s => ({ n: s.w.split(' (')[0], s: s.c * 1000, e: s.t * 1000 }));
-    return { t: t * 1000, pl, en: bossEn(C, t, P.dragons), z, bh, wm: wmList(C), mk, te, casts: cs, nm: true, claw: (C.claw || []).filter(c => t > c[0] - .5 && t < c[0] + .62).map(c => { const q = at(c[1]); return { b: 'boss', x: q[0], y: q[1], i: c[2], q: t - c[0] }; }) };
+    const beam = (P.beam || []).filter(b => t >= b[0] - 1.6 && t <= b[0] + .9).map(([a, k, r, n]) => { const q = lerpT(TR.T[k], Math.min(t, a)), pre = t < a; return { x: q[0], y: q[1], r, n, pre, u: pre ? 1 - (a - t) / 1.6 : 1, age: pre ? 0 : (t - a) * 1000 }; }); // 다시보기와 같은 「머리 위로 떨어지는 빔」
+    return { t: t * 1000, pl, en: bossEn(C, t, P.dragons), z, bh, beam, wm: wmList(C), mk, te, casts: cs, nm: true, claw: (C.claw || []).filter(c => t > c[0] - .5 && t < c[0] + .62).map(c => { const q = at(c[1]); return { b: 'boss', x: q[0], y: q[1], i: c[2], q: t - c[0] }; }) };
   }
   // 기록 장면 (one() 이 남긴 snaps) — 이름 없이 칸 이름만
   function snapScene(C, sn) {
@@ -207,7 +208,7 @@
   // 3D 못 띄울 때: 위에서 본 그림
   function svgScene(C, SC) {
     const R = C.arena || 20, f = v => (+v).toFixed(1), col = { T: '#3d8fe0', H: '#1f9d55', D: '#d24545' };
-    const zs = (SC.z || []).map(z => z.sh.k === 'c' ? `<circle cx="${f(z.x)}" cy="${f(z.y)}" r="${z.sh.r}" fill="${z.kind === 'hit' ? '#ff3b30' : '#ff7a1a'}" fill-opacity=".28"/>` : '').join('') + (SC.bh || []).filter(b => b.q >= 0 && b.o < 0).map(b => `<circle cx="${f(b.x)}" cy="${f(b.y)}" r="${b.r}" fill="#3b0f78" fill-opacity=".7" stroke="#a78bfa" stroke-width=".3"/>`).join('');
+    const zs = (SC.z || []).map(z => z.sh.k === 'c' ? `<circle cx="${f(z.x)}" cy="${f(z.y)}" r="${z.sh.r}" fill="${z.kind === 'hit' ? '#ff3b30' : '#ff7a1a'}" fill-opacity=".28"/>` : '').join('') + (SC.bh || []).filter(b => b.q >= 0 && b.o < 0).map(b => `<circle cx="${f(b.x)}" cy="${f(b.y)}" r="${b.r}" fill="#3b0f78" fill-opacity=".7" stroke="#a78bfa" stroke-width=".3"/>`).join('') + (SC.beam || []).map(b => `<circle cx="${f(b.x)}" cy="${f(b.y)}" r="${b.r}" fill="#7fe3ff" fill-opacity="${b.pre ? .3 : .55}" stroke="#0a6a8a" stroke-width=".3"/>`).join('');
     const pls = (SC.pl || []).map(p => `<g><circle cx="${f(p.x)}" cy="${f(p.y)}" r="1.3" fill="${p.dd ? '#888' : col[p.role] || '#888'}" stroke="${p.hit ? '#ff2030' : '#fff'}" stroke-width="${p.hit ? .6 : .3}"/><text x="${f(p.x)}" y="${f(+p.y - 1.9)}" font-size="1.9" text-anchor="middle" font-weight="800" fill="#fff">${esc(p.slot)}</text></g>`).join('');
     return `<svg viewBox="-32 -32 64 64" style="width:100%;height:100%"><circle r="${R}" fill="#1d3a2e" stroke="#4d8a6c" stroke-width=".5"/>${zs}${(SC.wm || []).map(w => `<text x="${f(w.x)}" y="${f(w.y + .8)}" font-size="2.2" text-anchor="middle" fill="#cfe" font-weight="800">${'ABCD1234'[w.i] || ''}</text>`).join('')}<circle r="2.4" fill="#221d3d" stroke="#fff" stroke-width=".3"/>${pls}</svg>`;
   }
@@ -1066,7 +1067,15 @@ html.jprinting .jdprint{display:block;color:#151320;font:13px/1.55 "Pretendard",
   }
   const whoS = (C, L) => L.length >= 7 ? '거의 모두' : L.length > 3 ? L.length + '명' : L.map(k => labOf(C, k)).join(' · ');
   const whyL = (C, e) => [e.cold.length ? `${whoS(C, e.cold)} 얼음이 안 녹음` : '', e.dead.length ? `${whoS(C, e.dead)} 쓰러짐` : ''].filter(Boolean);
-  const fixL = (C, e) => { const X = (C.tele || {})[e.k]; if (X && X.star && /유성/.test(e.n)) return X.star; if (X && !(e.k === 'claw' && e.t < 40)) return X.ok; const s = steps(C).reduce((a, q) => Math.abs(q.t - e.t) < Math.abs(a.t - e.t) ? q : a); return [sh(C, s)[1]].concat(e.k === 'claw' ? ['대기하는 탱커는 옆으로'] : []).filter(Boolean); };
+  const fixL = (C, e) => { const X = (C.tele || {})[e.k]; if (X && X.star && /유성/.test(e.n)) return X.star; if (X && X.by && X.by[e.n]) return X.by[e.n]; if (X && !(e.k === 'claw' && e.t < 40)) return X.ok; const s = steps(C).reduce((a, q) => Math.abs(q.t - e.t) < Math.abs(a.t - e.t) ? q : a); return [sh(C, s)[1]].concat(e.k === 'claw' ? ['대기하는 탱커는 옆으로'] : []).filter(Boolean); };
+  // 재생바 아이콘을 위 · 아래 두 줄에: 아이콘끼리 겹치지 않게 → 이름이 많이 보이게 (틀린 것 이름 먼저) · [줄, 이름 보임]
+  function lanes(L, iw) {
+    let B = [{ e: [-1e9, -1e9], c: 0, l: 1, o: [] }];
+    L.forEach(q => { const N = []; B.forEach(b => [0, 1].forEach(k => [1, 0].forEach(s => { const h = (s ? Math.max(iw, q.w) : iw) / 2, a = q.x - h; if (s && a < b.e[k]) return;
+      const e = b.e.slice(); e[k] = Math.max(e[k], q.x + h); N.push({ e, c: b.c + (s ? 0 : q.bad ? 4 : 1) + (a < b.e[k] ? 30 + b.e[k] - a : 0) + (b.l === k ? .1 : 0), l: k, o: b.o.concat([[k, s]]) }); })));
+      B = N.sort((x, y) => x.c - y.c).slice(0, 80); });
+    return B[0].o;
+  }
   const px = (C, t) => (Math.max(C.win[0], Math.min(C.win[1], t)) - C.win[0]) / (C.win[1] - C.win[0]) * 100;
   const PLAYI = '<svg class="ip" viewBox="0 0 20 22" aria-hidden="true"><path d="M4 2v18l14-9z"/></svg><svg class="is" viewBox="0 0 20 22" aria-hidden="true"><path d="M3 2h5v18H3zM12 2h5v18h-5z"/></svg>';
   function playerHtml(S, M, wait, st) {
@@ -1179,7 +1188,7 @@ html.jprinting .jdprint{display:block;color:#151320;font:13px/1.55 "Pretendard",
     const br = $('[data-rb]'), tr3 = $('.tr3'); let drag = 0; const mv = e => { const r = br.getBoundingClientRect(); play(0); seek(C.win[0] + Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (C.win[1] - C.win[0])); };
     tr3.addEventListener('pointerdown', e => { if (e.button > 0 || e.target.closest('.e')) return; drag = 1; try { tr3.setPointerCapture(e.pointerId); } catch (x) {} mv(e); }); tr3.addEventListener('pointermove', e => { if (drag) mv(e); }); ['pointerup', 'pointercancel'].forEach(n => tr3.addEventListener(n, () => { drag = 0; }));
     // 아이콘 이름이 겹치지 않게 위 · 아래로 나눠 놓기
-    const lay = () => { twV = tw.clientWidth; twW = tw.scrollWidth > twV + 4 ? tw.scrollWidth : 0; const W = tr3.clientWidth, R = [[], []]; ic.forEach((b, i) => { const n = b.querySelector('.n'), w = Math.max(48, n.scrollWidth + 8), x = +b.style.left.slice(0, -1) / 100 * W, a = x - w / 2, z = x + w / 2, fit = k => !R[k].some(q => a < q[1] && z > q[0]), p = i % 2, k = fit(p) ? p : fit(1 - p) ? 1 - p : p; b.classList.toggle('nl', !fit(k)); b.classList.toggle('dw', k === 1); R[k].push(fit(k) ? [a, z] : [x - 24, x + 24]); }); };
+    const lay = () => { twV = tw.clientWidth; twW = tw.scrollWidth > twV + 4 ? tw.scrollWidth : 0; const W = tr3.clientWidth, O = lanes(ic.map(b => ({ x: +b.style.left.slice(0, -1) / 100 * W, w: b.querySelector('.n').scrollWidth + 8, bad: b.classList.contains('bad') })), Math.max(24, ic[0] ? ic[0].offsetWidth : 0) + 2); ic.forEach((b, i) => { b.classList.toggle('dw', O[i][0] === 1); b.classList.toggle('nl', !O[i][1]); }); };
     // 한 화면에 다 들어오게: 스크롤 칸에서 남은 높이만큼
     const sc = (() => { let n = box.parentNode; while (n && n !== document.body) { const o = getComputedStyle(n).overflowY; if (/auto|scroll/.test(o)) return n; n = n.parentNode; } return document.scrollingElement; })();
     const size = () => { const top = box.getBoundingClientRect().top - (sc === document.scrollingElement ? 0 : sc.getBoundingClientRect().top) + sc.scrollTop; box.style.setProperty('--ph', Math.max(640, sc.clientHeight - Math.min(top, 8) - 10) + 'px'); lay(); };
