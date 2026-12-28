@@ -551,6 +551,16 @@
           if (sp[0] * 1000 >= r[0] - 500 && sp[0] * 1000 - r[0] < 4000 && Math.hypot(sp[1] - f.x, sp[2] - f.y) < 3) { f.t1 = Math.min(f.t1, sp[0] * 1000); f.golem = 1; return; }
           const q = P.find(q => q[0] * 1000 > r[0] + 1000 && Math.hypot(q[1] - f.x, q[2] - f.y) < 3.5); if (q) f.t1 = Math.min(f.t1, q[0] * 1000); });
         o.push(f); }); return o; })();
+    // 침공편 4 「초신성」 = 맞은 사람 발밑에 떨어지는 블랙홀: 약 4초 남아 있다가 5m가 터짐(「만유인력」). 1.4초 간격으로 잇달아 떨어져서, 가까운 것끼리 묶기 전의 기록(sum.er)을 씀
+    //  · 아무도 안 맞은 블랙홀은 기록에 없음 → 만유인력에 맞은 사람이 있으면 그 자리에서 거꾸로 되살림
+    const bh = (() => { const o = [], LIFE = 4050; if (!/침공편\s*\(4\)|second coil.*turn 4/i.test(String((sum.zone && sum.zone.name) || ''))) return o;
+      const xy = (id, t) => { const L = pos[id] || [], s = t / 1000; let k = -1; for (let i = 0; i < L.length && L[i][0] <= s; i++) k = i; if (k < 0) return null; const a = L[k], b = L[k + 1] || a, u = b[0] > a[0] ? (s - a[0]) / (b[0] - a[0]) : 0; return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; };
+      const grp = re => { const m = new Map(); (sum.er || []).forEach(r => { if (!re.test(r[1] || '') || !r[6]) return; const p = xy(r[6], r[0]); if (!p) return; if (!m.has(r[0])) m.set(r[0], []); m.get(r[0]).push(p); }); return [...m].sort((a, b) => a[0] - b[0]); };
+      const far = (p, L) => Math.max(...L.map(q => Math.hypot(p[0] - q[0], p[1] - q[1]))), mid = L => L.reduce((a, q) => [a[0] + q[0] / L.length, a[1] + q[1] / L.length], [0, 0]);
+      // 여럿이 같이 맞았으면 모두를 5m 안에 담는 사람(= 노려진 사람) 자리 · 둘이면 가운데
+      grp(/^(초신성|super ?nova)$/i).forEach(([t, L]) => { const c = L.length > 2 ? L.slice().sort((a, b) => far(a, L) - far(b, L))[0] : mid(L); o.push({ x: c[0], y: c[1], r: 5, t0: t, t1: t + LIFE }); });
+      grp(/^(만유인력|universal gravitation)$/i).forEach(([t, L]) => { const c = mid(L), f = o.filter(h => !h.g && t - h.t0 > 3300 && t - h.t0 < 5200 && far([h.x, h.y], L) < 7.5).sort((a, b) => far([a.x, a.y], L) - far([b.x, b.y], L))[0]; if (f) { f.t1 = t; f.g = 1; } else o.push({ x: c[0], y: c[1], r: 5, t0: t - LIFE, t1: t, g: 1 }); });
+      return o.sort((a, b) => a.t0 - b.t0); })();
     // 달라가브 골렘(침공편 4층): 로그엔 색이 없음 → 쓴 기술로 색을 알아냄 (초록=돌머리·바위 우레·완전 파괴, 빨강=무거운 충격·심핵의 빛, 파랑=자력·대지 충격파). 색이 바뀌면 앞뒤 기술 사이 가운데에서 바뀜
     const gcl = (() => { const M = [[/돌머리|바위 우레|완전 파괴/, 'g'], [/무거운 충격|심핵의 빛/, 'r'], [/자력|대지 충격파/, 'b']];
       const ids = new Set(EN.filter(e => /골렘/.test(e.name || '') && (e.max || 0) > 0).map(e => String(e.id))); if (!ids.size) return null;
@@ -560,7 +570,7 @@
     // 싸우는 중에 바뀌는 판(극 신룡 등): 시간대별 판 목록 — 없으면 null(판 하나, 예전 그대로)
     let arT = null; try { arT = floorTL(zone0 != null ? zone0 : ((sum.zone && sum.zone.name) || CURZ), sum, PL, pos, ecS, erS); } catch (e) { arT = null; }
     if (arT) { const s0 = arT.segs[0]; cx = s0.cx; cy = s0.cy; R = s0.R; ar = s0.ar; }
-    return { pud, gcl, gc, agg, aggX, agMainNm, land, pos, PL, EN, boss, cx, cy, R, ar, arT, frag, deaths, casts, dur: sum.dur, ab: sum.ab || {}, tu: sum.tu || [], syn: !!erS._syn, until: (() => { const u = {}; if (erS._syn) return u; ecS.forEach(c => { u[c[2]] = Math.max(u[c[2]] || 0, c[0] + (c[3] || 0) + 300); }); erS.forEach(r => { u[r[2]] = Math.max(u[r[2]] || 0, r[0] + 300); }); return u; })(), boom: (() => { const u = {}; if (erS._syn) return u; ecS.forEach(c => { if (/폭발|burst|bomb/i.test(c[1])) u[c[2]] = Math.min(u[c[2]] || 1e12, c[0] + (c[3] || 0)); }); erS.forEach(r => { if (/폭발|burst|bomb/i.test(r[1])) u[r[2]] = Math.min(u[r[2]] || 1e12, r[0]); }); return u; })(), ec: ecS, er: erS, wm: sum.wm || [], te: (sum.te || []).map(q => { // 줄: 기록엔 이어진 때만 있음 → 줄 건 쪽의 첫 기술(화염구 등)이 떨어지면 줄도 끝 · 그 기술을 다른 사람이 받았으면(줄 넘김) 맞기 직전에 그 사람에게 이어 줌
+    return { pud, bh, gcl, gc, agg, aggX, agMainNm, land, pos, PL, EN, boss, cx, cy, R, ar, arT, frag, deaths, casts, dur: sum.dur, ab: sum.ab || {}, tu: sum.tu || [], syn: !!erS._syn, until: (() => { const u = {}; if (erS._syn) return u; ecS.forEach(c => { u[c[2]] = Math.max(u[c[2]] || 0, c[0] + (c[3] || 0) + 300); }); erS.forEach(r => { u[r[2]] = Math.max(u[r[2]] || 0, r[0] + 300); }); return u; })(), boom: (() => { const u = {}; if (erS._syn) return u; ecS.forEach(c => { if (/폭발|burst|bomb/i.test(c[1])) u[c[2]] = Math.min(u[c[2]] || 1e12, c[0] + (c[3] || 0)); }); erS.forEach(r => { if (/폭발|burst|bomb/i.test(r[1])) u[r[2]] = Math.min(u[r[2]] || 1e12, r[0]); }); return u; })(), ec: ecS, er: erS, wm: sum.wm || [], te: (sum.te || []).map(q => { // 줄: 기록엔 이어진 때만 있음 → 줄 건 쪽의 첫 기술(화염구 등)이 떨어지면 줄도 끝 · 그 기술을 다른 사람이 받았으면(줄 넘김) 맞기 직전에 그 사람에게 이어 줌
       const h = (sum.er || []).find(r => String(r[2]) === String(q[1]) && r[0] > q[0] + 1000 && r[0] < q[0] + 10000 && !/^(공격|attack)$/i.test(r[1] || '') && PL.some(p => String(p.id) === String(r[6])));
       if (!h) return q; const o = q.slice(); o._e = h[0] + 250; o._to = String(h[6]); return o; }), mk: (sum.mk || []).map(q => { const id = String(q[1]), T0 = q[0]; let hit = null; // 징의 뜻 = 그 사람에게 몇 초 안에 날아오는 기술
       for (const c of ecS) { if (c[0] < T0 - 500) continue; if (c[0] > T0 + 9000) break; if (String(c[7] || '') === id && c[3]) { hit = { t: c[0] + c[3], n: c[1] }; break; } }
@@ -907,6 +917,7 @@
         const r = D.er[i]; if (r[0] > t) break; const age = t - r[0]; if (age > 900) continue;
         if (D.land[r[2]] === r[0] && /^충격$|^impact$/i.test(r[1])) { // 폭탄 떨어짐: 피해 거의 없음 → 큰 장판 대신 작은 착지 표시만
           const [sx, sy] = toS(r[3], r[4]), k = KK(); ctx.globalAlpha = 1 - age / 900; ctx.strokeStyle = '#ffcf99'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(sx, sy, (1.2 + age / 900 * 1.8) * k, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; continue; }
+        if (D.bh && D.bh.length && /^(초신성|만유인력|super ?nova|universal gravitation)$/i.test(r[1])) continue; // 블랙홀로 그림(SC.bh)
         const sh = fanW(r[1], r[0], shapeOf(r[1], isHelper(r[2]), !!r[6], r[8])); if (sh.k === 'none') continue;
         if ((sh.k === 'c' || sh.k === 'donut') && isHelper(r[2]) && !(sh.ct && r.ct) && parked(D.er, i, 0, 3, 4, 7)) continue; // ct: 도우미는 한자리에 서 있어도 터지는 자리(시전 대상)를 앎
         ctx.globalAlpha = 1 - age / 900;
@@ -933,6 +944,15 @@
       SC.pud = (D.pud || []).filter(f => t >= f.t0 && t < f.t1).map(f => ({ x: f.x, y: f.y, r: f.r || 3, a: Math.min(1, (t - f.t0) / 500) * Math.min(1, (f.t1 - t) / 300) }));
       SC.pud.forEach(f => { const [sx, sy] = toS(f.x, f.y), rr = f.r * KK(); ctx.save(); ctx.globalAlpha = f.a; const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, rr); g.addColorStop(0, 'rgba(255,255,255,.85)'); g.addColorStop(.75, 'rgba(235,240,255,.55)'); g.addColorStop(1, 'rgba(220,230,255,.15)');
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, rr, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore(); });
+      // 블랙홀: 떨어짐(q<0) → 소용돌이(남은 시간) → 터짐(o>0) · t0/t1 앞뒤로 조금 더 보여 줌
+      SC.bh = zonesOn ? (D.bh || []).filter(f => t >= f.t0 - 550 && t < f.t1 + 650).map(f => ({ x: f.x, y: f.y, r: f.r, q: (t - f.t0) / 1000, o: (t - f.t1) / 1000, l: (f.t1 - f.t0) / 1000 })) : [];
+      SC.bh.forEach(f => { const [sx, sy] = toS(f.x, f.y), k = KK(), rr = f.r * k; ctx.save();
+        if (f.q < 0) { const u = 1 + f.q / .55; ctx.globalAlpha = u; ctx.strokeStyle = '#8b5cf6'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(sx, sy, rr * (1.5 - .5 * u), 0, 7); ctx.stroke(); ctx.fillStyle = '#12061f'; ctx.beginPath(); ctx.arc(sx, sy, k * (2.6 - 1.4 * u), 0, 7); ctx.fill(); }
+        else if (f.o < 0) { const a = Math.min(1, f.q / .25), g = ctx.createRadialGradient(sx, sy, 0, sx, sy, rr); g.addColorStop(0, '#0a0312'); g.addColorStop(.28, 'rgba(26,8,48,.96)'); g.addColorStop(.7, 'rgba(91,40,170,.62)'); g.addColorStop(1, 'rgba(139,92,246,.28)'); ctx.globalAlpha = a; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, rr, 0, 7); ctx.fill();
+          ctx.strokeStyle = 'rgba(214,190,255,.8)'; ctx.lineWidth = 1.8; for (let i = 0; i < 5; i++) { ctx.beginPath(); for (let j = 0; j <= 16; j++) { const w = j / 16, an = i / 5 * 6.283 + w * 2.6 - f.q * 3.2, q = rr * (.95 - w * .72); ctx[j ? 'lineTo' : 'moveTo'](sx + Math.cos(an) * q, sy + Math.sin(an) * q); } ctx.stroke(); }
+          ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sx, sy, rr, -Math.PI / 2, -Math.PI / 2 + 6.283 * Math.max(0, -f.o / f.l)); ctx.stroke(); outlined(`블랙홀 ${Math.max(0, -f.o).toFixed(1)}`, sx, sy + 4 * U(), 11.5 * U(), '#fff', 850); }
+        else { const u = f.o / .65; ctx.globalAlpha = 1 - u; ctx.fillStyle = 'rgba(139,92,246,.45)'; ctx.beginPath(); ctx.arc(sx, sy, rr, 0, 7); ctx.fill(); ctx.strokeStyle = '#f3ecff'; ctx.lineWidth = 5 * (1 - u) + 1; ctx.beginPath(); ctx.arc(sx, sy, rr * (.2 + .95 * u), 0, 7); ctx.stroke(); }
+        ctx.restore(); });
       SC.frag = (D.frag || []).filter(f => t >= f.t0 && t < f.t1).map(f => { let x = f.x, y = f.y, sc = 1, end = !f.eat && f.t1 - t < 1200 && f.t1 < D.dur - 100;
         // 먹히는 중: 0.9초 동안 골렘 쪽으로 빨려 들어가며 작아짐
         if (f.eat && t >= f.eat.t) { const k = Math.min(1, (t - f.eat.t) / 900), gp = at(D.pos[f.eat.g] || [], t); if (gp) { x += (gp[1] - x) * k * k; y += (gp[2] - y) * k * k; } sc = 1 - k * 0.85; }

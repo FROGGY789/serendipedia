@@ -191,11 +191,12 @@
     const P = TR.P, pl = SLOTS(C).map(([k, lab, r]) => { const q = lerpT(TR.T[k], t), db = P.db.filter(d => d[0] === k && d[2] <= t && t < d[3]).map(d => ({ n: d[1].split(' ')[0], r: '' }));
       return { id: k, x: q[0], y: q[1], h: face(q[0], q[1], 0, 0), role: RL[r], slot: lab, name: '', db, fo: fo === k }; });
     const at = id => { const p = pl.find(q => q.id === id); return p ? [p.x, p.y] : [0, 0]; };
-    const z = P.z.filter(([a, b]) => a <= t && t <= b).map(([a, b, o]) => Object.assign({}, o, { u: Math.min(1, (t - a) / Math.max(.1, b - a)), a: o.kind === 'hit' ? Math.max(.25, 1 - (t - a) / Math.max(.1, b - a) * .6) : 1 }));
+    const isBH = q => q[2].label === '블랙홀', bh = P.z.filter(q => isBH(q) && t >= q[0] - .55 && t < q[1] + .65).map(([a, b, o]) => ({ x: o.x, y: o.y, r: o.sh.r, q: t - a, o: t - b, l: b - a })); // 블랙홀은 장판 대신 소용돌이로
+    const z = P.z.filter(q => !isBH(q) && q[0] <= t && t <= q[1]).map(([a, b, o]) => Object.assign({}, o, { u: Math.min(1, (t - a) / Math.max(.1, b - a)), a: o.kind === 'hit' ? Math.max(.25, 1 - (t - a) / Math.max(.1, b - a) * .6) : 1 }));
     const mk = P.mk.filter(m => m[3] <= t && t < m[4]).map(m => ({ id: m[0], s: m[1], c: m[2] }));
     const te = P.te.filter(q => q[1] <= t && t < q[2]).map(q => ({ a: [0, 0], b: at(q[0]), f: 1 }));
     const cs = (C.steps || []).filter(s => s.c != null && s.c <= t && t < s.t).map(s => ({ n: s.w.split(' (')[0], s: s.c * 1000, e: s.t * 1000 }));
-    return { t: t * 1000, pl, en: bossEn(C, t, P.dragons), z, wm: wmList(C), mk, te, casts: cs, nm: true, claw: (C.claw || []).filter(c => t > c[0] - .5 && t < c[0] + .62).map(c => { const q = at(c[1]); return { b: 'boss', x: q[0], y: q[1], i: c[2], q: t - c[0] }; }) };
+    return { t: t * 1000, pl, en: bossEn(C, t, P.dragons), z, bh, wm: wmList(C), mk, te, casts: cs, nm: true, claw: (C.claw || []).filter(c => t > c[0] - .5 && t < c[0] + .62).map(c => { const q = at(c[1]); return { b: 'boss', x: q[0], y: q[1], i: c[2], q: t - c[0] }; }) };
   }
   // 기록 장면 (one() 이 남긴 snaps) — 이름 없이 칸 이름만
   function snapScene(C, sn) {
@@ -206,7 +207,7 @@
   // 3D 못 띄울 때: 위에서 본 그림
   function svgScene(C, SC) {
     const R = C.arena || 20, f = v => (+v).toFixed(1), col = { T: '#3d8fe0', H: '#1f9d55', D: '#d24545' };
-    const zs = (SC.z || []).map(z => z.sh.k === 'c' ? `<circle cx="${f(z.x)}" cy="${f(z.y)}" r="${z.sh.r}" fill="${z.kind === 'hit' ? '#ff3b30' : '#ff7a1a'}" fill-opacity=".28"/>` : '').join('');
+    const zs = (SC.z || []).map(z => z.sh.k === 'c' ? `<circle cx="${f(z.x)}" cy="${f(z.y)}" r="${z.sh.r}" fill="${z.kind === 'hit' ? '#ff3b30' : '#ff7a1a'}" fill-opacity=".28"/>` : '').join('') + (SC.bh || []).filter(b => b.q >= 0 && b.o < 0).map(b => `<circle cx="${f(b.x)}" cy="${f(b.y)}" r="${b.r}" fill="#3b0f78" fill-opacity=".7" stroke="#a78bfa" stroke-width=".3"/>`).join('');
     const pls = (SC.pl || []).map(p => `<g><circle cx="${f(p.x)}" cy="${f(p.y)}" r="1.3" fill="${p.dd ? '#888' : col[p.role] || '#888'}" stroke="${p.hit ? '#ff2030' : '#fff'}" stroke-width="${p.hit ? .6 : .3}"/><text x="${f(p.x)}" y="${f(+p.y - 1.9)}" font-size="1.9" text-anchor="middle" font-weight="800" fill="#fff">${esc(p.slot)}</text></g>`).join('');
     return `<svg viewBox="-32 -32 64 64" style="width:100%;height:100%"><circle r="${R}" fill="#1d3a2e" stroke="#4d8a6c" stroke-width=".5"/>${zs}${(SC.wm || []).map(w => `<text x="${f(w.x)}" y="${f(w.y + .8)}" font-size="2.2" text-anchor="middle" fill="#cfe" font-weight="800">${'ABCD1234'[w.i] || ''}</text>`).join('')}<circle r="2.4" fill="#221d3d" stroke="#fff" stroke-width=".3"/>${pls}</svg>`;
   }

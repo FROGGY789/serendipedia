@@ -205,7 +205,8 @@
     }
 
     // 말·적·장판은 id 별로 만들어 두고 다시 씀
-    const PL = new Map(), EN = new Map(), ZP = [], WM = new Map(), TE = [], AN = {}, FRG = [], PUD = [];
+    const PL = new Map(), EN = new Map(), ZP = [], WM = new Map(), TE = [], AN = {}, FRG = [], PUD = [], BHO = [];
+    let bhTx = null;
     const GEO = new Map();
     function zoneGeo(sh) {
       const k = JSON.stringify(sh); let g = GEO.get(k); if (g) return g;
@@ -542,6 +543,25 @@
           const bl = f.end ? 0.5 + 0.5 * Math.sin(performance.now() / 60) : 1; m.visible = m.glow.visible = true; m.position.copy(P3(f.x, f.y, 0.95)); m.rotation.set(i * 0.7, i * 1.3 + S.t / 4000, i * 0.4); m.material.opacity = f.a * bl; m.scale.setScalar(f.sc || 1); m.glow.scale.setScalar(f.sc || 1);
           m.material.color.set(f.gm ? 0x3f8f52 : 0x7a5236); m.material.emissive.set(f.gm ? 0x2ad060 : 0xff6a1a); m.glow.material.color.set(f.gm ? 0x5adc78 : 0xff9a3d); m.glow.position.copy(P3(f.x, f.y, 0.05)); m.glow.material.opacity = 0.35 * f.a * bl; });
         for (let i = L.length; i < FRG.length; i++) FRG[i].visible = FRG[i].glow.visible = false; }
+      // 침공편 4 블랙홀(초신성): 검은 구슬이 떨어짐 → 바닥 소용돌이가 돌며 남음(테두리가 줄어들며 남은 시간) → 안으로 빨려들다 터짐
+      { const L = S.bh || []; if (L.length && !bhTx) { const cv = document.createElement('canvas'); cv.width = cv.height = 512; const g = cv.getContext('2d'); g.translate(256, 256); const rg = g.createRadialGradient(0, 0, 0, 0, 0, 252); rg.addColorStop(0, '#05010a'); rg.addColorStop(.3, 'rgba(18,5,36,.98)'); rg.addColorStop(.62, 'rgba(66,24,130,.86)'); rg.addColorStop(.9, 'rgba(124,74,230,.6)'); rg.addColorStop(1, 'rgba(139,92,246,.2)'); g.fillStyle = rg; g.beginPath(); g.arc(0, 0, 252, 0, 7); g.fill();
+            g.lineCap = 'round'; for (let i = 0; i < 7; i++) for (let j = 0; j < 30; j++) { const f = w => { const a = i / 7 * 6.283 + w * 3.1, q = 246 * (1 - w * .8); return [Math.cos(a) * q, Math.sin(a) * q]; }, a = f(j / 30), b = f((j + 1) / 30); g.strokeStyle = `rgba(226,208,255,${(.15 + .7 * j / 30).toFixed(2)})`; g.lineWidth = 9 - j * .22; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
+            bhTx = new T.CanvasTexture(cv); bhTx.anisotropy = 4; }
+        L.forEach((f, i) => { let m = BHO[i]; if (!m) { const M = o2 => new T.MeshBasicMaterial(Object.assign({ transparent: true, depthWrite: false }, o2)), flat = (geo, mt, ro) => { const q = new T.Mesh(geo.rotateX(-Math.PI / 2), mt); q.renderOrder = ro; return q; };
+              m = new T.Group(); m.sw = flat(new T.CircleGeometry(1, 64), M({ map: bhTx }), 2); m.rim = flat(new T.RingGeometry(.965, 1.03, 72), M({ color: 0x7c3aed }), 3); m.wv = flat(new T.RingGeometry(.86, 1, 72), M({ color: 0xa855f7 }), 4); m.fl = flat(new T.CircleGeometry(1, 48), M({ color: 0xc4a5ff }), 3);
+              m.core = new T.Mesh(new T.SphereGeometry(1, 28, 20), new T.MeshStandardMaterial({ color: 0x0b0414, emissive: 0x2a0b52, emissiveIntensity: .5, roughness: .3 })); m.halo = new T.Mesh(new T.TorusGeometry(1.45, .09, 10, 48), M({ color: 0x9f67ff })); m.bits = Array.from({ length: 12 }, () => new T.Mesh(new T.TetrahedronGeometry(.24), M({ color: 0xb794ff })));
+              m.add(m.sw, m.rim, m.wv, m.fl, m.core, m.halo, ...m.bits); scene.add(m); BHO[i] = m; }
+            m.visible = true; m.position.copy(P3(f.x, f.y, 0)); const live = f.q >= 0 && f.o < 0, end = f.o >= 0, r = f.r, u0 = Math.max(0, 1 + f.q / .55), ue = end ? Math.min(1, f.o / .65) : 0, pl = f.q < 0 ? 0 : Math.max(0, 1 - f.q / .5);
+            m.sw.visible = m.rim.visible = live; if (live) { const w = Math.min(1, f.q / .22), s = r * w; m.sw.position.y = .09; m.sw.scale.set(s, 1, s); m.sw.rotation.y = f.q * 2.6; m.sw.material.opacity = w; m.rim.position.y = .11; m.rim.scale.set(r, 1, r); m.rim.material.opacity = f.o > -1 ? .55 + .45 * Math.sin(f.q * 22) : .95; }
+            // 충격 고리: 떨어질 때 한 번 · 터질 때 한 번
+            m.wv.visible = (live && pl > 0) || end; if (m.wv.visible) { const s = end ? r * (.25 + 1.05 * ue) : r * (.3 + 1.0 * (1 - pl)); m.wv.position.y = .14; m.wv.scale.set(s, 1, s); m.wv.material.opacity = end ? 1 - ue : pl; }
+            m.fl.visible = end || pl > .5; if (m.fl.visible) { m.fl.position.y = .12; m.fl.scale.set(r, 1, r); m.fl.material.opacity = end ? .75 * (1 - ue) : .6 * (pl - .5) * 2; }
+            const left = -f.o, cs = f.q < 0 ? 1.25 : end ? 1.15 * (1 - ue) + 2.2 * ue : left < .35 ? 1.15 * (.35 + .65 * left / .35) : 1.15 + .07 * Math.sin(f.q * 6), cy2 = f.q < 0 ? 1.7 + 17 * (1 - u0 * u0) : 1.7 + .18 * Math.sin(f.q * 3);
+            m.core.position.y = cy2; m.core.scale.setScalar(cs); m.core.material.transparent = end; m.core.material.opacity = end ? 1 - ue : 1; m.halo.position.y = cy2; m.halo.scale.setScalar(cs / 1.15); m.halo.rotation.set(1.25 + .2 * Math.sin(f.q * 2), 0, f.q * 2.2); m.halo.material.opacity = end ? 1 - ue : .9;
+            m.bits.forEach((b, k) => { b.visible = live || end; if (!b.visible) return; const w = end ? 0 : (f.q * .55 + k / 12) % 1, d = end ? 1 + r * ue : r * (1 - w) + .7 * w, a = k * 2.4 + (end ? 0 : f.q * 1.6 + w * 3); b.position.set(Math.cos(a) * d, end ? 1.6 + 2.2 * Math.sin(ue * 3.14) : .35 + 1.3 * w, Math.sin(a) * d); b.rotation.set(f.q * 4 + k, k, f.q * 3); b.material.opacity = end ? 1 - ue : Math.min(1, w * 5) * .95; });
+            if (f.q >= 0 && f.q < .16) shake = Math.max(shake, .08); if (end && f.o < .25) shake = Math.max(shake, .14);
+            if (live) label('bh' + i, P3(f.x, f.y, .1), 'zl', `<span style="display:inline-block;transform:translateY(20px);padding:2px 9px;border-radius:999px;background:#4c1d95;color:#fff;white-space:nowrap">${root.clientWidth < 560 ? '' : '블랙홀 '}${left.toFixed(1)}</span>`); });
+        for (let i = L.length; i < BHO.length; i++) BHO[i].visible = false; }
       // 메라시디아의 유령이 남긴 흰 장판
       { const L = S.pud || []; L.forEach((f, i) => { let m = PUD[i]; if (!m) { m = new T.Mesh(new T.CircleGeometry(3, 40).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false })); scene.add(m); PUD[i] = m; }
           m.visible = true; m.position.copy(P3(f.x, f.y, 0.06)); m.scale.setScalar((f.r || 3) / 3); m.material.opacity = 0.75 * f.a; });
