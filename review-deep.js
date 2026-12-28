@@ -1084,7 +1084,7 @@ html.jprinting .jdprint{display:block;color:#151320;font:13px/1.55 "Pretendard",
         <button type="button" class="rfs" data-rfs aria-label="화면 가득 보기" title="화면 가득 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         <div class="rro" role="group" aria-label="내 칸 고르기"><span>내 칸</span>${SLOTS(C).map(q => `<button type="button" data-rf="${q[0]}" class="r${q[2]}" aria-pressed="${q[0] === P.fo}">${esc(q[1])}</button>`).join('')}</div>`}</div>
       <aside class="pd">${side}</aside>
-      <div class="tb"><button type="button" class="rpl0" data-rp aria-label="재생">${PLAYI}</button><button type="button" class="rspd" data-rs title="빠르기">1×</button><div class="tw3"><div class="tr3"><div class="br" data-rb><i class="fi"></i>${end < 100 ? `<i class="en" style="left:${end.toFixed(2)}%"></i>` : ''}</div>${end < 100 ? `<span class="wp" style="left:${end.toFixed(2)}%">전멸</span>` : ''}${tl}<div class="rhd"><span></span></div></div></div></div>`;
+      <div class="tb"><button type="button" class="rpl0" data-rply aria-label="재생">${PLAYI}</button><button type="button" class="rspd" data-rs title="빠르기">1×</button><div class="tw3"><div class="tr3"><div class="br" data-rb><i class="fi"></i>${end < 100 ? `<i class="en" style="left:${end.toFixed(2)}%"></i>` : ''}</div>${end < 100 ? `<span class="wp" style="left:${end.toFixed(2)}%">전멸</span>` : ''}${tl}<div class="rhd"><span></span></div></div></div></div>`;
   }
   // 판마다 기믹 성공: 줄 = 기믹 · 칸 = 판 (누르면 그 판을 위 재생기에서)
   function matHtml(M, T, N) {
@@ -1117,7 +1117,7 @@ html.jprinting .jdprint{display:block;color:#151320;font:13px/1.55 "Pretendard",
     if (S._dP) { S._dP.off(); S._dP = null; }
     const box = S.el.querySelector('.jdp [data-rpv]'); if (!box) return;
     const st = load(S, S._api), M = model(S, st), C = M.C, zone = S.opt.pick.zone, T = tlPick(M, S), E = evs(C, T), V = S._dV; if (!st.done) return;
-    const $ = q => box.querySelector(q), ps = $('.ps'), nwB = $('.rnw b'), nwS = $('.rnw span'), pinB = $('.pins'), pen = $('svg.pen'), fi = $('.fi'), hd = $('.rhd'), hdT = $('.rhd span'), pl = $('[data-rp]'), its = [...box.querySelectorAll('.rit')], ic = [...box.querySelectorAll('.e')], tw = $('.tw3');
+    const $ = q => box.querySelector(q), ps = $('.ps'), nwB = $('.rnw b'), nwS = $('.rnw span'), pinB = $('.pins'), pen = $('svg.pen'), fi = $('.fi'), hd = $('.rhd'), hdT = $('.rhd span'), pl = $('[data-rply]'), its = [...box.querySelectorAll('.rit')], ic = [...box.querySelectorAll('.e')], tw = $('.tw3');
     const pat = (C.pats || []).find(p => p.n === ((T && T.ck && T.ck.pat) || M.patTop)) || (C.pats || [])[0] || {}, TR = track(C, pat), SS = steps(C);
     let mode = T ? V.mode : 'b', t = 0, on = 0, sp = 1, stop = null, sel = -1, dead = 0, raf = 0, last = 0, la = null, lb = null, A = null, B = null, aOff = null, sum = null, SM = {}, ids = {}, penT = 0, penK = null, nk = '', mA = 0, mB = 0, twW = 0, twV = 0;
     const mx = () => mode === 'b' || !T ? C.win[1] : Math.max(1, Math.min(C.win[1], T.tl.end + 1.5));
@@ -1166,7 +1166,7 @@ html.jprinting .jdprint{display:block;color:#151320;font:13px/1.55 "Pretendard",
       else if ((b = q('[data-dtry]'))) pickTry(S, b.dataset.dtry);
       else if ((b = q('[data-rm]'))) setMode(b.dataset.rm);
       else if ((b = q('[data-rf]'))) { V.fo = V.fo === b.dataset.rf ? '' : b.dataset.rf; box.querySelectorAll('[data-rf]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.rf === V.fo))); if (A) A.focus(V.fo ? ids[V.fo] : null); la = lb = null; nk = ''; rolesTx(S); }
-      else if (q('[data-rp]')) toggle();
+      else if (q('[data-rply]')) toggle();
       else if (q('[data-rfs]')) full();
       else if ((b = q('[data-rs]'))) { sp = sp === 1 ? 2 : sp === 2 ? .5 : 1; b.textContent = sp + '×'; }
       else if ((b = q('[data-rgo]'))) { if (b.dataset.rgo === '') { seek(+b.dataset.rt - 5); play(1); } else go(+b.dataset.rgo); } };
