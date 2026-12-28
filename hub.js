@@ -40,9 +40,11 @@
 .jh-bub svg{position:absolute;left:0;top:0;overflow:visible}
 .jh-bub span{position:relative;display:block;padding:12px 20px 11px;white-space:nowrap;font:800 19px/1.15 "Pretendard Variable",Pretendard,system-ui,sans-serif;letter-spacing:-.02em;color:#10244a}
 .jh-bub.long span{white-space:normal;max-width:min(380px,calc(100vw - 40px));padding:8px 13px 8px;font:600 12.5px/1.5 "Pretendard Variable",Pretendard,system-ui,sans-serif;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+.jh-bub.ml span{padding:10px 16px 10px;font:650 13px/1.6 "Pretendard Variable",Pretendard,system-ui,sans-serif;letter-spacing:-.01em;white-space:pre-line;width:max-content;max-width:min(460px,calc(100vw - 40px));word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.jh-bub.ml svg path:first-child{fill:rgba(250,252,255,.95)} /* 여러 줄 글: 한 줄에 하나씩 */
 .jh-bub.mid span{padding:9px 15px 8px;font:750 15px/1.2 "Pretendard Variable",Pretendard,system-ui,sans-serif}
 .jh-bub.sm span{padding:5px 11px 6px;font:700 12.5px/1.2 "Pretendard Variable",Pretendard,system-ui,sans-serif}
 .jh-bub.one span{padding:6px 12px 7px;font:700 12.5px/1.45 "Pretendard Variable",Pretendard,system-ui,sans-serif;max-width:min(480px,calc(100vw - 40px));white-space:normal;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.jh-bub.pl,.jh-bub.pl.on{transform:none;left:var(--bx,0);top:var(--by,0);transition:none;will-change:auto}.jh-bub.pl svg{display:none}.jh-bub.pl span{background:#fff;color:#1d2440;border-radius:11px;box-shadow:0 0 0 1px rgba(20,24,50,.14),0 6px 16px rgba(0,0,0,.28)} /* 3D 재생 화면 위: 효과 없이 제자리에 뜨는 말풍선 (3D가 계속 다시 그려질 때 번쩍이던 것) */
 @media(hover:none){.jh-bub{display:none}}
 @media(max-width:560px){.jh-cards{gap:22px 26px;max-width:340px}.jh-card{width:min(36vw,150px)}}
 /* 카드 → 화면 전체 */
@@ -484,7 +486,7 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
   const TL = 16; // 꼬리 길이
   const bubPath = (w, hh) => { const R = Math.min(hh / 2, 18), b = hh;
     return `M${R},0 H${w - R} A${R},${R} 0 0 1 ${w - R},${b} H${R + 22} C${R + 11},${b} ${R + 3},${b + 7} ${R - 7},${b + TL} C${R - 1},${b + 10} ${R + 1},${b + 4} ${R},${b} A${R},${R} 0 0 1 ${R},0 Z`; };
-  const bub = (t, x, y, sm) => {
+  const bub = (t, x, y, sm, at) => {
     if (!bubEl) {
       addCss(); bubEl = document.createElement('div'); bubEl.className = 'jh-bub'; bubEl.setAttribute('aria-hidden', 'true');
       bubEl.innerHTML = '<svg><defs><linearGradient id="jhbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#eaf3ff" stop-opacity=".66"/></linearGradient><filter id="jhbs" x="-30%" y="-40%" width="160%" height="200%"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#031430" flood-opacity=".3"/></filter></defs><g><path fill="url(#jhbg)" stroke="#fff" stroke-opacity=".95" stroke-width="1.5" filter="url(#jhbs)"/><path class="hl" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.2"/></g></svg><span></span>';
@@ -492,7 +494,7 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
     }
     if (!t) { bubEl.classList.remove('on', 'mv'); return; }
     { let host = document.fullscreenElement; if (!host) { const M = [...document.querySelectorAll('dialog[open]')].filter(d => { try { return d.matches(':modal'); } catch (e) { return false; } }); host = M[M.length - 1] || document.body; } if (bubEl.parentNode !== host) host.appendChild(bubEl); } // 전체 화면·모달 창(PPT) 위에서도 보이게 (top layer 안으로)
-    const kind = sm === 'one' ? 'one' : t.length > 26 ? 'long' : sm ? 'sm' : t.length > 12 ? 'mid' : ''; /* data-jsm 붙은 곳만 작은 말풍선 · data-j1(기술 이름) = 길어도 한 줄 */ if (bubEl._k !== kind) { bubEl.classList.toggle('long', kind === 'long'); bubEl.classList.toggle('mid', kind === 'mid'); bubEl.classList.toggle('sm', kind === 'sm'); bubEl.classList.toggle('one', kind === 'one'); bubEl._k = kind; bubEl.lastChild.textContent = ''; }
+    const kind = /\n/.test(t) ? 'ml' : sm === 'one' ? 'one' : t.length > 26 ? 'long' : sm ? 'sm' : t.length > 12 ? 'mid' : ''; /* data-jsm 붙은 곳만 작은 말풍선 · data-j1(기술 이름) = 길어도 한 줄 */ if (bubEl._k !== kind) { bubEl.classList.toggle('long', kind === 'long'); bubEl.classList.toggle('mid', kind === 'mid'); bubEl.classList.toggle('sm', kind === 'sm'); bubEl.classList.toggle('one', kind === 'one'); bubEl.classList.toggle('ml', kind === 'ml'); bubEl._k = kind; bubEl.lastChild.textContent = ''; }
     const sp = bubEl.lastChild;
     if (sp.textContent !== t) {
       sp.textContent = t;
@@ -502,6 +504,8 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
       const R = Math.min(hh / 2, 18); svg.querySelector('.hl').setAttribute('d', `M${R},1.5 H${w - R}`);
       bubEl._w = w; bubEl._h = hh;
     }
+    bubEl.classList.toggle('pl', !!at);
+    if (at) { const r = at.getBoundingClientRect(), w = bubEl._w, hh = bubEl._h; bubEl.lastChild.style.top = ''; bubEl.style.setProperty('--bx', Math.round(Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2))) + 'px'); bubEl.style.setProperty('--by', Math.round(r.top - hh - 8 >= 4 ? r.top - hh - 8 : r.bottom + 8) + 'px'); bubEl.classList.remove('mv'); bubEl.classList.add('on'); return; }
     const w = bubEl._w, hh = bubEl._h, R = Math.min(hh / 2, 18), right = x + w + 12 > innerWidth;
     // 오른쪽 끝에 붙으면 좌우를 뒤집어 왼쪽으로 펼침 (꼬리 끝은 그대로 마우스 자리)
     bubEl.firstChild.querySelector('g').setAttribute('transform', right ? `translate(${w},0) scale(-1,1)` : '');
@@ -514,13 +518,13 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
   /* 사이트 전체 말풍선: title 대신 입구와 같은 유리 만화 말풍선 (마우스 자리에서 출발) */
   (function tips() {
     if (!window.matchMedia || !matchMedia('(hover: hover)').matches) return;
-    let cur = null;
+    let cur = null; const PL3 = '.jrp,.jdpp'; // 3D 재생 화면
     const OBV = /^(닫기|닫기 ?\(Esc\)|창 닫기|목록으로|뒤로|삭제|지우기|이전|다음|이전 \(←\)|다음 \(→\)|전체 ?화면( \(F\))?|전체보기|장바구니|튜토리얼|내 계정|보기 설정|효과음 볼륨|지난주|파티창 접기\/펴기|눌러서 바로 가기|눌러서 자세히|클릭하면 공개|접기|펼치기|열기|확인|취소)$/;
     const take = el => { const t = el.getAttribute('title'); if (t != null) { if (t) el.setAttribute('data-jtip', t); el.removeAttribute('title'); } return el.getAttribute('data-jtip') || ''; };
-    document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const el = e.target.closest && e.target.closest('[title],[data-jtip]'); if (!el || el.closest('.jh') || /^(IFRAME|svg|title)$/i.test(el.tagName)) { if (cur) { cur = null; bub(null); } return; } cur = el; const t = take(el), nz = x => String(x || '').replace(/[\s·…:]+/g, ''); if (!t || OBV.test(t.trim()) || nz(el.textContent) === nz(t) || nz(el.getAttribute('aria-label')) === nz(t)) { cur = null; bub(null); } else bub(t, e.clientX, e.clientY, el.hasAttribute('data-j1') ? 'one' : true); }, true);
+    document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const el = e.target.closest && e.target.closest('[title],[data-jtip]'); if (!el || el.closest('.jh') || /^(IFRAME|svg|title)$/i.test(el.tagName)) { if (cur) { cur = null; bub(null); } return; } cur = el; const t = take(el), nz = x => String(x || '').replace(/[\s·…:]+/g, ''); if (!t || OBV.test(t.trim()) || nz(el.textContent) === nz(t) || nz(el.getAttribute('aria-label')) === nz(t)) { cur = null; bub(null); } else bub(t, e.clientX, e.clientY, el.hasAttribute('data-j1') ? 'one' : true, el.closest(PL3) && el); }, true);
     // 마우스를 따라갈 때는 한 화면에 한 번만 그림(requestAnimationFrame) + 통통 튀는 이동 효과는 끔 → 칸이 많은 표에서도 안 끌림
     let mvE = null, mvR = 0;
-    const mvRun = () => { mvR = 0; const e = mvE; if (!cur || !e) return; if (!cur.isConnected || !cur.contains(e.target)) { cur = null; bub(null); return; } const t = take(cur); if (!t) { bub(null); return; } if (bubEl && bubEl.classList.contains('on')) bubEl.classList.add('mv'); if (OBV.test(t.trim())) { bub(null); return; } bub(t, e.clientX, e.clientY, cur.hasAttribute('data-j1') ? 'one' : true); };
+    const mvRun = () => { mvR = 0; const e = mvE; if (!cur || !e) return; if (cur.isConnected && cur.closest(PL3) && cur.contains(e.target)) return; if (!cur.isConnected || !cur.contains(e.target)) { cur = null; bub(null); return; } const t = take(cur); if (!t) { bub(null); return; } if (bubEl && bubEl.classList.contains('on')) bubEl.classList.add('mv'); if (OBV.test(t.trim())) { bub(null); return; } bub(t, e.clientX, e.clientY, cur.hasAttribute('data-j1') ? 'one' : true); };
     document.addEventListener('pointermove', e => { if (!cur || e.pointerType !== 'mouse') return; mvE = e; if (!mvR) mvR = requestAnimationFrame(mvRun); }, true);
     // 누르면(다른 화면·새 창으로 넘어가는 버튼 포함) 말풍선을 바로 닫음 · 화면이 바뀌거나 숨겨져도 닫음
     const hide = () => { if (cur || (bubEl && bubEl.classList.contains('on'))) { cur = null; bub(null); } };

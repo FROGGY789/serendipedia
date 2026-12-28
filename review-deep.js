@@ -5,7 +5,7 @@
 (() => {
   const VER = 1, LS = 'jamkeon.deep.v' + VER;
   // 판마다 계산 방식(타임라인 · 채점)을 바꾸면 올림 → 브라우저에 저장된 예전 계산을 버리고 다시 셈
-  const CALC_V = 3;
+  const CALC_V = 4;
   const MEM = (() => { try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { return {}; } })();
   const save = () => { try { const ks = Object.keys(MEM); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(k => delete MEM[k]); localStorage.setItem(LS, JSON.stringify(MEM)); } catch (e) {} };
   const ROLE = j => /^(PLD|WAR|DRK|GNB|GLA|MRD)$/.test(j) ? '탱' : /^(WHM|SCH|AST|SGE|CNJ)$/.test(j) ? '힐' : /^(MNK|DRG|NIN|SAM|RPR|VPR|PGL|LNC|ROG)$/.test(j) ? '근딜' : j ? '원딜' : '?';
@@ -26,6 +26,9 @@
     P.forEach(p => { const r = ROLE(p.job); (r === '탱' ? by.T : r === '힐' ? by.H : r === '근딜' ? by.M : by.R).push(p); });
     const y = p => { const q = posAt(pos[String(p.id)], T0 / 1000 + 4); return q ? q[2] : 0; };
     by.T.sort((a, b) => y(a) - y(b)); // 보스 북쪽(앞)에 선 탱커 = MT
+    // 공대에서 정한 자리표(공격대 「⇄ 자리 정하기」)가 있으면 그게 먼저 · 여덟 칸이 다 맞을 때만
+    { let S0 = null; try { S0 = window.JamLive && window.JamLive.slotMap ? window.JamLive.slotMap(P.map(p => String(p.name || ''))) : null; } catch (e) {}
+      if (S0) { const o = {}, use = new Set(); P.forEach(p => { const k = S0[String(p.name || '')], q = k === 'T1' ? 'MT' : k === 'T2' ? 'OT' : k, r = ROLE(p.job); if (q && !use.has(q) && (q[0] === 'H' ? r === '힐' : q[0] === 'D' ? r === '근딜' || r === '원딜' : r === '탱')) { o[String(p.id)] = q; use.add(q); } }); if (use.size === P.length && P.length === 8) return o; } }
     const out = {}, put = (L, ks) => L.forEach((p, i) => { if (ks[i]) out[String(p.id)] = ks[i]; });
     put(by.T, ['MT', 'OT']); put(by.H, ['H1', 'H2']);
     const D = by.M.concat(by.R); const dk = ['D1', 'D2', 'D3', 'D4']; let mi = 0, ri = 2;
@@ -111,13 +114,13 @@
     return { r: 1, T0s: Math.round(T0 / 100) / 10, dur, last: dur - T0 / 1000, pct: sum.bossPct, de, ck, sn, tl, n8: (sum.players || []).length };
   }
   function load(S, api) {
-    const P = S.opt.pick, C = cfgOf(P.zone), key = P.R.map(g => g.list.map(x => x.id).join(',')).join('|');
+    const P = S.opt.pick, C = cfgOf(P.zone), key = P.R.map(g => g.list.map(x => x.id).join(',')).join('|') + '|' + (window.JamLive && window.JamLive.slotSig ? window.JamLive.slotSig() : '');
     let st = STATE.get(key); if (st) return st;
     const all = P.R.flatMap((g, ri) => g.list.map((x, k) => Object.assign({}, x, { ri, day: g.day, no: k + 1 })));
     st = { all, k: 0, n: all.length, res: {}, done: 0 }; STATE.set(key, st);
     if (!window.JamLive || !window.JamLive.getSum) { st.done = 1; st.err = 1; return st; }
-    const Q = all.slice(), mk = x => `${x.id}|${C.v}|${CALC_V}`;
-    const work = async () => { for (;;) { const x = Q.shift(); if (!x) return;
+    const Q = all.slice(), sg = () => window.JamLive.slotSig ? window.JamLive.slotSig() : '', mk = x => `${x.id}|${C.v}|${CALC_V}|${sg()}`;
+    const work = async () => { if (window.JamLive.slReady) await window.JamLive.slReady(); for (;;) { const x = Q.shift(); if (!x) return;
       if (MEM[mk(x)]) { st.res[x.id] = MEM[mk(x)]; st.k++; continue; }
       try { const sum = await window.JamLive.getSum(x.id, x.m); if (sum) { const r = one(sum, C); st.res[x.id] = r; MEM[mk(x)] = r; } } catch (e) { console.warn('[deep]', x.id, e && e.message); }
       st.k++; document.querySelectorAll('.jdp-prog').forEach(n => { n.textContent = `트라이 기록 읽는 중 ${st.k} / ${st.n}…`; }); } };
@@ -1042,10 +1045,10 @@ html.jprinting .jdprint{display:block;color:#151320;font:13px/1.55 "Pretendard",
   }
   /* ===== 다시보기 재생기 (페이지 첫 화면) : 왼쪽 3D(우리 기록 / 이렇게) · 오른쪽 고칠 것 · 아래 재생바 ===== */
   const ICP = { claw: '<path d="M6 4c1 6 1 11-1 16M12 3c1 6 1 12 0 18M18 4c-1 6-1 11 1 16"/>', ice: '<path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10M9 4l3 3 3-3M9 20l3-3 3 3"/>', bird: '<path d="M2 9c5-3 8 0 10 4 2-4 5-7 10-4-4 1-6 4-7 8l-3 3-3-3c-1-4-3-7-7-8z"/>', fire: '<path d="M12 2c1 5 6 7 6 13a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-3 2-6 1-10z"/>',
-    moon: '<path d="M19 15A8.5 8.5 0 1 1 10 4a7 7 0 0 0 9 11z"/>', bolt: '<path d="M13 2 5 13h6l-1 9 9-12h-6z"/>', ring: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>', hole: '<circle cx="12" cy="12" r="4"/><path d="M12 3a9 9 0 0 1 9 9M12 21a9 9 0 0 1-9-9"/>', beam: '<path d="M9 2v20M15 2v20M12 6v12"/>', dive: '<path d="M3 5c6 0 10 3 13 9M16 7v8H8M4 20h16"/>', dot: '<circle cx="12" cy="12" r="5"/>' };
-  const ICK = [[/발톱$|발톱 /, 'claw'], [/얼음/, 'ice'], [/흉조/, 'bird'], [/화염구/, 'fire'], [/원동력/, 'moon'], [/번개/, 'bolt'], [/전차/, 'ring'], [/초신성/, 'hole'], [/광선/, 'beam'], [/인두질|달라가브/, 'dive']];
+    moon: '<path d="M19 15A8.5 8.5 0 1 1 10 4a7 7 0 0 0 9 11z"/>', bolt: '<path d="M13 2 5 13h6l-1 9 9-12h-6z"/>', ring: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>', hole: '<circle cx="12" cy="12" r="4"/><path d="M12 3a9 9 0 0 1 9 9M12 21a9 9 0 0 1-9-9"/>', beam: '<path d="M9 2v20M15 2v20M12 6v12"/>', dive: '<path d="M3 5c6 0 10 3 13 9M16 7v8H8M4 20h16"/>', star: '<circle cx="9" cy="15" r="5.5"/><path d="M10 6l4-4M14.5 9.5 21 3M18 14l4-4"/>', dot: '<circle cx="12" cy="12" r="5"/>' };
+  const ICK = [[/발톱$|발톱 /, 'claw'], [/얼음/, 'ice'], [/흉조/, 'bird'], [/화염구/, 'fire'], [/원동력/, 'moon'], [/번개/, 'bolt'], [/전차/, 'ring'], [/초신성/, 'hole'], [/광선/, 'beam'], [/인두질|달라가브/, 'dive'], [/유성/, 'star']];
   const icS = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICP[(ICK.find(([re]) => re.test(n)) || [0, 'dot'])[1]]}</svg>`;
-  const TKEY = [[/얼음구|화염구/, 'ice'], [/번개/, 'lit'], [/광선|초신성/, 'beam'], [/발톱/, 'claw'], [/인두질/, 'cau']];
+  const TKEY = [[/얼음구|화염구/, 'ice'], [/번개/, 'lit'], [/광선|초신성/, 'beam'], [/발톱/, 'claw'], [/인두질|유성/, 'cau']];
   const NUMK = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
   const labOf = (C, k) => (SLOTS(C).find(q => q[0] === k) || [0, k])[1];
   const secK = t => (t < 0 ? '−' : '') + Math.round(Math.abs(t)) + '초';
@@ -1062,7 +1065,7 @@ html.jprinting .jdprint{display:block;color:#151320;font:13px/1.55 "Pretendard",
   }
   const whoS = (C, L) => L.length >= 7 ? '거의 모두' : L.length > 3 ? L.length + '명' : L.map(k => labOf(C, k)).join(' · ');
   const whyL = (C, e) => [e.cold.length ? `${whoS(C, e.cold)} 얼음이 안 녹음` : '', e.dead.length ? `${whoS(C, e.dead)} 쓰러짐` : ''].filter(Boolean);
-  const fixL = (C, e) => { const X = (C.tele || {})[e.k]; if (X && !(e.k === 'claw' && e.t < 40)) return X.ok; const s = steps(C).reduce((a, q) => Math.abs(q.t - e.t) < Math.abs(a.t - e.t) ? q : a); return [sh(C, s)[1]].concat(e.k === 'claw' ? ['대기하는 탱커는 옆으로'] : []).filter(Boolean); };
+  const fixL = (C, e) => { const X = (C.tele || {})[e.k]; if (X && X.star && /유성/.test(e.n)) return X.star; if (X && !(e.k === 'claw' && e.t < 40)) return X.ok; const s = steps(C).reduce((a, q) => Math.abs(q.t - e.t) < Math.abs(a.t - e.t) ? q : a); return [sh(C, s)[1]].concat(e.k === 'claw' ? ['대기하는 탱커는 옆으로'] : []).filter(Boolean); };
   const px = (C, t) => (Math.max(C.win[0], Math.min(C.win[1], t)) - C.win[0]) / (C.win[1] - C.win[0]) * 100;
   const PLAYI = '<svg class="ip" viewBox="0 0 20 22" aria-hidden="true"><path d="M4 2v18l14-9z"/></svg><svg class="is" viewBox="0 0 20 22" aria-hidden="true"><path d="M3 2h5v18H3zM12 2h5v18h-5z"/></svg>';
   function playerHtml(S, M, wait, st) {
