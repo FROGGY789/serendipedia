@@ -66,8 +66,8 @@
 .jf .psx .big{display:flex;align-items:center;gap:22px;padding-bottom:16px;border-bottom:1px solid #e6e1ef}
 .jf .psx .big>b{font-size:62px;line-height:64px;letter-spacing:-2px;font-weight:700;color:#1b1420;white-space:nowrap}.jf .psx .big>b i{font-style:normal;font-size:28px;letter-spacing:0}
 .jf .psx .big p{margin:0;font-size:15px;line-height:24px;color:#2b2438;word-break:keep-all}
-.jf .psx .sk{display:grid;grid-template-columns:36px 176px minmax(40px,1fr) 62px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #e6e1ef;font-size:15px}
-.jf .psx .sk>img{width:36px;height:36px;border-radius:7px;display:block}.jf .psx .sk .nm{display:flex;align-items:center;gap:8px;white-space:nowrap;font-weight:600}
+.jf .psx .sk{display:grid;grid-template-columns:36px minmax(176px,max-content) minmax(40px,1fr) 62px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #e6e1ef;font-size:15px}
+.jf .psx .sk .ic{display:block;width:36px;height:36px;border-radius:7px;background:#ece8f3;overflow:hidden}.jf .psx .sk .ic img{width:100%;height:100%;display:block;margin:0;border-radius:0}.jf .psx .sk .nm{display:flex;align-items:center;gap:8px;white-space:nowrap;font-weight:600}
 .jf .psx .sk u{height:9px;border-radius:9px;background:#e9e5f0;overflow:hidden;text-decoration:none}.jf .psx .sk u i{display:block;height:100%;border-radius:9px;background:#17a673}
 .jf .psx .sk strong{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .jf .psx .pt.pt{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:24px;line-height:24px;padding:0 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
@@ -89,7 +89,7 @@
 .jf .psx .mv button.mb:hover{background:#3a3170}.jf .psx .mv button.mb:focus-visible{outline:3px solid #6d4fe0;outline-offset:2px}
 .jf .psx .nt{margin:16px 0 0;font-size:14px;line-height:22px;color:#575068;word-break:keep-all}
 @media(max-width:860px){.jf .psx .g{grid-template-columns:minmax(0,1fr);gap:16px}}
-@media(max-width:600px){.jf .psx .big{gap:14px}.jf .psx .big>b{font-size:48px;line-height:52px}.jf .psx .sk{grid-template-columns:32px minmax(0,1fr) 58px}.jf .psx .sk>img{width:32px;height:32px}.jf .psx .sk u{grid-column:2/4;grid-row:2}
+@media(max-width:600px){.jf .psx .big{gap:14px}.jf .psx .big>b{font-size:48px;line-height:52px}.jf .psx .sk{grid-template-columns:32px minmax(0,1fr) 58px}.jf .psx .sk .ic{width:32px;height:32px}.jf .psx .sk u{grid-column:2/4;grid-row:2}
 .jf .psx .mv{grid-template-columns:44px minmax(0,1fr) 84px;gap:6px 10px}.jf .psx .mv .tg{grid-column:2;grid-row:2;justify-content:flex-start}.jf .psx .mv strong{display:none}.jf .psx .mv button.mb{grid-column:3;grid-row:1/3}}`;
   const DOTS = { o: '<circle cx="8" cy="8" r="7" fill="#17a673" stroke="#fff" stroke-width="2"/>', n: '<circle cx="8" cy="8" r="6" fill="#fff" stroke="#6d4fe0" stroke-width="3.4"/>', x: '<path d="M3 3L13 13M13 3L3 13" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><path d="M3 3L13 13M13 3L3 13" stroke="#d4380d" stroke-width="3.8" stroke-linecap="round"/>' };
   const kindOf = r => r.ok ? r.tnOn ? 'n' : 'o' : 'x', sv = k => `<svg viewBox="0 0 16 16" aria-hidden="true">${DOTS[k]}</svg>`;
@@ -129,7 +129,7 @@
     const nt = !P.exact ? '옛 기록이라 서 있던 자리로 어림한 값이에요. 경계 근처는 틀릴 수 있어요.' : !P.use ? `측후방 기술을 ${MIN_N}번도 못 쓴 짧은 판이라 점수에는 안 넣었어요.` : `점수에는 <b>${Math.round(P.sv * 100)}점</b>으로 들어가요 (실행 점수 안 비중 ${o.rw || 10}). 진북을 켜고 쓴 건 성공, 기믹을 피하는 동안 놓친 건 반만 감점해요.`;
     return `<section class="psx"><h3>측후방 <small>${P.n}번 중 ${ok}번 성공${P.exact ? '' : ' · 어림'}</small></h3>
       <div class="g"><div>${board(P.rows)}<div class="lg"><span>${sv('o')}성공 ${ok - tnN}</span>${tnN ? `<span>${sv('n')}진북으로 성공 ${tnN}</span>` : ''}<span>${sv('x')}놓침 ${P.bad.length}</span></div></div>
-      <div><div class="big"><b>${Math.round(P.v * 100)}<i>%</i></b><p>${say}${los}</p></div>${SK.map(x => `<div class="sk">${o.icon(x.g) || '<span></span>'}<div class="nm">${esc(o.nm(x.g))}<span class="pt ${x.need}">${SN[x.need]}</span></div><u><i style="width:${((x.n - x.m) / x.n * 100).toFixed(1)}%"></i></u><strong>${x.n - x.m} / ${x.n}</strong></div>`).join('')}${tip}</div></div>
+      <div><div class="big"><b>${Math.round(P.v * 100)}<i>%</i></b><p>${say}${los}</p></div>${SK.map(x => `<div class="sk"><span class="ic">${o.icon(x.g) || ''}</span><div class="nm">${esc(o.nm(x.g))}<span class="pt ${x.need}">${SN[x.need]}</span></div><u><i style="width:${((x.n - x.m) / x.n * 100).toFixed(1)}%"></i></u><strong>${x.n - x.m} / ${x.n}</strong></div>`).join('')}${tip}</div></div>
       <h4>언제 놓쳤나</h4>${tl}
       ${S.length ? `<h4>놓친 장면 <small>${S.length}곳</small></h4>${mv.slice(0, 6).join('')}${mv.length > 6 ? `<details class="jmore"><summary>나머지 ${mv.length - 6}곳 더 보기</summary>${mv.slice(6).join('')}</details>` : ''}` : ''}
       <p class="nt">${nt}</p></section>`;
