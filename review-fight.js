@@ -630,7 +630,6 @@
     if (S.tab === 'tutor') { if (S.tuSub === 'long') { if (window.JamReel) window.JamReel.bind(S, tuApi); } else if (window.JamTutor) window.JamTutor.bind(S, tuApi);
       S.el.querySelectorAll('[data-tusub]').forEach(b => b.addEventListener('click', () => { if (S.tuSub === b.dataset.tusub) return; S.tuSub = b.dataset.tusub; swap(S); }));
       { const pb = S.el.querySelector('[data-tuppt]'); if (pb) pb.addEventListener('click', () => { if (S.tuSub === 'long') { if (window.JamReel && window.JamReel.ppt) window.JamReel.ppt(S); } else if (window.JamTutor && window.JamTutor.open) window.JamTutor.open(S, tuApi); }); } }
-    S.el.querySelectorAll('img[data-ic]').forEach(im => im.addEventListener('error', () => im.remove()));
     S.el.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { S.tab = b.dataset.go; swap(S); }));
     S.el.querySelectorAll('[data-dsub]').forEach(b => b.addEventListener('click', () => { if (S.dSub === b.dataset.dsub) return; S.dSub = b.dataset.dsub; swap(S); }));
     if (window.JamNoteLink) window.JamNoteLink.bind(S.el);
