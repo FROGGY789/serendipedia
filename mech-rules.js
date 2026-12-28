@@ -433,6 +433,12 @@ window.JAM_MECH_DB = {"대미궁바하무트:침공편(4)":{"흉조의 강하":[
   }
   // 맞는 게 정상인 성격(전원·뭉치기·산개·대상 지정·탱버·판정 안 함)인가 — 기술별 합계만 있는 화면용
   const normalHit = (zone, n, o) => { const k = nature(zone, n, o).k; return SHARE.has(k) || k === 'tgt' || k === 'auto' || (k === 'tb' && o && o.tank); };
+  // 이 기술로 「안 맞음 · 안 쓰러짐」 칭찬을 해도 되나 — 탱버 · 한 명 노리는 공격처럼 원래 남이 맞는 기술은 안 맞은 게 당연하니 칭찬 아님
+  // roles: 맞은(쓰러진) 사람들의 역할 · hit: 「안 맞음」 칭찬이면 1 (모두 맞는 전체기도 뺌) · 던전 이름을 모르면 모든 던전 표에서 같은 이름을 찾음
+  const praiseOk = (zone, n, roles, hit) => {
+    if (AUTO.test(nm(n)) || roles && roles.length && roles.every(r => r === 'T')) return false;
+    let k = zone ? nature(zone, n).k : 'unknown', K = k !== 'unknown' ? [k] : zone ? [] : Object.keys(DB).map(z => rule(z, n)).filter(Boolean).map(r => r.k);
+    return K.length > 0 && K.every(k => k === 'avoid' || !hit && k === 'raid'); }; // 성격을 모르는 기술 · 일부만 맞는 산개 · 쉐어도 칭찬하지 않음
   // 저장된 요약의 「혼자 맞은 공격」(taken[].solo)이 정말 실수인가 — 맞는 게 정상인 성격이면 뺌 (실시간 기록·주간 반복 실수용)
   const soloMiss = (sum, x) => !!(x && x.solo && x.n && !AUTO.test(nm(x.n)) && !normalHit(sum && sum.zone && sum.zone.name, x.n, { g: x.g, sum }));
   /* ---------- 다시보기 연출 분류: 이름에 낙하·강하·붕괴·플레어 등이 들어간 기술을 실제 모양대로 나눔 ----------
@@ -540,5 +546,5 @@ window.JAM_MECH_DB = {"대미궁바하무트:침공편(4)":{"흉조의 강하":[
   const fallLook = (zone, n) => { n = nm(n); const z = FLOOKZ[zn(zone)], f = fkOf(zone, n), k = (z && z[n]) || (f && f[0] !== 'charge' && FLOOK[f[1]] && f[1]) || (/초코/.test(n) ? 'choco' : /고드름|얼음|빙|블리자|ice|icicle|frost/i.test(n) ? 'ice' : /결정|크리스탈|crystal/i.test(n) ? 'crystal'
       : /혜성|별(?!조각)|유성|comet|star/i.test(n) ? 'star' : /플레어|화염|불|메테오|flare|fire|meteor/i.test(n) ? 'fire' : 'rock');
     const c = FLOOK[k]; return { k, body: c[0], glow: c[1], trail: c[2], css: h => '#' + c[h].toString(16).padStart(6, '0') }; };
-  window.JAM_MECH = { R, KO, SHARE, AUTO, FORCED, rule, nature, verdict, tgtF, fallKind, fallLook, chargeOf, FALLV, FALLK, setKeyOf, suspect, targetOf, geoOf, WHO, learn, stat, repeatOf, clustersOf, hitV, okHit, ctxOf, normalHit, soloMiss, deadAt };
+  window.JAM_MECH = { R, KO, SHARE, AUTO, FORCED, rule, nature, verdict, tgtF, fallKind, fallLook, chargeOf, FALLV, FALLK, setKeyOf, suspect, targetOf, geoOf, WHO, learn, stat, repeatOf, clustersOf, hitV, okHit, ctxOf, normalHit, praiseOk, soloMiss, deadAt };
 })();
