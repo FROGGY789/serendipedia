@@ -159,6 +159,9 @@ export class Album extends Room {
     const at = ws.deserializeAttachment(), j = parse(m); if (!at || this.busy(ws) || !j) return;
     // 자리: s = 구간 이름 · x, y = 그 구간 안에서 0~10000 · p = 누름
     if (j.t === 'c' && smInt(j.x, 0, 10000) && smInt(j.y, 0, 10000) && typeof j.s === 'string' && /^[a-z0-9-]{1,40}$/.test(j.s)) this.all({ t: 'c', c: at.c, s: j.s, x: j.x, y: j.y, p: j.p ? 1 : 0 }, ws);
+    // 사라지는 펜: s = 구간 이름 · n = 획 번호 · p = [x, y, x, y …] (그 구간 크기의 1/10000) · x = 손을 뗌
+    else if (j.t === 'k' && j.x === 1) this.all({ t: 'k', c: at.c, x: 1 }, ws);
+    else if (j.t === 'k' && smInt(j.n, 0, 9999) && typeof j.s === 'string' && /^[a-z0-9-]{1,40}$/.test(j.s) && Array.isArray(j.p) && j.p.length > 1 && j.p.length <= 120 && j.p.length % 2 === 0 && j.p.every(v => smInt(v, -300000, 300000))) this.all({ t: 'k', c: at.c, s: j.s, n: j.n, p: j.p }, ws);
     else if (j.t === 'off') this.all({ t: 'off', c: at.c }, ws);
     else if (j.t === 'new' && at.w && smInt(j.y, 2020, 2100)) this.all({ t: 'new', y: j.y, n: at.n }, ws);
   }

@@ -26,13 +26,13 @@
 .jal .a-frog{transform-origin:50% 100%}@media(prefers-reduced-motion:reduce){.jal .a-frog,.jal .a-frog g{animation:none!important}}
 .jal .a-root{transition:opacity .3s ease}.jal .a-root.a-wait{opacity:0;transition:none}.jal .a-end .a-hrt{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:.8em;margin-left:.1em}
 .jal .a-cur{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;font:600 14px/22px "Pretendard Variable",Pretendard,system-ui,sans-serif}.jal .a-cur>div{position:absolute;left:0;top:0;white-space:nowrap}
-.jal .a-cur svg{display:block;width:20px;height:22px;filter:drop-shadow(0 1px 3px #0007)}.jal .a-cur svg path{fill:var(--c);stroke:#fff;stroke-width:1.6;stroke-linejoin:round}.jal .a-cur b{position:absolute;left:16px;top:18px;box-sizing:border-box;height:24px;line-height:24px;padding:1.5px 9px 0;border-radius:4px 12px 12px 12px;background:var(--c);color:#fff;font-weight:600;font-size:13px}
+.jal .a-cur svg{display:block;width:20px;height:22px;filter:drop-shadow(0 1px 3px #0007)}.jal .a-cur svg path{fill:var(--c);stroke:#fff;stroke-width:1.6;stroke-linejoin:round}.jal .a-cur b{position:absolute;left:16px;top:18px;box-sizing:border-box;height:24px;line-height:24px;padding:1.5px 9px 0;border-radius:4px 12px 12px 12px;background:var(--c);color:var(--t,#fff);font-weight:700;font-size:13px}
 .jal .a-cur .lf b{left:auto;right:4px;border-radius:12px 4px 12px 12px}.jal .a-cur .mo{transition:opacity .5s}.jal .a-cur .zz{opacity:.4}.jal .a-cur .hit svg{animation:a-hit .35s}.jal .a-cur .tp i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;box-sizing:border-box;border-radius:50%;border:3px solid var(--c);background:#ffffff55;animation:a-tap 1.8s forwards}.jal .a-cur .tp b{left:-14px;top:26px;border-radius:12px}
 .jal .a-cur .nt{left:50%;top:74px;transform:translateX(-50%);box-sizing:border-box;height:40px;line-height:40px;padding:0 18px;border-radius:999px;background:#fffdf6;color:#3a2f28;font-size:15px;box-shadow:0 6px 24px #0006}
 @keyframes a-hit{40%{transform:scale(.78)}}@keyframes a-tap{0%{transform:scale(.4);opacity:1}25%{transform:scale(1);opacity:1}70%{opacity:1}100%{transform:scale(1.1);opacity:0}}
 .jb.jal{background:#26363f;overflow-x:hidden}
 .jal{--hand:"Gaegu","Pretendard Variable",Pretendard,sans-serif;--pen:"Nanum Pen Script","Gaegu",cursive;--mel:"Hi Melody","Gaegu",cursive;--poor:"Poor Story","Gaegu",cursive;--gam:"Gamja Flower","Gaegu",cursive;--dig:"Cabin Sketch","Gaegu",cursive;--cam:"Nanum Gothic Coding",ui-monospace,Menlo,Consolas,monospace;--sans:"Pretendard Variable",Pretendard,system-ui,sans-serif;--wh:#e8eae5;--dim:#aab7ba;--red:#ee7a6c;--sky:#a9cde2;--yel:#e9d48a;--ink:#2a2c2b;--paper:#ece8dc;--sub:#6b6a62;color:var(--wh);font-family:var(--hand);font-size:21px;line-height:1.35;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
-.jal *{box-sizing:border-box}.jal.a-hit,.jal.a-hit *{cursor:pointer}
+.jal *{box-sizing:border-box}.jal.a-ink,.jal.a-ink *{cursor:crosshair!important;user-select:none!important;-webkit-user-select:none!important}.jal.a-hit,.jal.a-hit *{cursor:pointer}
 .jal.a-dbg{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:30px 16px;overflow:auto;background:rgba(8,10,11,.7);font-family:var(--sans);font-size:16px}
 .jal.a-dbg.lb{background:rgba(8,10,11,.88);outline:0}
 @media(max-width:760px){.jal{font-size:19px}}
@@ -78,6 +78,7 @@ h1,h2,h3,h4,p,figure{margin:0;font-weight:400}
 .a-ld0{margin-top:12px;font-family:var(--mel);font-size:27px;line-height:1.55}
 .a-ys{display:flex;flex-wrap:wrap;gap:8px 30px;margin-top:22px;font-size:27px}.a-ys button:hover{color:var(--yel)}
 .a-sm0{width:min(330px,84%);margin:44px 0 0 auto}.a-sm0 .a-ph{aspect-ratio:330/236;--r:1.6deg}.a-sm0 p{margin-top:16px;font-family:var(--pen);font-size:30px;line-height:1.15}
+.a-hero .a-in{position:relative}.a-pnh{position:absolute;left:0;right:0;top:-58px;display:flex;align-items:center;justify-content:center;gap:7px;margin:0;font-size:24px;line-height:32px;white-space:nowrap;color:#d3dbda}.a-pnh svg{width:22px;height:22px;flex:none;color:var(--yel)}.a-pnh b{color:var(--wh);font-weight:700}.a-pnh mark{background:linear-gradient(#0000 52%,#ff7ac666 52% 92%,#0000 92%);color:var(--wh);padding:0 3px}@media(hover:none),(max-width:760px){.a-pnh{display:none}}
 .a-toc{display:flex;flex-wrap:wrap;gap:10px 46px;margin-top:52px;font-size:28px}
 .a-toc button{position:relative;white-space:nowrap;transition:color .15s}.a-toc button:hover{color:var(--yel)}.a-toc em{font-style:normal;color:var(--red);margin-right:9px}.a-toc small{font-size:20px;color:var(--dim);margin-left:9px}
 /* 제목 */
@@ -309,7 +310,7 @@ h1,h2,h3,h4,p,figure{margin:0;font-weight:400}
     const Y = [...new Set([now, ...((S.D && S.D.years) || []), S.y])].sort((x, y) => y - x), ko = d => `${+d.slice(5, 7)}월 ${+d.slice(8)}일`;
     const sv = S.D && S.D.sv, qn = sv ? (sv.aw || []).length : 0, mn = S.D && S.D.rp ? S.D.rp.reduce((x, r) => x + r.m.length, 0) : 0;
     const toc = [['s1', '올해 돌아보기', E.length ? `${E.length}개` : ''], ['s2', '앙케이트', qn ? `${qn}문항` : ''], ['s4', '롤링페이퍼', mn ? `쪽지 ${mn}장` : '']];
-    return spread('s0', `<div class="a-hg"><div class="a-cv">${covH(1, a, { r: '812/530' })}${a && a.c ? `<p class="a-cp">${esc(a.c)}</p>` : ''}</div>
+    return spread('s0', `<p class="a-pnh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L16.4 4.2a1.9 1.9 0 0 1 2.7 0l.7.7a1.9 1.9 0 0 1 0 2.7L8.6 18.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span><b>Shift</b> 누른 채 그으면 <mark>형광펜</mark>이 그려져요</span></p><div class="a-hg"><div class="a-cv">${covH(1, a, { r: '812/530' })}${a && a.c ? `<p class="a-cp">${esc(a.c)}</p>` : ''}</div>
       <div><p class="a-yr">${S.y}</p><h1 class="a-nm0">우연 사진첩</h1><p class="a-ld0">${E.length > 1 ? `${ko(E[0].d)}부터 ${ko(E[E.length - 1].d)}까지.` : '있었던 일, 뽑은 사람, 못 한 말.'}</p>
       ${Y.length > 1 ? `<div class="a-ys">${Y.map(y => `<button type="button" data-y="${y}" aria-pressed="${y === S.y}">${y === S.y ? ring(String(y)) : y}</button>`).join('')}</div>` : ''}
       ${b || can('edit') ? `<div class="a-sm0 a-cv">${covH(2, b, { r: '330/236', t: 1.6 })}${b && b.c ? `<p>${esc(b.c)}</p>` : ''}</div>` : ''}</div></div>
@@ -675,7 +676,7 @@ let x = 0, z = 0; P.forEach(([el, b], k) => { if (k) a += bend; const r = a * Ma
   const navH = () => `<nav class="a-nav" aria-label="앨범 목차"><div class="pn"><button type="button" class="hd" aria-label="목차 열기">목<br>차</button><div class="ls">${SECS.map(s => `<button type="button" class="${s[2] ? 'sub' : ''}" data-sec="${s[0]}">${s[1]}</button>`).join('')}</div></div></nav>`;
   function goSec(k) { const el = root.querySelector('#jal-' + k) || root.querySelector('#jal-' + k.slice(0, 2)); if (!el) return; host.scrollTo({ top: k === 's0' ? 0 : host.scrollTop + el.getBoundingClientRect().top - host.getBoundingClientRect().top + 6, behavior: calm() ? 'auto' : 'smooth' }); }
   function spy() { if (!host) return; let on = 's0'; for (const s of SECS) { const el = root.querySelector('#jal-' + s[0]); if (el && el.getBoundingClientRect().top < 120) on = s[0]; } if (host.scrollTop + host.clientHeight > host.scrollHeight - 40 && root.querySelector('#jal-s4')) on = 's4';
-    host.querySelectorAll('.a-nav [data-sec]').forEach(b => b.classList.toggle('on', b.dataset.sec === on)); }
+    host.querySelectorAll('.a-nav [data-sec]').forEach(b => b.classList.toggle('on', b.dataset.sec === on)); if (host._sec !== on) { host._sec = on; dispatchEvent(new Event('jam:where')); } } // 접속 중인 사람 표시도 보는 칸으로 (live.js)
 
   /* ---------- 눈: 화면 전체에 내리고, 누르면 퐁 ---------- */
   function snow(cv) {
@@ -726,14 +727,55 @@ let x = 0, z = 0; P.forEach(([el, b], k) => { if (k) a += bend; const r = a * Ma
   let lw = null, wake = null;
   const ANC = '[data-id],[data-aw],[data-lk],section[id]', aKey = e => e.dataset.id ? 'e-' + e.dataset.id : e.dataset.aw ? 'a-' + e.dataset.aw : e.dataset.lk ? 'k-' + e.dataset.lk : 's-' + e.id.slice(4);
   const aEl = k => { const v = k.slice(2), q = { e: `[data-id="${window.CSS.escape(v)}"]`, a: `[data-aw="${v}"]`, k: `[data-lk="${v}"]` }[k[0]]; const e = root && (q ? root.querySelector(q) : root.querySelector('#jal-' + window.CSS.escape(v))); return e && k[0] === 's' ? e.querySelector('.a-in') || e : e; };
+  /* ---------- Shift + 왼쪽 끌기 = 금세 사라지는 형광펜 (앨범을 보는 누구나) ----------
+     자리는 커서처럼 「어느 사진 · 쪽지 · 쪽 위의 어디」 로 기억해서, 스크롤해도 그 자리에 붙어 있고 남의 화면에도 같은 것 위에 보임
+     Shift 를 떼면 조금 있다가 서서히 사라짐 · 크게 보기 창 위에 그은 것은 내 화면에만 */
+  const PENC = [['#ff4b3e', '#fff'], ['#ffd43b', '#33270a'], ['#38d9a9', '#06281f'], ['#4dabf7', '#06213a'], ['#ff7ac6', '#3a0a26'], ['#b18cff', '#1e0f45'], ['#ff9f43', '#38200a'], ['#a9e34b', '#1d2b06'], ['#66e0ff', '#062a35'], ['#f8f9fa', '#26292c'], ['#e8590c', '#fff'], ['#20c05c', '#04240f']];
+  // 같이 보는 사람끼리 색이 안 겹치게: 번호가 작은 사람부터 자기 색, 겹치면 다음 빈 색 (모두의 화면에서 같은 결과)
+  const penCol = (ids, id) => { const U = new Set(); for (const v of [...new Set(ids)].sort((a, b) => a - b)) { let k = v % PENC.length; if (U.size < PENC.length) while (U.has(k)) k = (k + 1) % PENC.length; U.add(k); if (v === id) return PENC[k]; } return PENC[0]; };
+  function penOn(el, net) {
+    const HOLD = 700, FADE = 800, B4 = 1e4; let L = [], cv = null, g = null, W = 0, H = 0, cur = null, held = false, raf = 0, ate = 0, num = 0, Q = [], qt = 0;
+    const box = k => { const e = aEl(k), r = e && e.getBoundingClientRect(); return r && r.width && r.height ? r : null; };
+    const spot = e => { const a = e.target.closest && e.target.closest(ANC); if (a && root.contains(a)) { const k = aKey(a); if (/^[a-z0-9-]{1,40}$/.test(k) && box(k)) return k; } // 칸 사이 빈 곳이면 가장 가까운 쪽
+      let b = null, bd = 1e9; root.querySelectorAll('section[id]').forEach(q => { const r = q.getBoundingClientRect(), d = Math.max(r.top - e.clientY, e.clientY - r.bottom, 0); if (d < bd) { bd = d; b = q; } }); return b && box(aKey(b)) ? aKey(b) : null; };
+    const wipe = () => { cancelAnimationFrame(raf); raf = 0; L = []; cur = null; if (cv) cv.remove(); cv = g = null; };
+    const make = () => { if (cv && W === innerWidth && H === innerHeight) return; if (cv) cv.remove(); W = innerWidth; H = innerHeight; const d = Math.min(devicePixelRatio || 1, 1.5); cv = document.createElement('canvas'); cv.className = 'a-pen'; cv.setAttribute('aria-hidden', 'true'); cv.width = Math.round(W * d); cv.height = Math.round(H * d); cv.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;z-index:2100;pointer-events:none`; document.body.appendChild(cv); g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.lineCap = g.lineJoin = 'round'; };
+    const line = p => { g.beginPath(); g.moveTo(p[0][0], p[0][1]); for (let k = 1; k < p.length - 1; k++) g.quadraticCurveTo(p[k][0], p[k][1], (p[k][0] + p[k + 1][0]) / 2, (p[k][1] + p[k + 1][1]) / 2); const z = p[p.length - 1]; g.lineTo(z[0] + (p.length < 2 ? .01 : 0), z[1]); };
+    const draw = now => {
+      raf = 0; if (!el.isConnected) return wipe(); L.forEach(q => { if (!q.end && q.by && now - q.seen > 8000) q.end = now; }); L = L.filter(q => !q.end || now - q.end < HOLD + FADE); if (!L.length) return wipe(); make(); g.clearRect(0, 0, W, H); const M = new Map();
+      for (const q of L) { let P = q.p; if (q.s) { if (!M.has(q.s)) M.set(q.s, box(q.s)); const r = M.get(q.s); if (!r) continue; P = q.p.map(a => [r.left + a[0] / B4 * r.width, r.top + a[1] / B4 * r.height]); }
+        const a = q.end ? Math.min(1, 1 - (now - q.end - HOLD) / FADE) : 1; line(P); g.strokeStyle = q.c; g.globalAlpha = a * .2; g.lineWidth = 22; g.stroke(); g.globalAlpha = a * .28; g.lineWidth = 14; g.stroke(); g.globalAlpha = a * .95; g.lineWidth = 7; g.stroke(); g.globalAlpha = a * .85; g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); }
+      g.globalAlpha = 1; raf = requestAnimationFrame(draw);
+    };
+    const go = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    const flush = () => { clearTimeout(qt); qt = 0; if (!cur || !cur.s || !Q.length) return; const n = Math.ceil(Q.length / 60), p = []; Q.forEach((a, i) => { if (i % n === n - 1 || i === Q.length - 1) p.push(a[0], a[1]); }); Q = []; net.send({ t: 'k', s: cur.s, n: cur.n, p: p.slice(-120) }); };
+    const add = e => { const z = cur.px; if (z && Math.hypot(e.clientX - z[0], e.clientY - z[1]) < 2) return; cur.px = [e.clientX, e.clientY]; if (!cur.s) { cur.p.push(cur.px); return; }
+      const r = box(cur.s); if (!r) return; const f = (v, o, n) => Math.max(-3e5, Math.min(3e5, Math.round((v - o) / n * B4))), a = [f(e.clientX, r.left, r.width), f(e.clientY, r.top, r.height)]; cur.p.push(a); Q.push(a); if (!qt) qt = setTimeout(flush, 125); };
+    const fade = () => { const n = performance.now(); let my = 0; L.forEach(q => { if (!q.by && q !== cur && !q.end) { q.end = n; if (q.s) my = 1; } }); if (my) net.send({ t: 'k', x: 1 }); go(); };
+    const hold = v => { if (held === v) return; held = v; el.classList.toggle('a-ink', v); if (dlg) dlg.classList.toggle('a-ink', v); if (!v && L.length) fade(); };
+    const mine = t => t && t.closest && (el.contains(t) || (dlg && dlg.contains(t))) && !t.closest('input,textarea,select,[contenteditable="true"]');
+    const down = e => { if (!e.shiftKey || e.button !== 0 || e.pointerType === 'touch' || !mine(e.target)) return; e.stopImmediatePropagation(); hold(true); num = (num + 1) % 1e4; cur = { s: el.contains(e.target) ? spot(e) : null, n: num, c: net.color(), p: [], end: 0 }; Q = []; add(e); if (!cur.p.length) { cur = null; return; } L.push(cur); go(); };
+    const move = e => { if (!cur) { if (held && !e.shiftKey) hold(false); return; } e.stopImmediatePropagation(); const E = e.getCoalescedEvents ? e.getCoalescedEvents() : []; (E.length ? E : [e]).forEach(add); go(); };
+    const up = e => { if (!cur) return; e.stopImmediatePropagation(); flush(); cur = null; ate = performance.now(); if (!e.shiftKey) hold(false); if (!held) fade(); };
+    const eat = e => { if (cur || (e.shiftKey && e.button === 0 && mine(e.target)) || (e.type === 'click' && performance.now() - ate < 60)) { e.preventDefault(); e.stopImmediatePropagation(); } }; // 긋는 동안에는 사진 · 버튼 · 글자 고르기가 안 눌리게
+    const kd = e => { if (e.key !== 'Shift' || e.repeat) return; const a = document.activeElement || {}; if (/^(TEXTAREA|SELECT|INPUT)$/.test(a.tagName || '') || a.isContentEditable) return; hold(true); }, ku = e => { if (e.key === 'Shift') hold(false); }, bl = () => { cur = null; hold(false); };
+    const B = [['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', up], ['mousedown', eat], ['click', eat], ['dblclick', eat], ['dragstart', eat], ['keydown', kd], ['keyup', ku]]; B.forEach(q => addEventListener(q[0], q[1], true)); addEventListener('blur', bl);
+    return {
+      busy: () => !!cur, off() { clearTimeout(qt); wipe(); el.classList.remove('a-ink'); B.forEach(q => removeEventListener(q[0], q[1], true)); removeEventListener('blur', bl); },
+      on(j) { const now = performance.now(); if (j.x) { L.forEach(q => { if (q.by === j.c && !q.end) q.end = now; }); return go(); }
+        let q = L.find(o => o.by === j.c && o.n === j.n && !o.end); if (!q) { if (L.length > 200) return; q = { s: j.s, n: j.n, c: net.color(j.c), by: j.c, p: [], end: 0 }; L.push(q); } q.seen = now; if (q.p.length < 4000) for (let i = 0; i < j.p.length; i += 2) q.p.push([j.p[i], j.p[i + 1]]); go(); },
+      gone(c) { const now = performance.now(); L.forEach(q => { if (q.by === c && !q.end) q.end = now; }); }
+    };
+  }
   function together(el) {
-    if (!window.JamRT) return () => {};
+    if (!window.JamRT) { const p = penOn(el, { send() {}, color: () => PENC[0][0] }); return p.off; }
     const box = document.createElement('div'); box.className = 'a-cur'; box.setAttribute('aria-hidden', 'true'); el.appendChild(box);
     const C = new Map(); let who = new Map(), me = 0, raf = 0, last = null, sent = 0, tm = 0, re = 0, note = 0, shown = false;
+    const colOf = c => { const w = who.get(c || me); return w ? penCol([...who.values()].map(x => x.i), w.i) : PENC[0]; }, pen = penOn(el, { send: j => { if (ok()) lw.send(j); }, color: c => colOf(c)[0] });
     const people = () => who.size - (who.has(me) ? 1 : 0), ok = () => lw && host && S && S.D && !S.demo && people() > 0 && !document.hidden;
     const drop = c => { const o = C.get(c); if (o) { o.el.remove(); C.delete(c); } };
     function put(p) { // 마지막 자리를 보냄 (움직일 때 1초에 8번까지)
-      clearTimeout(tm); if (!last || !ok()) return; const w = 125 - (Date.now() - sent); if (!p && w > 0) { tm = setTimeout(put, w); return; }
+      clearTimeout(tm); if (!last || !ok() || pen.busy()) return; const w = 125 - (Date.now() - sent); if (!p && w > 0) { tm = setTimeout(put, w); return; }
       const t = document.elementFromPoint(last[0], last[1]), a = t && root.contains(t) && t.closest(ANC); if (!a) { if (shown) lw.send({ t: 'off' }); shown = false; return; }
       const k = aKey(a), r = (k[0] === 's' ? a.querySelector('.a-in') || a : a).getBoundingClientRect(), f = (v, o, n) => Math.round(Math.max(0, Math.min(1, ((v - o) / n + .5) / 2)) * 10000); if (!r.width || !r.height || !/^[a-z0-9-]{1,40}$/.test(k)) return;
       sent = Date.now(); shown = true; lw.send({ t: 'c', s: k, x: f(last[0], r.left, r.width), y: f(last[1], r.top, r.height), p: p ? 1 : 0 });
@@ -754,7 +796,7 @@ let x = 0, z = 0; P.forEach(([el, b], k) => { if (k) a += bend; const r = a * Ma
     function cur(j) {
       const w = who.get(j.c); if (!w || S.demo) return; let o = C.get(j.c); const kind = j.p && !(o && !o.p) ? 1 : 0;
       if (o && o.p !== kind) { drop(j.c); o = null; }
-      if (!o) { const e = document.createElement('div'); e.className = kind ? 'tp' : 'mo'; e.style.setProperty('--c', window.JamRT.color(w.i)); e.innerHTML = kind ? '<i></i><b></b>' : '<svg viewBox="0 0 18 20"><path d="M2 1.6v14.2l3.9-3.6 2.7 6 2.9-1.3-2.7-5.9 5.4-.4z"/></svg><b></b>'; e.lastChild.textContent = w.n; box.appendChild(e); o = { el: e, p: kind }; C.set(j.c, o); }
+      if (!o) { const e = document.createElement('div'); e.className = kind ? 'tp' : 'mo'; { const k = colOf(j.c); e.style.setProperty('--c', k[0]); e.style.setProperty('--t', k[1]); } e.innerHTML = kind ? '<i></i><b></b>' : '<svg viewBox="0 0 18 20"><path d="M2 1.6v14.2l3.9-3.6 2.7 6 2.9-1.3-2.7-5.9 5.4-.4z"/></svg><b></b>'; e.lastChild.textContent = w.n; box.appendChild(e); o = { el: e, p: kind }; C.set(j.c, o); }
       Object.assign(o, { s: j.s, x: j.x, y: j.y, t: Date.now() }); if (kind) { o.fx = null; const q = o.el.firstChild; q.style.animation = 'none'; void q.offsetWidth; q.style.animation = ''; }
       else if (j.p) { o.el.classList.remove('hit'); void o.el.offsetWidth; o.el.classList.add('hit'); } if (!raf) raf = requestAnimationFrame(step);
     }
@@ -765,12 +807,13 @@ let x = 0, z = 0; P.forEach(([el, b], k) => { if (k) a += bend; const r = a * Ma
     lw = window.JamRT.open('/album', {
       on(j) {
         if (!host) return;
-        if (j.t === 'all' || j.t === 'who') { if (j.t === 'all') me = j.me; who = new Map(j.who.map(x => [x.c, x])); for (const c of [...C.keys()]) if (!who.has(c)) drop(c); }
+        if (j.t === 'all' || j.t === 'who') { if (j.t === 'all') me = j.me; who = new Map(j.who.map(x => [x.c, x])); for (const c of [...C.keys()]) if (!who.has(c)) { drop(c); pen.gone(c); } for (const [c, o] of C) { const k = colOf(c); o.el.style.setProperty('--c', k[0]); o.el.style.setProperty('--t', k[1]); } }
+        else if (j.t === 'k') { if (!who.has(j.c) || S.demo) return; pen.on(j); if (!j.x) { const n = j.p.length; cur({ c: j.c, s: j.s, x: (j.p[n - 2] / 1e4 + .5) * 5000, y: (j.p[n - 1] / 1e4 + .5) * 5000 }); } }
         else if (j.t === 'c') cur(j); else if (j.t === 'off') drop(j.c); else if (j.t === 'new' && S && j.y === S.y) { clearTimeout(re); re = setTimeout(() => fresh2(j.n), 150 + Math.random() * 350); }
       }, down() { who = new Map(); for (const c of [...C.keys()]) drop(c); }
     });
     const vis = () => { if (document.hidden) off(); }; el.addEventListener('pointermove', mv, { passive: true }); el.addEventListener('pointerleave', off); el.addEventListener('scroll', sc, { passive: true }); el.addEventListener('click', tap, true); document.addEventListener('visibilitychange', vis);
-    return () => { cancelAnimationFrame(raf); clearTimeout(tm); clearTimeout(re); clearTimeout(note); if (lw) lw.close(); lw = null; el.removeEventListener('pointermove', mv); el.removeEventListener('pointerleave', off); el.removeEventListener('scroll', sc); el.removeEventListener('click', tap, true); document.removeEventListener('visibilitychange', vis); box.remove(); };
+    return () => { pen.off(); cancelAnimationFrame(raf); clearTimeout(tm); clearTimeout(re); clearTimeout(note); if (lw) lw.close(); lw = null; el.removeEventListener('pointermove', mv); el.removeEventListener('pointerleave', off); el.removeEventListener('scroll', sc); el.removeEventListener('click', tap, true); document.removeEventListener('visibilitychange', vis); box.remove(); };
   }
   /* 들어오면: 전체화면으로 볼지 한 번 물음 (거절하면 이 탭에서는 다시 안 물음 · 앨범을 나가면 전체화면도 풀림) */
   const FSK = 'jamkeon.albfs', DE = document.documentElement, fsEl = () => document.fullscreenElement || document.webkitFullscreenElement; let fsOn = false;
