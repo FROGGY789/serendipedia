@@ -14,18 +14,17 @@
   const norm = s => { s = String(s || '').toLowerCase(); const sv = /[(（]\s*(영웅|savage)\s*[)）]/.test(s); s = s.replace(/[(（]\s*(영웅|savage)\s*[)）]/g, ''); return norm0(s) + (sv ? '#영웅' : ''); }; // 「오메가(영웅): 델타편 1」 = 「오메가: 델타편(영웅) 1」
   const norm0 = s => String(s || '').toLowerCase().replace(/[(（]\s*(\d+)\s*[)）]/g, '$1').replace(/：/g, ':').replace(/\s+/g, '').replace(/(토벌전|파괴작전|섬멸전|수렵전|웨폰|\(극\)|\(extreme\)|the|\(어려움\)|\(hard\))/g, '');
   const abN = s => String(s || '').replace(/\s+/g, '').replace(/[「」'"]/g, '');
-  const RO = new Map();
+  const RO = new Map(), RN = new Map();
   function raidOf(zone) {
     const z = norm(zone); if (!z) return null;
-    if (RO.has(z)) return RO.get(z);
-    const R = window.JAM_RAIDS || []; let hit = null;
+    const R = window.JAM_RAIDS || []; let hit = null; if (RO.has(z)) return RO.get(z); if (R.length && RN.get(z) === R.length) return null; // 「없음」은 레이드 목록이 그대로일 때만 믿음 (목록이 늦게 다 들어오면 다시 찾음)
     const C = R.map(r => { const set = window.JamNotes && window.JamNotes.forRaid ? window.JamNotes.forRaid(r.id) : null;
       return [r.id, [r.name, r.en].concat(set && set.names || []).concat(set && set.en || []).map(norm).filter(x => x.length >= 2)]; });
     // 정확히 같은 이름 먼저 — 「기동편 1」이 「기동편(영웅) 1」로, 일반이 영웅으로 새지 않게. 영웅 여부가 다르면 앞부분 일치로도 안 이음
     const sv = x => x.endsWith('#영웅');
     for (const [id, cs] of C) if (cs.includes(z)) { hit = id; break; }
     if (!hit) for (const [id, cs] of C) if (cs.some(c => sv(c) === sv(z) && (z.startsWith(c) || c.startsWith(z)))) { hit = id; break; }
-    RO.set(z, hit); return hit;
+    if (hit) RO.set(z, hit); else RN.set(z, R.length); return hit;
   }
   // 터지는 기술 이름 ↔ 공략 카드에 적힌 기믹 이름
   const ALIAS = { '대폭발': '바위폭탄', '충격': '바위폭탄' };
