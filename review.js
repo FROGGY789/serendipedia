@@ -131,6 +131,8 @@
   }
 
   /* ---------- UI ---------- */
+  // 공격대 창 안으로 옮겨 붙는 공용 창(검색 · 알람 · 숙제 · 안내 · 메뉴 · 접속자)은 이 창의 버튼 · 입력 칸 모양을 안 입게 뺌 (:where = 규칙 세기는 그대로)
+  const OUT = ':not(:where(' + ['.jnav', '.jnf', '.jnf-h', '.jfn', '.jbell', '.jbp', '.jal', '.jam-mini', '.jhw-panel', '.jtr', '.jtr-q', '.jtr-hi', '.jtr-toast', '.jtr-sim', '.jfs', '.jlv', '.jui-bg', '.ja-toast', '.jga-stk'].map(c => c + ',' + c + ' *').join(',') + '))';
   const css = `
 .rv-side{position:fixed;right:14px;top:84px;z-index:40;width:250px;max-height:calc(100vh - 150px);display:flex;flex-direction:column;border-radius:18px;background:color-mix(in srgb,var(--bg,#f6f5f8) 92%,transparent);border:1px solid var(--line,#dddbe2);box-shadow:0 12px 30px rgba(0,0,0,.12);backdrop-filter:blur(8px);font:13px/1.45 "Pretendard Variable",Pretendard,system-ui,sans-serif;color:var(--ink,#16151a)}
 .rv-side .hd{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line,#dddbe2)}.rv-side .hd b{font-family:"Noto Serif KR",Georgia,serif;font-size:16px}.rv-side .hd span{font-size:11px;color:var(--sub,#6f6c78)}
@@ -162,11 +164,11 @@ html.jh-on .rv-fab{display:none}
 .rv-hd .tabs button{white-space:nowrap;flex:none}
 @media(max-width:600px){.rv-hd{flex-wrap:wrap;row-gap:10px}.rv-hd .tabs{order:3;flex:1 0 100%;min-width:0;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.rv-hd .tabs::-webkit-scrollbar{display:none}}
 .rv-hd .tabs{display:flex;gap:4px;margin-left:8px}
-.rv button{font:inherit;border:0;border-radius:10px;padding:8.5px 12px 7.5px;font-weight:700;cursor:pointer;background:var(--card,#ececef);color:inherit}
-.rv button.pri{background:var(--ink,#16151a);color:var(--bg,#f6f5f8)}
-.rv button[aria-pressed=true]{background:var(--ink,#16151a);color:var(--bg,#f6f5f8)}
-.rv button:disabled{opacity:.5;cursor:default}
-.rv a{color:inherit;text-decoration:none}.rv .hint a{text-decoration:underline}
+.rv button${OUT}{font:inherit;border:0;border-radius:10px;padding:8.5px 12px 7.5px;font-weight:700;cursor:pointer;background:var(--card,#ececef);color:inherit}
+.rv button.pri${OUT}{background:var(--ink,#16151a);color:var(--bg,#f6f5f8)}
+.rv button[aria-pressed=true]${OUT}{background:var(--ink,#16151a);color:var(--bg,#f6f5f8)}
+.rv button:disabled${OUT}{opacity:.5;cursor:default}
+.rv a${OUT}{color:inherit;text-decoration:none}.rv .hint a{text-decoration:underline}
 .rv .x{margin-left:auto;width:36px;height:36px;padding:0;font-size:18px}
 .rv-bd{overflow:auto;scrollbar-gutter:stable;padding:20px clamp(16px,3vw,40px) 60px}
 .rv-hd .rv-cr,.rv-hd .rv-sub{display:none}
@@ -275,10 +277,10 @@ dialog.rv.rvc .rv-subi .sq-ren,dialog.rv.rvc .rv-subi .sq-rm{opacity:1!important
 dialog.rv.rvc .rv-subi .sq-pub{border:1px solid #e3e0ef!important;padding:1.5px 11px 0!important}
 dialog.rv.rvc .rv-subi .sq-add{background:#1f1d2b!important;padding:1.5px 13px 0!important}
 dialog.rv.rvc .lv-sum>.sq-head{display:none}
-.rv input,.rv select,.rv textarea{font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--line,#dddbe2);background:var(--card,#ececef);color:inherit;box-sizing:border-box}
-.rv textarea{width:100%;min-height:120px;resize:vertical}
+.rv input${OUT},.rv select${OUT},.rv textarea${OUT}{font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--line,#dddbe2);background:var(--card,#ececef);color:inherit;box-sizing:border-box}
+.rv textarea${OUT}{width:100%;min-height:120px;resize:vertical}
 .rv .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.rv label{display:grid;gap:4px;font-size:12.5px;color:var(--sub,#6f6c78);font-weight:700}
+.rv label${OUT}{display:grid;gap:4px;font-size:12.5px;color:var(--sub,#6f6c78);font-weight:700}
 .rv .hint{font-size:12.5px;color:var(--sub,#6f6c78);margin:6px 0 0}.rv .row>.hint,.rv .dbar>.hint,.rv .dhead>.hint,.rv .lvh details>div>.hint{margin-top:0;margin-bottom:0}
 .rv .err{color:#c0392b;font-size:13px;margin:8px 0}
 .rv .rep{border:1px solid var(--line,#dddbe2);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:color-mix(in srgb,var(--card,#ececef) 50%,transparent)}
@@ -649,7 +651,7 @@ dialog.rv.rvc .lv-sum>.sq-head{display:none}
 .rv .fb li b{color:#c8103a;white-space:nowrap}
 .rv .good{border-radius:16px;padding:12px 16px;background:#effaf3;border:1.5px solid #9fdcb6;color:#163a24;margin:12px 0}
 .rv .good h3{margin:0 0 6px;font-size:14px;font-weight:900;color:#1f8a55}
-.rv table{width:100%;border-collapse:collapse;font-size:13px}.rv td,.rv th{padding:6px 8px;border-bottom:1px solid var(--line,#dddbe2);text-align:left}
+.rv table${OUT}{width:100%;border-collapse:collapse;font-size:13px}.rv td${OUT},.rv th${OUT}{padding:6px 8px;border-bottom:1px solid var(--line,#dddbe2);text-align:left}
 .rv .xa{margin-top:12px;border-radius:14px;overflow:hidden;border:1px solid var(--line,#dddbe2);height:min(70vh,700px)}
 .rv .xa iframe{width:100%;height:100%;border:0;background:#fff}
 .rv .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
