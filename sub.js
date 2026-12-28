@@ -56,7 +56,7 @@
   let cache = { k: '', R: null }, icache = { k: '', R: null }, combos = null;
 
   /* ---------- 화면 설정 (이 브라우저에만) ---------- */
-  const UDEF = () => ({ v: 1, mode: 'sub', tab: 'sea', sea: 1, open: null, goal: 'mo', cap: 24, sort: 'day', lvFrom: null, lvTo: null, it: null, pc: 'part', prep: null, unSea: null });
+  const UDEF = () => ({ v: 1, mode: 'sub', tab: 'sea', sea: 1, open: null, goal: 'mo', cap: 24, sort: 'day', lvFrom: null, lvTo: null, it: null, its: null, pc: 'part', prep: null, unSea: null });
   let U = (() => { let j = null; try { j = JSON.parse(localStorage.getItem(UKEY) || 'null'); } catch (e) {} return Object.assign(UDEF(), j && j.v === 1 ? j : {}); })();
   const saveU = () => { try { localStorage.setItem(UKEY, JSON.stringify(U)); } catch (e) {} };
 
@@ -200,12 +200,13 @@
   // 해금 탭에서 체크한 지점만 (체크가 하나도 없으면 전부)
   const isOpen = p => { const o = F.op || []; return !o.length || o.includes(p.id); };
   // 한 해역에서 조합 찾기 (must: 꼭 넣을 지점 id 들)
-  function searchMap(mid, sp, rg, rkLim, must) {
+  function searchMap(mid, sp, rg, rkLim, must, only) {
     const F2 = D.f; sp = Math.max(1, sp);
     let cand = D.pts.filter(p => p.m === mid && p.rk <= rkLim && isOpen(p)).sort((a, b) => b.xp - a.xp);
     const mustP = must ? cand.filter(p => must.has(p.id)) : [];
     if (must && !mustP.length) return [];
-    cand = cand.slice(0, K); mustP.forEach(p => { if (!cand.includes(p)) cand.push(p); });
+    if (only) cand = only; // 후보를 직접 준 경우 (여러 아이템)
+    else { cand = cand.slice(0, K); mustP.forEach(p => { if (!cand.includes(p)) cand.push(p); }); }
     const n = cand.length, st = startOf(mid), all = [st].concat(cand);
     const LR = all.map(a => all.map((b, j) => j ? Math.floor(dist(a, b) * F2.rg) + b.sd : 0));
     const LT = all.map(a => all.map(b => Math.floor(dist(a, b) * F2.tr / (sp * 100) * 60)));
@@ -533,6 +534,21 @@
 .jsb .ithd{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
 .jsb .ithd b{font-size:17px;white-space:nowrap}
 .jsb .ithd img{width:40px;height:40px;border-radius:9px}
+.jsb .mpick{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.jsb .mpick .tip{color:var(--sub);font-size:12.5px;font-weight:600;white-space:nowrap}
+.jsb .mp{display:inline-flex;align-items:center;gap:6px;height:34px;box-sizing:border-box;padding:0 4px 0 5px;border-radius:999px;background:#efeaff;box-shadow:inset 0 0 0 1px #d9d0fb;white-space:nowrap}
+.jsb .mp img,.jsb .mp .noi{width:24px;height:24px;border-radius:6px;display:block;flex:none}
+.jsb .mp b{font-size:13px;line-height:34px;font-weight:700;padding-top:1.1px}@media (max-resolution:.85dppx){.jsb .mp b{padding-top:.8px}}
+.jsb .mp button{all:unset;box-sizing:border-box;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;line-height:1;cursor:pointer;color:var(--sub)}
+.jsb .mp button:hover{background:#00000014;color:var(--ink)}.jsb .mp button:focus-visible{outline:2px solid #6d4fe0}
+.jsb .mnote{display:flex;flex-direction:column;gap:4px;margin:0 0 16px;padding:12px 16px;border-radius:14px;background:#fff6e2;box-shadow:inset 0 0 0 1px #f2dfae;color:#5b4310;font-size:13.5px;line-height:1.55;word-break:keep-all}
+.jsb .mnote>b{font-size:14.5px}
+.jsb .t-mu .tr{grid-template-columns:minmax(210px,1.1fr) 92px minmax(0,1.7fr) 124px 14px}
+.jsb .t-mp .tr{grid-template-columns:minmax(220px,1fr) 150px minmax(0,2fr)}
+.jsb .t-mp .c-n{display:flex;align-items:center;gap:8px}.jsb .t-mp .c-n span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.jsb .t-mu .dch,.jsb .t-mp .dch{height:auto}.jsb .t-mu .rh,.jsb .t-mp .rh{padding-top:9px;padding-bottom:9px;height:auto}
+.jsb .t-mu .dc .n,.jsb .t-mp .dc .n{max-width:none}
+.jsb .dc.no{opacity:.5}.jsb .dc.no .t{color:var(--sub)}
 .jsb .quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .jsb .quick .bt img{width:20px;height:20px;margin-left:-6px;border-radius:5px}
 .jsb .sec{margin-top:16px}
@@ -626,6 +642,7 @@
 .jsb .mini{background:linear-gradient(160deg,#28466a,#1b3352)}
 .jsb .toast{background:#2a2734f0;border-color:#3a3650;color:var(--ink)}
 .jsb select.ov option{color:#eceaf3;background:#262331}
+.jsb .mp{background:#322b4d;box-shadow:inset 0 0 0 1px #4b4172}.jsb .mp button:hover{background:#ffffff1f}.jsb .mnote{background:#352c17;box-shadow:inset 0 0 0 1px #5d4c22;color:#f0dcae}
 .jsb .sug{background:#1f1d28ee}.jsb .sug button:hover,.jsb .sug button.hi{background:#2c2939}
 .jsb .mkhost .mkf .card{border-color:#34313f}
 }`;
@@ -743,14 +760,84 @@
     const cho = /^[ㄱ-ㅎ]+$/.test(k);
     return itIndex().filter(x => cho ? x.c.includes(k) : x.k.includes(k)).sort((a, b) => (a.k.indexOf(k) - b.k.indexOf(k)) || b.pts.length - a.pts.length || a.ko.length - b.ko.length).slice(0, 10);
   }
-  let itQ = '';
+  let itQ = '', itP = { k: '', R: null };
+  const MAXI = 8; // 한꺼번에 고를 수 있는 아이템 수
+  // 고른 아이템들 (예전에 하나만 고르던 저장값 U.it 도 이어 씀)
+  const picks = () => { const a = Array.isArray(U.its) ? U.its : U.it ? [U.it] : [], L = itIndex(); return a.slice(0, MAXI).map(k => L.find(x => x.key === k)).filter(Boolean); };
+  function pickIt(v, addOnly) {
+    const a = picks().map(x => x.key), i = a.indexOf(v);
+    if (i >= 0) { if (!addOnly) a.splice(i, 1); } else if (a.length >= MAXI) { toast(`아이템은 ${MAXI}개까지 고를 수 있어요`); return; } else a.push(v);
+    setU(() => { U.its = a; U.it = null; rOpen = null; });
+  }
+  // 여러 아이템: 해역마다 후보 지점(아이템별로 잘 나오는 곳)을 모아 1~5곳 항로를 다 만들고, 아이템마다 기대 개수를 셈
+  function multiPlans(cur, st) {
+    const sb = SB(), key = [cur.map(x => x.key).join(','), sb.rk, st[2], st[3], (F.op || []).join(','), hasDr()].join('|');
+    if (itP.k === key) return itP.R;
+    const rt = cur.map(x => new Map(x.pts.map(e => [e[0], e[1] || 0]))), out = [], T = Math.max(3, Math.ceil(16 / cur.length));
+    D.maps.forEach(M => {
+      const can1 = id => { const p = PT[id]; return p.m === M.id && p.rk <= sb.rk && isOpen(p) && evalOrder([p], st[2]).rng <= st[3]; }, S2 = new Set();
+      const by = rt.map(m => [...m.keys()].filter(can1).sort((a, b) => m.get(b) - m.get(a) || PT[a].rk - PT[b].rk)), sum = id => rt.reduce((a, m) => a + (m.get(id) || 0), 0), cov = id => rt.filter(m => m.has(id)).length;
+      by.forEach(L => L.slice(0, T).forEach(id => S2.add(id)));
+      [...new Set([].concat(...by))].sort((a, b) => cov(b) - cov(a) || sum(b) - sum(a)).slice(0, 6).forEach(id => S2.add(id));
+      if (!S2.size) return;
+      searchMap(M.id, st[2], st[3], sb.rk, S2, [...S2].map(id => PT[id])).forEach(x => {
+        if (x.rng > st[3]) return;
+        const ev = rt.map(m => x.ids.reduce((a, id) => a + (m.get(id) || 0), 0) / 100), has = rt.map(m => x.ids.some(id => m.has(id)));
+        out.push({ r: x, ev, has, n: has.filter(Boolean).length, sum: ev.reduce((a, v) => a + v, 0) });
+      });
+    });
+    itP = { k: key, R: out }; return out;
+  }
+  const evTxt = v => v >= 1 ? `약 ${Math.round(v * 10) / 10}개` : v > 0 && v < .01 ? '1% 미만' : `${Math.round(v * 100)}%`;
+  const evChip = (x, v) => `<span class="dc nm${v == null ? ' no' : ''}" title="${esc(x.ko)}">${img(x.ic)}<span class="n">${esc(x.ko)}</span><span class="t">${v == null ? '안 나옴' : v}</span></span>`;
+  function multiHtml(cur, st) {
+    const N = cur.length, lim = U.cap * 3600, P = multiPlans(cur, st), inW = P.filter(x => x.r.sec <= lim), full = inW.filter(x => x.n === N), hrs = x => x.r.sec / 3600;
+    const best = (L, f) => L.reduce((a, x) => { const v = f(x); return !a || v > a[1] ? [x, v] : a; }, null), rows = [], sn = new Set();
+    const add = (b, t) => { if (b && !sn.has(keyOf(b[0].r))) { sn.add(keyOf(b[0].r)); rows.push([b[0], t]); } };
+    const nm = L => L.map(x => `<b>${esc(x.ko)}</b>`).join(' · ');
+    let note = '', ttl = '추천 항로', sub = `${F.sel + 1}번 기준 · 고른 ${N}개를 한 번에 다 노릴 수 있는 항로만 · 금색 = 고른 아이템이 나오는 지점`;
+    if (full.length) {
+      add(best(full, x => Math.min(...x.ev) * 1e6 + x.sum * 1e2 - hrs(x) / 1e2), '골고루');
+      add(best(full, x => x.sum * 1e6 - hrs(x)), '합쳐서 가장 많이');
+      add(best(full, x => x.sum / hrs(x)), '하루 기준 가장 많이');
+      add(best(full, x => -hrs(x)), '가장 빨리');
+      if (rows.length === 1) rows[0][1] = `${U.cap}시간 안 추천`;
+    } else {
+      // 한 항로로 다 못 노림: 왜 안 되는지 + 여러 번 나눠 도는 길
+      const reachI = cur.map((_, i) => P.some(x => x.has[i])), un = cur.filter((_, i) => !reachI[i]), okI = cur.map((_, i) => i).filter(i => reachI[i]);
+      const later = P.filter(x => x.n === N).reduce((a, x) => Math.min(a, x.r.sec), 1e12), cap2 = CAPS.find(h => h * 3600 >= later);
+      const seas = cur.map(x => new Set(x.pts.map(e => PT[e[0]].m))), same = D.maps.filter(m => seas.every(q => q.has(m.id)));
+      const why = cap2 ? `${U.cap}시간 안에는 다 못 들러요. 시간 상한을 <b>${cap2}시간</b>으로 늘리면 돼요.` : later < 1e12 ? `한 번에 다 들르면 ${dur(later)} 걸려서 시간 상한을 넘어요.`
+        : un.length ? `지금 이 잠수함으로는 ${nm(un)}${un.length > 1 ? ' 쪽' : ''} 지점에 갈 수 없어요. 아래에서 필요한 랭크를 확인해 주세요.`
+        : !same.length ? `잠수함은 한 번에 <b>한 해역만</b> 돌 수 있는데, 고른 아이템이 다 나오는 해역이 없어요.` : '지금 랭크 · 항속으로는 한 번에 다 들를 수 없어요.';
+      let left = new Set(okI), g = 0; const L = [];
+      while (left.size && g++ < MAXI) {
+        const b = best(inW, x => { const c = [...left].filter(i => x.has[i]); return c.length ? c.length * 1e6 + c.reduce((a, i) => a + x.ev[i], 0) * 1e3 - hrs(x) / 1e2 : -1; });
+        if (!b || b[1] < 0) break; L.push(b[0]); [...left].forEach(i => { if (b[0].has[i]) left.delete(i); });
+      }
+      L.forEach((x, i) => rows.push([x, L.length > 1 ? `${i + 1}번째 항로` : '갈 수 있는 것만']));
+      note = `<div class="mnote"><b>한 항로로 ${N}개를 다 노릴 수는 없어요</b><span>${why}</span></div>`;
+      ttl = L.length > 1 ? `나눠 돌기 ${L.length}번` : '추천 항로'; sub = `${F.sel + 1}번 기준 · ${L.length > 1 ? '여러 척을 나눠 보내거나 번갈아 도세요 · ' : ''}금색 = 고른 아이템이 나오는 지점`;
+    }
+    const tg = new Set([].concat(...cur.map(x => x.pts.map(e => e[0]))));
+    let out = `<div class="opt">${capSeg()}</div>${note}`;
+    if (rows.length) out += `<h3>${ttl} <small>${sub}</small></h3><div class="tb t-mu"><div class="tr th"><span>항로</span><span class="brk"></span><span class="c-r">시간</span><span>한 번에 나올 것으로 기대되는 개수</span><span class="c-r">필요</span><span></span></div>${rows.map(([x, t]) => rrow('u' + keyOf(x.r), `<span class="c-n">${routeName(x.r)} <span class="pl ok">${esc(t)}</span></span><i class="brk"></i><span class="c-r num" data-l="시간">${dur(x.r.sec)}</span><span class="c-w"><div class="dch">${cur.map((c, i) => evChip(c, x.has[i] ? evTxt(x.ev[i]) : null)).join('')}</div></span><span class="c-r num" data-l="필요">R${x.r.rk} · 항속 ${x.r.rng}</span>`, routeEx(x.r, tg))).join('')}</div>
+      <p class="lead" style="margin-top:6px">퍼센트 = 한 번 다녀올 때 그 아이템이 나올 것으로 기대되는 개수 (지점별 확률을 더한 값) · 전부 한꺼번에 나올 확률은 아니에요</p>`;
+    else if (!note) out += '<div class="emp"><b>지금 갈 수 있는 항로가 없어요</b></div>';
+    const prow = [...tg].map(id => { const p = PT[id], o = evalOrder([p], st[2]), rr = { rk: p.rk, rng: o.rng }, L = cur.map(c => { const e = c.pts.find(q => q[0] === id); return e ? [c, e[1]] : null; }).filter(Boolean); return { p, rr, ok: okR(rr, st), L, s: L.reduce((a, e) => a + (e[1] || 0), 0) }; })
+      .sort((a, b) => (b.ok - a.ok) || (b.L.length - a.L.length) || (b.s - a.s) || a.p.rk - b.p.rk);
+    return out + `<h3 class="sec">나오는 지점 <small>${tg.size}곳 · 고른 아이템이 많이 겹치는 곳부터 · 확률 = 그 지점에 들렀을 때 나올 확률</small></h3>
+      <div class="tb t-mp"><div class="tr th"><span>지점</span><span>내 잠수함</span><span>고른 아이템 확률</span></div>${prow.map(x => `<div class="rw${x.ok ? '' : ' dim'}"><div class="tr rh" style="cursor:default"><span class="c-n"><span class="ltr">${esc(x.p.c)}</span><span title="${esc(mapKo(x.p.m) + ' ' + x.p.ko)}"><small class="muted">${esc(mapKo(x.p.m))}</small> ${esc(x.p.ko)}</span></span><span class="c-st">${reachHtml(x.rr, st)}</span><i class="brk"></i><span class="c-w"><div class="dch">${x.L.map(([c, v]) => evChip(c, rate(v))).join('')}</div></span></div></div>`).join('')}</div>`;
+  }
   const sugHtml = L => L.map((x, i) => `<button type="button" data-a="it" data-v="${x.key}" class="${i ? '' : 'hi'}">${img(x.ic)}<span>${esc(x.ko)}</span><small>${x.pts.length}곳</small></button>`).join('');
   function itHtml(st) {
-    const L = itIndex(), cur = L.find(x => x.key === U.it);
+    const L = itIndex(), sel = picks(), cur = sel[0];
     const quick = (hasDr() ? D.salvage.map(s => L.find(x => x.id === s[0])).filter(Boolean).slice(4, 8) : L.slice(0, 4));
-    let out = `<div class="srch"><span class="ic" aria-hidden="true">🔍</span><input type="search" data-f="itq" data-itq="1" placeholder="아이템 이름 · 초성으로 찾기 (예: 침몰선, ㅊㅁㅅ)" value="${esc(itQ)}" autocomplete="off" enterkeyhint="search" aria-label="아이템 찾기"><button type="button" class="x" data-a="itx" aria-label="지우기"${itQ || cur ? '' : ' hidden'}>✕</button><div class="sug" role="listbox"></div></div>
-      ${quick.length ? `<div class="quick">${quick.map(x => `<button type="button" class="bt ${cur && cur.key === x.key ? '' : 'gh'} sm" data-a="it" data-v="${x.key}" data-f="q${x.key}">${img(x.ic, '')}${esc(x.ko)}</button>`).join('')}</div>` : ''}`;
-    if (!cur) return out + `<div class="emp"><b>찾을 아이템을 골라 주세요</b>${hasDr() ? `아이템 ${L.length}가지 · 나오는 지점과 확률을 보여 드려요` : '지점별 확률 자료는 조사 중이에요'}</div>`;
+    let out = `<div class="srch"><span class="ic" aria-hidden="true">🔍</span><input type="search" data-f="itq" data-itq="1" placeholder="${sel.length ? '아이템 더 고르기 · 이름이나 초성' : '아이템 이름 · 초성으로 찾기 (예: 침몰선, ㅊㅁㅅ)'}" value="${esc(itQ)}" autocomplete="off" enterkeyhint="search" aria-label="아이템 찾기"><button type="button" class="x" data-a="itx" aria-label="검색어 지우기"${itQ ? '' : ' hidden'}>✕</button><div class="sug" role="listbox"></div></div>
+      ${quick.length ? `<div class="quick">${quick.map(x => `<button type="button" aria-pressed="${sel.includes(x)}" class="bt ${sel.includes(x) ? '' : 'gh'} sm" data-a="it" data-v="${x.key}" data-f="q${x.key}">${img(x.ic, '')}${esc(x.ko)}</button>`).join('')}</div>` : ''}`;
+    if (!cur) return out + `<div class="emp"><b>찾을 아이템을 골라 주세요</b>${hasDr() ? `아이템 ${L.length}가지 · 여러 개를 고르면 한 번에 다 노리는 항로를 찾아 드려요` : '지점별 확률 자료는 조사 중이에요'}</div>`;
+    out += `<div class="mpick"><span class="lbl">고른 아이템 ${sel.length}</span>${sel.map(x => `<span class="mp">${img(x.ic)}<b>${esc(x.ko)}</b><button type="button" data-a="itdel" data-v="${x.key}" data-f="del${x.key}" aria-label="${esc(x.ko)} 빼기">✕</button></span>`).join('')}${sel.length > 1 ? '<button type="button" class="bt gh sm" data-a="itclr" data-f="itclr">모두 빼기</button>' : '<span class="tip">더 고르면 다 같이 노리는 항로를 찾아요</span>'}</div>`;
+    if (sel.length > 1) return out + multiHtml(sel, st);
     const tg = new Set(cur.pts.map(p => p[0])), sb = SB();
     out += `<div class="ithd">${img(cur.ic)}<b>${esc(cur.ko)}</b><span class="pl sea">나오는 지점 ${tg.size}곳</span>${cur.chk ? chk(D.chk.items) : ''}${cur.id && itemOf(cur.id) && itemOf(cur.id).mb ? `<button type="button" class="bt gh sm" data-a="mk" data-id="${cur.id}" data-n="${esc(cur.ko)}">📈 장터 시세</button>` : ''}</div>`;
     // 추천 항로: 이 아이템이 나오는 지점들을 시간 상한 안에서 묶어 한 번에 많이 (해역마다 조합 → 기대 개수 · 하루 기준)
@@ -771,7 +858,6 @@
     add(best(inW, x => x.ev * 1e6 - x.r.sec / 3600), `${U.cap}시간 안 가장 많이`);
     add(best(inW, x => x.day * 1e6 - x.r.sec / 3600), '하루 기준 가장 많이');
     add(best(plans, x => -x.r.sec), '가장 빨리');
-    const evTxt = v => v >= 1 ? `약 ${Math.round(v * 10) / 10}개` : `${Math.round(v * 100)}%`;
     out += `<div class="opt">${capSeg()}</div><h3>추천 항로 <small>${F.sel + 1}번 기준 · 나오는 지점을 ${U.cap}시간 안에서 묶었어요 · 금색 = 이 아이템이 나오는 지점</small></h3>`;
     out += pick.length ? `<div class="tb t-mo"><div class="tr th"><span>항로</span><span>내 잠수함</span><span class="brk"></span><span class="c-r">시간</span><span class="c-r">한 번에</span><span class="c-r">하루면</span><span class="c-r">필요</span><span></span></div>${pick.map(([x, t]) => { const r = x.r;
         return rrow('i' + keyOf(r), `<span class="c-n">${routeName(r)} <span class="pl ok">${esc(t)}</span></span><span class="c-st">${reachHtml(r, st)}</span><i class="brk"></i><span class="c-r num" data-l="시간">${dur(r.sec)}</span><span class="c-r num" data-l="한 번에"><b>${evTxt(x.ev)}</b></span><span class="c-r num" data-l="하루면">${evTxt(x.day)}</span><span class="c-r num" data-l="필요">R${r.rk} · 항속 ${r.rng}</span>`, routeEx(r, tg), !okR(r, st)); }).join('')}</div>
@@ -1063,8 +1149,10 @@
       if (a === 'psea') { prMore = 60; return setU(() => { U.psea = +v || 0; U.psv = ''; }); }
       if (a === 'psv') { prMore = 60; return setU(() => { U.psv = U.psv === v ? '' : v; }); }
       if (a === 'prmore') { prMore += 60; return render(true); }
-      if (a === 'it') { itQ = ''; return setU(() => { U.it = v; rOpen = null; }); }
-      if (a === 'itx') { itQ = ''; return setU(() => { U.it = null; }); }
+      if (a === 'it') { itQ = ''; return pickIt(v, !!b.closest('.sug')); }
+      if (a === 'itdel') return pickIt(v);
+      if (a === 'itclr') return setU(() => { U.its = []; U.it = null; rOpen = null; });
+      if (a === 'itx') { itQ = ''; lastHtml = ''; render(); const q = root.querySelector('[data-itq]'); if (q) q.focus(); return; }
       if (a === 'mk') return openItem(b.dataset.id, b.dataset.n);
       return;
     }
@@ -1087,7 +1175,7 @@
   }
   function onInput(e) { if (inMake(e)) return;
     const t = e.target;
-    if (t.dataset && t.dataset.itq) { itQ = t.value; const s = root.querySelector('.sug'); if (s) s.innerHTML = sugHtml(itFind(itQ)); const x = root.querySelector('.srch .x'); if (x) x.hidden = !itQ && !U.it; return; }
+    if (t.dataset && t.dataset.itq) { itQ = t.value; const s = root.querySelector('.sug'); if (s) s.innerHTML = sugHtml(itFind(itQ)); const x = root.querySelector('.srch .x'); if (x) x.hidden = !itQ; return; }
     if (t.dataset && (t.dataset.rk != null || t.dataset.lv)) { clearTimeout(inT); inT = setTimeout(() => { if (t.value !== '') apply(t); }, 600); }
   }
   function commitName(inp, keep) {
