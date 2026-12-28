@@ -40,6 +40,7 @@
     let s = NM[page] || '공략일지'; const D = document.querySelector('dialog.rv[open]'), see = e => e && e.offsetWidth && !e.closest('[hidden]');
     if (document.querySelector('.jdpp,.fbppt,.tppt')) return '공격대 · 한눈에 보기';
     if (page === 'field' && document.querySelector('.jfr')) return '에우레카 레이더';
+    if (page === 'album') { const b = document.querySelector('.jal .a-nav [data-sec].on'); return b ? s + ' · ' + b.textContent.trim() : s; } // 앨범은 한 장으로 이어져 있어서 지금 보는 칸 이름
     // 공격대 창은 위쪽 탭 · 나머지는 화면에 보이는 첫 탭
     const e = D ? D.querySelector('.rv-t2 [data-t][aria-pressed="true"]') : page === 'hub' || page === 'notes' ? null : [...document.querySelectorAll('[role="tab"][aria-selected="true"]')].find(see);
     if (D) s = '공격대'; if (e) { const t = ((e.innerText || e.textContent).trim().split('\n').find(x => /\p{L}/u.test(x)) || '').replace(/\s*Lv\.?\s*\d.*$/, '').replace(/[^\p{L}\p{N}· ()]/gu, '').trim(); if (t && t.length < 14 && t !== s) s += ' · ' + t; }
@@ -83,6 +84,6 @@
     lift(); if (sc) box.querySelector('.bt').focus({ preventScroll: true }); if (on && top) box.querySelector('.pn').scrollTop = top;
   }
   addEventListener('jam:page', e => { page = e.detail.k; soon(); draw(); }); addEventListener('jam:auth', () => { fails = 0; join(); draw(); });
-  document.addEventListener('visibilitychange', soon); document.addEventListener('close', soon, true); document.addEventListener('click', soon, true); setInterval(() => { if (on) draw(); }, 30000);
+  addEventListener('jam:where', soon); document.addEventListener('visibilitychange', soon); document.addEventListener('close', soon, true); document.addEventListener('click', soon, true); setInterval(() => { if (on) draw(); }, 30000);
   setTimeout(join, 3500);
 })();
