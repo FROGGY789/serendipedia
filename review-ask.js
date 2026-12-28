@@ -1,4 +1,4 @@
-/* review-ask.js — 우리 공대 전투 화면: 질문 넷 (오늘 어땠어? · 왜 죽었어? · 나는 뭘 고쳐? · 우리 늘고 있어?)
+/* review-ask.js — 우리 공대 전투 화면: 질문 넷 (오늘 어땠나요? · 왜 죽었을까요? · 뭘 고쳐야 할까요? · 얼마나 늘었나요?)
  * window.JamAsk — review-fight.js 가 머리와 첫 화면을 여기서 받아 그림. 예전 보기는 전부 질문 안쪽 탭으로 그대로 들어 있음.
  * 끄기: 설정의 「예전 화면으로」 (localStorage 'jamkeon.sqUI' = 'old') → review-fight.js 의 예전 머리를 그대로 씀
  * 자료는 트라이마다 만든 요약(JamFB)과 이 판 기록(S)뿐 — 새로 저장하거나 서버로 보내는 것 없음 */
@@ -18,10 +18,10 @@
 
   /* ---------- 질문과 그 안의 탭 ---------- */
   const Q = [
-    ['now', '오늘 어땠어?', '결과 · 칭찬 · 고칠 것', [['q1', '한눈에'], ['ps', '전투 리포트'], ['fbp', '칭찬스티커'], ['dash', '대시보드']]],
-    ['why', '왜 죽었어?', '사망 · 기믹 · 다시보기', [['q2', '장면 보기'], ['death', '사망 · 전멸'], ['mit', '기믹 · 경감'], ['pdmg', '딜 · 버스트'], ['rp', '리플레이 크게'], ['gd', '공략']]],
-    ['me', '나는 뭘 고쳐?', '개인 코칭 · 1:1 과외', [['q3', '고칠 것'], ['sum', '개인 코칭'], ['deep', '깊게 보기'], ['tutor', '1:1 과외'], ['ppl', '파티원'], ['fbn', '오답노트']]],
-    ['we', '우리 늘고 있어?', '비교 · 발전노트 · 심화', [['q4', '기믹 표'], ['cmp', '트라이 비교'], ['grow', '발전노트'], ['dp', '심화 피드백']]]];
+    ['now', '오늘 어땠나요?', '결과 · 칭찬 · 고칠 것', [['q1', '한눈에'], ['ps', '전투 리포트'], ['fbp', '칭찬스티커'], ['dash', '대시보드']]],
+    ['why', '왜 죽었을까요?', '사망 · 기믹 · 다시보기', [['q2', '장면 보기'], ['death', '사망 · 전멸'], ['mit', '기믹 · 경감'], ['pdmg', '딜 · 버스트'], ['rp', '리플레이 크게'], ['gd', '공략']]],
+    ['me', '뭘 고쳐야 할까요?', '개인 코칭 · 1:1 과외', [['q3', '고칠 것'], ['sum', '개인 코칭'], ['deep', '깊게 보기'], ['tutor', '1:1 과외'], ['ppl', '파티원'], ['fbn', '오답노트']]],
+    ['we', '얼마나 늘었나요?', '비교 · 발전노트 · 심화', [['q4', '기믹 표'], ['cmp', '트라이 비교'], ['grow', '발전노트'], ['dp', '심화 피드백']]]];
   const MODE = { fbp: 'fb', fbn: 'fb', sum: 'coach', deep: 'coach', tutor: 'coach', grow: 'prog', dp: 'prog' }, modeOf = k => MODE[k] || 'party';
   const keyOf = S => S.tab === 'prog' ? (S._pgSub === 'deep' ? 'dp' : 'grow') : S.tab;
   const askOf = k => (Q.find(q => q[3].some(t => t[0] === k)) || Q[0])[0];
@@ -135,7 +135,7 @@
     glide(root);
   }
 
-  /* ---------- 화면 1: 오늘 어땠어? ---------- */
+  /* ---------- 화면 1: 오늘 어땠나요? ---------- */
   const ring = (p, c, t) => { const R = 58, L = 2 * Math.PI * R; return `<svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="${R}" fill="none" stroke="#ece9f5" stroke-width="13"/><circle class="rg" cx="70" cy="70" r="${R}" fill="none" stroke="${c}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${(L * Math.max(.004, Math.min(1, p))).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 70 70)"/><text x="70" y="${t.length > 4 ? 80 : 82}" text-anchor="middle" font-size="${t.length > 4 ? 28 : 34}" font-weight="850" fill="#221d3d">${t}</text></svg>`; };
   const wait = S => `<p class="loading aq-w fbprog">트라이 분석 중…</p>`;
   const dt = (v, u, low) => v == null || Math.abs(v) < .05 ? '' : `<div class="g ${(low ? v < 0 : v > 0) ? 'up' : 'dn'}">지난 판보다 ${v > 0 ? '+' : '−'}${r1(Math.abs(v))}${u}</div>`;
@@ -169,7 +169,7 @@
   }
   const bM = (S, el) => el.querySelectorAll('[data-aqs]').forEach(b => b.addEventListener('click', () => { const t = +b.dataset.aqs; if (ok(S, 'rp') && window.JamFB && window.JamFB.popReplay) window.JamFB.popReplay(S.opt.replay, t, zone(S)); else go(S, 'death'); }));
 
-  /* ---------- 화면 2: 왜 죽었어? ---------- */
+  /* ---------- 화면 2: 왜 죽었을까요? ---------- */
   const CT = { mech: ['기믹 실수', 'r'], mit: ['경감 부족', 'a'], heal: ['회복 여유', 'n'], alloc: ['회복 배분', 'a'], over: ['너무 아팠음', 'a'], tank: ['생존기 부족', 'a'], burst: ['연속으로 맞음', 'a'], q: ['연달아 쓰러짐', 'n'], etc: ['기타', 'n'] };
   function scenes(S) {
     const dc = S.dc && !S.dc.err ? S.dc : null, L = (dc ? dc.D : S.deaths.map(d => ({ d, name: d.name, id: d.id }))).slice().sort((a, b) => a.d.t - b.d.t), out = [];
@@ -190,7 +190,7 @@
       onTime: t => { S.rpT = t; if (bar) bar.style.width = (t / S.dur * 100).toFixed(2) + '%'; const L = S._sc || (S._sc = scenes(S)); let i = -1; L.forEach((x, j) => { if (t >= x.t - 6000 && t < x.t + 5000 && (i < 0 || Math.abs(x.t - t) < Math.abs(L[i].t - t))) i = j; }); mark(i); } });
   }
 
-  /* ---------- 화면 3: 나는 뭘 고쳐? ---------- */
+  /* ---------- 화면 3: 뭘 고쳐야 할까요? ---------- */
   function whoOf(S) { const t = (S.players || []).find(p => p.id === S.target); if (t && seeSc(t.name)) return t.name; const m = mine(S); return m && seeSc(m.name) ? m.name : null; }
   function myList(S) { // 이 날 트라이들에서 이 사람 것만: 기믹 실수 먼저, 그다음 버릇
     const n = whoOf(S), M = new Map(), O = new Map(); if (!n) return [];
@@ -229,7 +229,7 @@
   }
   const bFB = (S, el) => { const FB = window.JamFB; if (FB.rpBind) FB.rpBind(el, S, S._api, S.el); if (FB.g3dBind) FB.g3dBind(el, zone(S)); };
 
-  /* ---------- 화면 4: 우리 늘고 있어? ---------- */
+  /* ---------- 화면 4: 얼마나 늘었나요? ---------- */
   function v4(S) {
     if (!(S.fb && S.fb.done)) return `<div class="aq-c">${wait(S)}</div>`;
     const L = D(S), M = mech(S), bad = M.filter(g => g.fail), good = M.filter(g => !g.fail), q = S._q4 || (S._q4 = { n: bad[0] && bad[0].n }), R = (q.all ? M : bad.slice(0, 10)), wd = L.length <= 12, W = wd ? { o: '성공', p: '맞음', x: '실패', z: '·' } : { o: '○', p: '△', x: '✕', z: '·' }, WA = { o: '성공', p: '맞았지만 버팀', x: '실패', z: '안 나옴' };
@@ -303,7 +303,7 @@
 .aq-rp{padding:8px!important}.aq-why b{font-size:16px}.aq-tk{margin:6px 12px 0}.aq-sp{grid-template-columns:minmax(0,1fr)}.aq-sp .li{border:0}.aq-sp .f{padding:0 16px;gap:16px}.jf .aq-sp .it{padding:12px 16px}.aq .aqdt.in{padding:4px 16px 18px;background:var(--sf)}.aq .aqdt.in h2,.aq .aqdt.in>.sub{display:none}.aq .how p{font-size:15px}.aq-mx tbody th,.aq-mx tfoot th{width:auto;padding:0 6px 0 2px;max-width:112px}.jf .aq-mx tbody th button{font-size:13.5px;max-width:106px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}.aq-mx tbody td{min-width:36px;font-size:12.5px}.aq-mx .r{font-size:14px!important}.aq-mn{width:min(280px,82vw)}.aq-ex{gap:16px}}
 @media(prefers-reduced-motion:no-preference){.aq .rg{animation:aqd .8s cubic-bezier(.2,.8,.2,1) both}@keyframes aqd{from{stroke-dasharray:0 400}}}
 dialog.rv.aqui .rv-t2 .tabs [data-t=logs]{order:1}dialog.rv.aqui .rv-t2 .tabs [data-t=board]{order:2}dialog.rv.aqui .rv-t2 .tabs [data-t=dash]:not([aria-pressed=true]){display:none!important}dialog.rv.aqui .rv-t2 .tabs [data-t=dash]{order:3}dialog.rv.aqui .rv-t2 .tabs [data-t=set]{order:4}`;
-  // 공격대 창 위쪽 탭: 「우리 공대 · 내 기록 · 전략게시판 · 설정」 (대시보드는 「오늘 어땠어?」 안쪽과 공대 카드 화면에서)
+  // 공격대 창 위쪽 탭: 「우리 공대 · 내 기록 · 전략게시판 · 설정」 (대시보드는 「오늘 어땠나요?」 안쪽과 공대 카드 화면에서)
   function top(dlg) { if (!dlg) return; css(); const o = on(); dlg.classList.toggle('aqui', o); const q = dlg.querySelector('[data-t="squad"]'), t = o ? '우리 공대' : '공격대'; if (q && q.textContent !== t) q.textContent = t; const h = dlg.querySelector('.rv-hd>h2'); if (h) h.textContent = t; }
   function toggle(v) { try { if (v) localStorage.removeItem(KEY); else localStorage.setItem(KEY, 'old'); } catch (e) {} top(document.querySelector('dialog.rv')); }
   window.JamAsk = { on, dash, use, start, hold, fix, head, bindHead, view, bind, has: S => !!V[S.tab], cmpHtml, cmpBind, top, toggle, _mechs: mechs };
