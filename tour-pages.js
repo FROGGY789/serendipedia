@@ -8,11 +8,13 @@
  */
 (function () {
   'use strict';
+  // 공략일지의 확장팩 · 종류 줄은 평소 접혀 있어서, 그 단계 동안만 펴 둠
+  const drop = v => { const h = document.querySelector('.nav-hov'); if (h) h.classList.toggle('open', !!v); };
   window.JAM_TOUR_PAGES = {
-    notes: { e: '📖', name: '공략일지', intro: '던전 · 토벌전 · 레이드 공략을 <b>3D 장면</b>으로 보는 곳이에요.', fb: '.exp-tabs', steps: [
-      { lb: '확장팩', sel: ['.exp-tabs:not(.kind-tabs)'], h: '확장팩부터 골라요', p: '<b>신생 → 창천 → 홍련 → 칠흑</b> 순서예요. 옆 숫자는 그 확장팩에 있는 공략 수예요.' },
-      { lb: '종류', sel: ['.exp-tabs.kind-tabs', '.nav-hov'], h: '종류로 좁혀 봐요', p: '던전 · 토벌전 · 레이드처럼 <b>종류별</b>로만 골라 볼 수 있어요.' },
-      { lb: '공략 카드', sel: ['.exp-sec.in .drop', '.exp-sec.in'], h: '카드를 누르면 공략이 열려요', p: '기믹 순서대로 <b>3D 장면</b>이 넘어가요. 카드에 마우스를 올리면 뒷면에 난이도가 보여요.', ex: '카드 안에서는 내 역할(탱커 · 힐러 · 딜러)을 골라 내 자리만 따라갈 수 있어요.' }
+    notes: { e: '📖', name: '공략일지', intro: '던전 · 토벌전 · 레이드 공략을 <b>3D 장면</b>으로 보는 곳이에요.', fb: '.exp-tabs', done: () => drop(0), steps: [
+      { lb: '확장팩', on: () => drop(1), sel: ['.exp-tabs:not(.kind-tabs)'], h: '확장팩부터 골라요', p: '<b>신생</b>부터 <b>황금</b>까지 순서대로 있어요. 옆 숫자는 그 확장팩에 있는 공략 수예요.' },
+      { lb: '종류', on: () => drop(1), sel: ['.exp-tabs.kind-tabs', '.nav-hov'], h: '종류로 좁혀 봐요', p: '던전 · 토벌전 · 레이드처럼 <b>종류별</b>로만 골라 볼 수 있어요.' },
+      { lb: '공략 카드', on: () => drop(0), sel: ['.exp-sec.in .drop', '.exp-sec.in'], h: '카드를 누르면 공략이 열려요', p: '기믹 순서대로 <b>3D 장면</b>이 넘어가요. 카드에 마우스를 올리면 뒷면에 난이도가 보여요.', ex: '카드 안에서는 내 역할(탱커 · 힐러 · 딜러)을 골라 내 자리만 따라갈 수 있어요.' }
     ] },
     review: { e: '⚔️', name: '공격대', intro: '우리 공대의 <b>트라이 기록 · 다시보기 · 피드백</b>을 보는 곳이에요.', fb: 'dialog.rv .tabs', steps: [
       { lb: '탭', sel: ['dialog.rv .tabs'], h: '탭 5개로 나뉘어 있어요', p: '<b>공격대</b>(트라이 기록) · <b>대시보드</b> · <b>전략게시판</b> · <b>내 기록</b> · <b>설정</b>이에요.' },

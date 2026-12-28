@@ -495,7 +495,7 @@ class Component extends DCLogic {
   wireLanding(){
     if(this.state.view){return}
     const secs=[...document.querySelectorAll('.exp-sec')];if(!secs.length)return;
-    if(!this._io){this._io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)en.target.classList.add('in')}),{rootMargin:'0px 0px -12% 0px',threshold:.12})}
+    if(!this._io){this._io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)en.target.classList.add('in')}),{rootMargin:'0px 0px -12% 0px',threshold:0})}
     secs.forEach(el=>{if(!el._obs){el._obs=1;this._io.observe(el)}});
     if(!this._onScroll){this._onScroll=()=>{cancelAnimationFrame(this._sr);this._sr=requestAnimationFrame(()=>{const ss=[...document.querySelectorAll('.exp-sec')];if(!ss.length)return;const y=innerHeight*.4;let cur=ss[0];ss.forEach(el=>{if(el.getBoundingClientRect().top<=y)cur=el});const k=cur.dataset.exp;if(k&&k!==this.state.activeSec)this.setState({activeSec:k});this.revealSnake();this.blendAurora(ss)})};addEventListener('scroll',this._onScroll,{passive:true})}
     if(!this._onRs){this._onRs=()=>{clearTimeout(this._rt);this._rt=setTimeout(()=>{if(Math.abs((this.state.vw||0)-innerWidth)>40)this.setState({vw:innerWidth});this.layoutLink()},150)};addEventListener('resize',this._onRs)}

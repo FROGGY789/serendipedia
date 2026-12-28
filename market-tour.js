@@ -308,7 +308,8 @@
   // 짚을 곳 찾기: 앞에 적은 것일수록 우선 · 없으면 뒤의 것부터 잡았다가 6초 안에 앞의 게 나오면 바꿈 · 끝내 없으면 탭 버튼
   function resolve() {
     if (!cur || !list) return;
-    const s = SD(list[idx]), age = Date.now() - cur.t0, curOk = !!cur.el && visible(cur.el);
+    const s = SD(list[idx]); if (s.on) try { s.on(); } catch (e) {}
+    const age = Date.now() - cur.t0, curOk = !!cur.el && visible(cur.el);
     if (typeof s.ex === 'function') { // 비었는지에 따라 예시 글이 바뀜 (탭이 늦게 그려져도 맞게)
       const inn = box.querySelector('.mt-bub .mt-in'), v = s.ex() || '', ex = inn && inn.querySelector('.mt-ex');
       if (inn && (ex ? ex.innerHTML : '') !== v) { if (ex && v) ex.innerHTML = v; else if (ex) ex.remove(); else if (v) inn.querySelector('.mt-p').insertAdjacentHTML('afterend', `<div class="mt-ex">${v}</div>`); cur.last = ''; }
