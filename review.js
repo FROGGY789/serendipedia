@@ -705,7 +705,7 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
     close: quiet => { quietClose = !!quiet; if (dlg && dlg.open) dlg.close(); else quietClose = false; },
     isOpen: () => !!(dlg && dlg.open),
     compareAct: (zone, pulls, from) => compareAct(zone, pulls, from),
-    awardList: rows => awardList(rows),
+    awardList: (rows, zone) => awardList(rows, zone),
     crumb: parts => crumb(parts)
   };
   // 접힌 메뉴 줄 글자: 지금 탭 › (공격대면) 공대 › 보기
@@ -1277,7 +1277,7 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
   const ctS = on => `width:auto;border-radius:999px;padding:8px 16px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer`;
   // 어워드: 트라이 전체를 놓고 파티원에게 주는 (웃긴) 상
   function awards(rows, zn) {
-    const R = awardList(rows); if (typeof R === 'string') return R; const { A, done } = R;
+    const R = awardList(rows, zn); if (typeof R === 'string') return R; const { A, done } = R;
     const RC = { T: '#2f6fe4', H: '#2e9e55', D: '#d24545' };
     return `<section><h3 class="serif">🏆 ${esc(zn)} 어워드 <small>${done.length}판 기준 · 절반 넘게 함께한 사람만 후보 · 재미로 보는 상</small></h3>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px">${A.map(a => `<div style="border-radius:16px;padding:14px 16px;background:linear-gradient(160deg,${a.c}22,var(--card,#fff) 70%);border:1px solid ${a.c}55">
@@ -1286,7 +1286,7 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
         <div style="font-size:13px;font-weight:800;margin:4px 0">${esc(a.v)}</div><div class="meta" style="font-size:12.5px;line-height:1.5">${esc(a.line)}</div></div>`).join('')}</div></section>`;
   }
   // 상 목록만 계산 (어워드 탭 · 피드백 칭찬스티커에서 같이 씀). rows = [{ i, s: { party:[{name,job,role,me,score,deaths,mist,up}], firstDeath:{who} } }]
-  function awardList(rows) {
+  function awardList(rows, zone) {
     const done = rows.filter(r => r.s && r.s.party && r.s.party.length);
     if (done.length < 2) return '<p class="hint">트라이 점수가 2판 이상 계산되면 시상식이 열림 🎤 (위에서 점수 계산이 끝날 때까지 잠깐만)</p>';
     const P = new Map();
@@ -1325,8 +1325,9 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
     { const G = new Map(), KO = n => (window.JamKoName ? window.JamKoName(n) : n);
       done.forEach(r => (r.s.pain || []).forEach(p => { if (!p || !p.who || /^(이름 없는 기술|unknown)/i.test(p.n || '')) return;
         const g = G.get(p.n) || G.set(p.n, { n: p.n, tot: 0, tr: 0, who: {} }).get(p.n); g.tr++; for (const k in p.who) { g.tot += p.who[k]; g.who[k] = (g.who[k] || 0) + p.who[k]; } }));
+      const MR = window.JAM_MECH, RO = {}; L.forEach(q => { RO[q.n] = q.role; }); // 탱버처럼 원래 남이 맞는 기술로는 상을 안 줌
       const used = new Set();
-      [...G.values()].filter(g => g.tr >= 2 && g.tot >= 3 && Object.keys(g.who).length >= 2).sort((a, b) => b.tot - a.tot).forEach(g => {
+      [...G.values()].filter(g => (!MR || !MR.praiseOk || MR.praiseOk(zone || '', g.n, Object.keys(g.who).map(n => RO[n]), 1)) && g.tr >= 2 && g.tot >= 3 && Object.keys(g.who).length >= 2).sort((a, b) => b.tot - a.tot).forEach(g => {
         if (used.size >= 2) return; const C = L.filter(q => !g.who[q.n] && !used.has(q.n)); if (!C.length || C.length > L.length / 2) return;
         const q = C.slice().sort((a, b) => wc(a) - wc(b))[0]; used.add(q.n); const nm = KO(g.n);
         add('🧘', '기믹 장인상', q, `「${nm}」 피격 0`, `파티가 ${g.tot}번 맞은 「${nm}」를 한 번도 안 맞음. 이 기믹은 이 사람한테 물어보기`, '#5b8def'); }); }

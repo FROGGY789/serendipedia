@@ -470,10 +470,13 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
     const MG = new Map(), TBN = new Set(); D.forEach(d => (d.big || []).forEach(b => { if (!b.raid) TBN.add(b.n); }));
     D.forEach(d => (d.pain || []).forEach(p => { if (!p.who || TBN.has(p.n) || /^(이름 없는 기술|unknown)/i.test(p.n || '')) return;
       const g = MG.get(p.n) || MG.set(p.n, { n: p.n, tot: 0, tr: 0, who: {} }).get(p.n); g.tr++; for (const k in p.who) { g.tot += p.who[k]; g.who[k] = 1; } }));
-    MG.forEach((g, k) => { if (Object.keys(g.who).length < 2) MG.delete(k); });
+    // 탱버처럼 원래 정해진 사람만 맞는 기술은 「안 맞음 · 안 쓰러짐」 칭찬에서 뺌
+    const ROLE = {}; D.forEach(d => (d.players || []).forEach(p => { ROLE[p.name] = p.role; })); const PZ = String((R && R.zone) || '');
+    const pOk = (g, hit) => { const M = window.JAM_MECH; return !M || !M.praiseOk || M.praiseOk(PZ, g.n, Object.keys(g.who).map(n => ROLE[n]), hit); };
+    MG.forEach((g, k) => { if (Object.keys(g.who).length < 2 || !pOk(g, 1)) MG.delete(k); });
     // 전체 공격마다 파티 경감을 깐 사람 · 기술별로 누가 쓰러졌나 → 「경감 잘 넣음」 · 「이 기술엔 안 쓰러짐」 칭찬
     const RW = D.map(d => (d.big || []).filter(b => b.raid));
-    const DK = new Map(); D.forEach(d => (d.deaths || []).forEach(x => { if (!x.sk || /^(이름 없는 기술|unknown|공격|attack)/i.test(x.sk)) return; const g = DK.get(x.sk) || DK.set(x.sk, { n: x.sk, tot: 0, who: {} }).get(x.sk); g.tot++; g.who[x.name] = 1; }));
+    const DK = new Map(); D.forEach(d => (d.deaths || []).forEach(x => { if (!x.sk || /^(이름 없는 기술|unknown|공격|attack)/i.test(x.sk)) return; const g = DK.get(x.sk) || DK.set(x.sk, { n: x.sk, tot: 0, who: {} }).get(x.sk); g.tot++; g.who[x.name] = 1; })); DK.forEach((g, k) => { if (!pOk(g)) DK.delete(k); });
     const RWN = new Set(); D.forEach(d => (d.big || []).forEach(b => RWN.add(b.n)));
     const AVN = new Set(); D.forEach(d => (d.pain || []).forEach(p => { if (p.n && !RWN.has(p.n) && !/^(이름 없는 기술|unknown)/i.test(p.n)) AVN.add(p.n); }));
     mem.forEach(m => {
@@ -508,7 +511,7 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
         if (bk) add(bk.tot >= 6 ? 9.5 : 8, '🫡', `「${KN(bk.n)}」 — 파티가 ${bk.tot}번 쓰러진 기술인데 한 번도 안 쓰러짐`, 14); }
       if (m.up >= .9) add(8 + (rUp(m) === 1 ? 1 : 0), '⌨️', `GCD 적용 ${(m.up * 100).toFixed(1)}% — 기믹 도는 중에도 손이 안 쉼`, 3);
       else if (m.up >= .8) add(7, '⌨️', `GCD 적용 ${(m.up * 100).toFixed(1)}% — 손이 꾸준히 돌아감`, 3);
-      if (m.synLead >= 2 && m.synLead >= m.syn / 2) add(8, '⏱️', `시너지 창 ${m.synLead}번을 직접 열어 파티 버스트를 시작함`, 4);
+      if (m.synLead >= 2 && m.synLead >= m.syn / 2) add(8, '⏱️', `파티 버스트 때 시너지를 ${m.synLead}번 제일 먼저 켬`, 4);
       else if (m.synF >= 2 && m.synFOk / m.synF >= .9) add(8, '⏱️', `시너지 ${m.synF}번을 ${m.synFOk === m.synF ? '전부' : m.synFOk + '번'} 파티 버스트에 딱 맞춤`, 4);
       if (m.role === 'T' && m.tb >= 1 && m.tbOk / m.tb >= .8) add(9, '🛡️', `탱버 ${m.tb}번 중 ${m.tbOk}번을 생존기 켜고 받음 — 힐러가 편했던 이유`, 5);
       if (m.tr >= 3 && m.last - m.first >= 5) add(8 + Math.min(3, (m.last - m.first) / 6), '🚀', m.last >= 80 ? `첫 트 ${m.first}점 → 마지막 ${m.last}점, 릴 안에서 +${m.last - m.first}점 성장` : '첫 트보다 마지막 트가 훨씬 좋아짐 — 릴 안에서 쑥쑥 성장', 6, '첫 트보다 마지막 트가 훨씬 좋아짐 — 릴 안에서 쑥쑥 성장');
@@ -526,7 +529,7 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
         if (m.up != null && m.up >= .6) F.push(['⌨️', `GCD 적용 ${pct(m.up)} — 기믹 사이사이 손을 놓지 않음`, 3]);
         if (P[1] && P[1].v >= 55) F.push(['✅', P[1].v >= 80 ? `「${P[1].k}」 ${P[1].v}점 — 이 부분은 믿고 맡겨도 됨` : `「${P[1].k}」 — 이 부분은 믿고 맡겨도 됨`, 21, `「${P[1].k}」 — 이 부분은 믿고 맡겨도 됨`]);
         if (P[2] && P[2].v >= 55) F.push(['🧩', P[2].v >= 80 ? `「${P[2].k}」 ${P[2].v}점 — 기본은 확실히 챙김` : `「${P[2].k}」 — 기본은 확실히 챙김`, 22, `「${P[2].k}」 — 기본은 확실히 챙김`]);
-        if (m.syn >= 1) F.push(['⏱️', m.synLead >= m.syn / 2 ? `시너지 창 ${m.synLead}번 직접 열어 줌 — 파티 버스트의 시작` : `시너지 ${m.syn}번 — 버스트 타이밍 챙겨서 파티 딜에 보탬`, 4]);
+        if (m.syn >= 1) F.push(['⏱️', m.synLead >= m.syn / 2 ? `파티 버스트 때 시너지를 ${m.synLead}번 제일 먼저 켬` : `시너지 ${m.syn}번 — 버스트 타이밍 챙겨서 파티 딜에 보탬`, 4]);
         if (m.role === 'T' && m.tb >= 1) F.push(['🛡️', `탱버 ${m.tb}번 정면으로 받아냄 — 앞에서 버텨 준 몫`, 5]);
         if (m.dps != null) F.push(['⚔️', `평균 DPS ${Math.round(m.dps).toLocaleString()} — 매 트라이 딜 기여 꾸준`, 9]);
         if (m.alive >= 1 && m.alive < m.tr) F.push(['🪶', `${m.alive}트는 끝까지 살아남아 진도에 기여`, 1]);
@@ -689,7 +692,7 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
     try { const RV = window.JamReview; if (!RV || !RV.awardList || !A.D || A.D.length < 2) return M;
       const rows = A.D.map(d => { const fd = (d.deaths || []).slice().sort((x, y) => x.t - y.t)[0];
         return { i: d.n, s: { party: (d.players || []).map(p => ({ name: p.name, job: p.job, role: p.role, score: p.score, deaths: p.deaths || 0, mist: p.mist || 0, up: p.up })), firstDeath: fd ? { who: fd.name } : null, pain: d.pain || [] } }; });
-      const R = RV.awardList(rows); if (R && R.A) R.A.forEach(a => { const L = M.get(a.q.n) || M.set(a.q.n, []).get(a.q.n); L.push({ ic: a.ic, t: a.t, v: a.v, c: a.c }); }); } catch (e) {}
+      const R = RV.awardList(rows, A.R && A.R.zone); if (R && R.A) R.A.forEach(a => { const L = M.get(a.q.n) || M.set(a.q.n, []).get(a.q.n); L.push({ ic: a.ic, t: a.t, v: a.v, c: a.c }); }); } catch (e) {}
     return M; }
   const awH = (A, name, ppt) => { const L = awOf(A).get(name) || []; return L.length ? `<div class="awr${ppt ? ' p' : ''}">${L.map(a => `<span class="aw" style="--ac:${a.c}" title="${esc(a.v)}"><i>${a.ic}</i>${esc(a.t)}<small>${esc(a.v)}</small></span>`).join('')}</div>` : ''; };
   /* 계정 모드 점수 가리기: 점수를 못 보는 사람(공대원이 보는 다른 파티원)은 칭찬 글에서 점수 숫자를 뺀 글 · 평균 점수 안 보임 (내용은 그대로) */
