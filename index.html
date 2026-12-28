@@ -44,6 +44,17 @@
 </script>
 </head>
 <body>
+<script>
+/* 에우레카 레이더 링크(#eu=방 · #radar)로 바로 온 사람: 입구 · 특수필드 화면이 비치지 않게 방이 그려질 때까지 이것만 보임 (field-room.js 가 다 그리면 JamEuIn() 으로 걷음) */
+(function(){
+  if(!/^#(eu=[a-z0-9]{5}(-\d{4})?|radar)$/i.test(location.hash)||/[?&]code\b/.test(location.search)) return;
+  var H=document.documentElement,rd=/^#radar/i.test(location.hash),d=document.createElement('div'),s=document.createElement('style');
+  s.textContent='.eu-go .jh{visibility:hidden!important}#eug{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;gap:14px;background:#f6f5f8;color:#1d1930;font:650 18px/28px "Pretendard Variable",Pretendard,system-ui,sans-serif;white-space:nowrap;transition:opacity .22s}#eug.x{opacity:0;pointer-events:none}#eug i{width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:3px solid #ddd8ee;border-top-color:#5b3fd0;animation:eug .8s linear infinite}@keyframes eug{to{transform:rotate(1turn)}}@media(prefers-color-scheme:dark){#eug{background:#15131d;color:#ece9f6}#eug i{border-color:#3a3452;border-top-color:#a894ff}}';
+  document.head.appendChild(s); H.className+=' eu-go'; d.id='eug'; d.setAttribute('role','status'); d.innerHTML='<i></i><span>'+(rd?'에우레카 레이더 여는 중':'방에 들어가는 중')+'</span>'; document.body.appendChild(d);
+  var t=setTimeout(function(){window.JamEuIn()},12000); /* 오래 걸리면 그냥 걷음 */
+  window.JamEuIn=function(){ if(!d) return; clearTimeout(t); var q=d; d=null; window.JamEuIn=null; q.className='x'; setTimeout(function(){q.remove();H.classList.remove('eu-go')},700); };
+})();
+</script>
 <x-dc>
 <helmet>
 <style>.jk-star{position:relative;display:inline-block;white-space:nowrap;color:rgba(224,164,0,.22);letter-spacing:0;line-height:1}.jk-star-on{position:absolute;left:0;top:0;overflow:hidden;color:#e0a400;white-space:nowrap}@property --aur-a{syntax:'<color>';inherits:true;initial-value:#a597e3}@property --aur-b{syntax:'<color>';inherits:true;initial-value:#50c8b9}@property --aur-c{syntax:'<color>';inherits:true;initial-value:#6e96ff}:root{transition:--aur-a .9s ease,--aur-b .9s ease,--aur-c .9s ease}@media (prefers-reduced-motion:reduce){:root{transition:none}}</style>

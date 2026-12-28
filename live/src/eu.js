@@ -7,6 +7,8 @@ const LOG = 24, CD = 7200000;
 export const euCode = s => { s = String(s || '').trim().toUpperCase(); return s.length === 5 && [...s].every(c => EU_CODE.includes(c)) ? s : ''; };
 export const euName = s => typeof s === 'string' ? [...s.normalize('NFC').replace(/[\p{C}\p{Z}]+/gu, ' ').replace(/[<>"&]/g, '').trim()].slice(0, 8).join('').trim() : '';
 export const euNew = (r, z, now, end) => ({ r, z, at: now, end, d: {}, log: [], c: 1 });
+// 방이 닫힐 때: 만든 지 3시간(end) · 아무도 없고 체크도 한 번 없던 방은 마지막 사람이 나간(또는 만든) 지 30분. 체크가 있으면 다 나가도 end 까지 남김 (폰 화면이 꺼져도 기록이 안 날아가게)
+export const euDue = (r, here, idle = 1800000) => here || r.c > 1 || !r.last ? r.end : Math.min(r.end, r.last + idle);
 // 지역마다 있는 돌발 번호 (data/field/eureka.json 과 같음 — 시험이 맞춰 봄)
 export const EU_NM = [[1328, 1348], [1351, 1369], [1388, 1404], [1412, 1424]];
 const okF = (r, f) => Number.isInteger(f) && f >= EU_NM[r.z][0] && f <= EU_NM[r.z][1];
