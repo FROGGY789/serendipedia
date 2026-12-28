@@ -192,7 +192,8 @@ body:has(.jal:not([hidden])) .jtr-q,body:has(.fbppt,.fbrp,.jdpp,.jlec,.jgl,.tppt
   // 체크리스트 · 알약에서 누름: 그 게시판으로 가서 바로 1단계부터
   function goTour(k) {
     want = k; open = false; if (A) A.go(k); vis();
-    setTimeout(() => { if (want !== k) return; want = null; if (cur === k) pageTour(k, 'full'); }, 900); // 이미 그 게시판이면 seen 이 안 오므로 여기서 띄움
+    setTimeout(() => { if (want === k && cur === k) { want = null; pageTour(k, 'full'); } }, 900); // 이미 그 게시판이면 seen 이 안 오므로 여기서 띄움
+    setTimeout(() => { if (want === k) want = null; }, 20000); // 처음 받느라 늦게 열리면 그때(auto) 띄움
   }
   // 게시판을 열 때: 목록에서 「해 보기」로 온 때만 둘러보기를 띄움 (저절로는 안 띄움)
   function auto(k) {
