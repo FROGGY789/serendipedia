@@ -459,9 +459,11 @@ svg.pen path{fill:none;stroke-linecap:round;stroke-linejoin:round}svg.pen text{f
 .rpv .rsg{position:absolute;right:20px;top:20px;z-index:8;display:flex;background:#fff;border-radius:14px;padding:5px;box-shadow:0 8px 22px -12px #2a1f5566}
 .rpv .rsg button{display:inline-flex;align-items:center;justify-content:center;height:40px;line-height:40px;padding:0 18px;border-radius:10px;font-size:16px;font-weight:700;color:var(--sb);white-space:nowrap;transition:background .25s,color .25s}.rpv .rsg button[aria-pressed=true]{background:var(--ac);color:#fff}
 .rpv .rsg{right:78px}.rpv .rfs{position:absolute;right:20px;top:20px;z-index:8;width:50px;height:50px;border-radius:14px;background:#fff;display:grid;place-items:center;box-shadow:0 8px 22px -12px #2a1f5566;transition:color .2s}.rpv .rfs:hover{color:var(--ac)}.rpv .rfs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rpv .pw{position:relative}.rpv .rink{position:absolute;left:0;top:0;width:100%;height:100%;z-index:60;pointer-events:none}.rpv .pw.inkm,.rpv .pw.inkm *{cursor:crosshair!important;user-select:none!important;-webkit-user-select:none!important}
 .rpv .pw.big{position:fixed;inset:0;z-index:9000;width:auto;height:100%!important;min-height:0;box-sizing:border-box;padding:12px;background:#e9e6f2;grid-template:'ps' minmax(0,1fr) 'tb' auto/minmax(0,1fr)}.rpv .pw.big .pt,.rpv .pw.big .pd{display:none}.rpv .pw.big .tb{order:0}.rpv .pw.big .ps{height:auto;min-height:0}
 .rpv .rro{position:absolute;left:20px;bottom:18px;z-index:8;display:flex;align-items:center;gap:4px;background:#fff;border-radius:12px;padding:4px 5px 4px 14px;box-shadow:0 8px 22px -12px #2a1f5566;max-width:calc(100% - 40px);overflow-x:auto;scrollbar-width:none}
 .rpv .rro span{font-size:14px;font-weight:700;color:var(--sb);white-space:nowrap;margin-right:6px}.rpv .rro button{flex:none;display:inline-flex;align-items:center;justify-content:center;height:34px;line-height:34px;min-width:42px;padding:0 9px;border-radius:9px;font-size:14.5px;font-weight:750;white-space:nowrap;transition:background .2s,color .2s}
+.rpv .rro .rox{min-width:30px;width:30px;padding:0;margin-left:2px;color:var(--sb)}.rpv .rro .rox svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}.rpv .rro .roo{display:none;height:30px;line-height:30px;padding:0 10px;font-size:13.5px;color:var(--sb)}.rpv .rro .roo b{font-weight:800;color:var(--ac);margin-left:5px}.rpv .rro .roo b:empty{display:none}.rpv .rro.shut{padding:0;border-radius:10px;opacity:.72}.rpv .rro.shut:hover{opacity:1}.rpv .rro.shut>*{display:none}.rpv .rro.shut .roo{display:inline-flex}
 .rpv .rT{color:#2f6fc0}.rpv .rH{color:#1a7f47}.rpv .rD{color:#b83a3a}.rpv .rro button:hover{background:#f3f0fa}.rpv .rT[aria-pressed=true]{background:#2f6fc0;color:#fff}.rpv .rH[aria-pressed=true]{background:#1a7f47;color:#fff}.rpv .rD[aria-pressed=true]{background:#b83a3a;color:#fff}
 .rpv .pins{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}.rpv .pins span{position:absolute;transform:translateX(-50%);height:36px;line-height:36px;padding:0 14px;border-radius:10px;background:var(--bad);color:#fff;font-size:16px;font-weight:750;white-space:nowrap;box-shadow:0 8px 18px -10px #a01b36}
 .rpv .pins span::before{content:"";position:absolute;left:50%;top:-6px;margin-left:-7px;border:7px solid transparent;border-top:0;border-bottom-color:var(--bad)}
@@ -1054,6 +1056,8 @@ html.jprinting .jdprint{display:block;color:#151320;font:13px/1.55 "Pretendard",
   const NUMK = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
   const labOf = (C, k) => (SLOTS(C).find(q => q[0] === k) || [0, k])[1];
   const secK = t => (t < 0 ? '−' : '') + Math.round(Math.abs(t)) + '초';
+  // 「내 칸」 줄을 닫아 뒀나 (이 브라우저에 기억)
+  const ROK = 'jamkeon.deepRo', roShut = () => { try { return localStorage.getItem(ROK) === '1'; } catch (e) { return false; } };
   // 한 판의 기믹 목록: 얼음구는 잘 넘긴 것끼리 하나로, 틀린 것만 따로
   function evs(C, T) {
     const E = [], ice = [];
@@ -1092,7 +1096,7 @@ html.jprinting .jdprint{display:block;color:#151320;font:13px/1.55 "Pretendard",
         ${wait ? `<p class="ld jdp-prog">트라이 기록 읽는 중 ${st.k} / ${st.n}…</p>` : `<div class="rnw" aria-live="off"><b></b><span></span></div>
         ${T ? `<div class="rsg" role="group" aria-label="무엇을 볼까">${[['a', '우리'], ['b', '이렇게'], ['c', '나란히']].map(q => `<button type="button" data-rm="${q[0]}" aria-pressed="${q[0] === mode}">${q[1]}</button>`).join('')}</div>` : ''}
         <button type="button" class="rfs" data-rfs aria-label="화면 가득 보기" title="화면 가득 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-        <div class="rro" role="group" aria-label="내 칸 고르기"><span>내 칸</span>${SLOTS(C).map(q => `<button type="button" data-rf="${q[0]}" class="r${q[2]}" aria-pressed="${q[0] === P.fo}">${esc(q[1])}</button>`).join('')}</div>`}</div>
+        <div class="rro${roShut() ? ' shut' : ''}" role="group" aria-label="내 칸 고르기"><button type="button" class="roo" data-ro="1" title="내 칸 고르기 펴기">내 칸<b>${esc(P.fo ? labOf(C, P.fo) : '')}</b></button><span>내 칸</span>${SLOTS(C).map(q => `<button type="button" data-rf="${q[0]}" class="r${q[2]}" aria-pressed="${q[0] === P.fo}">${esc(q[1])}</button>`).join('')}<button type="button" class="rox" data-ro="0" aria-label="내 칸 줄 닫기" title="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>`}</div>
       <aside class="pd">${side}</aside>
       <div class="tb"><button type="button" class="rpl0" data-rply aria-label="재생">${PLAYI}</button><button type="button" class="rspd" data-rs title="빠르기">1×</button><div class="tw3"><div class="tr3"><div class="br" data-rb><i class="fi"></i>${end < 100 ? `<i class="en" style="left:${end.toFixed(2)}%"></i>` : ''}</div>${end < 100 ? `<span class="wp" style="left:${end.toFixed(2)}%">전멸</span>` : ''}${tl}<div class="rhd"><span></span></div></div></div></div>`;
   }
@@ -1120,6 +1124,30 @@ html.jprinting .jdprint{display:block;color:#151320;font:13px/1.55 "Pretendard",
       <div class="g2">${why ? `<div class="cd"><h3>무엇에 쓰러졌나 <small>우리 기록 ${M.R.length}판 · 점 하나 = 한 명</small></h3><div class="cz">${why}<div class="cr ax"><b></b><em></em><span class="ct">${ax.join('')}</span></div></div></div>` : ''}
         <div class="cd"><h3>다음 트라이 전에 말할 것</h3><ol class="cl">${(C.call || C.brief).map(b => `<li>${esc(b)}</li>`).join('')}</ol></div></div>
       ${C.pats ? `<div class="cd"><h3>인두질 무늬별 자리 <small>12시부터 시계 방향으로 처음 두 마리가 먼저 돌진</small></h3><div class="pg3">${C.pats.map(p => `<div><h4>${esc(p.name)}<small>우리 판 ${M.pat[p.n] || 0}번</small></h4>${arena(C, p)}${patDl(p)}</div>`).join('')}</div></div>` : ''}</div>`;
+  }
+
+  /* ---------- Shift + 왼쪽 끌기 = 강조펜 (공략 3D 의 강조펜과 같은 펜 · 재생기 전체 위에 그림) ---------- */
+  //   Shift 를 누르고 있는 동안은 여러 획이 남아 있고, 떼면 조금 있다가 서서히 사라짐 · 그림판은 그릴 때만 만들고 다 사라지면 치움
+  function inkOn(box) {
+    const HOLD = 700, FADE = 700; let cv = null, g = null, L = [], cur = null, held = false, raf = 0, ate = 0;
+    const clear = () => { cancelAnimationFrame(raf); raf = 0; L = []; cur = null; if (cv) cv.remove(); cv = g = null; };
+    const pt = e => { const b = box.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    const make = () => { if (cv) return; const w = box.clientWidth, h = box.clientHeight, d = Math.min(devicePixelRatio || 1, 2); cv = document.createElement('canvas'); cv.className = 'rink'; cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv._w = w; cv._h = h; box.appendChild(cv); g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.lineCap = g.lineJoin = 'round'; };
+    const line = p => { g.beginPath(); g.moveTo(p[0][0], p[0][1]); for (let k = 1; k < p.length - 1; k++) g.quadraticCurveTo(p[k][0], p[k][1], (p[k][0] + p[k + 1][0]) / 2, (p[k][1] + p[k + 1][1]) / 2); const z = p[p.length - 1]; g.lineTo(z[0] + (p.length < 2 ? .01 : 0), z[1]); };
+    const draw = now => { raf = 0; if (!cv) return; if (!box.isConnected || box.clientWidth !== cv._w || box.clientHeight !== cv._h) { clear(); return; }
+      L = L.filter(q => !q.end || now - q.end < HOLD + FADE); if (!L.length) { clear(); return; } g.clearRect(0, 0, cv._w, cv._h);
+      L.forEach(q => { const a = q.end ? Math.min(1, 1 - (now - q.end - HOLD) / FADE) : 1; g.globalAlpha = a * .9; g.shadowColor = 'rgba(255,59,48,.9)'; g.shadowBlur = 14; g.strokeStyle = '#ff3b30'; g.lineWidth = 7; line(q.p); g.stroke(); g.shadowBlur = 0; g.globalAlpha = a; g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2; line(q.p); g.stroke(); }); g.globalAlpha = 1;
+      if (cur || L.some(q => q.end)) go(); };
+    const go = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    const fade = () => { const n = performance.now(); L.forEach(q => { if (q !== cur && !q.end) q.end = n; }); go(); };
+    const hold = v => { if (held === v) return; held = v; box.classList.toggle('inkm', v); if (v) L.forEach(q => { if (q.end && performance.now() - q.end < HOLD) q.end = 0; }); else if (L.length) fade(); };
+    const down = e => { if (!e.shiftKey || e.button !== 0 || e.pointerType === 'touch') return; e.stopImmediatePropagation(); hold(true); make(); cur = { p: [pt(e)], end: 0 }; L.push(cur); try { box.setPointerCapture(e.pointerId); } catch (x) {} go(); };
+    const move = e => { if (!cur) { if (held && !e.shiftKey) hold(false); return; } e.stopImmediatePropagation(); (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(q => { const a = pt(q), z = cur.p[cur.p.length - 1]; if (Math.hypot(a[0] - z[0], a[1] - z[1]) > 1.5) cur.p.push(a); }); go(); };
+    const up = e => { if (!cur) return; e.stopImmediatePropagation(); cur = null; ate = performance.now(); if (!e.shiftKey) hold(false); if (!held) fade(); };
+    const eat = e => { if (cur || (e.shiftKey && e.button === 0) || (e.type === 'click' && performance.now() - ate < 60)) { e.preventDefault(); e.stopImmediatePropagation(); } }; // 필기 중에는 버튼 · 재생바 · 글자 고르기가 안 눌리게
+    const kd = e => { if (e.key !== 'Shift' || e.repeat) return; const a = document.activeElement || {}; if (/^(TEXTAREA|SELECT|INPUT)$/.test(a.tagName || '') || a.isContentEditable || document.querySelector('.jdpp,.fbppt,.fbrp') || !box.getClientRects().length) return; hold(true); }, ku = e => { if (e.key === 'Shift') hold(false); }, bl = () => { cur = null; hold(false); };
+    const B = [['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', up], ['mousedown', eat], ['click', eat], ['dblclick', eat]]; B.forEach(q => box.addEventListener(q[0], q[1], true)); document.addEventListener('keydown', kd, true); document.addEventListener('keyup', ku, true); window.addEventListener('blur', bl);
+    return () => { clear(); box.classList.remove('inkm'); B.forEach(q => box.removeEventListener(q[0], q[1], true)); document.removeEventListener('keydown', kd, true); document.removeEventListener('keyup', ku, true); window.removeEventListener('blur', bl); };
   }
 
   /* ---------- 재생기 움직이기 ---------- */
@@ -1175,6 +1203,7 @@ html.jprinting .jdprint{display:block;color:#151320;font:13px/1.55 "Pretendard",
       if ((b = q('.ddb'))) { const d = b.parentNode, v = !d.classList.contains('open'); d.classList.toggle('open', v); b.setAttribute('aria-expanded', String(v)); if (v) { const c = d.querySelector('.ddo.on'); if (c) c.scrollIntoView({ block: 'nearest' }); } }
       else if ((b = q('[data-dtry]'))) pickTry(S, b.dataset.dtry);
       else if ((b = q('[data-rm]'))) setMode(b.dataset.rm);
+      else if ((b = q('[data-ro]'))) { const v = b.dataset.ro === '0'; try { v ? localStorage.setItem(ROK, '1') : localStorage.removeItem(ROK); } catch (x) {} const w = b.closest('.rro'); w.classList.toggle('shut', v); w.querySelector('.roo b').textContent = V.fo ? labOf(C, V.fo) : ''; b.blur(); }
       else if ((b = q('[data-rf]'))) { V.fo = V.fo === b.dataset.rf ? '' : b.dataset.rf; box.querySelectorAll('[data-rf]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.rf === V.fo))); if (A) A.focus(V.fo ? ids[V.fo] : null); la = lb = null; nk = ''; rolesTx(S); }
       else if (q('[data-rply]')) toggle();
       else if (q('[data-rfs]')) full();
@@ -1194,7 +1223,8 @@ html.jprinting .jdprint{display:block;color:#151320;font:13px/1.55 "Pretendard",
     const size = () => { const top = box.getBoundingClientRect().top - (sc === document.scrollingElement ? 0 : sc.getBoundingClientRect().top) + sc.scrollTop; box.style.setProperty('--ph', Math.max(640, sc.clientHeight - Math.min(top, 8) - 10) + 'px'); lay(); };
     const toTop = () => sc.scrollTo({ top: Math.max(0, sc.scrollTop + box.getBoundingClientRect().top - (sc === document.scrollingElement ? 0 : sc.getBoundingClientRect().top) - 8), behavior: 'smooth' }); // 재생기가 창에 딱 맞게
     const ro = new ResizeObserver(size); ro.observe(sc === document.scrollingElement ? document.body : sc); ro.observe(tr3); size(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!dead) lay(); });
-    function off() { if (dead) return; dead = 1; cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('keydown', key, true); document.removeEventListener('keyup', ku, true); document.removeEventListener('click', ddClose); document.removeEventListener('fullscreenchange', fsc); box.classList.remove('big'); box.removeEventListener('click', click); if (aOff) try { aOff(); } catch (e) {} if (B) try { B.dispose(); } catch (e) {} }
+    const inkOff = inkOn(box);
+    function off() { if (dead) return; dead = 1; inkOff(); cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('keydown', key, true); document.removeEventListener('keyup', ku, true); document.removeEventListener('click', ddClose); document.removeEventListener('fullscreenchange', fsc); box.classList.remove('big'); box.removeEventListener('click', click); if (aOff) try { aOff(); } catch (e) {} if (B) try { B.dispose(); } catch (e) {} }
     S._dP = { off, seekPlay: v => { if (mode === 'a') setMode('b'); seek(v); play(1); }, toTop: () => toTop() };
     if (!S._dSc && innerWidth > 1000) { S._dSc = 1; requestAnimationFrame(() => { if (!dead && sc.scrollTop < 40) toTop(); }); }
     const f0 = E.findIndex(e => e.st === 'bad'); t = C.win[0]; setMode(mode); if (f0 >= 0) go(f0); else seek(0);
