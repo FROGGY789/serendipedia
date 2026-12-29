@@ -700,9 +700,9 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
   function show(k, push, keep) {
     if (window.JamLater && lateK(k) && !(k !== 'notes' && locked())) { later(k, () => show(k, push, keep)); return; }
     if (laterK) { laterK = null; laterEl.hidden = true; }
-    if (k === 'board') { if (locked()) { if (!AU() && window.JamAdmin && window.JamAdmin.login) window.JamAdmin.login(); return; } show('review', push, keep); if (window.JamReview && window.JamReview.isOpen()) window.JamReview.open('board'); return; }
+    if (k === 'board') { if (locked()) { if (!AU() && window.JamAdmin && window.JamAdmin.login) window.JamAdmin.login(); return; } if (cur !== 'review') show('review', push, keep); if (window.JamReview && window.JamReview.isOpen()) window.JamReview.open('board'); return; }
     if (k === 'tmap') { if (tmapOff()) return; window.JamOpenAt = { k: 'etc', tab: 'tmap' }; if (cur === 'etc') { dispatchEvent(new CustomEvent('jam:openat')); return; } k = 'etc'; } // 보물지도는 「기타」 탭 (예전 링크도 그리로)
-    if (k === cur) return;
+    if (k === cur) { if (k === 'review' && push !== false && window.JamReview && window.JamReview.isOpen()) window.JamReview.home(); return; } // 공격대 안에서 또 누르면 카드 고르는 화면으로
     if (k === 'gath' && gathOff()) return; // 계정 모드에서 채집 도우미를 숨긴 사람
     if (k === 'ach' && achOff()) return;
     if (k === 'book' && bookOff()) return;
@@ -732,7 +732,7 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
       if (k === 'sub') openSub(); else hideSub();
       for (const x in XP) { if (k === x) openX(x); else hideX(x); }
       if (k === 'review') {
-        if (window.JamReview && !locked() && !noSq()) { window.JamReview.open(); setTimeout(() => navMark('review'), 60); }
+        if (window.JamReview && !locked() && !noSq()) { window.JamReview.home(); setTimeout(() => navMark('review'), 60); }
         else { cur = prev || 'hub'; if (cur === 'hub') { hub.hidden = false; hub.classList.remove('out'); } if (!AU() && window.JamAdmin && window.JamAdmin.login) window.JamAdmin.login(); navMark(cur); return; }
       } else if (window.JamReview && window.JamReview.isOpen()) window.JamReview.close(true);
       if (k === 'notes') window.scrollTo(0, 0);
