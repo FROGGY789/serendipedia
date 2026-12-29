@@ -3980,5 +3980,17 @@
   "ph": "보물고 우즈네어 운하 제전 사진",
   "n": 6,
   "img": "assets/raids/vault-uznair-altar.webp"
+ },
+ {
+  "id": "vault-lyhe-altar",
+  "kind": "vault",
+  "no": "321",
+  "code": "TM",
+  "name": "보물고 리예 기아 지하미궁 제전",
+  "en": "The Shifting Oubliettes of Lyhe Ghiah",
+  "exp": "shb",
+  "ph": "보물고 리예 기아 지하미궁 제전 사진",
+  "n": 6,
+  "img": "assets/raids/vault-lyhe-altar.webp"
  }
 ]
