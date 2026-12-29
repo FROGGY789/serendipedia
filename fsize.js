@@ -36,7 +36,7 @@
     if (!o.f) return; const n = size(o.f); if (n === (o.n || o.f)) return; o.n = n; chg = 1;
     st.setProperty('font-size', n + 'px', st.getPropertyPriority('font-size'));
   }
-  const walk = R => { for (const r of R) { const s = r.style; if (s && r.type !== 5 && r.type !== 8 && (!s.fill || s.fill === 'unset' || s.fill === 'inherit') && !/(^|[\s>,+~])(svg|text|tspan)\b|\.jmq \.(st|here|cn)\b/.test(r.selectorText || '')) one(s), box(s, r.selectorText || ''); if (r.cssRules && r.cssRules.length && r.type !== 7) walk(r.cssRules); } };
+  const walk = R => { for (const r of R) { const s = r.style; if (s && r.type !== 5 && r.type !== 8 && (!s.fill || s.fill === 'unset' || s.fill === 'inherit') && !/(^|[\s>,+~])(svg|text|tspan)\b|\.jmsq \.(st|here|cn)\b/.test(r.selectorText || '')) one(s), box(s, r.selectorText || ''); if (r.cssRules && r.cssRules.length && r.type !== 7) walk(r.cssRules); } };
   function sheet(s, all) { if (s.ownerNode && s.ownerNode.dataset && s.ownerNode.dataset.fs) return; let R; try { R = s.cssRules; } catch (e) { return; } if (!R || !all && SH.get(s) === R.length) return; SH.set(s, R.length); walk(R); }
   const scan = all => { chg = 0; roots.forEach(r => { for (const s of r.styleSheets) sheet(s, all); (r.adoptedStyleSheets || []).forEach(s => sheet(s, all)); }); if (chg) again(); };
   // 글자가 커지면 칸 폭이 달라지므로: 폭을 재서 그리는 것들을 다시 재게 하고, 고른 칸 밑의 미끄럼 바탕을 새 자리에 맞춤
@@ -110,7 +110,7 @@ html[data-fs] .jtm .bur .bi.bi.bi{line-height:34px}
     H.toggleAttribute('data-fs', !!lv); if (lv) H.setAttribute('data-fs', lv);
     if (!el) { if (!lv) return; el = document.createElement('style'); el.dataset.fs = '1'; }
     el.textContent = lv ? inl() + FIX : ''; if (!el.isConnected) (document.head || H).appendChild(el);
-    if (lv && !mo) { mo = new MutationObserver(ms => { if (ms.every(m => m.target.closest && m.target.closest('.r3,.rpv,.fbr,.flS'))) return; if (lv) scan(); }); document.addEventListener('load', onLoad, true); }
+    if (lv && !mo) { mo = new MutationObserver(ms => { if (ms.every(m => m.target.closest && m.target.closest('.jr3d,.rpv,.fbr,.flS'))) return; if (lv) scan(); }); document.addEventListener('load', onLoad, true); }
     if (lv) roots.forEach(look);
     scan(true);
   }

@@ -127,7 +127,7 @@
   const cond = r => [r.c ? `소장 가치 ${num(r.c[0])} 이상` : '', r.m ? r.m[0] ? `${esc(it(r.m[0]).t)} 장착` : '마테리아 아무거나 1개 장착' : '', r.ck ? '1벌일 수도 있음' : ''].filter(Boolean).join(' · ');
   function lvs(f) { const j = [...new Set(f.map(r => { const L = G[r.g].filter(x => S.jobs.has(x)); return L.length > 2 ? '공통' : L.map(x => JOB[x]).join('·'); }))], l = [...new Set(f.map(r => r.lv))]; return `${j.slice(0, 2).join(' · ')}${j.length > 2 ? ' 외' : ''} ${l.slice(0, 3).join(' · ')}${l.length > 3 ? ' …' : ''}레벨`; }
   function li(x, extra, tag) {
-    const o = it(x.i), k = key(x.i, x.hq) + (tag || ''), on = S.dn[k] >= x.n, c = x.f.map(cond).find(Boolean), mat = x.f.some(r => r.m && r.m.includes(x.i));
+    const o = it(x.i), k = key(x.i, x.hq) + (tag || ''), on = S.dn[k] >= x.n, c = x.f.filter(r => r.i === x.i).map(cond).find(Boolean), mat = x.f.some(r => r.m && r.m.includes(x.i));
     return `<button type="button" class="qd-li${on ? ' dn' : ''}" data-k="${k}" data-n="${x.n}" aria-pressed="${on}"><span class="qd-ck"></span><img src="${ICO(o.ic)}" alt="" loading="lazy" decoding="async"><span class="qd-tx"><span class="qd-nm"><span>${esc(o.t)}</span>${x.hq ? HQ : ''}</span><span class="qd-mt">${[mat ? '장착할 것' : c && `<span class="qd-cn">${c}</span>`, extra, lvs(x.f)].filter(Boolean).join(' · ')}</span></span><span class="qd-q">${num(x.n)}</span></button>`;
   }
   const its = h => `<div class="qd-its">${h}</div>`;

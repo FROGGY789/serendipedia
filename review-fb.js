@@ -180,9 +180,9 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
 .jf .stc .hl{display:grid;grid-template-columns:30px 1fr;gap:6px;align-items:start}.jf .stc .hl>i{font-style:normal;font-size:22px;line-height:1.2}.jf .stc .hl .h1{display:block;font-size:16.5px;font-weight:900;letter-spacing:-.02em;line-height:1.35}.jf .stc .hl .h2{display:block;margin-top:2px;font-size:13.5px;font-weight:700;color:var(--c2);line-height:1.45}
 .fbppt .hlp{display:grid;grid-template-columns:calc(4.4*var(--u)) 1fr;gap:calc(1*var(--u));align-items:start;margin-bottom:calc(1.2*var(--u))}.fbppt .hlp>i{font-style:normal;font-size:calc(3.4*var(--u));line-height:1.1}.fbppt .hlp .h1{display:block;font-size:calc(3.2*var(--u));font-weight:900;letter-spacing:-.03em;line-height:1.2}.fbppt .hlp .h2{display:block;margin-top:calc(.6*var(--u));font-size:calc(1.9*var(--u));font-weight:700;color:#ffd84d;line-height:1.4}.fbppt .hlp .h2 b{color:inherit}
 .jf .ocd .pt,.fbppt .sl>.opt,.jf .stc{word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty}
-.bl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px}.bl li{position:relative;padding-left:14px;line-height:1.5}.bl li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.45}.bl li.nb{padding-left:0}.bl li.nb::before{display:none}
+.fbbl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px}.fbbl li{position:relative;padding-left:14px;line-height:1.5}.fbbl li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.45}.fbbl li.nb{padding-left:0}.fbbl li.nb::before{display:none}
 .jf .ocd .pt b small,.fbppt .sl>.opt b small{font-weight:700;opacity:.65;font-size:.85em;margin-left:4px}
-.fbppt .sl>.opt .bl{gap:calc(.7*var(--u));margin-top:calc(.8*var(--u))}.fbppt .sl>.opt .bl li{padding-left:calc(1.6*var(--u))}.fbppt .sl>.opt .bl li::before{width:calc(.6*var(--u));height:calc(.6*var(--u))}.fbppt .sl>.opt .bl li.nb{padding-left:0}
+.fbppt .sl>.opt .fbbl{gap:calc(.7*var(--u));margin-top:calc(.8*var(--u))}.fbppt .sl>.opt .fbbl li{padding-left:calc(1.6*var(--u))}.fbppt .sl>.opt .fbbl li::before{width:calc(.6*var(--u));height:calc(.6*var(--u))}.fbppt .sl>.opt .fbbl li.nb{padding-left:0}
 .jf .stc li>i{font-style:normal;font-size:17px;line-height:1.3}
 .jf .onote{display:grid;gap:16px}
 .jf .ocd{position:relative;display:grid;grid-template-columns:86px 1fr;gap:4px 18px;border-radius:26px;padding:22px 22px 20px;background:#ffffffe6;border:1px solid #fff;box-shadow:0 18px 40px -28px #2a2a6a88}
@@ -260,18 +260,18 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
 .jf .ocd .ch>span{height:30px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;line-height:30px;padding:0 12px!important}
 .jf .on.split{grid-template-columns:70px minmax(0,1fr) minmax(0,1.35fr);align-items:start}
 .jf .on.split>.onx{grid-column:3;grid-row:1/span 4;position:sticky;top:8px;margin-top:0}
-.jf .on.split>.ogx{grid-column:2}.jf .on.split>.ogx .og{grid-template-columns:1fr}
+.jf .on.split>.ogx{grid-column:2}.jf .on.split>.ogx .fbog{grid-template-columns:1fr}
 .jf .on.split .no{font-size:48px}
 .jf .on.split .jrp{grid-template-columns:minmax(0,1fr)!important;max-width:min(100%,calc(100vh - 170px))}
 @media(max-width:1100px){.jf .on.split{grid-template-columns:86px 1fr}.jf .on.split>.onx{grid-column:1/-1;grid-row:auto;position:static}.jf .on.split>.ogx{grid-column:1/-1}}
 .jf .ocd .onx{grid-column:1/-1;overflow:hidden;max-height:0;opacity:0;transition:max-height .45s cubic-bezier(.2,.8,.2,1),opacity .35s;margin-top:4px}.jf .ocd .onx.open{max-height:2400px;opacity:1}
 .onx .m,.fbrp .m{color:#6f6c78;font-size:12.5px;margin:10px 0 6px}
-.og{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin:8px 0 4px}.og>div{border-radius:14px;padding:12px 14px;background:#f8f7fc;font-size:14px;line-height:1.6}.og>div>b,.og2>div>b{display:block;font-size:12.5px;color:#4b3bd6;margin-bottom:4px}
-.og ol{margin:0;padding-left:20px}.og li{margin:4px 0}.og li span{font-weight:700}.og li small{display:block;color:#6f6c78;font-size:12.5px;line-height:1.55}
+.fbog{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin:8px 0 4px}.fbog>div{border-radius:14px;padding:12px 14px;background:#f8f7fc;font-size:14px;line-height:1.6}.fbog>div>b,.og2>div>b{display:block;font-size:12.5px;color:#4b3bd6;margin-bottom:4px}
+.fbog ol{margin:0;padding-left:20px}.fbog li{margin:4px 0}.fbog li span{font-weight:700}.fbog li small{display:block;color:#6f6c78;font-size:12.5px;line-height:1.55}
 .og2{display:grid;gap:10px;align-content:start;background:transparent!important;padding:0!important}.og2>div{border-radius:14px;padding:12px 14px;background:#f8f7fc}
-.og .fx{margin:4px 0;font-size:13.5px}.og .fx i{font-style:normal;font-size:11px;font-weight:800;background:#ede9fb;color:#4b3bd6;border-radius:999px;padding:1px 7px;margin-right:5px}.og .fx span{color:#6f6c78;font-size:12.5px}.og .fx em{font-style:normal;color:#1f8a55;font-weight:700}
-.og .mt{margin:6px 0;font-size:13.5px;font-weight:700}.og .mt .tm{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:#6f6c78;font-weight:600}.og .mt div{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.og .mt .u{font-size:12px;font-weight:700;background:#fff;border:1px solid #e6e3f0;border-radius:999px;padding:1px 8px}.og .mt em{font-size:12px;color:#6f6c78;font-style:normal}
-.fbrp .og{margin:0 0 10px}
+.fbog .fx{margin:4px 0;font-size:13.5px}.fbog .fx i{font-style:normal;font-size:11px;font-weight:800;background:#ede9fb;color:#4b3bd6;border-radius:999px;padding:1px 7px;margin-right:5px}.fbog .fx span{color:#6f6c78;font-size:12.5px}.fbog .fx em{font-style:normal;color:#1f8a55;font-weight:700}
+.fbog .mt{margin:6px 0;font-size:13.5px;font-weight:700}.fbog .mt .tm{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:#6f6c78;font-weight:600}.fbog .mt div{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.fbog .mt .u{font-size:12px;font-weight:700;background:#fff;border:1px solid #e6e3f0;border-radius:999px;padding:1px 8px}.fbog .mt em{font-size:12px;color:#6f6c78;font-style:normal}
+.fbrp .fbog{margin:0 0 10px}
 .fbrp .rh{position:relative}
 .onx .rh{position:relative}
 .fbrp .fbstop{all:unset;box-sizing:border-box;position:absolute;left:50%;bottom:150px;transform:translate(-50%,6px);opacity:0;z-index:5;display:flex;align-items:center;gap:8px;height:36px;padding:1px 14px 0;border-radius:999px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);box-shadow:0 0 0 2px #e5484d,0 10px 28px -10px rgba(229,72,77,.6);font-size:13.5px;line-height:36px;color:#221d3d;cursor:pointer;white-space:nowrap;transition:opacity .25s,transform .25s;max-width:92%}
@@ -280,7 +280,7 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
 .fbrp .fbstop span{overflow:hidden;text-overflow:ellipsis}
 .fbrp .fbstop em{font-style:normal;font-size:12px;color:#6f6c78;padding-left:8px;border-left:1px solid #221d3d22}
 @keyframes fbstopP{50%{box-shadow:0 0 0 5px #e5484d55,0 10px 28px -10px rgba(229,72,77,.6)}}
-@media(max-width:760px){.og{grid-template-columns:1fr}}
+@media(max-width:760px){.fbog{grid-template-columns:1fr}}
 .fbtip{position:relative;cursor:help;text-decoration:underline dotted 2px;text-underline-offset:5px}
 .fbtip::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 10px);z-index:50;width:max-content;max-width:min(460px,80vw);white-space:normal;font-size:14px;line-height:1.6;font-weight:600;letter-spacing:0;text-align:left;padding:10px 14px;border-radius:14px;background:#221d3df2;color:#fff;box-shadow:0 18px 40px -16px #000;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .2s,transform .2s}
 .fbtip:hover::after,.fbtip:focus::after{opacity:1;transform:none}
@@ -837,7 +837,7 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
     if (x.fix.some(t => /부활/.test(t)) && !c) fix.push('사망 나오면 바로 부활 → 경감으로 이어 받기');
     return { ci, what: x.what.slice(0, c ? 3 : 9), seen, fix, tt: short(ci.title.split(/\s*→\s*/)[0], 18) };
   }
-  const bl = L => `<ul class="bl">${L.filter(Boolean).map(t => `<li${/^(\d+\.|➡|↪|⏮|▶|⏭|🎯|🛡|💡)/u.test(t) ? ' class="nb"' : ''}>${hi(t)}</li>`).join('')}</ul>`;
+  const bl = L => `<ul class="fbbl">${L.filter(Boolean).map(t => `<li${/^(\d+\.|➡|↪|⏮|▶|⏭|🎯|🛡|💡)/u.test(t) ? ' class="nb"' : ''}>${hi(t)}</li>`).join('')}</ul>`;
   // 「기술 이름」에 마우스를 올리면 무슨 기술인지
   const tipName = (t, zone, ab) => { const ci = cardInfo(zone, ab); const h = esc(t); if (!ci || !ci.tip) return h; return h.replace(/「([^」]+)」/, (m, n) => `「<span class="fbtip" tabindex="0" data-tip="${esc(ci.tip)}">${n}</span>」`); };
   const g3dBtn = (x, zone, cls) => { if (!x.nl) return ''; const ci = cardInfo(zone, x.nl); return ci ? `<button type="button" class="fb3d ${cls || ''}" data-ab="${esc(ci.ab)}" title="「${esc(ci.title)}」 공략">📖 공략 보기</button>` : ''; };
@@ -852,7 +852,7 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
     let mit = [];
     try { const set = M && M.setOfPhase(ph), P = set && M.plan(set); if (P) mit = P.rows.filter(rw => rw.ph === ph && rw.ci === ci); } catch (e) {}
     const FXN = { d: '디버프', b: '버프', e: '보스 강화', m: '징·표식' };
-    return `<div class="og"><div class="og1"><b>📖 「${esc(f.title)}」 처리 순서</b><ol>${steps.map(x => `<li><span>${esc(x.h)}</span>${x.ex ? `<small>${esc(x.ex.length > 160 ? x.ex.slice(0, 160) + '…' : x.ex)}</small>` : ''}</li>`).join('')}</ol></div>
+    return `<div class="fbog"><div class="og1"><b>📖 「${esc(f.title)}」 처리 순서</b><ol>${steps.map(x => `<li><span>${esc(x.h)}</span>${x.ex ? `<small>${esc(x.ex.length > 160 ? x.ex.slice(0, 160) + '…' : x.ex)}</small>` : ''}</li>`).join('')}</ol></div>
       <div class="og2">${fx.length ? `<div><b>🎯 징 · 버프 · 디버프</b>${fx.map(q => `<div class="fx"><i>${esc(FXN[q[0]] || '')}</i><strong>${esc(q[1])}</strong> → ${esc(q[2])}<br><span>${esc(q[3])}${q[4] ? ' · <em>' + esc(q[4]) + '</em>' : ''}</span></div>`).join('')}</div>` : ''}
       ${mit.length ? `<div><b>🛡️ 외생기 추천</b>${mit.map(rw => `<div class="mt"><span class="tm">약 ${mmT(rw.t * 1000)}</span> ${esc(rw.name)}<div>${rw.use.map(u => u.txt ? `<em>${esc(u.txt)}</em>` : `<span class="u">${esc(u.who)} ${esc(u.name)}</span>`).join('')}</div></div>`).join('')}</div>` : ''}
       </div></div>`;

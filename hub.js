@@ -443,7 +443,7 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
       [bellEl, pipEl, bpEl, document.querySelector('.jhw-panel'), document.querySelector('.jam-mini'), ...document.querySelectorAll('.jtr,.jtr-hi,.jtr-toast,.jtr-sim,.jtr-q')].forEach(x => { if (x && x.parentNode !== host) host.appendChild(x); });
       document.documentElement.classList.toggle('jtop-lift', host !== document.body); };
     let liftQ = 0; const liftSoon = () => { if (liftQ) return; liftQ = requestAnimationFrame(() => { liftQ = 0; liftTop(); }); };
-    new MutationObserver(ms => { if (ms.every(m => m.target.closest && m.target.closest('.r3,.rpv,.fbr,.flS'))) return; liftSoon(); }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'], childList: true });
+    new MutationObserver(ms => { if (ms.every(m => m.target.closest && m.target.closest('.jr3d,.rpv,.fbr,.flS'))) return; liftSoon(); }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'], childList: true });
     addEventListener('jam:hw-panel', liftSoon);
     addEventListener('jam:hw-panel', e => { pipEl.classList.toggle('on', !!e.detail); pipEl.setAttribute('aria-pressed', String(!!e.detail)); pipEl.setAttribute('aria-label', e.detail ? '내 숙제 패널 끄기' : '내 숙제 패널 켜기'); });
     // 지난번에 켜 두었으면 다시 켬 (이 브라우저에만 기억)
