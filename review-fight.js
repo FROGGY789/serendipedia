@@ -1527,7 +1527,12 @@
       const perG = ng ? (gd || tot * 0.7) / ng : 0, rows = [];
       if (abc.idle > 0 && perG) rows.push(['GCD 공백', abc.idle / gcd * perG, `약 ${(abc.idle / 1000).toFixed(0)}초 = GCD ${Math.round(abc.idle / gcd)}번 × 1번 평균 ${Math.round(perG).toLocaleString('ko-KR')}`]);
       cds.forEach(c => { const miss = c.max - c.uses; if (miss <= 0) return; const d = ab.find(x => x.guid === c.g), per = d && c.uses ? d.total / c.uses : 0; if (per) rows.push([`「${nm(c.g)}」 놓침`, miss * per, `${miss}번 × 1번 평균 ${Math.round(per).toLocaleString('ko-KR')}`]); });
-      deaths.forEach(d => { const end = S.wipeT != null ? Math.min(S.wipeT, dur) : dur, dead = Math.max(0, end - d.t - 10000); if (dead > 0) rows.push([`${mmss(d.t)} 사망`, dead / 1000 * tot / Math.max(1, (effDur - dead) / 1000), `쓰러져 있던 약 ${Math.round(dead / 1000)}초(부활 10초 빼고) × 평소 DPS`]); });
+      // 쓰러져 있던 시간 = 쓰러짐 → 일어나서 처음 누른 기술 (못 일어나면 전멸까지) · 보스를 칠 수 없던 시간은 뺌 · 평소 DPS = 서서 칠 수 있던 시간만으로 (쓰러진 시간을 두 번 빼지 않게 겹친 구간은 한 번만)
+      const fin = S.wipeT != null ? Math.min(S.wipeT, dur) : dur, mineD = S.deaths.filter(d => d.id === id).sort((a, b) => a.t - b.t);
+      const lie = d => { const nx = acts.find(a => a.t > d.t + 1000), nd = mineD.find(x => x.t > d.t); return { s: d.t, e: Math.max(d.t, Math.min(fin, nx ? nx.t : fin, nd ? nd.t : fin)) }; };
+      const off = (a, b, L) => { let x = 0, c = a; L.map(q => [Math.max(a, q.s), Math.min(b, q.e)]).filter(q => q[1] > q[0]).sort((m, n) => m[0] - n[0]).forEach(([m, n]) => { m = Math.max(m, c); if (n > m) { x += n - m; c = n; } }); return x; };
+      const live = Math.max(gcds.length * gcd * .8, fin - off(0, fin, down.concat(mineD.map(lie))), 1000);
+      deaths.forEach(d => { const q = lie(d), dead = q.e - q.s - off(q.s, q.e, down); if (dead > 1500) rows.push([`${mmss(d.t)} 사망`, dead * tot / live, `쓰러져 있던 약 ${Math.round(dead / 1000)}초 × 평소 DPS`]); });
       rows.sort((a, b) => b[1] - a[1]);
       return rows.length ? { rows, total: rows.reduce((x, y) => x + y[1], 0), tot } : null;
     })();
