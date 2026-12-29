@@ -1,13 +1,10 @@
 /* review-ask.js — 우리 공대 전투 화면: 질문 넷 (오늘 어땠나요? · 왜 죽었을까요? · 뭘 고쳐야 할까요? · 얼마나 늘었나요?)
  * window.JamAsk — review-fight.js 가 머리와 첫 화면을 여기서 받아 그림. 예전 보기는 전부 질문 안쪽 탭으로 그대로 들어 있음.
- * 끄기: 설정의 「예전 화면으로」 (localStorage 'jamkeon.sqUI' = 'old') → review-fight.js 의 예전 머리를 그대로 씀
  * 자료는 트라이마다 만든 요약(JamFB)과 이 판 기록(S)뿐 — 새로 저장하거나 서버로 보내는 것 없음 */
 (function () {
   'use strict';
-  const KEY = 'jamkeon.sqUI';
-  const dash = () => on() && (!(window.JamAuth && window.JamAuth.active) || window.JamAuth.can('review.dash') !== 'h') && !(window.JamVisitor && window.JamVisitor.on); // 카드 목록 위에도 「대시보드」
-  const on = () => { try { return localStorage.getItem(KEY) !== 'old'; } catch (e) { return true; } };
-  const use = S => on() && !!(S && S.opt && S.opt.src === 'act');
+  const dash = () => (!(window.JamAuth && window.JamAuth.active) || window.JamAuth.can('review.dash') !== 'h') && !(window.JamVisitor && window.JamVisitor.on); // 카드 목록 위에도 「대시보드」
+  const use = S => !!(S && S.opt && S.opt.src === 'act');
   const A = () => (window.JamAuth && window.JamAuth.active ? window.JamAuth : null);
   const can = k => !A() || A().can(k) !== 'h', seeSc = n => !A() || A().seeScore(n);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -62,7 +59,7 @@
   function fix(S, api) { S._api = api; cur = S; const k = keyOf(S); if (HOST[k]) return set(S, k); if (ok(S, k)) return; const L = Q.flatMap(q => q[3].flatMap(t => segsOf(S, t))).filter(t => t[0] !== 'cmp'); if (L.length) set(S, L[0][0]); }
   function go(S, k) {
     if (k === keyOf(S)) return;
-    if (k === 'cmp') { window.JamFight.cmpHead = { ask: 1, id: S.opt.pick ? S.opt.pick.cur : S.code, S, P: S.opt.pick }; S.opt.cmpSquad(); return; }
+    if (k === 'cmp') { window.JamFight.cmpHead = { id: S.opt.pick ? S.opt.pick.cur : S.code, S, P: S.opt.pick }; S.opt.cmpSquad(); return; }
     set(S, k); S._api.swap(S);
   }
 
@@ -375,7 +372,6 @@ dialog.rv.rv:has(.jf.aq){background:hsl(var(--aqh,222) 34% 96%)!important}.rv-bd
 @media(prefers-reduced-motion:no-preference){.aq-hp polyline,.aq-hp polygon{animation:aqd .9s cubic-bezier(.2,.8,.2,1) both}@keyframes aqd{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}}
 dialog.rv.aqui .rv-t2 .tabs [data-t=logs]{order:1}dialog.rv.aqui .rv-t2 .tabs [data-t=board]{order:2}dialog.rv.aqui .rv-t2 .tabs [data-t=dash]:not([aria-pressed=true]){display:none!important}dialog.rv.aqui .rv-t2 .tabs [data-t=dash]{order:3}dialog.rv.aqui .rv-t2 .tabs [data-t=set]{order:4}`;
   // 공격대 창 위쪽 탭: 「우리 공대 · 내 기록 · 전략게시판 · 설정」 (대시보드는 「오늘 어땠나요?」 안쪽과 공대 카드 화면에서)
-  function top(dlg) { if (!dlg) return; css(); const o = on(); dlg.classList.toggle('aqui', o); const q = dlg.querySelector('[data-t="squad"]'), t = o ? '우리 공대' : '공격대'; if (q && q.textContent !== t) q.textContent = t; const h = dlg.querySelector('.rv-hd>h2'); if (h) h.textContent = t; }
-  function toggle(v) { try { if (v) localStorage.removeItem(KEY); else localStorage.setItem(KEY, 'old'); } catch (e) {} top(document.querySelector('dialog.rv')); }
-  window.JamAsk = { on, dash, use, start, hold, fix, head, bindHead, view, bind, has: S => !!V[S.tab], cmpHtml, cmpBind, top, toggle, _mechs: mechs };
+  function top(dlg) { if (!dlg) return; css(); dlg.classList.add('aqui'); const q = dlg.querySelector('[data-t="squad"]'), t = '우리 공대'; if (q && q.textContent !== t) q.textContent = t; const h = dlg.querySelector('.rv-hd>h2'); if (h) h.textContent = t; }
+  window.JamAsk = { dash, use, start, hold, fix, head, bindHead, view, bind, has: S => !!V[S.tab], cmpHtml, cmpBind, top, _mechs: mechs };
 })();

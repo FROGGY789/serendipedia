@@ -184,22 +184,13 @@
 .jf .jmode{position:relative;display:inline-flex;gap:4px;margin:16px 0 18px;flex-wrap:wrap;padding:5px;border-radius:24px;background:#ffffff59;border:1px solid #ffffffc0;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 16px 40px -28px #2a2a6a88,inset 0 1px 0 #fff}
 .jf .jmode button{position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:11.5px 18px 10.5px!important;border-radius:19px!important;font-size:15px!important;font-weight:900!important;background:transparent!important;color:#6b6480!important;border:0!important;transition:color .35s ease}
 .jf .jmode button:hover{color:#221d3d!important}
-.jf .jpick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0 0}
-.jf .jpick .jp-r{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:16px;background:#ffffff59;border:1px solid #ffffffc0;box-shadow:0 10px 26px -22px #2a2a6a88,inset 0 1px 0 #fff}
-.jf .jpick .jp-r button{display:inline-flex;align-items:baseline;gap:5px;border:0;border-radius:12px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;background:transparent;color:inherit}
-.jf .jpick .jp-r button small{font-size:11px;opacity:.65;font-weight:700}.jf .jpick .jp-r button i{font-style:normal;font-size:10.5px;font-weight:900;color:#1f9d55}
-.jf .jpick .jp-r button[aria-pressed=true]{background:#221d3d;color:#fff}.jf .jpick .jp-r button[aria-pressed=true] i{color:#7ee2a8}
 .jf .gdph{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 .jf .gdph button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid #e6e3ee;border-left:6px solid var(--c);box-shadow:0 10px 24px -20px rgba(40,30,80,.5);transition:transform .15s,box-shadow .15s}
 .jf .gdph button:hover{transform:translateY(-2px);box-shadow:0 16px 30px -20px rgba(40,30,80,.6)}.jf .gdph button:focus-visible{outline:2px solid #2a6fd0;outline-offset:2px}.jf .gdph button[disabled]{opacity:.5;cursor:default}
 .jf .gdph .no{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-weight:900;font-size:13px;line-height:30px}.jf .gdph .t{min-width:0}.jf .gdph b{display:block;font-size:15px;font-weight:800;word-break:keep-all}.jf .gdph i{display:block;font-style:normal;font-size:12px;color:#55516a;font-weight:600;margin-top:2px;line-height:1.45;word-break:keep-all}.jf .gdph small{display:block;font-size:12px;color:#6f6c78;font-weight:600;margin-top:2px}
 @media(prefers-color-scheme:dark){.jf .gdph button{background:#1f1d28;border-color:#2e2b3a;border-left-color:var(--c)}}
-.jf .jpick .jp-t{display:inline-flex;align-items:center;gap:4px}
-.jf .jpick .jp-t button{width:30px;height:30px;border-radius:50%;border:1px solid #dddbe2;background:#fff;font:inherit;font-size:17px;font-weight:900;line-height:1;cursor:pointer;color:#221d3d}.jf .jpick .jp-t button:disabled{opacity:.3;cursor:default}
-.jf .jpick .jp-t select{font:inherit;font-size:13.5px;font-weight:800;padding:5px 8px;border-radius:10px;border:1px solid #dddbe2;background:#fff;color:#16151a;max-width:220px}
-.jf .jpick .jp-t .meta{margin-left:4px;font-size:12px}
 .jf .hrow{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}.jf .hrow .party{margin:14px 0 4px;gap:4px}
-.hrow .pgsub{margin:0}.jf .hrow.coach{flex-wrap:nowrap}.jf .hrow.coach .jmode{flex:none}.jf .hrow.coach .jmode button small{display:none}
+.jf .hrow.coach{flex-wrap:nowrap}.jf .hrow.coach .jmode{flex:none}.jf .hrow.coach .jmode button small{display:none}
 @media(max-width:700px){.jf .hrow.coach{flex-wrap:wrap}.jf .hrow.coach .jmode{flex:0 1 auto;max-width:100%;box-sizing:border-box;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.jf .hrow.coach .jmode::-webkit-scrollbar{display:none}.jf .hrow.coach .jmode button{flex:none;white-space:nowrap}}.jf .hrow.coach .jmode button{padding:9px 14px!important;font-size:14px!important}.jf .hrow.coach .party{flex-wrap:wrap;min-width:0}@media (max-width:900px){.jf .hrow.coach{flex-wrap:wrap}}.jf .party .pl .jic{width:24px;height:24px;border-radius:50%;flex:none;display:block;object-fit:cover;box-shadow:0 0 0 2px var(--rc,#888);margin-right:6px;vertical-align:middle}.jf .hrow .party .pl{padding:4.5px 10px 3.5px 5px;font-size:13px}@media(min-resolution:1.9dppx){.jf .hrow .party .pl{padding-top:4px;padding-bottom:4px}}.jf .hrow .tabs{margin:14px 0 16px!important}.jf .hrow .turow{margin:14px 0 16px}
 .jf .turow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}.jf .turow .tusub{margin:0}.jf .tuppt{margin-left:0;display:inline-flex;align-items:center;gap:6px;width:auto!important;border:0!important;border-radius:14px!important;padding:11px 18px!important;background:linear-gradient(135deg,#d6113f,#7b4fd6)!important;color:#fff!important;font-size:14px!important;font-weight:900!important;line-height:1.2;cursor:pointer;box-shadow:0 6px 18px rgba(123,79,214,.3);transition:transform .15s,box-shadow .15s}.jf .tuppt:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(123,79,214,.4)}
 .jf .tusub{display:inline-flex;gap:4px;padding:4px;margin:0 0 14px;border-radius:16px;background:#f3effc;border:1px solid #e4dcf7;max-width:100%;flex-wrap:wrap}.jf .tusub button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 16px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#6b6480!important;font-size:14px!important;font-weight:900!important;line-height:1.2;cursor:pointer;transition:background .25s,color .25s}.jf .tusub button small{font-size:11px;font-weight:700;opacity:.7}.jf .tusub button:hover{color:#221d3d!important}.jf .tusub button[aria-selected=true]{background:#7b4fd6!important;color:#fff!important;box-shadow:0 8px 18px -10px #7b4fd6}
@@ -514,7 +505,7 @@
   const DEEP = [['an', '딜사이클·점검'], ['aura', '버프·디버프'], ['tl', '타임라인'], ['why', '점수 해설']];
   const TTABS = [['short', '⚡ 단기속성반', '이 트라이 한 판'], ['long', '📚 장기집중반', '그날 릴 전체']];
   const TABS = [['sum', '개요'], ['an', '분석'], ['death', '사망·전멸'], ['mit', '큰 공격·경감'], ['dmg', '딜량'], ['heal', '치유량'], ['taken', '받은 피해'], ['aura', '버프·디버프'], ['tl', '시전 타임라인']];
-  // 질문 넷 화면(review-ask.js) — 설정에서 「예전 화면」을 고르면 꺼지고 아래 예전 머리를 그대로 씀
+  // 우리 공대 화면(review-ask.js)은 ACT 기록에 씀 · 아래 단순한 머리는 「내 기록」에서 FFLogs 기록을 열 때만
   const askOn = S => !!(window.JamAsk && window.JamAsk.use(S));
   function head(S) {
     const f = S.fight, R = S.R;
@@ -522,31 +513,20 @@
     return `<div class="top"><button type="button" class="back">← 기록으로</button>
       <h2>${esc(f.name)}</h2><span class="chip ${f.kill ? 'kill' : 'wipe'}">${f.kill ? (S.deaths.length === 0 ? '완벽 클리어' : S.deaths.length / Math.max(1, S.players.length || 8) <= 0.25 ? '무난 클리어' : '간신히 클리어') : '전멸 ' + (f.fightPercentage != null ? f.fightPercentage.toFixed(1) + '%' : '')}</span>
       <span class="meta">${esc(((n) => window.JamZoneKo && S.opt.src !== 'act' ? window.JamZoneKo(n, f.name) : n)((f.gameZone && f.gameZone.name) || (R.zone && R.zone.name) || ''))} · ${mmss(S.dur)} · ${new Date(R.startTime + f.startTime).toLocaleString('ko-KR')}</span>
-      ${S.opt.src === 'act' ? `<span class="chip" style="background:#d0547a">ACT 실시간 기록</span>${S.opt.refresh ? '<button type="button" class="jrf" title="새로 끝난 트라이까지 다시 불러와요 · 새 판이 있으면 그 판으로 넘어가요 (새로고침 안 해도 돼요)"><span class="ic" aria-hidden="true">🔄</span><span class="tx">새 트라이</span></button>' : ''}${window.JamShare && window.JamFB ? `<button type="button" class="jshr"${S.mode === 'fb' || S.mode === 'coach' ? '' : ' hidden'} title="공유용 페이지로 정리해요 · 링크 복사, HTML 저장, PDF 저장" data-jsm="공유하기">🔗 공유하기</button>` : ''}${window.JamFB ? `<button type="button" class="jppt"${S.mode === 'fb' ? '' : ' hidden'} title="오늘 릴의 칭찬스티커·오답노트를 발표용 슬라이드로">🎞 종합 피드백</button>` : ''}</div>${S.opt.note ? `<p class="meta" style="margin:8px 0 0">${esc(S.opt.note)}</p>` : ''}` : `<span style="margin-left:auto;display:flex;gap:6px"><a href="https://www.fflogs.com/reports/${esc(S.code)}#fight=${S.fid}" target="_blank" rel="noopener"><button type="button">FFLogs 원본</button></a>
+      ${S.opt.src === 'act' ? '</div>' : `<span style="margin-left:auto;display:flex;gap:6px"><a href="https://www.fflogs.com/reports/${esc(S.code)}#fight=${S.fid}" target="_blank" rel="noopener"><button type="button">FFLogs 원본</button></a>
       <a href="https://xivanalysis.com/fflogs/${esc(S.code)}/${S.fid}/${S.target || ''}" target="_blank" rel="noopener"><button type="button">xivanalysis</button></a></span></div>`}
       ${S.bossWins && S.bossWins.length > 1 ? `<div class="party bw" role="group" aria-label="보스별로 보기"><span class="meta" style="align-self:center;margin-right:4px">보스별</span><button type="button" class="pl" data-w="-1" aria-pressed="${!S.win}">전체</button>${S.bossWins.map((w, i) => `<button type="button" class="pl" data-w="${i}" aria-pressed="${!!S.win && S.win.i === i}">${esc(w.name)} <span class="meta">${mmss(w.s - S.fight.startTime)}~${mmss(w.e - S.fight.startTime)}</span></button>`).join('')}</div>` : ''}
-      ${S.opt.pick ? pickRow(S) : ''}
-      <div class="hrow${S.mode === 'coach' ? ' coach' : ''}"><div class="jmode" role="group" aria-label="보기">${S.opt.cmpSquad ? '<button type="button" class="jcmp" aria-pressed="false">📊 트라이 비교<small>공격대에 담은 판만</small></button>' : ''}${window.JamFB ? `<button type="button" data-mode="fb" aria-pressed="${S.mode === 'fb'}">🏫 파티 피드백<small>칭찬스티커 · 오답노트</small></button>` : ''}<button type="button" data-mode="party" aria-pressed="${S.mode === 'party'}">🛡 전투 리포트<small>파티 전체</small></button>${seeSc(tname(S)) ? `<button type="button" data-mode="coach" aria-pressed="${S.mode === 'coach'}">🎯 개인 코칭<small>당신을 위한 피드백</small></button>` : ''}${S.opt.pick && window.JamProg ? `<button type="button" data-mode="prog" aria-pressed="${S.mode === 'prog'}">📈 공대 발전노트<small>여러 날 성장 흐름</small></button>` : ''}</div>${S.mode === 'prog' && S.opt.pick && window.JamProg && window.JamProg.subBar ? window.JamProg.subBar(S) : ''}
+      <div class="hrow${S.mode === 'coach' ? ' coach' : ''}"><div class="jmode" role="group" aria-label="보기">${window.JamFB ? `<button type="button" data-mode="fb" aria-pressed="${S.mode === 'fb'}">🏫 파티 피드백<small>칭찬스티커 · 오답노트</small></button>` : ''}<button type="button" data-mode="party" aria-pressed="${S.mode === 'party'}">🛡 전투 리포트<small>파티 전체</small></button>${seeSc(tname(S)) ? `<button type="button" data-mode="coach" aria-pressed="${S.mode === 'coach'}">🎯 개인 코칭<small>당신을 위한 피드백</small></button>` : ''}</div>
       ${S.mode === 'coach' && S.players.filter(p => seeSc(p.name)).length > 1 ? `<div class="party" role="group" aria-label="분석할 사람">${S.players.filter(p => seeSc(p.name)).map(p => `<button type="button" class="pl" data-p="${p.id}" aria-pressed="${p.id === S.target}">${jobIc(p.job)}${esc(p.name)}${(AUF() ? AUF().isMe(p.name) : S.opt.meName ? p.name === S.opt.meName : p.id === S.meId) ? ' (나)' : ''}</button>`).join('')}</div>` : ''}</div>
-      <div class="hrow"${S.mode === 'prog' ? ' style="display:none"' : ''}><div class="tabs" role="tablist">${(S.mode === 'prog' ? [] : S.mode === 'fb' ? FTABS : S.mode === 'party' ? PTABS.concat(S.opt.replay && S.opt.replay.pos && Object.keys(S.opt.replay.pos).length ? [['rp', '리플레이']] : []).concat(gdSet(S) ? [['gd', '📖 공략 보기']] : []) : CTABS).map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${n}</button>`).join('')}</div>${S.tab === 'tutor' ? tuRow(S) : ''}</div>`;
+      <div class="hrow"><div class="tabs" role="tablist">${(S.mode === 'fb' ? FTABS : S.mode === 'party' ? PTABS.concat(gdSet(S) ? [['gd', '📖 공략 보기']] : []) : CTABS).map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${n}</button>`).join('')}</div>${S.tab === 'tutor' ? tuRow(S) : ''}</div>`;
   }
-  // 릴 · 트라이 고르기 (ACT 묶음): 릴 칩 + ‹ 트라이 고르기 › — 고르면 지금 보던 보기(파티 피드백·전투 리포트·개인 코칭) 그대로 그 판으로
-  function pickRow(S) {
-    const P = S.opt.pick, R = P.R, same = x => String(x.id) === String(P.cur), ri = Math.max(0, R.findIndex(g => g.list.some(same))), L = R[ri].list, k = L.findIndex(same);
-    const lab = x => `${x.n != null ? x.n + '트' : ''} · ${x.kill ? '클리어' : x.pct != null ? Math.round(x.pct * 10) / 10 + '%' : '-'}${x.dur ? ' · ' + mmss(x.dur) : ''}`;
-    // 트라이는 왼쪽 서랍에서 고름 · 여기엔 릴 칩만 (릴이 2개 이상일 때)
-    if (R.length < 2) return '';
-    return `<div class="jpick" role="group" aria-label="공략 일차 고르기">${R.length >= 2 ? `<div class="jp-r">${R.map((r, i) => `<button type="button" data-pr="${i}" aria-pressed="${i === ri}" title="${esc(r.day)} · ${r.list.length}트 · 그 일차 마지막 트라이로"><b>${esc(r.lab || (i + 1) + '릴')}</b><small>${esc(r.day.replace(/\.\s*\(/, ' (').replace(/\.$/, ''))}</small>${r.list.some(x => x.kill) ? '<i>클리어</i>' : ''}</button>`).join('')}</div>` : ''}
-      </div>`;
-  }
+  // 공략 일차 고르기 (새 화면 머리의 .jpick)
   function bindPick(S) {
     const P = S.opt.pick, w = S.el.querySelector('.jpick'); if (!P || !w) return;
     const same = x => String(x.id) === String(P.cur), ri = Math.max(0, P.R.findIndex(g => g.list.some(same))), L = P.R[ri].list;
     const who = () => { const p = S.mode === 'coach' && S.players.find(q => q.id === S.target); return p ? p.name : null; };
     const to = x => { if (!x) return; if (askOn(S)) window.JamAsk.hold(); P.go(x.id, x.m, S.mode, who()); };
     w.querySelectorAll('[data-pr]').forEach(b => b.addEventListener('click', () => { const g = P.R[+b.dataset.pr]; if (g && +b.dataset.pr !== ri) to(g.list[g.list.length - 1]); }));
-    w.querySelectorAll('[data-pt]').forEach(b => b.addEventListener('click', () => to(L[+b.dataset.pt])));
-    { const sl = w.querySelector('select'); if (sl) sl.addEventListener('change', () => to(L[+sl.value])); }
   }
   // 1:1 과외 탭 오른쪽에 붙는 단기속성반 | 장기집중반 | 한눈에 보기 (헤더 줄을 줄이려고 탭 줄 안에 둠)
   const tuRow = S => `<div class="turow"><div class="tusub" role="tablist" aria-label="1:1 과외">${TTABS.map(([k, n, d]) => `<button type="button" role="tab" data-tusub="${k}" aria-selected="${S.tuSub === k}">${n}<small>${d}</small></button>`).join('')}</div><button type="button" class="tuppt" data-tuppt title="슬라이드로 보기">🎞 한눈에 보기</button></div>`;
@@ -571,8 +551,7 @@
       tx.textContent = r && r.err ? '못 불러옴' : r && r.n > 0 ? `새 판 ${r.n}개 (목록에 추가)` : '새 판 없음';
       setTimeout(() => { if (rb.isConnected) tx.textContent = '새 트라이'; }, 2500); }); }
     { const sb = S.el.querySelector('.jshr'); if (sb) sb.addEventListener('click', () => window.JamShare.open(S, fbApi, S.mode === 'coach' ? 'me' : 'party')); }
-    { const cb = S.el.querySelector('.jcmp'); if (cb) cb.addEventListener('click', () => { const q = c => S.el.querySelector(c), jm = q('.hrow .jmode'); window.JamFight.cmpHead = { id: S.opt.pick ? S.opt.pick.cur : null, top: q('.top') ? q('.top').outerHTML : '', pick: q('.jpick') ? q('.jpick').outerHTML : '', mode: jm ? jm.outerHTML : '', P: S.opt.pick }; S.opt.cmpSquad(); }); }
-    S.el.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { const m = b.dataset.mode; if (m === S.mode) return; S.el.querySelectorAll('.jmode button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); S.mode = m; { const pb = S.el.querySelector('.jppt'); if (pb) pb.hidden = m !== 'fb'; const sb = S.el.querySelector('.jshr'); if (sb) sb.hidden = !(m === 'fb' || m === 'coach'); } S.tab = m === 'party' ? 'ps' : m === 'fb' ? 'fbp' : m === 'prog' ? 'prog' : 'sum'; glassMove(S.el.querySelector('.jmode'), b); { const o = S.el.querySelector('.hrow .pgsub'); if (o) o.remove(); const jm = S.el.querySelector('.hrow .jmode'); if (m === 'prog' && jm && S.opt.pick && window.JamProg && window.JamProg.subBar) jm.insertAdjacentHTML('afterend', window.JamProg.subBar(S)); } swap(S); }));
+    S.el.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { const m = b.dataset.mode; if (m === S.mode) return; S.el.querySelectorAll('.jmode button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); S.mode = m; S.tab = m === 'party' ? 'ps' : m === 'fb' ? 'fbp' : 'sum'; glassMove(S.el.querySelector('.jmode'), b); swap(S); }));
   }
   // 모드·탭 바꿀 때: 지금 내용을 살짝 흐리게 빼고 → 새 내용을 부드럽게 (뚝 끊기지 않게)
   function swap(S) {
@@ -614,7 +593,6 @@
     root.querySelectorAll('[data-pp]').forEach(el => { const p = S.players.find(x => x.id === +el.dataset.pp); if (p && seeSc(p.name)) return; el.removeAttribute('data-pp'); el.classList.remove('click'); el.querySelectorAll('.go').forEach(g => { g.textContent = ''; }); });
   }
   function render(S) {
-    if (S._rpOff) { S._rpOff(); S._rpOff = null; }
     // 1:1 과외 = 단기속성반(tutor) · 장기집중반(reel) 두 탭짜리 모드. 다른 곳에서 탭만 바꿔 들어와도 모드를 맞춤
     // 1:1 과외 탭(개인 코칭 안) = 단기속성반(이 판) · 장기집중반(그날 릴) 두 칸
     if (S.tab === 'reel') { S.tab = 'tutor'; S.tuSub = 'long'; } if (S.tab === 'tutor') S.mode = 'coach'; if (!S.tuSub) S.tuSub = 'short';
@@ -624,7 +602,7 @@
     const FB = S.tab === 'fbp' || S.tab === 'fbn', AQ = askOn(S) && window.JamAsk.has(S);
     const PG = S.tab === 'prog' && window.JamProg && S.opt.pick;
     if (S.tab === 'prog' && !PG) { S.mode = 'party'; S.tab = 'ps'; }
-    const body = AQ ? window.JamAsk.view(S) : PG ? window.JamProg.view(S, fbApi) : FB ? (window.JamFB ? window.JamFB.view(S, fbApi) : '') : S.tab === 'rp' ? '<section><h3>리플레이 <small>위에서 내려다본 판 · 반투명 원 = 그 순간 보스 기술에 맞는 공략 카드의 자리</small></h3><div class="rp-host"></div></section>' : { deep: S => { const d = DEEP.some(x => x[0] === S.dSub) ? S.dSub : 'an'; return `<div class="dsub" role="tablist">${DEEP.map(([k, t]) => `<button type="button" role="tab" data-dsub="${k}" aria-selected="${k === d}">${t}</button>`).join('')}</div>` + { an: vAn, aura: vAura, tl: vTl, why: vWhy }[d](S); }, tutor: S => (S.tuSub === 'long' ? (window.JamReel ? window.JamReel.view(S, tuApi) : '<p class="empty">장기집중반을 불러오지 못함</p>') : (window.JamTutor ? window.JamTutor.view(S, tuApi) : '<p class="empty">1:1 과외를 불러오지 못함</p>')), gd: vGd, ps: vPS, pdmg: vPDmg, ppl: vPpl, why: vWhy, sum: vSum, an: vAn, dmg: vDmg, heal: vHeal, taken: vTaken, death: vDeath, mit: vMit, aura: vAura, tl: vTl }[S.tab](S);
+    const body = AQ ? window.JamAsk.view(S) : PG ? window.JamProg.view(S, fbApi) : FB ? (window.JamFB ? window.JamFB.view(S, fbApi) : '') : { deep: S => { const d = DEEP.some(x => x[0] === S.dSub) ? S.dSub : 'an'; return `<div class="dsub" role="tablist">${DEEP.map(([k, t]) => `<button type="button" role="tab" data-dsub="${k}" aria-selected="${k === d}">${t}</button>`).join('')}</div>` + { an: vAn, aura: vAura, tl: vTl, why: vWhy }[d](S); }, tutor: S => (S.tuSub === 'long' ? (window.JamReel ? window.JamReel.view(S, tuApi) : '<p class="empty">장기집중반을 불러오지 못함</p>') : (window.JamTutor ? window.JamTutor.view(S, tuApi) : '<p class="empty">1:1 과외를 불러오지 못함</p>')), gd: vGd, ps: vPS, pdmg: vPDmg, ppl: vPpl, why: vWhy, sum: vSum, an: vAn, dmg: vDmg, heal: vHeal, taken: vTaken, death: vDeath, mit: vMit, aura: vAura, tl: vTl }[S.tab](S);
     S.el.classList.toggle('pmode', S.mode === 'party'); S.el.classList.toggle('aq', askOn(S));
     S.el.innerHTML = head(S) + `<div class="jbody${S._anim ? ' jin' : ''}">` + (S.perr && !S.P ? `<p class="err">이 사람 기록을 못 읽음: ${esc(S.perr)}</p>` : '') + body + '</div>';
     S._anim = 0;
@@ -639,7 +617,6 @@
     S.el.querySelectorAll('[data-dsub]').forEach(b => b.addEventListener('click', () => { if (S.dSub === b.dataset.dsub) return; S.dSub = b.dataset.dsub; swap(S); }));
     bindIn(S, S.el);
     if (S.tab === 'sum') { bindMemo(S); whipFill(S); }
-    if (S.tab === 'rp' && window.JamReplay) { if (!S.dc && !S.dcBusy && S.deaths.length) loadDC(S).then(() => { if (S.tab === 'rp') render(S); }); S._rpOff = window.JamReplay.mount(S.el.querySelector('.rp-host'), S.opt.replay, { zone: zoneOf(S), t0: S.rpT || 0, onTime: t => { S.rpT = t; }, causes: S.dc && !S.dc.err ? S.dc.D.map(x => ({ t: x.d.t, id: x.id, name: x.name, why: String(x.s || x.why || '').replace(/\s*\(감점 없음\)/g, ''), sk: x.kb ? abName(S, x.kb.g) : x.d.by })) : null }); }
     const sx = S.el.querySelector('details.scx'); if (sx) sx.addEventListener('toggle', () => { S._scxOpen = sx.open; });
     const tg = S.el.querySelector('.dtog');
     if (tg) tg.addEventListener('click', async () => { try { localStorage.setItem(DOWN_KEY, downOn() ? '0' : '1'); } catch (e) {} tg.disabled = true; S.downDone = 0; S.party = S.party ? {} : null; pick(S, S.target); });
@@ -650,7 +627,7 @@
     root.querySelectorAll('[data-gph]').forEach(b => b.addEventListener('click', () => { const G = gdSet(S), ph = G.set.PH[+b.dataset.gph], ci = (ph.cards || []).findIndex(c => c.d); if (ci < 0) return; const c = ph.cards[ci]; window.JamNoteLink.open3d({ set: G.set, ph, ci, card: c, title: gdTxt(c.h) }); }));
     root.querySelectorAll('[data-g3]').forEach(b => b.addEventListener('click', () => { const G = gdSet(S), [pi, ci] = b.dataset.g3.split(':').map(Number), ph = G.set.PH[pi], c = ph.cards[ci]; window.JamNoteLink.open3d({ set: G.set, ph, ci, card: c, title: gdTxt(c.h) }); }));
     root.querySelectorAll('[data-gopen]').forEach(b => b.addEventListener('click', () => window.JamNoteLink.open(gdSet(S).r)));
-    root.querySelectorAll('[data-rp]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); if (window.JamFB && window.JamFB.popReplay && S.opt.replay) { window.JamFB.popReplay(S.opt.replay, +b.dataset.rp, zoneOf(S)); return; } S.rpT = Math.max(0, +b.dataset.rp - 6000); S.tab = 'rp'; render(S); }));
+    root.querySelectorAll('[data-rp]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); if (window.JamFB && window.JamFB.popReplay && S.opt.replay) { window.JamFB.popReplay(S.opt.replay, +b.dataset.rp, zoneOf(S)); } }));
     hidePP(S, root);
     root.querySelectorAll('[data-pp]').forEach(tr => tr.addEventListener('click', () => { if (S.mode === 'party') { S.mode = 'coach'; S.tab = 'sum'; } pick(S, +tr.dataset.pp); }));
     root.querySelectorAll('.pleg [data-hl]').forEach(b => b.addEventListener('click', () => { const sv = b.closest('section').querySelector('.pgr svg'); const on = b.getAttribute('aria-pressed') !== 'true'; root.querySelectorAll('.pleg [data-hl]').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', String(on)); sv.querySelectorAll('[data-ln]').forEach(l => { const me = l.dataset.ln === b.dataset.hl; l.style.opacity = !on || me ? '' : '.12'; l.style.strokeWidth = on && me ? '3.2' : ''; }); }));
@@ -2340,7 +2317,7 @@
   // 파티 피드백 화면에 넘겨 주는 도구들
   const tuApi = { mechEvents, deathSplit, esc, mmss, num, pct, jobTag, roleOf, jobKo, ROLE_C, JO, zoneOf: S => zoneOf(S), nl: (S, n) => nl(S, n), render: S => render(S), swap: S => swap(S), abName: (S, g) => abName(S, g), icon: (S, g) => icon(S, g), loadDC: S => loadDC(S), tname, tjob, lvOf: S => lvOf(S), bursts: S => bursts(S), CAT, FORCED, VULN, BURST, HEALER, RBUF, gdSet: S => gdSet(S) };
   const fbApi = { mechEvents, deathSplit, esc, mmss, num, pct, jobTag, jobIc, roleOf, jobKo, ROLE_C, digest, zoneOf: S => zoneOf(S), nl: (S, n) => nl(S, n), render: S => render(S), swap: S => swap(S), JO };
-  const askApi = Object.assign({}, tuApi, fbApi, { part: (S, k) => ({ ps: vPS, death: vDeath, gd: vGd, ppl: vPpl })[k](S), bindIn: (S, el) => bindIn(S, el), bursts: S => bursts(S), pick: (S, id) => pick(S, id), pickRow: S => pickRow(S), tuRow: S => tuRow(S) });
+  const askApi = Object.assign({}, tuApi, fbApi, { part: (S, k) => ({ ps: vPS, death: vDeath, gd: vGd, ppl: vPpl })[k](S), bindIn: (S, el) => bindIn(S, el), bursts: S => bursts(S), pick: (S, id) => pick(S, id), tuRow: S => tuRow(S) });
   async function analyzeOnly(opt) {
     const S = { opt, code: opt.code, fid: opt.fid, pc: new Map(), diag: {} };
     await loadBase(S); await loadTime(S, false);
