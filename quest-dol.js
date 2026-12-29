@@ -6,6 +6,7 @@
  *   시세: 장터 탭과 같은 주소 · 같은 「기준 서버」 설정 · 100개씩 · 10분 보관 · HQ 로 내는 물건은 HQ 값만 · 화면에 시세 사이트 이름은 쓰지 않음
  *   데이터: data/quest/dol.json (tools/jobquest/build.py → join.py — 한섭 게임 데이터 번호로 이름 맞춤)
  *   저장: 고른 직업 · 레벨 · 챙긴 물건은 이 브라우저에만 (localStorage 'jamkeon.dol.v1' · dn[물건] = 챙긴 개수 → 필요한 수가 늘면 다시 안 챙긴 것으로)
+ *   체크(PK) = 제작 도우미로 보낼 것 (저장 안 함) · 「챙겼어요」 = 체크한 것을 dn 으로
  *   권한: quest.dol (quest.js 탭 목록이 거름 · 보기 전용)
  */
 (() => {
@@ -20,7 +21,7 @@
   const num = n => Math.round(n).toLocaleString('ko-KR');
   const JOB = { 8: '목수', 9: '대장장이', 10: '갑주제작사', 11: '보석공예가', 12: '가죽공예가', 13: '재봉사', 14: '연금술사', 15: '요리사', 16: '광부', 17: '원예가', 18: '어부' };
   const GATH = new Set([173, 174, 175, 202, 203, 208, 209, 214, 215]); // 채집 직업 퀘스트 묶음
-  let D = null, dP = null, root = null, ctx = {}, S = null, css = null, ROWS = [], G = {}, cur = null, prT = 0, prBusy = false, prFail = false;
+  let D = null, dP = null, root = null, ctx = {}, S = null, css = null, ROWS = [], G = {}, cur = null, PK = new Set(), prT = 0, prBusy = false, prFail = false;
 
   /* ---------- 저장 · 자료 ---------- */
   function load() {
@@ -57,7 +58,7 @@
     return o.fa ? 'fish' : 'dig';
   }
   const key = (i, hq) => i + (hq ? 'h' : '');
-  function add(m, i, n, r, hq) { const k = key(i, hq), x = m[k] || (m[k] = { i, n: 0, f: [], hq: hq ? 1 : 0, lv: r.lv }); x.n += n; x.lv = Math.min(x.lv, r.lv); if (!x.f.includes(r)) x.f.push(r); }
+  function add(m, i, n, r, hq) { const k = key(i, hq), x = m[k] || (m[k] = { i, n: 0, f: [], q: new Map(), hq: hq ? 1 : 0, lv: r.lv }); x.n += n; x.q.set(r, (x.q.get(r) || 0) + n); x.lv = Math.min(x.lv, r.lv); if (!x.f.includes(r)) x.f.push(r); }
   // 직업에 맞는 재료 (크리스탈만 직업마다 다름)
   function ings(o) {
     if (!o.cx) return o.ing; const j = [...S.jobs].find(x => o.cx[x]), a = [];
@@ -127,8 +128,8 @@
   const cond = r => [r.c ? `소장 가치 ${num(r.c[0])} 이상` : '', r.m ? r.m[0] ? `${esc(it(r.m[0]).t)} 장착` : '마테리아 아무거나 1개 장착' : '', r.ck ? '1벌일 수도 있음' : ''].filter(Boolean).join(' · ');
   function lvs(f) { const j = [...new Set(f.map(r => { const L = G[r.g].filter(x => S.jobs.has(x)); return L.length > 2 ? '공통' : L.map(x => JOB[x]).join('·'); }))], l = [...new Set(f.map(r => r.lv))]; return `${j.slice(0, 2).join(' · ')}${j.length > 2 ? ' 외' : ''} ${l.slice(0, 3).join(' · ')}${l.length > 3 ? ' …' : ''}레벨`; }
   function li(x, extra, tag) {
-    const o = it(x.i), k = key(x.i, x.hq) + (tag || ''), on = S.dn[k] >= x.n, c = x.f.filter(r => r.i === x.i).map(cond).find(Boolean), mat = x.f.some(r => r.m && r.m.includes(x.i));
-    return `<button type="button" class="qd-li${on ? ' dn' : ''}" data-k="${k}" data-n="${x.n}" aria-pressed="${on}"><span class="qd-ck"></span><img src="${ICO(o.ic)}" alt="" loading="lazy" decoding="async"><span class="qd-tx"><span class="qd-nm"><span>${esc(o.t)}</span>${x.hq ? HQ : ''}</span><span class="qd-mt">${[mat ? '장착할 것' : c && `<span class="qd-cn">${c}</span>`, extra, lvs(x.f)].filter(Boolean).join(' · ')}</span></span><span class="qd-q">${num(x.n)}</span></button>`;
+    const o = it(x.i), k = key(x.i, x.hq) + (tag || ''), on = S.dn[k] >= x.n, pk = !on && PK.has(k), c = x.f.filter(r => r.i === x.i).map(cond).find(Boolean), mat = x.f.some(r => r.m && r.m.includes(x.i));
+    return `<button type="button" class="qd-li${on ? ' dn' : pk ? ' pk' : ''}" data-k="${k}" data-n="${x.n}" aria-pressed="${on || pk}"><span class="qd-ck"></span><img src="${ICO(o.ic)}" alt="" loading="lazy" decoding="async"><span class="qd-tx"><span class="qd-nm"><span>${esc(o.t)}</span>${x.hq ? HQ : ''}</span><span class="qd-mt">${[on ? '챙겼어요' : '', mat ? '장착할 것' : c && `<span class="qd-cn">${c}</span>`, extra, lvs(x.f)].filter(Boolean).join(' · ')}</span></span><span class="qd-q">${num(x.n)}</span></button>`;
   }
   const its = h => `<div class="qd-its">${h}</div>`;
   // 정거장 목록 [{t, sub, rows:[[x, extra]], tag, r, mk}]
@@ -160,8 +161,25 @@
     const sell = P.A.npc.reduce((s, x) => s + it(x.i).s * x.n, 0), mk = mkSum(P.A.mkt), wait = P.A.mkt.length && mk.miss === P.A.mkt.length, all = root.querySelectorAll('.qd-li').length, dn = root.querySelectorAll('.qd-li.dn').length;
     const mt = !P.A.mkt.length ? '0길' : wait ? prFail ? '시세 없음' : '불러오는 중' : num(mk.v) + '길';
     $('.qd-rc').innerHTML = `<h4>예상 비용</h4><p><span>상점</span><span>${num(sell)}길</span></p><p><span>장터</span><span>${mt}</span></p><p class="t"><span>합계</span><b>${num(sell + mk.v)}길</b></p>${P.A.mkt.length ? `<small>장터 값은 최근 거래 평균이에요${!wait && mk.miss && !prBusy ? `<br>값을 모르는 ${mk.miss}가지는 뺐어요` : ''}</small>` : ''}`;
-    $('[data-copy]').hidden = !(P.A.npc.length + P.A.mkt.length); $('.qd-pg').textContent = all ? `${all}줄 가운데 ${dn}줄 챙김 · 이 브라우저에만 저장` : '';
-    root.stops = ST;
+    $('[data-copy]').hidden = !(P.A.npc.length + P.A.mkt.length); root.stops = ST; act();
+  }
+  // 체크한 줄 → 제작 도우미. 완성품과 그 재료를 같이 체크했으면 재료는 완성품 몫만큼 빼고 보냄 (두 번 세지 않게)
+  const picked = () => (root.stops || []).flatMap(s => (s.rows || []).map(([x]) => [key(x.i, x.hq) + (s.tag || ''), x, s.tag])).filter(([k]) => PK.has(k));
+  function sendList() {
+    const L = picked(), own = new Set(L.filter(l => l[2]).flatMap(l => l[1].f)), m = new Map(); let no = 0;
+    L.forEach(([, x]) => { if (!it(x.i).r) { no++; return; } let n = 0; x.q.forEach((v, r) => { if (r.i === x.i || !own.has(r)) n += v; }); if (n) m.set(x.i, (m.get(x.i) || 0) + n); });
+    return { L, it: [...m], no };
+  }
+  function act() {
+    const li = [...root.querySelectorAll('.qd-li')], dn = li.filter(e => e.classList.contains('dn')).length, o = sendList(), n = o.L.length, $ = q => root.querySelector(q), free = li.length - dn;
+    $('.qd-ac').hidden = !li.length; $('.qd-ac').classList.toggle('has', n > 0); $('[data-send]').disabled = !o.it.length; $('[data-send]').textContent = o.it.length ? `체크한 ${o.it.length}가지 제작 도우미로` : '제작 도우미로 보내기';
+    $('[data-all]').textContent = n && n === free ? '모두 풀기' : '모두 체크'; $('[data-all]').disabled = !free; $('[data-got]').disabled = !n;
+    $('.qd-hint').textContent = !n ? '물건을 체크하면 한 번에 보낼 수 있어요' : o.no ? `만드는 물건이 아닌 ${o.no}가지는 빼고 보내요` : o.it.length < n ? '완성품에 들어가는 재료는 알아서 합쳐요' : '새 리스트로 만들어 드려요';
+    $('.qd-pg').textContent = dn ? `${li.length}줄 가운데 ${dn}줄 챙김 · 이 브라우저에만 저장` : '';
+  }
+  function send() {
+    const o = sendList(); if (!o.it.length || !window.JamHub) return; const J = [...S.jobs].sort((a, b) => a - b).map(j => JOB[j]);
+    const at = { list: { n: `${J[0]}${J.length > 1 ? ` 외 ${J.length - 1}` : ''} ${S.a}~${S.b} 퀘스트`, it: o.it } }; setTimeout(() => window.JamHub.open('craft', at), 0); // 누르기 처리가 끝난 뒤에 화면을 옮김
   }
   const draw = () => { save(); paint(); wantPrices(); };
   async function copy() {
@@ -171,10 +189,12 @@
   }
   function onClick(e) {
     const j = e.target.closest('[data-j]'), s = e.target.closest('[data-s]'), k = e.target.closest('[data-k]');
-    if (e.target.closest('[data-copy]')) return copy();
+    if (e.target.closest('[data-copy]')) return copy(); if (e.target.closest('[data-send]')) return send();
+    if (e.target.closest('[data-all]')) { const F = [...root.querySelectorAll('.qd-li:not(.dn)')], on = F.some(x => !x.classList.contains('pk')); F.forEach(x => { x.classList.toggle('pk', on); x.setAttribute('aria-pressed', on); if (on) PK.add(x.dataset.k); else PK.delete(x.dataset.k); }); return act(); }
+    if (e.target.closest('[data-got]')) { root.querySelectorAll('.qd-li.pk').forEach(x => { S.dn[x.dataset.k] = +x.dataset.n; }); PK.clear(); save(); return paint(); }
     if (j) { const n = +j.dataset.j; if (!S.jobs.has(n)) S.jobs.add(n); else if (S.jobs.size > 1) S.jobs.delete(n); }
     else if (s) S.self = +s.dataset.s;
-    else if (k) { const id = k.dataset.k, n = +k.dataset.n; if (S.dn[id] >= n) delete S.dn[id]; else S.dn[id] = n; const on = S.dn[id] >= n; k.classList.toggle('dn', on); k.setAttribute('aria-pressed', on); save(); const A = root.querySelectorAll('.qd-li').length; root.querySelector('.qd-pg').textContent = `${A}줄 가운데 ${root.querySelectorAll('.qd-li.dn').length}줄 챙김 · 이 브라우저에만 저장`; return; }
+    else if (k) { const id = k.dataset.k; if (k.classList.contains('dn')) { delete S.dn[id]; save(); return paint(); } const on = !PK.has(id); if (on) PK.add(id); else PK.delete(id); k.classList.toggle('pk', on); k.setAttribute('aria-pressed', on); return act(); }
     else return;
     draw();
   }
@@ -185,7 +205,7 @@
 
   const F = '"Pretendard Variable",Pretendard,system-ui,sans-serif', DK = ':root:not([data-theme="light"]) .qdl';
   const CSS = `
-.qdl{--qi:#1d1a2b;--qf:#fff;--qb:#fff;--ql:#e3dfec;--qk:#bdb6cf;--qm:#a86a00;--qd:#1f78a8;--qc:#b0472f;--qw:#a3331a;color:var(--tx);font:500 14px/1.45 ${F}}
+.qdl{--qi:#1d1a2b;--qf:#fff;--qb:#fff;--ql:#e3dfec;--qk:#bdb6cf;--qm:#a86a00;--qd:#1f78a8;--qc:#b0472f;--qw:#a3331a;--qp:#5b3fc4;--qpb:#f3effd;color:var(--tx);font:500 14px/1.45 ${F}}
 .qdl *,.qdl *::before,.qdl *::after{box-sizing:border-box}.qdl button{font:inherit;color:inherit;border:0;background:none;margin:0;padding:0;cursor:pointer;text-align:left}.qdl :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .qdl .qd-pk{display:flex;align-items:center;gap:26px;flex-wrap:wrap;margin-bottom:22px}
 .qdl .qd-jb{display:flex;gap:2px;background:var(--qb);border:1px solid var(--ql);border-radius:12px;padding:4px}
@@ -207,7 +227,7 @@
 .qdl .qd-its{background:var(--qb);border:1px solid var(--ql);border-radius:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;background-color:var(--ql);overflow:hidden}
 .qdl .qd-li{display:grid;grid-template-columns:22px 40px minmax(0,1fr) auto;gap:11px;align-items:center;padding:9px 14px;min-height:60px;background:var(--qb);min-width:0}.qdl .qd-li:last-child:nth-child(odd){grid-column:1/-1}.qdl .qd-li:focus-visible{outline-offset:-3px}
 .qdl .qd-ck{width:22px;height:22px;border:1.5px solid var(--qk);border-radius:6px;display:flex;align-items:center;justify-content:center;transition:background .2s,border-color .2s}.qdl .qd-ck::after{content:"";flex:none;width:22px;height:22px;background:var(--qf);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.8 10.1 8.7 13 14.2 7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.8 10.1 8.7 13 14.2 7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;transform:scale(0);transition:transform .2s}
-.qdl .dn .qd-ck{background:var(--qi);border-color:var(--qi)}.qdl .dn .qd-ck::after{transform:scale(1)}
+.qdl .pk .qd-ck{background:var(--qp);border-color:var(--qp)}.qdl .dn .qd-ck{background:var(--qk);border-color:var(--qk)}.qdl :is(.pk,.dn) .qd-ck::after{transform:scale(1)}.qdl .qd-li.pk{background:var(--qpb)}
 .qdl .qd-li img{display:block;width:40px;height:40px;border-radius:7px;background:#2b2e3b}.qdl .qd-tx{min-width:0}
 .qdl .qd-nm{display:flex;gap:6px;align-items:center;font-size:15px;line-height:22px;font-weight:600;white-space:nowrap}.qdl .qd-nm>span{overflow:hidden;text-overflow:ellipsis;background:linear-gradient(currentColor,currentColor) 0 54%/0 1.5px no-repeat;transition:background-size .3s}.qdl .dn .qd-nm>span{background-size:100% 1.5px}
 .qdl .qd-li.dn .qd-nm,.qdl .qd-li.dn .qd-q{color:var(--sub)}.qdl .qd-li.dn img{opacity:.55}
@@ -221,12 +241,14 @@
 .qdl .qd-rc h4{margin:0 0 12px;font-size:15px;line-height:22px;font-weight:700;color:var(--tx)}.qdl .qd-rc p{margin:0;display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:14px;white-space:nowrap}.qdl .qd-rc p span:last-child{font-variant-numeric:tabular-nums}
 .qdl .qd-rc .t{border-top:1.5px dashed var(--qk);margin-top:8px;padding-top:12px;font-size:15px;align-items:baseline}.qdl .qd-rc .t b{font-size:26px;line-height:32px;letter-spacing:-.02em;font-weight:750;font-variant-numeric:tabular-nums}.qdl .qd-rc small{display:block;color:var(--sub);font-size:12.5px;line-height:19px;margin-top:6px}
 .qdl .qd-go{display:flex;width:100%;height:50px;line-height:50px;padding:.5px 0 0;align-items:center;justify-content:center;background:var(--qi);color:var(--qf);border-radius:11px;font-weight:650;font-size:15px;margin-top:14px;white-space:nowrap;word-break:keep-all}@media(min-resolution:1.9dppx){.qdl .qd-go{padding-top:0}}.qdl .qd-go[hidden]{display:none}
+.qdl .qd-g2{background:var(--qb);color:var(--qi);border:1px solid var(--ql);line-height:48px}.qdl .qd-ac{margin-bottom:16px}.qdl .qd-ac[hidden]{display:none}.qdl .qd-ac .qd-go{margin-top:0;background:var(--qp)}.qdl .qd-ac .qd-go:disabled{background:var(--ql);color:var(--sub);cursor:default}
+.qdl .qd-hint{margin:0 2px 8px;color:var(--sub);font-size:13px;line-height:20px;word-break:keep-all}.qdl .qd-a2{display:flex;gap:8px;margin-top:8px}.qdl .qd-a2 button{flex:1;display:flex;align-items:center;justify-content:center;height:40px;line-height:38px;padding:0;border:1px solid var(--ql);border-radius:10px;background:var(--qb);font-size:14px;font-weight:600;white-space:nowrap}.qdl .qd-a2 button:disabled{opacity:.45;cursor:default}
 .qdl .qd-pg{margin:12px 2px 0;color:var(--sub);font-size:13px;line-height:20px;word-break:keep-all}.qdl .qd-no0{margin:0;padding:40px 0;color:var(--sub);font-size:15px}
-@media(max-width:1000px){.qdl .qd-co{grid-template-columns:minmax(0,1fr);gap:22px}.qdl .qd-sd{position:static;order:-1}}
+@media(max-width:1000px){.qdl .qd-co{grid-template-columns:minmax(0,1fr);gap:22px}.qdl .qd-sd{position:static;order:-1}.qdl .qd-ac.has{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;margin:0;padding:12px;border-radius:16px;background:var(--qb);box-shadow:0 8px 30px rgba(20,14,50,.28)}.qdl:has(.qd-ac.has){padding-bottom:170px}}
 @media(max-width:700px){.qdl .qd-pk{gap:14px}.qdl .qd-jb{overflow-x:auto;max-width:100%;scrollbar-width:none}.qdl .qd-jb::-webkit-scrollbar{display:none}.qdl .qd-jb button{flex:0 0 63px}.qdl .qd-rg{flex-basis:100%;min-width:0}.qdl .qd-sum{grid-template-columns:minmax(0,1fr);gap:16px}.qdl .qd-sum h2{font-size:30px}.qdl .qd-3{gap:22px}.qdl .qd-3 em{font-size:34px}.qdl .qd-its{grid-template-columns:minmax(0,1fr)}
 .qdl .qd-st{padding-left:0}.qdl .qd-st::before{display:none}.qdl .qd-no{width:30px;height:30px;line-height:30px;font-size:14px;top:5px}.qdl .qd-st>header{padding-left:40px;padding-bottom:6px;gap:0 8px}.qdl .qd-st h3{font-size:18px}.qdl .qd-st header .r{margin-left:0}.qdl .qd-mt{white-space:normal;word-break:keep-all}}
 @media(prefers-reduced-motion:reduce){.qdl *,.qdl *::after{transition:none!important}}
-@media(prefers-color-scheme:dark){${DK}{--qi:#eceaf3;--qf:#1d1a2b;--qb:#25232f;--ql:#383547;--qk:#6a6580;--qm:#e6b450;--qd:#6cbce6;--qc:#ee8a70;--qw:#f29a82}${DK} .qd-hq{background:#0f0d17}${DK} .qd-jb img{filter:grayscale(1) opacity(.8)}${DK} .qd-jb button.on img{filter:brightness(.45)}}
+@media(prefers-color-scheme:dark){${DK}{--qi:#eceaf3;--qf:#1d1a2b;--qb:#25232f;--ql:#383547;--qk:#6a6580;--qm:#e6b450;--qd:#6cbce6;--qc:#ee8a70;--qw:#f29a82;--qp:#a994ff;--qpb:#2f2946}${DK} .qd-hq{background:#0f0d17}${DK} .qd-jb img{filter:grayscale(1) opacity(.8)}${DK} .qd-jb button.on img{filter:brightness(.45)}}
 `;
   function mount(el, c) {
     ctx = c || {}; S = load(); cur = null;
@@ -236,7 +258,7 @@
       if (root !== me) return;
       me.innerHTML = `<div class="qd-pk"><div class="qd-jb" role="group" aria-label="직업">${Object.keys(JOB).map(j => `<button type="button" data-j="${j}"><img src="${BASE}assets/jobs/dol/${j}.webp" alt="">${JOB[j]}</button>`).join('')}</div>
 <div class="qd-rg"><div class="qd-bar"><span><i></i></span><input class="qd-ra" type="range" min="1" max="100" aria-label="지금 레벨"><input class="qd-rb" type="range" min="1" max="100" aria-label="올릴 레벨"></div><div class="qd-lb">${[1, 25, 50, 75, 100].map(v => `<span style="left:${(v - 1) / .99}%">${v}</span>`).join('')}</div></div></div>
-<div class="qd-sum"></div><div class="qd-co"><div class="qd-rt"></div><aside class="qd-sd"><div class="qd-opt" role="group" aria-label="마련하는 방법"><button type="button" data-s="0">살 수 있으면 사기</button><button type="button" data-s="1">직접 캐고 만들기</button></div><div class="qd-rc"></div><button type="button" class="qd-go" data-copy>살 것 목록 복사</button><p class="qd-pg"></p></aside></div>`;
+<div class="qd-sum"></div><div class="qd-co"><div class="qd-rt"></div><aside class="qd-sd"><div class="qd-opt" role="group" aria-label="마련하는 방법"><button type="button" data-s="0">살 수 있으면 사기</button><button type="button" data-s="1">직접 캐고 만들기</button></div><div class="qd-ac"><p class="qd-hint"></p><button type="button" class="qd-go" data-send></button><div class="qd-a2"><button type="button" data-all></button><button type="button" data-got>챙겼어요</button></div></div><div class="qd-rc"></div><button type="button" class="qd-go qd-g2" data-copy>살 것 목록 복사</button><p class="qd-pg"></p></aside></div>`;
       me.addEventListener('click', onClick); me.addEventListener('input', onInput); draw(); openAt();
     }).catch(e => { if (root === me) me.innerHTML = `<p class="qd-no0">${esc(e.message)} — 새로고침 해 주세요.</p>`; });
   }
