@@ -633,7 +633,7 @@
   const ckItems = (R, done) => R.top.map((h, i) => `<label class="tu-cki"><input type="checkbox" data-tuck="${U.esc(h.key)}"${done.has(h.key) ? ' checked' : ''}><i class="tu-box" aria-hidden="true"></i><span><span class="tu-ckt"><b>${i + 1}.</b> ${U.esc(h.title)}</span><small>${pts(h.how[0], 3, 'tu-ckt')}</small></span></label>`).join('');
   // 긴 설명 → 요점 점 목록 (— · 마침표 기준으로 자름, 기술 이름만 있는 조각은 뺌)
   const ptsOf = (t, max) => String(t || '').replace(/\s+/g, ' ').split(/\s+—\s+|\s·\s|(?<=[.다요음함])(?<!다음|처음|지금|조금|마음|[\s:：]다)\s(?=[^\d])/).map(x => x.trim().replace(/[.。]$/, '')).filter(x => x && !/^「[^」]+」$/.test(x)).slice(0, max || 3);
-  const pts = (t, max, cls) => { const L = Array.isArray(t) ? t.map(x => String(x).trim().replace(/[.。]$/, '')).filter(Boolean).slice(0, max || 3) : ptsOf(t, max); return L.length ? `<ul class="tp-pts${cls ? ' ' + cls : ''}">${L.map(x => `<li>${U.esc(x)}</li>`).join('')}</ul>` : ''; };
+  const pts = (t, max, cls) => { const L = Array.isArray(t) ? t.map(x => String(x).trim().replace(/[.。]$/, '')).filter(Boolean).slice(0, max || 3) : ptsOf(t, max); return L.length ? `<ul class="tp-pts">${L.map(x => `<li>${cls ? `<span class="${cls}">${U.esc(x)}</span>` : U.esc(x)}</li>`).join('')}</ul>` : ''; };
   const ckCnt = (n, all) => `${n} / ${all}${n && n === all ? ' 🎉 모두 마쳤어요!' : ''}`;
   const ckSave = (S, root) => {
     const R = S._tuR; if (!R) return;
@@ -721,7 +721,7 @@
   .tu-cki input{position:absolute;opacity:0;pointer-events:none}.tu-cki>span{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:15px;flex:1;min-width:0}.tu-cki small{color:#6f6c78;font-size:12.5px}
   .tu-box{flex:none;width:22px;height:22px;margin-top:1px;border:2px solid #b9a6ee;border-radius:7px;display:grid;place-items:center;transition:background .3s,border-color .3s,transform .3s}
   .tu-box::after{content:'';width:calc(100% + 4px);height:calc(100% + 4px);margin:-2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.8 10.1 8.7 13 14.2 7' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;transform:scale(0);transition:transform .3s .1s cubic-bezier(.3,1.6,.5,1)}
-  .tu-ckt{background:linear-gradient(currentColor,currentColor) 0 58%/0% 2px no-repeat;transition:background-size .7s cubic-bezier(.6,0,.3,1),color .7s,opacity .7s}
+  .tu-ckt{background:linear-gradient(currentColor,currentColor) 0 51%/0% 2px no-repeat;transition:background-size .7s cubic-bezier(.6,0,.3,1),color .7s,opacity .7s}
   .tu-cki input:checked~.tu-box{background:#7b4fd6;border-color:#7b4fd6;transform:scale(1.08)}.tu-cki input:checked~.tu-box::after{transform:scale(1)}
   .tu-cki input:checked~span .tu-ckt{background-size:100% 2px;color:#8a8796}.tu-cki input:checked~span small .tu-ckt{transition-delay:.25s}
   .tu-cki:has(input:checked){background:#faf8ff;border-color:#e2d8fb}.tu-cki input:focus-visible~.tu-box{outline:2px solid #7b4fd6;outline-offset:2px}.tu-prev{padding-left:0;list-style:none}.tu-prev li{padding:3px 0}.tu-prev li.ok{color:#1f8a55}.tu-prev li.no{color:#d6113f}
