@@ -360,7 +360,8 @@ button.prc:hover b{text-decoration:underline;text-underline-offset:3px}.jgt .prc
   if (!['next', 'up', 'got', 'tg', 'hs', 'big', 'kind', 'stars', 'lv', 'name', 'bait', 'det', 'loc', 'cond'].includes(F.sk)) F.sk = 'next';
   F.sd = F.sd < 0 ? -1 : 1;
   let FAV = new Set((rd(VKEY, []) || []).map(Number));
-  const saveF = () => wr(FKEY, F);
+  const mk = (s, o) => window.JamLink ? window.JamLink.mask(s, o) : o || s; // 링크로 와서 잠깐 고른 직업 · 레벨은 저장에 안 남김 (link.js)
+  const saveF = () => wr(FKEY, mk(F));
   const saveFav = () => wr(VKEY, [...FAV]);
 
   /* ---------- 데이터 ---------- */
@@ -1394,7 +1395,7 @@ button.prc:hover b{text-decoration:underline;text-underline-offset:3px}.jgt .prc
     if ((o.q || o.id >= FID) && !(GF && GF.ready())) return; // 낚시 자료가 다 오면 다시 부름
     window.JamOpenAt = null;
     if (o.q) { Object.assign(F, { lj: 'fsh', lv: 'spot', lq: o.q, lx: [], ll: false, lb: false, lc: true, lo: false, lnz: '' }); saveF(); } // 낚시터 이름: 어부 도감에서 그 낚시터만
-    else if (o.tab === 'log' && o.id) F.lj = 'fsh';
+    else if (o.tab === 'log' && o.id >= FID) { if (o.ln) window.JamLink.hold(F, { lj: 'fsh' }); F.lj = 'fsh'; }
     if (o.fish) giSel = +o.fish; // 직감 낚시: 고를 물고기
     if (o.tab && o.tab !== F.tab) setTab(o.tab); else draw(false);
     if (o.item) loadGL().then(() => { const e = GL.byId(2000000 + o.item) || GL.byId(2100000 + o.item); if (!e || !root) return; F.lj = e.job; draw(false); openDlg(e.id); }, () => {}); // 광부 · 원예가 도감
@@ -1402,5 +1403,6 @@ button.prc:hover b{text-decoration:underline;text-underline-offset:3px}.jgt .prc
     else if (o.q) setTimeout(() => { const e = root && [...root.querySelectorAll('b,.zn')].find(x => x.textContent.trim().startsWith(o.q) && x.getBoundingClientRect().height); if (e) window.JamHub.flash(e.parentNode); }, 120);
   }
   addEventListener('jam:openat', openAt);
-  window.JamGath = { mount, upCount, load, show, mounted: () => !!(host && host.isConnected) };
+  const at = () => !root || !root.isConnected ? null : [F.tab].concat(dlgN ? dlgN.id : F.tab === 'intu' && GI && GI.at ? GI.at() : []); // 지금 보는 곳 (link.js)
+  window.JamGath = { mount, at, upCount, load, show, mounted: () => !!(host && host.isConnected) };
 })();

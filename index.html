@@ -35,7 +35,7 @@
   var stub=window.JamOpenRaid=function(id,drop){return J.root().then(function(){if(window.JamOpenRaid!==stub)window.JamOpenRaid(id,drop)})};
   J.root=function(){ return q||(q=J.need().then(function(){return new Promise(function(ok){var t0=Date.now(),t=setInterval(function(){if(window.JamOpenRaid!==stub||Date.now()-t0>20000){clearInterval(t);ok()}},40)})}))};
   J.rootOn=function(){return window.JamOpenRaid!==stub};
-  var hot=(location.hash&&!/^#(survey$|eu=|radar$)/.test(location.hash))||/[?&](code|a3ddebug)\b/.test(location.search);
+  var hot=(location.hash&&!/^#(survey$|eu=|radar$|(find|market|gath|craft|ach|book|mob|sub|quest|gear|field|hw|etc|album)(\/|$))/.test(location.hash))||/[?&](code|a3ddebug)\b/.test(location.search);
   var ph=window.matchMedia&&matchMedia('(pointer:coarse)').matches,sv=navigator.connection&&navigator.connection.saveData;
   var go=function(){ if(hot) return J.need(); if(sv) return; setTimeout(function(){window.requestIdleCallback?requestIdleCallback(J.need,{timeout:2000}):J.need()},ph?2500:700)};
   if(document.readyState==='complete') go(); else if(hot) document.addEventListener('DOMContentLoaded',go); else addEventListener('load',go);
@@ -45,12 +45,13 @@
 </head>
 <body>
 <script>
-/* 에우레카 레이더 링크(#eu=방 · #radar)로 바로 온 사람: 입구 · 특수필드 화면이 비치지 않게 방이 그려질 때까지 이것만 보임 (field-room.js 가 다 그리면 JamEuIn() 으로 걷음) */
+/* 링크로 바로 온 사람: 입구가 비치지 않게 그 화면이 그려질 때까지 이것만 보임. 에우레카 레이더(#eu=방 · #radar)는 field-room.js, 게시판 주소(#quest/tribe …)는 link.js 가 다 그리면 JamEuIn() 으로 걷음 */
 (function(){
-  if(!/^#(eu=[a-z0-9]{5}(-\d{4})?|radar)$/i.test(location.hash)||/[?&]code\b/.test(location.search)) return;
+  var lk=/^#(find|notes|review|market|gath|craft|ach|book|mob|sub|quest|gear|field|hw|etc|album)(\/|$)/.test(location.hash);
+  if(!lk&&!/^#(eu=[a-z0-9]{5}(-\d{4})?|radar)$/i.test(location.hash)||/[?&]code\b/.test(location.search)) return;
   var H=document.documentElement,rd=/^#radar/i.test(location.hash),d=document.createElement('div'),s=document.createElement('style');
   s.textContent='.eu-go .jh{visibility:hidden!important}#eug{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;gap:14px;background:#f6f5f8;color:#1d1930;font:650 18px/28px "Pretendard Variable",Pretendard,system-ui,sans-serif;white-space:nowrap;transition:opacity .22s}#eug.x{opacity:0;pointer-events:none}#eug i{width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:3px solid #ddd8ee;border-top-color:#5b3fd0;animation:eug .8s linear infinite}@keyframes eug{to{transform:rotate(1turn)}}@media(prefers-color-scheme:dark){#eug{background:#15131d;color:#ece9f6}#eug i{border-color:#3a3452;border-top-color:#a894ff}}';
-  document.head.appendChild(s); H.className+=' eu-go'; d.id='eug'; d.setAttribute('role','status'); d.innerHTML='<i></i><span>'+(rd?'에우레카 레이더 여는 중':'방에 들어가는 중')+'</span>'; document.body.appendChild(d);
+  document.head.appendChild(s); H.className+=' eu-go'; d.id='eug'; d.setAttribute('role','status'); d.innerHTML='<i></i><span>'+(lk?'여는 중':rd?'에우레카 레이더 여는 중':'방에 들어가는 중')+'</span>'; document.body.appendChild(d);
   var t=setTimeout(function(){window.JamEuIn()},12000); /* 오래 걸리면 그냥 걷음 */
   window.JamEuIn=function(){ if(!d) return; clearTimeout(t); var q=d; d=null; window.JamEuIn=null; q.className='x'; setTimeout(function(){q.remove();H.classList.remove('eu-go')},700); };
 })();

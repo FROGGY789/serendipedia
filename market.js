@@ -417,5 +417,5 @@
   }
   const API = { settings, saveSet, defaults: () => defaults(meta), meta: () => meta, getJSON, taxRate: S => taxRate(S || settings()), toast, BASE,
     icons: loadIcons, icon, iconUrl, iconsReady: () => !!icoMap, go, pending, mod: loadMod, track, cart, tab: () => tab, host: () => host };
-  window.JamMarket = Object.assign({ mount, loadMeta }, API);
+  window.JamMarket = Object.assign({ mount, at: () => host ? [tab] : null, loadMeta }, API);
 })();

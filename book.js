@@ -483,5 +483,6 @@
   addEventListener('jam:auth', () => { if (root && root.isConnected && host && !host.hidden) draw(false); });
   addEventListener('jam:hunt-sync', () => { if (root && root.isConnected && host && !host.hidden && tab === 'hunt' && HU) huDraw(); });
   addEventListener('jam:openat', () => { const t = atTab(); if (t && t !== tab && root && root.isConnected && host && !host.hidden) { tab = t; draw(true); } });
-  window.JamBook = { mount, unmount };
+  const at = () => { if (!root || !root.isConnected) return null; const M = tab === 'sslog' ? SS : XM[tab] && xCur === tab && window[XM[tab][1]]; return [tab].concat(M && M.at ? M.at() : []); }; // 지금 보는 곳 (link.js)
+  window.JamBook = { mount, unmount, at };
 })();

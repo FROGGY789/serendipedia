@@ -430,6 +430,6 @@
   addEventListener('storage', e => { if (e.key === KEY && ST && P) { ST = read(); loop(); tick(); } }); // 다른 탭에서 바꾸면 따라감
   addEventListener('jam:auth', () => { const A = window.JamAuth; if (miniOn() && A && A.active && A.ready && A.can('gath.intu') === 'h') miniClose(); });
 
-  window.JamGathIntu = { load, ready: () => !!(P && GA()), has: id => FB.has(+id), mount, unmount, pick, syncAlarm: () => { if (root) tick(); }, dhm, hm, stOf,
+  window.JamGathIntu = { load, ready: () => !!(P && GA()), has: id => FB.has(+id), mount, unmount, pick, at: () => root && sel ? [sel] : [], syncAlarm: () => { if (root) tick(); }, dhm, hm, stOf,
     opp: (id, now) => { const f = FB.get(+id); return f ? oppOf(f, now) : null; }, plan: (id, now, k) => plan(FB.get(+id), now, k), fish: id => FB.get(+id) };
 })();

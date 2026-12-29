@@ -381,5 +381,6 @@
     TABS.forEach(([k]) => { if (k !== S.t) load(k).then(() => { if (root && root.isConnected) refreshCounts(); }, () => {}); }); // 다른 탭 개수도 보이게
   }
   function unmount() { offMt(); if (SY) SY.stop(); SY = null; clearTimeout(ownT); if (io) io.disconnect(); io = null; if (root) { root.removeEventListener('click', onClick); root.removeEventListener('input', onInput); } document.removeEventListener('pointerdown', onUOut); root = body = null; }
-  window.JamBookColl = { mount, unmount, load, _data: k => D[k] };
+  const at = () => { if (!body) return []; const M = mtOn && window.JamBookMount, i = M ? M.cur() : S.open; return [TABS.find(t => t[0] === S.t)[1]].concat(i || []); };
+  window.JamBookColl = { mount, unmount, at, load, _data: k => D[k] };
 })();

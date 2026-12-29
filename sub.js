@@ -1256,5 +1256,5 @@
   }
   addEventListener('jam:auth', () => { if (root && D && F) { pulled = false; fcInfo = null; fcKnown = false; srv = null; pull(); } });
 
-  window.JamSub = { mount, unmount };
+  window.JamSub = { mount, unmount, at: () => root ? [U.tab].concat(U.tab === 'sea' && U.open || []) : null };
 })();

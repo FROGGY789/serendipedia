@@ -132,7 +132,7 @@
 
   /* ---------- UI ---------- */
   // 공격대 창 안으로 옮겨 붙는 공용 창(검색 · 알람 · 숙제 · 안내 · 메뉴 · 접속자)은 이 창의 버튼 · 입력 칸 모양을 안 입게 뺌 (:where = 규칙 세기는 그대로)
-  const OUT = ':not(:where(' + ['.jnav', '.jnf', '.jnf-h', '.jfn', '.jbell', '.jbp', '.jal', '.jam-mini', '.jhw-panel', '.jtr', '.jtr-q', '.jtr-hi', '.jtr-toast', '.jtr-sim', '.jfs', '.jlv', '.jui-bg', '.ja-toast', '.jga-stk'].map(c => c + ',' + c + ' *').join(',') + '))';
+  const OUT = ':not(:where(' + ['.jnav', '.jnf', '.jnf-h', '.jfn', '.jbell', '.jbp', '.jal', '.jam-mini', '.jhw-panel', '.jtr', '.jtr-q', '.jtr-hi', '.jtr-toast', '.jtr-sim', '.jlk-b', '.jlk-t', '.jfs', '.jlv', '.jui-bg', '.ja-toast', '.jga-stk'].map(c => c + ',' + c + ' *').join(',') + '))';
   const css = `
 .rv-side{position:fixed;right:14px;top:84px;z-index:40;width:250px;max-height:calc(100vh - 150px);display:flex;flex-direction:column;border-radius:18px;background:color-mix(in srgb,var(--bg,#f6f5f8) 92%,transparent);border:1px solid var(--line,#dddbe2);box-shadow:0 12px 30px rgba(0,0,0,.12);backdrop-filter:blur(8px);font:13px/1.45 "Pretendard Variable",Pretendard,system-ui,sans-serif;color:var(--ink,#16151a)}
 .rv-side .hd{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line,#dddbe2)}.rv-side .hd b{font-family:"Noto Serif KR",Georgia,serif;font-size:16px}.rv-side .hd span{font-size:11px;color:var(--sub,#6f6c78)}
@@ -767,7 +767,7 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
     // 방문자: 「공격대」 탭만
     const vis = !!(window.JamVisitor && window.JamVisitor.on);
     if (vis) { dlg.querySelectorAll('[data-t]').forEach(b => { b.hidden = b.dataset.t !== 'squad'; }); t = 'squad'; tab = 'squad'; }
-    if (!dlg.open) { dlg.showModal(); { const f = document.activeElement; if (f && f.closest && f.closest('.rv-top')) f.blur(); } requestAnimationFrame(() => moveUl(false)); document.documentElement.style.overflow = 'hidden'; try { history.pushState({ rv: 1 }, '', '#회초리'); } catch (e) {} }
+    if (!dlg.open) { dlg.showModal(); { const f = document.activeElement; if (f && f.closest && f.closest('.rv-top')) f.blur(); } requestAnimationFrame(() => moveUl(false)); document.documentElement.style.overflow = 'hidden'; try { history.pushState({ rv: 1 }, '', '#review'); } catch (e) {} }
     if (!skip) show(t || (['squad', 'dash', 'board', 'logs'].includes(tab) ? tab : firstTab())); /* 전투 화면·비교 화면에서 닫았으면 다시 열 때 첫 탭부터 */ // 처음엔 공격대부터 (못 보면 내 기록)
   }
 

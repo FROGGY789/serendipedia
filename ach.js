@@ -399,7 +399,8 @@
     root.querySelector('[data-nn]').addEventListener('input', e => { NP.n = e.target.value.trim().slice(0, 20); wr(LSN, NP); npDraw(); });
     root.querySelector('[data-msel]').addEventListener('change', e => { S.cat = e.target.value; saveOpt(); draw(); });
   }
-  function saveOpt() { wr(LSO, { view: S.view, cat: S.cat, undone: S.undone, own: S.own, sort: S.sort, rw: S.rw, near: S.near, noS: S.noS, noL: S.noL }); }
+  const mk = (s, o) => window.JamLink ? window.JamLink.mask(s, o) : o || s; // 링크로 와서 잠깐 고른 직업 · 레벨은 저장에 안 남김 (link.js)
+  function saveOpt() { wr(LSO, mk(S, { view: S.view, cat: S.cat, undone: S.undone, own: S.own, sort: S.sort, rw: S.rw, near: S.near, noS: S.noS, noL: S.noL })); }
   // 체크: 단계 업적은 앞 단계도 같이 (게임에서도 앞 단계를 깨야 다음 단계)
   function toggle(a) {
     const on = !DONE.has(a.id);
@@ -639,7 +640,7 @@
   // 통합검색 등에서 바로 올 때 (약속: hub.js 의 JamHub.open)
   function openAt() {
     const o = window.JamOpenAt; if (!o || o.k !== 'ach' || !D || !root || !root.isConnected) return; window.JamOpenAt = null; const a = o.id && D.byId.get(+o.id); if (!a) return;
-    Object.assign(S, { view: 'ach', cat: 'all', q: a.n, undone: false, rw: '', near: false, noS: false, noL: false }); const q = root.querySelector('input[type="search"]'); if (q) q.value = S.q; draw();
+    const w = { view: 'ach', cat: 'all', undone: false, rw: '', near: false, noS: false, noL: false }; if (o.ln) window.JamLink.hold(S, w); Object.assign(S, w, { q: a.n }); const q = root.querySelector('input[type="search"]'); if (q) q.value = S.q; draw();
     const el = root.querySelector(`.it[data-id="${a.id}"]`); if (el) window.JamHub.flash(el);
   }
   addEventListener('jam:openat', openAt);
@@ -665,5 +666,6 @@
     mkB = false; if (MK.size && !mkT) mkT = setTimeout(() => { mkT = null; mkSend(); }, 900);
   }
   function mark(i, on, pend) { if (pend) mkP = true; MK.set(+i, !!on); clearTimeout(mkT); mkT = setTimeout(() => { mkT = null; mkSend(); }, 700); }
-  window.JamAch = { mount, summary, load, mark };
+  const at = () => { if (!root || !root.isConnected) return null; const l = S.view === 'ach' && S.q ? root.querySelectorAll('.it[data-id]') : []; return l.length === 1 ? [l[0].dataset.id] : []; }; // 지금 보는 곳: 찾아서 하나만 남은 업적 (link.js)
+  window.JamAch = { mount, at, summary, load, mark };
 })();

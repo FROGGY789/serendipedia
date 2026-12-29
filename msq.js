@@ -288,5 +288,5 @@
       .catch(() => { if (root === me) root.innerHTML = '<p style="padding:30px;text-align:center">자료를 못 받았어요. 새로고침 해 주세요.</p>'; });
   }
   function unmount() { if (ro) { ro.disconnect(); ro = null; } clearTimeout(uT); removeEventListener('jam:auth', reAu); removeEventListener('jam:openat', openAt); if (acc && pT) { clearTimeout(pT); if (sv === 'wt') push(); } if (root && root.parentNode) root.parentNode.innerHTML = ''; root = null; }
-  window.JamMsq = { mount, unmount };
+  window.JamMsq = { mount, unmount, at: () => root && ui && ui.rd >= 0 ? [CH[ui.rd].no] : [] };
 })();

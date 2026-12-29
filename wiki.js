@@ -337,7 +337,8 @@
   function fit() { const h = root && $('.jwk-hd h1'); if (!h) return; h.style.fontSize = ''; const b = parseFloat(getComputedStyle(h).fontSize), k = h.clientWidth / h.scrollWidth; if (k < 1) h.style.fontSize = Math.max(PH.matches ? 19 : 24, Math.floor(b * k * .99)) + 'px'; }
 
   /* ---------- 움직이기 ---------- */
-  const save = p => { if (!root) return; try { history[p ? 'pushState' : 'replaceState']({ jh: 'find', wk: { i: st.i, n: st.n, q: st.q, k: st.k, y: st.y } }, '', location.pathname + location.search); } catch (e) {} };
+  const atNow = () => !root ? null : st.i ? [st.i] : st.q.trim() && LL.length ? ['q', st.q.trim()] : []; // 지금 보는 곳 (link.js) · 찾은 것이 있을 때만 찾은 말까지
+  const save = p => { if (!root) return; try { history[p ? 'pushState' : 'replaceState']({ jh: 'find', wk: { i: st.i, n: st.n, q: st.q, k: st.k, y: st.y } }, '', location.pathname + location.search + '#' + ['find'].concat(atNow() || []).map(encodeURIComponent).join('/')); } catch (e) {} };
   let svT = 0; const saveSoon = () => { clearTimeout(svT); svT = setTimeout(() => { if (root && (history.state || {}).jh === 'find') { st.y = Math.round(host.scrollTop); save(); } }, 260); };
   function reset() { PK = {}; ALL = {}; UJ = ''; HC = {}; SEC = {}; sel = 0; lim0 = 12; prT && clearTimeout(prT); }
   function go(nx, o = {}) { // o.push 앞으로 감 · o.from 누른 것(그림이 이어짐)
@@ -481,5 +482,5 @@
 @media(prefers-color-scheme:dark){.jwk-host.jwk-host{background:#15131f}.jwk{--ink:#eceaf3;--sub:#a9a5ba;--fa:#8f8aa3;--line:#34313f;--ln2:#3a3648;--pri:#7a5cf0;--pt:#b9adff;--soft:#2e2950;--sfl:#4a4378;--sft:#cfc6ff;--card:#1f1d28;--rail:#1b1924;--sgb:#2a2734;--dk:#eceaf3;--dkt:#15131f;--ok:#7fdcab}.jwk-sp button:hover{background:#ffffff0d}.jwk .jwk-a{background-image:linear-gradient(#5d5196,#5d5196)}.jwk .jwk-bt:hover{filter:brightness(1.1)}}
 @media(prefers-reduced-motion:reduce){.jwk *,.jwk-q{animation:none!important;transition:none!important}}`; document.head.appendChild(s);
   }
-  window.JamWiki = { mount, unmount, focus, home };
+  window.JamWiki = { mount, unmount, at: atNow, focus, home };
 })();
