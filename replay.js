@@ -635,7 +635,7 @@
     const ids = [].concat((sum.ec || []).map(c => c[8]), (sum.er || []).map(r => r[8]), ...(sum.players || []).map(p => (p.th || []).map(h => h[1]))).filter(x => x != null && x !== '');
     const o2 = Object.assign({}, opt || {}, { onTime: tt => { curT = tt; if (opt && opt.onTime) opt.onTime(tt); } });
     off = mount0(el, sum, o2);
-    geoLoad(ids, () => { if (!el.isConnected) return; if (off) off(); off = mount0(el, sum, Object.assign({}, o2, { t0: curT })); });
+    geoLoad(ids, () => { if (!el.isConnected) return; const pp0 = el.querySelector('.pp'), on = pp0 && pp0.textContent.trim() !== '▶'; if (off) off(); off = mount0(el, sum, Object.assign({}, o2, { t0: curT })); if (on) { const q = el.querySelector('.pp'); if (q && q.textContent.trim() === '▶') q.click(); } }); // 보던 중이면 다시 그린 뒤에도 이어서 재생
     return () => { if (off) off(); };
   }
   function mount0(el, sum, opt) {
