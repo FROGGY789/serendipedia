@@ -593,6 +593,7 @@
     root.querySelectorAll('[data-pp]').forEach(el => { const p = S.players.find(x => x.id === +el.dataset.pp); if (p && seeSc(p.name)) return; el.removeAttribute('data-pp'); el.classList.remove('click'); el.querySelectorAll('.go').forEach(g => { g.textContent = ''; }); });
   }
   function render(S) {
+    if (S._rpOff) { S._rpOff(); S._rpOff = null; }
     // 1:1 과외 = 단기속성반(tutor) · 장기집중반(reel) 두 탭짜리 모드. 다른 곳에서 탭만 바꿔 들어와도 모드를 맞춤
     // 1:1 과외 탭(개인 코칭 안) = 단기속성반(이 판) · 장기집중반(그날 릴) 두 칸
     if (S.tab === 'reel') { S.tab = 'tutor'; S.tuSub = 'long'; } if (S.tab === 'tutor') S.mode = 'coach'; if (!S.tuSub) S.tuSub = 'short';
