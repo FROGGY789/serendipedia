@@ -4004,5 +4004,17 @@
   "ph": "보물고 엘피스 김나시온 제전 사진",
   "n": 6,
   "img": "assets/raids/vault-gymnasion.webp"
+ },
+ {
+  "id": "vault-uznair-deep",
+  "kind": "vault",
+  "no": "323",
+  "code": "TM",
+  "name": "보물고 우즈네어 운하 심층",
+  "en": "The Hidden Canals of Uznair",
+  "exp": "sb",
+  "ph": "보물고 우즈네어 운하 심층 사진",
+  "n": 4,
+  "img": "assets/raids/vault-uznair-deep.webp"
  }
 ]
