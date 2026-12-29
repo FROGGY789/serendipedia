@@ -550,7 +550,6 @@
       if (!rb.isConnected) return; rb.disabled = false; rb.classList.remove('on');
       tx.textContent = r && r.err ? '못 불러옴' : r && r.n > 0 ? `새 판 ${r.n}개 (목록에 추가)` : '새 판 없음';
       setTimeout(() => { if (rb.isConnected) tx.textContent = '새 트라이'; }, 2500); }); }
-    { const sb = S.el.querySelector('.jshr'); if (sb) sb.addEventListener('click', () => window.JamShare.open(S, fbApi, S.mode === 'coach' ? 'me' : 'party')); }
     S.el.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { const m = b.dataset.mode; if (m === S.mode) return; S.el.querySelectorAll('.jmode button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); S.mode = m; S.tab = m === 'party' ? 'ps' : m === 'fb' ? 'fbp' : 'sum'; glassMove(S.el.querySelector('.jmode'), b); swap(S); }));
   }
   // 모드·탭 바꿀 때: 지금 내용을 살짝 흐리게 빼고 → 새 내용을 부드럽게 (뚝 끊기지 않게)

@@ -737,7 +737,7 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
         // 내용이 바뀌어 짧아지면(스크롤할 곳이 없어지면) 메뉴가 숨은 채로 갇히지 않게 다시 보임 · 위로 굴리기만 해도 보임
         const unhide = () => { if (hid) { hid = false; dlg.classList.remove('hdh'); lock = performance.now() + 450; } };
         new MutationObserver(() => { if (hid && (tab === 'dash' || bd.scrollHeight - bd.clientHeight < 40 || bd.scrollTop < 40)) unhide(); }).observe(bd, { childList: true });
-        bd.addEventListener('wheel', e => { if (e.deltaY < -4) unhide(); }, { passive: true }); }
+        bd.addEventListener('wheel', e => { if (e.deltaY < -4 && !e.target.closest('.aq-nav.sc')) unhide(); }, { passive: true }); }
       const shut = () => { if (dlg.open) dlg.close(); };
       dlg.querySelector('.x').addEventListener('click', () => { if (history.state && history.state.rv) history.back(); else shut(); });
       dlg.addEventListener('close', () => { document.documentElement.style.overflow = ''; dlg.querySelectorAll('.jnav,.jnf,.jnf-h').forEach(x => document.body.appendChild(x)); if (history.state && history.state.rv) history.back(); if (!quietClose) { try { dispatchEvent(new CustomEvent('jam:review-close')); } catch (e) {} } quietClose = false; });
