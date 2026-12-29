@@ -9,8 +9,8 @@
   const FILE = 'raids.json';
   // 카드 이름 자동완성 · 분류별 세부 선택. [분류, 이름, 영문, 코드, 페이즈 수]
   // 한글 이름은 커뮤니티에서 흔히 쓰는 표기. 서버 공식 명칭과 다르면 이름 칸에서 고쳐 쓰면 됨
-  const KINDS = [['ult', '절'], ['ex', '토벌전 (극)'], ['raid', '레이드 (8인)'], ['ally', '연합 레이드 (24인)'], ['etc', '기타']];
-  const KIND_LABEL = { ult: 'Ultimate', ex: 'Extreme', raid: 'Raid', ally: 'Alliance', etc: 'Duty' };
+  const KINDS = [['ult', '절'], ['ex', '토벌전 (극)'], ['raid', '레이드 (8인)'], ['ally', '연합 레이드 (24인)'], ['vault', '보물지도'], ['etc', '기타']];
+  const KIND_LABEL = { ult: 'Ultimate', ex: 'Extreme', raid: 'Raid', ally: 'Alliance', vault: 'Treasure', etc: 'Duty' };
   const D = (k, list) => list.map(x => [k].concat(x));
   const DUTIES = [].concat(
     D('ult', [['절 바하무트', 'The Unending Coil of Bahamut', 'UCoB', 5], ['절 알테마', "The Weapon's Refrain", 'UWU', 5], ['절 알렉산더', 'The Epic of Alexander', 'TEA', 4],

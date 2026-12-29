@@ -3920,5 +3920,17 @@
   "ph": "상인 이야기 사진",
   "n": 3,
   "img": "assets/raids/dun-merchant.webp"
+ },
+ {
+  "id": "vault-cenote",
+  "kind": "vault",
+  "no": "316",
+  "code": "TM",
+  "name": "보물고 세노테 쟈쟈구랄",
+  "en": "Cenote Ja Ja Gural",
+  "exp": "dt",
+  "ph": "보물고 세노테 쟈쟈구랄 사진",
+  "n": 5,
+  "img": "assets/raids/vault-cenote.webp"
  }
 ]

@@ -118,7 +118,7 @@
     if (id === rid) paintPr();
   }
 
-  const row = (i, fx, q) => `<button type="button" class="jdr-it${long(i, fx) ? ' w' : ''}" data-i="${i}">${ic(i)}<span class="t">${esc(split(i)[0])}${q ? ` ${q}개` : ''}<small>${split(i)[1] ? `${esc(split(i)[1])} ` : ''}${prH(i)}</small></span>${G(i)[2] ? dy(G(i)[4]) : ''}${fx ? '<span class="jdr-fx">일정 확률</span>' : ''}</button>`;
+  const row = (i, fx, q) => `<button type="button" class="jdr-it${long(i, fx) ? ' w' : ''}" data-i="${i}">${ic(i)}<span class="t">${esc(split(i)[0])}${q ? ` ${q}개` : ''}<small>${split(i)[1] ? `${esc(split(i)[1])} ` : ''}${prH(i)}</small></span>${G(i)[2] || G(i)[4] ? dy(G(i)[4]) : ''}${fx ? '<span class="jdr-fx">일정 확률</span>' : ''}</button>`;
   const bySlot = (L, b) => ORD.map(s => { const x = L.filter(i => G(i)[2] === s); return x.length ? `<div class="jdr-sl"><span>${SL[s]}</span><div class="jdr-gr">${x.map(i => row(i, b && b.fx && b.fx.includes(i), b && b.q && b.q[i])).join('')}</div></div>` : ''; }).join('');
   const kinds = L => ORD.filter(s => L.some(i => G(i)[2] === s)).map(s => SL[s]).join(' · ');
   // 앞에서 이미 나온 템은 작은 아이콘 줄로 접음
@@ -167,7 +167,7 @@
     const S = ORD.filter(s => s && s in best), can = S.filter(s => best[s]), no = S.filter(s => !best[s]), nms = L => L.map(s => SL[s]).join(' · ');
     const parts = !S.length ? '' : can.length ? `<p class="jdr-pt"><b>염색되는 부위</b> ${nms(can)}${no.length ? ` <span><i>&nbsp;/&nbsp; </i>안 되는 부위 ${nms(no)}</span>` : ''}</p>` : `<p class="jdr-pt"><b>염색되는 장비가 없어요.</b> <span>${nms(no)} 모두 염색 불가예요.</span></p>`;
     const nem = nems(), boxes = D.box.map(b => {
-      const w = b.k === 'b' ? [b.it.length ? '보스 상자' + (b.c ? ' ' + b.c : '') : '상자 없음'] : b.k === 'c' ? ['길목 상자'] : b.k === 'm' ? ['갈무리로 얻는 재료'] : ['상자 없이 바로 받아요'];
+      const w = b.k === 'b' ? [b.it.length ? '보스 상자' + (b.c ? ' ' + b.c : '') : '상자 없음'] : b.k === 'c' ? ['길목 상자'] : b.k === 'v' ? [b.w ? '보물고 보상' : '나오는 상자 정보 없음'] : b.k === 'm' ? ['갈무리로 얻는 재료'] : ['상자 없이 바로 받아요'];
       if (b.t) w.push(`알라그 석판: 시학 ${b.t}개`);
       if (b.xy) w.push(`X ${b.xy[0]} · Y ${b.xy[1]}`);
       if (b.it.length && 'bc'.includes(b.k)) w.push(`나올 수 있는 템 ${b.it.length}종`);
