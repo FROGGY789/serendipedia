@@ -240,6 +240,7 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
 .fbppt .sl>.opt>div.f{background:#1f9d5530;border-color:#5fe0a055}
 .fbppt .bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:13px;opacity:.55;transition:opacity .3s}
 .fbppt .bar:hover{opacity:1}
+.fbrp .hd .sq{display:flex;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:none}.fbrp .hd .sq button{all:unset;box-sizing:border-box;flex:none;cursor:pointer;height:32px;line-height:32px;padding:0 13px;border-radius:10px;font-size:14px;font-weight:680;white-space:nowrap;background:#ebe9f3;color:#5d5775}.fbrp .hd .sq button:hover{background:#dedbea}.fbrp .hd .sq button[aria-pressed=true]{background:#221d3d;color:#fff}.fbrp .hd .sq button:focus-visible{outline:2px solid #8fb0ff}
 .fbrpb{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:999px;padding:4px 11px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;background:#221d3d;color:#fff;box-shadow:0 6px 14px -8px #221d3d;transition:transform .2s}.fbrpb:hover{transform:translateY(-1px)}
 .fbppt .fbrpb.big{font-size:calc(1.5*var(--u));padding:calc(.6*var(--u)) calc(1.6*var(--u));background:#fff;color:#221d3d}
 .fbrp{position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;background:#0d0b1ae8;opacity:0;transition:opacity .3s}.fbrp.on{opacity:1}
@@ -870,7 +871,7 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
     setTimeout(() => { const pp = rh.querySelector('.pp'); if (pp && pp.textContent.trim() === '▶') pp.click(); }, 400);
     return off;
   }
-  async function rpOpen(host, R, id, t, zone, ab, sum0, ex) {
+  async function rpOpen(host, R, id, t, zone, ab, sum0, ex, seq) { // seq = 여러 판의 같은 장면 이어 보기 [{ id, n, t, ab }]
     addCss();
     const ov = document.createElement('div'); ov.className = 'fbrp';
     ov.innerHTML = `<div class="box"><div class="hd"><b>리플레이</b><span class="m">불러오는 중…</span><button type="button" class="fbx" title="닫기 (Esc)" aria-label="닫기"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" style="display:block"><path d="M2 2L10 10M10 2L2 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><div class="rh"></div></div>`; // 장면 보기 = 리플레이(판+재생바)만
@@ -881,10 +882,18 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
     document.addEventListener('keydown', key, true);
     ov.querySelector('.fbx').addEventListener('click', close);
     ov.addEventListener('click', e => { if (e.target === ov) close(); });
-    try { off = await rpMount(ov.querySelector('.rh'), ov.querySelector('.m'), R, id, t, zone, sum0, ex); } catch (e) { ov.querySelector('.m').textContent = '리플레이를 못 불러왔어요 (' + (e.message || e) + ')'; }
+    let turn = 0;
+    const put = async (id, t, ex) => { const k = ++turn, m = ov.querySelector('.m'), h = ov.querySelector('.rh'); if (off) { off(); off = null; } h.innerHTML = ''; m.textContent = '불러오는 중…';
+      try { const o = await rpMount(h, m, R, id, t, zone, sum0, ex); if (k !== turn || !ov.isConnected) { if (o) o(); } else off = o; } catch (e) { if (k === turn) m.textContent = '리플레이를 못 불러왔어요 (' + (e.message || e) + ')'; } };
+    if (seq && seq.length > 1) {
+      const w = document.createElement('div'); w.className = 'sq'; w.setAttribute('role', 'group'); w.setAttribute('aria-label', '판 고르기'); w.innerHTML = seq.map((x, i) => `<button type="button" aria-pressed="${!i}">${x.n}트</button>`).join(''); ov.querySelector('.hd .m').before(w);
+      [...w.children].forEach((b, i) => b.addEventListener('click', () => { [...w.children].forEach(c => c.setAttribute('aria-pressed', String(c === b))); const x = seq[i]; put(x.id, x.t, { stopAt: x.t, note: x.ab ? `「${x.ab}」 여기서` : '이 순간' }); }));
+    }
+    await put(id, t, ex);
   }
   // 장면 보기: 그 순간에서 멈추고 무엇을 맞았는지 강조 → 클릭/Space로 이어 보기
   const stopEx = b => ({ stopAt: +b.dataset.ft, note: b.dataset.ab ? `「${b.dataset.ab}」 여기서` : '이 순간' });
+  const rpSeq = (S, api, L) => { const x = L[0]; if (x) rpOpen(document.fullscreenElement || (S.el && S.el.closest('dialog')) || document.body, (S.fb && S.fb.R) || {}, x.id, x.t, api.zoneOf(S), x.ab, null, { stopAt: x.t, note: x.ab ? `「${x.ab}」 여기서` : '이 순간' }, L); };
   const rpBind = (root, S, api, host) => root.querySelectorAll('.fbrpb').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); rpOpen(document.fullscreenElement || (host && host.closest && host.closest('dialog')) || [...document.querySelectorAll('dialog[open]')].pop() || document.body, (S.fb && S.fb.R) || {}, b.dataset.fr, +b.dataset.ft, api.zoneOf(S), b.dataset.ab, null, stopEx(b)); }));
   // 오답노트 탭: 항목 바로 아래에 펼쳐서 (페이지 이동 없이) 공략 + 그 장면 리플레이
   const inBtn = x => (x.rp || x.nl) ? `<button type="button" class="fbrpi" data-ab="${esc(x.nl || '')}"${x.rp ? ` data-fr="${esc(x.rp.id)}" data-ft="${x.rp.t}"` : ''}>${x.rp ? `<span class="pl">▶</span> ${x.rp.n ? x.rp.n + '트 ' : ''}${mmT(x.rp.t)} 장면 보기` : '📖 공략 펼치기'}</button>` : '';
@@ -1181,5 +1190,5 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
       if (!t) { const segs = String(ci.cap || '').split(/\s·\s/), sg = segs.find(x => nm && x.includes(nm)); t = sg ? (sg.split(/\s*→\s*/).slice(1).join(' → ') || sg) : ''; }
       return t.length > 110 ? t.slice(0, 110).replace(/\s+\S*$/, '') + '…' : t; } catch (e) { return ''; }
   }
-  window.JamFB = { prac, rpBtn, rpBind, g3dBtn, g3dBind, praiseOf, seeSc, view, bind, ppt, agg, warm, popReplay, awardsFor, shareFix, awardsOf: A => awOf(A), kn: KN, ready: id => has(id), cached: id => { const d = MEM[id]; return d && d.v === DV ? d : null; }, whenReady: () => RDY, _load: load };
+  window.JamFB = { prac, rpBtn, rpBind, rpSeq, g3dBtn, g3dBind, praiseOf, seeSc, view, bind, ppt, agg, warm, popReplay, awardsFor, shareFix, awardsOf: A => awOf(A), kn: KN, ready: id => has(id), cached: id => { const d = MEM[id]; return d && d.v === DV ? d : null; }, whenReady: () => RDY, _load: load };
 })();
