@@ -327,7 +327,7 @@
   function addCss() { if (stEl) return; stEl = document.createElement('style'); stEl.textContent = css + tabCss; document.head.appendChild(stEl); }
   const XSV = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
   let stk = null; const toasts = [];
-  const stTxt = (s, e, now, fish) => fish === 'intu' ? (now < s ? `${dur(s - now)} 뒤 도착할 시간 · ${hm(s)}` : `지금 낚시터로 가세요 · 창은 ${hm(e)}까지`) : fish === 'sub' ? (now < s ? `${dur(s - now)} 뒤 귀환 · ${hm(s)}` : '귀환했어요 · 새 항해를 보내 주세요') : fish === 'dye' ? (now < s ? `${dur(s - now)} 뒤 바뀌어요 · ${hm(s)}` : '색이 바뀌었어요 · 축사를 확인해 보세요') : fish === 'wx' ? (now < s ? `${dur(s - now)} 뒤 시작해요 · ${hm(s)}` : `지금이에요 · ${dur(e - now)} 남음`) : fish === 'ocean' ? (now < s ? `${dur(s - now)} 뒤 승선 시작 · ${hm(s)}` : `지금 탈 수 있어요 · ${dur(e - now)} 남음`) : fish ? (now < s ? `${dur(s - now)} 뒤 낚을 수 있어요 · ${hm(s)}` : `지금 낚을 수 있어요 · ${dur(e - now)} 남음`) : now < s ? `${dur(s - now)} 뒤 떠요 · ${hm(s)}` : `지금 떠 있어요 · ${dur(e - now)} 남음`;
+  const stTxt = (s, e, now, fish) => fish === 'intu' ? (now < s ? `${dur(s - now)} 뒤 도착할 시간 · ${hm(s)}` : `지금 낚시터로 가세요 · ${hm(e)}까지 잡혀요`) : fish === 'sub' ? (now < s ? `${dur(s - now)} 뒤 귀환 · ${hm(s)}` : '귀환했어요 · 새 항해를 보내 주세요') : fish === 'dye' ? (now < s ? `${dur(s - now)} 뒤 바뀌어요 · ${hm(s)}` : '색이 바뀌었어요 · 축사를 확인해 보세요') : fish === 'wx' ? (now < s ? `${dur(s - now)} 뒤 시작해요 · ${hm(s)}` : `지금이에요 · ${dur(e - now)} 남음`) : fish === 'ocean' ? (now < s ? `${dur(s - now)} 뒤 승선 시작 · ${hm(s)}` : `지금 탈 수 있어요 · ${dur(e - now)} 남음`) : fish ? (now < s ? `${dur(s - now)} 뒤 낚을 수 있어요 · ${hm(s)}` : `지금 낚을 수 있어요 · ${dur(e - now)} 남음`) : now < s ? `${dur(s - now)} 뒤 떠요 · ${hm(s)}` : `지금 떠 있어요 · ${dur(e - now)} 남음`;
   function showToast(a, s, e, now, test) {
     addCss();
     if (!stk || !stk.isConnected) { stk = document.createElement('div'); stk.className = 'jga-stk'; stk.setAttribute('aria-live', 'assertive'); document.body.appendChild(stk); }
@@ -358,7 +358,7 @@
     const a = get(t.id);
     if (k === 'snz') { if (a && !t.test) { a.snz = { s: t.s, e: t.e, t: Date.now() + SNZ }; changed(); } closeToast(t); notice(`5분 뒤 ${hm(Date.now() + SNZ)}에 다시 알려 드려요`); return; }
     if (k === 'done' && t.fish === true) { if (a && !t.test) { a.last = Math.max(a.last || 0, t.s); a.ok = t.s; a.snz = null; caught(t.id - FID, true); changed(); } closeToast(t); notice(t.test ? '테스트 알람이라 도감은 그대로예요' : '도감에 잡았다고 표시했어요'); return; }
-    if (k === 'done') { if (a && !t.test) { a.last = Math.max(a.last || 0, t.s); a.ok = t.s; a.snz = null; changed(); } closeToast(t); notice(t.fish === 'ocean' || t.fish === 'sslog' || t.fish === 'sub' || t.fish === 'dye' ? '이 알람은 껐어요' : t.fish === 'intu' ? '이번 알람은 껐어요 · 다음 창에 또 알려요' : '이번 알람은 껐어요 · 다음에 뜰 때 또 알려요'); return; }
+    if (k === 'done') { if (a && !t.test) { a.last = Math.max(a.last || 0, t.s); a.ok = t.s; a.snz = null; changed(); } closeToast(t); notice(t.fish === 'ocean' || t.fish === 'sslog' || t.fish === 'sub' || t.fish === 'dye' ? '이 알람은 껐어요' : t.fish === 'intu' ? '이번 알람은 껐어요 · 다음에 잡힐 때 또 알려요' : '이번 알람은 껐어요 · 다음에 뜰 때 또 알려요'); return; }
     if (k === 'map') { closeToast(t); if (t.fish === 'sub') { if (window.JamHub) window.JamHub.go('sub'); return; } go(t.fish === 'intu' ? { tab: 'intu', fish: t.id - IID } : t.fish === 'sslog' ? { tab: 'sslog' } : t.fish === 'ocean' ? { tab: 'ocean' } : t.fish === 'dye' ? { tab: 'dye' } : t.fish === 'wx' ? { tab: 'wx', wx: a && a.n.q } : { id: t.id }); return; }
     closeToast(t);
   }
