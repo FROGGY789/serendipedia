@@ -60,5 +60,5 @@
     host.addEventListener('click', click); addEventListener('jam:openat', openAt); const o = window.JamOpenAt; if (o && o.k === 'etc' && XM[o.tab]) { tab = o.tab; if (Object.keys(o).length < 3) window.JamOpenAt = null; } draw();
   }
   function unmount() { if (!host) return; off(); host.removeEventListener('click', click); removeEventListener('jam:openat', openAt); host.innerHTML = ''; host = root = bd = null; }
-  window.JamEtc = { mount, unmount };
+  window.JamEtc = { mount, unmount, at: () => root ? [tab] : null };
 })();

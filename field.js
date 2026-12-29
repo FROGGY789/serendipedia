@@ -452,7 +452,7 @@
   const aim = () => { if (!aimF || !D || !root) return; aimF = false; const e = root.querySelector('.it.sel') || root.querySelector('.mapc'); if (e && window.JamHub) window.JamHub.flash(e); };
   function openAt() {
     const o = window.JamOpenAt; if (!root || !o || o.k !== 'field') return false;
-    if (o.tab === 'bz' || o.tab === 'cr') { S.tab = o.tab; if (!S[o.tab] || typeof S[o.tab] !== 'object') S[o.tab] = {}; S[o.tab].bx = o.box ? 1 : 0; if (o.box) window.JamOpenAt = null; save(); return true; } // 어느 마물 · 기술인지는 field-bz.js · field-cr.js 가 읽고 비움
+    if (o.tab === 'bz' || o.tab === 'cr') { S.tab = o.tab; if (!S[o.tab] || typeof S[o.tab] !== 'object') S[o.tab] = {}; S[o.tab].bx = o.box ? 1 : 0; if (!o.box && !o.kind && o.z != null) S[o.tab].z = o.z ? 1 : 0; if (o.box) window.JamOpenAt = null; save(); return true; } // 어느 마물 · 기술인지는 field-bz.js · field-cr.js 가 읽고 비움
     window.JamOpenAt = null;
     if (o.tab === 'dd' || o.dd) { const k = ['potd', 'hoh', 'eo', 'pt'].includes(o.dd) ? o.dd : S.dk; if (k === 'eo') { S.tab = 'eureka'; S.eo = 1; S.room = 0; } else { S.tab = 'dd'; S.dk = k; } if (o.floor != null) S.df[k] = Math.max(0, o.floor | 0); }
     else if (TABS.some(t => t[0] === o.tab)) { S.tab = o.tab; if (o.tab === 'eureka') { S.room = o.room ? 1 : 0; if (o.room) window.JamEuGo = typeof o.room === 'string' ? o.room : 'radar'; S.eo = 0; S.box = o.box ? 1 : 0; S.arm = o.arm ? 1 : 0; if (o.arm) S.as = o.as | 0; if (o.z != null) { S.z = +o.z; S.q = ''; S.sel = +o.fate || 0; aimF = !!o.fate; } } }
@@ -772,5 +772,11 @@
     clearInterval(tickT); tickT = setInterval(tick, 30000);
   }
   function unmount() { clearInterval(tickT); if (window.JamFieldBa) window.JamFieldBa.off(); if (window.JamFieldRoom) window.JamFieldRoom.off(); removeEventListener('resize', onResize); removeEventListener('jam:openat', onOpenAt); host = null; root = null; }
-  window.JamField = { mount, unmount };
+  // 지금 보는 곳 (link.js) · 레이더 방은 field-room.js 가 주소를 따로 맡음
+  function atNow() {
+    if (!root || inRoom()) return null; const b = S[S.tab], k = S.tab === 'dd' ? S.dk : S.eo ? 'eo' : '', fl = k && S.df[k] ? [S.df[k]] : [];
+    if (k) return ['dd', k].concat(fl); if (S.tab === 'eureka') return S.arm || S.box ? ['eureka', S.arm ? 'arm' : 'box'] : !D ? ['eureka'] : ['eureka', zone().key].concat(S.sel || []);
+    return !b ? [S.tab] : b.bx ? [S.tab, 'box'] : [S.tab, b.z ? 2 : 1].concat(/^[cfm]\d+$/.test(b.s || '') ? b.s : []);
+  }
+  window.JamField = { mount, unmount, at: atNow };
 })();

@@ -124,7 +124,7 @@ html.jh-pad body{padding-top:0}
 /* 검색 막대는 위쪽 · 단축바는 맨 아래. 누르면 이 자리(.jh-fw)에서 아래로 펼쳐짐 (find.js 의 inl) */
 .jh-fw{position:relative;z-index:6;width:min(620px,100%);margin:clamp(40px,9vh,120px) auto 0;flex:none}.jh-in.jd>.jh-dock{margin-top:auto}.jh-cr{position:absolute;left:0;right:0;bottom:8px;margin:0;padding:0 16px;box-sizing:border-box;text-align:center;font:500 12px/18px "Pretendard Variable",Pretendard,system-ui,sans-serif;color:rgba(255,255,255,.86);text-shadow:0 1px 4px rgba(0,20,40,.6);text-wrap:balance;pointer-events:none}.jh-cr span{white-space:nowrap}@media(max-width:760px){.jh-in.jd{padding-bottom:58px}.jh-cr{font-size:11px;line-height:16px;bottom:10px}}
 @media(max-width:760px){.jh-fw{margin-top:46px}.jh-find{height:52px}.jh-find i{display:none}}
-@media(max-width:380px){.jd-ttl{font-size:30px}}@media(max-width:384px){.jnav.jnav .cn{display:none}}
+@media(max-width:380px){.jd-ttl{font-size:30px}}@media(max-width:445px){.jnav.jnav .cn{display:none}}@media(max-width:374px){.jnav.jnav .cv{display:none}}
 @media(hover:none){.jd-sub .kb{display:none}}
 
 /* ---- 🔔 공용 알람 (오른쪽 위 늘 떠 있음) ---- */
@@ -407,7 +407,7 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
   const bellN = () => { if (window.JamGathAlarm) return window.JamGathAlarm.count(); try { const a = JSON.parse(localStorage.getItem('jamkeon.gath.alarm') || 'null'); return a && a.list ? a.list.length : 0; } catch (e) { return 0; } };
   function bellCount() { if (!bellEl) return; const n = bellN(), b = bellEl.querySelector('b'); b.textContent = n > 99 ? '99+' : n; b.hidden = !n; bellEl.setAttribute('aria-label', n ? `내 알람 ${n}개` : '내 알람'); }
   // 입구에서는 계정 버튼 왼쪽에 붙음
-  function bellPlace() { if (!bellEl) return; const me = hub && !hub.hidden ? hub.querySelector('.ja-me') : null; const r = me && me.offsetWidth ? 14 + me.offsetWidth + 8 : 14; bellEl.style.right = r + 'px'; if (pipEl) { pipEl.style.right = (r + 46) + 'px'; pipEl.hidden = xOff('hw'); } if (window.JamTour) window.JamTour.place(r + (pipEl && !pipEl.hidden ? 92 : 46), cur === 'hub' && hub && !hub.hidden, !pipEl || pipEl.hidden); if (bpEl) bpEl.style.right = (innerWidth <= 560 ? 8 : 14) + 'px'; }
+  function bellPlace() { if (!bellEl) return; const me = hub && !hub.hidden ? hub.querySelector('.ja-me') : null; const r = me && me.offsetWidth ? 14 + me.offsetWidth + 8 : 14; bellEl.style.right = r + 'px'; if (pipEl) { pipEl.style.right = (r + 46) + 'px'; pipEl.hidden = xOff('hw'); } if (window.JamTour) window.JamTour.place(r + (pipEl && !pipEl.hidden ? 92 : 46), cur === 'hub' && hub && !hub.hidden, !pipEl || pipEl.hidden); if (window.JamLink) window.JamLink.place(r + (pipEl && !pipEl.hidden ? 184 : 138), !pipEl || pipEl.hidden); if (bpEl) bpEl.style.right = (innerWidth <= 560 ? 8 : 14) + 'px'; }
   function bpDraw() { const G = window.JamGathAlarm, bd = bpEl && bpEl.querySelector('.jbp-b'); if (!bd) return; if (G) G.render(bd, G.tabHtml()); }
   function bellOpen() {
     if (!bpEl) {
@@ -440,7 +440,7 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
       const soon = () => setTimeout(() => window.requestIdleCallback ? requestIdleCallback(go, { timeout: 4000 }) : go(), 2500); if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true }); addEventListener('jam:auth', () => { if (document.readyState === 'complete') go(); }); }
     // 공격대 화면처럼 <dialog> 모달이 열리면 브라우저가 그 창만 맨 위 층으로 올림 → 알람 · 숙제 버튼과 창을 그 모달 안으로 옮겨서 어느 화면에서든 보이게 함
     const liftTop = () => { const ds = [...document.querySelectorAll('dialog[open]')].filter(d => { try { return d.matches(':modal'); } catch (e) { return false; } }); const host = ds[ds.length - 1] || document.body;
-      [bellEl, pipEl, bpEl, document.querySelector('.jhw-panel'), document.querySelector('.jam-mini'), ...document.querySelectorAll('.jtr,.jtr-hi,.jtr-toast,.jtr-sim,.jtr-q')].forEach(x => { if (x && x.parentNode !== host) host.appendChild(x); });
+      [bellEl, pipEl, bpEl, document.querySelector('.jhw-panel'), document.querySelector('.jam-mini'), ...document.querySelectorAll('.jtr,.jtr-hi,.jtr-toast,.jtr-sim,.jtr-q,.jlk-b,.jlk-t')].forEach(x => { if (x && x.parentNode !== host) host.appendChild(x); });
       document.documentElement.classList.toggle('jtop-lift', host !== document.body); };
     let liftQ = 0; const liftSoon = () => { if (liftQ) return; liftQ = requestAnimationFrame(() => { liftQ = 0; liftTop(); }); };
     new MutationObserver(ms => { if (ms.every(m => m.target.closest && m.target.closest('.jr3d,.rpv,.fbr,.flS'))) return; liftSoon(); }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'], childList: true });
@@ -684,6 +684,8 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
   }
 
   /* ---------- 페이지 이동 ---------- */
+  // 게시판 주소 (#quest · #quest/tribe/12 …). 여기에 없는 # 주소(#eu= · #radar · #fb= · #survey · #gear=)는 저마다 맡은 곳이 읽음
+  const LINK = /^#(find|notes|review|market|gath|craft|ach|book|mob|sub|quest|gear|field|hw|etc|album)(\/|$)/;
   // 공략 · 공격대 코드는 입구가 뜬 뒤에 받음(index.html 의 JamLater): 아직이면 「여는 중」을 띄우고 다 받은 뒤 이어서 엶
   let laterEl = null, laterK = null;
   const lateK = k => (k === 'notes' ? !!(window.JamLater && !window.JamLater.rootOn()) : (k === 'review' || k === 'board') && !window.JamReview);
@@ -697,8 +699,9 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
       laterEl.hidden = true; then();
     });
   }
+  let noPush = 0; // 주소로 바로 연 때(enter): 1 = 지금 기록을 고쳐 씀 · 2 = 기록을 안 건드림(새로고침)
   function show(k, push, keep) {
-    if (window.JamLater && lateK(k) && !(k !== 'notes' && locked())) { later(k, () => show(k, push, keep)); return; }
+    if (window.JamLater && lateK(k) && !(k !== 'notes' && locked())) { const np = noPush; later(k, () => { noPush = np; try { show(k, push, keep); } finally { noPush = 0; } }); return; }
     if (laterK) { laterK = null; laterEl.hidden = true; }
     if (k === 'board') { if (locked()) { if (!AU() && window.JamAdmin && window.JamAdmin.login) window.JamAdmin.login(); return; } if (cur !== 'review') show('review', push, keep); if (window.JamReview && window.JamReview.isOpen()) window.JamReview.open('board'); return; }
     if (k === 'tmap') { if (tmapOff()) return; window.JamOpenAt = { k: 'etc', tab: 'tmap' }; if (cur === 'etc') { dispatchEvent(new CustomEvent('jam:openat')); return; } k = 'etc'; } // 보물지도는 「기타」 탭 (예전 링크도 그리로)
@@ -711,7 +714,7 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
     if (XP[k] && xOff(k)) return;
     const prev = cur; cur = k; { const n = k === 'notes', H = document.documentElement; if (H.classList.contains('jp-notes') !== n) { H.classList.toggle('jp-notes', n); if (n) dispatchEvent(new Event('resize')); } } // 공략 화면은 볼 때만 그림 (안 볼 땐 사진도 안 받음)
     if (window.JamTour) window.JamTour.seen(k);
-    if (push !== false) try { history.pushState({ jh: k }, '', location.pathname + location.search); } catch (e) {}
+    if (push !== false && noPush < 2) try { history[noPush ? 'replaceState' : 'pushState']({ jh: k }, '', location.pathname + location.search + (k === 'hub' ? '' : '#' + k)); } catch (e) {} // 탭 · 항목까지의 주소는 link.js 가 이어서 붙임
     if (k === 'hub') {
       if (window.JamReview && window.JamReview.isOpen()) window.JamReview.close(true);
       if (market) market.hidden = true;
@@ -733,7 +736,7 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
       for (const x in XP) { if (k === x) openX(x); else hideX(x); }
       if (k === 'review') {
         if (window.JamReview && !locked() && !noSq()) { window.JamReview.home(); setTimeout(() => navMark('review'), 60); }
-        else { cur = prev || 'hub'; if (cur === 'hub') { hub.hidden = false; hub.classList.remove('out'); } if (!AU() && window.JamAdmin && window.JamAdmin.login) window.JamAdmin.login(); navMark(cur); return; }
+        else { cur = prev || 'hub'; try { history.replaceState({ jh: cur }, '', location.pathname + location.search); } catch (e) {} if (cur === 'hub') { hub.hidden = false; hub.classList.remove('out'); } if (!AU() && window.JamAdmin && window.JamAdmin.login) window.JamAdmin.login(); navMark(cur); return; }
       } else if (window.JamReview && window.JamReview.isOpen()) window.JamReview.close(true);
       if (k === 'notes') window.scrollTo(0, 0);
     }
@@ -794,18 +797,28 @@ html.jgated body{overflow:hidden}`;
         try { if (window.JamVisitor) { await window.JamVisitor.unlock(inp.value); location.reload(); return; } } catch (e2) {} btn.disabled = false; void g.offsetWidth; g.classList.add('bad'); inp.select(); inp.title = err.message; }
     });
   }
+  // 이 게시판에 들어가도 되나 (아이콘을 눌렀을 때 · 주소로 왔을 때 같이 씀 · 안 되면 안내도 여기서)
+  function pass(k) {
+    if ((k === 'review' || k === 'board' || k === 'album') && AU() && window.JamAuth.noGo && window.JamAuth.noGo()) return false; // 손님: 안내만
+    if (k === 'gath' && gathOff()) return false;
+    if (k === 'tmap' && tmapOff()) return false;
+    if (k === 'ach' && achOff()) return false;
+    if (k === 'book' && bookOff()) return false;
+    if (k === 'mob' && mobOff()) return false;
+    if (k === 'sub' && subOff()) return false;
+    if (XP[k] && xOff(k)) return false;
+    if (k === 'review' && noSq()) return false;
+    if ((k === 'review' || k === 'board') && locked()) { if (AU()) return false; if (isGuest()) gate(true); else if (k === 'review' && window.JamAdmin && window.JamAdmin.login) window.JamAdmin.login(); return false; }
+    return true;
+  }
+  // 주소로 열기 (link.js): 아이콘을 누른 것과 같은 검사를 지나야 열림 · np = 위의 noPush → 열었으면(여는 중이면) true
+  function enter(k, o, np) {
+    if (k !== cur && (!pass(k) || AU() && window.JamAuth.can(XP[k] && XP[k].pk || k) === 'h')) return false;
+    noPush = np | 0; try { openAt(k, o); } finally { noPush = 0; } return true;
+  }
   function go(k, card) {
-    if ((k === 'review' || k === 'board' || k === 'album') && AU() && window.JamAuth.noGo && window.JamAuth.noGo()) return; // 손님: 안내만
     if (k === 'find' && cur === 'find' && window.JamWiki) { window.JamWiki.home(); return; } // 검색 화면에서 한 번 더 누르면 첫 모습으로
-    if (k === 'gath' && gathOff()) return;
-    if (k === 'tmap' && tmapOff()) return;
-    if (k === 'ach' && achOff()) return;
-    if (k === 'book' && bookOff()) return;
-    if (k === 'mob' && mobOff()) return;
-    if (k === 'sub' && subOff()) return;
-    if (XP[k] && xOff(k)) return;
-    if (k === 'review' && noSq()) return;
-    if ((k === 'review' || k === 'board') && locked()) { if (AU()) return; if (isGuest()) gate(true); else if (k === 'review' && window.JamAdmin && window.JamAdmin.login) window.JamAdmin.login(); return; }
+    if (!pass(k)) return;
     if (window.JamLater && lateK(k)) { later(k, () => go(k, card)); return; }
     if (!card || RM) { show(k); return; }
     const r = card.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -839,14 +852,17 @@ html.jgated body{overflow:hidden}`;
     { const s = document.createElement('script'); s.src = './tour.js?v=' + VER; s.onload = () => { if (!window.JamTour) return; window.JamTour.init({ home: () => { if (cur !== 'hub') show('hub'); }, go: k => { const c = hub && hub.querySelector(`.jh-card[data-go="${k}"]`); go(k, c && !hub.hidden ? c : null); }, card: k => { const c = hub && hub.querySelector(`.jh-card[data-go="${k}"]`); return c && !c.hidden && c.offsetWidth ? c : null; } }); bellPlace(); }; document.head.appendChild(s); }
     gate();
     try { const a = JSON.parse(localStorage.getItem('jamkeon.gath.alarm') || 'null'); if (a && a.list && a.list.length) loadGathAlarm().catch(() => {}); } catch (e) {}
-    try { history.replaceState({ jh: 'hub' }, '', location.pathname + location.search + (location.hash && location.hash !== '#회초리' ? location.hash : '')); } catch (e) {}
+    // 주소에 게시판이 적혀 있으면(#quest/tribe …) 그 화면으로 바로 (link.js 가 엶) · 새로고침이면 보던 자리 그대로라 방문 기록을 안 건드림
+    const lk0 = LINK.test(location.hash) && !/[?&]code=/.test(location.search) ? location.hash : '', st0 = history.state || {}, stay = !!lk0 && !!st0.jh && lk0.slice(1).split('/')[0] === st0.jh;
+    if (!stay) try { history.replaceState({ jh: 'hub' }, '', location.pathname + location.search + (location.hash && decodeURIComponent(location.hash) !== '#회초리' && !lk0 ? location.hash : '')); } catch (e) {}
+    { const s = document.createElement('script'); s.src = './link.js?v=' + VER; s.onload = () => { if (!window.JamLink) return; window.JamLink.init({ cur: () => cur, enter }); if (lk0) window.JamLink.start(lk0, stay); bellPlace(); }; s.onerror = () => { if (lk0 && window.JamEuIn) window.JamEuIn(); }; document.head.appendChild(s); }
     // FFLogs 로그인에서 돌아온 경우(?code=)엔 회초리가 바로 열리니 입구는 건너뜀
     if (new URLSearchParams(location.search).get('code')) { cur = 'review'; hub.hidden = true; document.documentElement.classList.add('jp-notes'); navMark('review'); }
     else { cur = 'hub'; document.documentElement.style.overflow = 'hidden'; requestAnimationFrame(deal); }
-    { let b = null; try { b = sessionStorage.getItem('jamkeon.back'); sessionStorage.removeItem('jamkeon.back'); } catch (e) {} if (b && cur === 'hub' && b !== 'review' && b !== 'album') setTimeout(() => show(b), 60); } // 로그인하고 새로고침된 뒤: 보던 화면으로
+    { let b = null; try { b = sessionStorage.getItem('jamkeon.back'); sessionStorage.removeItem('jamkeon.back'); } catch (e) {} if (b && !lk0 && cur === 'hub' && b !== 'review' && b !== 'album') setTimeout(() => show(b), 60); } // 로그인하고 새로고침된 뒤: 보던 화면으로
     // 공대 일지에서 관리자 모드를 켜고 새로고침된 뒤: 쓰던 일지로 (날짜는 diary.js 가 이어서 엶)
     { let v = null; try { v = JSON.parse(sessionStorage.getItem('jamkeon.dyEd') || 'null'); } catch (e) {} if (v && Date.now() - v.t < 9e5 && cur === 'hub' && window.JamAdmin && window.JamAdmin.on) { let n = 0; const go = () => { if (cur !== 'hub' || ++n > 60) return; if (!window.JamAuth || !window.JamAuth.ready || locked() || xOff('review')) { setTimeout(go, 250); return; } show('review'); }; setTimeout(go, 60); } }
-    addEventListener('popstate', e => { const s = e.state || {}; if (s.rv || !s.jh && /^#(eu=|radar$)/.test(location.hash)) return; show(s.jh || 'hub', false); });
+    addEventListener('popstate', e => { const s = e.state || {}; if (s.rv || !s.jh && (/^#(eu=|radar$)/.test(location.hash) || LINK.test(location.hash))) return; show(s.jh || 'hub', false); if (s.jh && !s.wk && window.JamLink) window.JamLink.back(); }); // 게시판 주소를 직접 친 것은 link.js 가 받음
     addEventListener('jam:review-close', () => { if (cur === 'review') { try { history.back(); } catch (e) { show('hub'); } } });
     // 연말 앨범을 볼 수 있는 사람이면 손글씨 글꼴을 한가할 때 미리 받아 둠 (album-font.js)
     let wN = 0; const warmAl = () => { if (xOff('album')) { if (++wN < 6) setTimeout(warmAl, 2500); return; } const q = document.createElement('script'); q.src = './album-font.js?v=' + ((document.querySelector('script[src*="hub.js?v="]') || { src: '' }).src.split('v=')[1] || ''); q.onload = () => window.JamAlbumFont.warm(); document.head.appendChild(q); };
@@ -859,7 +875,7 @@ html.jgated body{overflow:hidden}`;
         clearInterval(iv2); try { history.replaceState({ jh: 'hub' }, '', location.pathname + location.search); } catch (e) {} if (window.JamUI) window.JamUI.alert('이 앨범은 <<우연>> 부대원만 볼 수 있어요.'); }, 300);
     }
     // 에우레카 레이더 초대 링크 (#eu=코드 · 예전 링크는 뒤에 -숫자) → 그 방으로 바로 · #radar (radar.html = 주소 /radar) → 레이더 첫 화면
-    { const euGo = () => { const m = location.hash.match(/^#(?:eu=([a-z0-9]{5}(?:-\d{4})?)|radar)$/i); if (!m) return; try { history.replaceState({ jh: cur }, '', location.pathname + location.search); } catch (e) {} if (!xOff('field')) openAt('field', { tab: 'eureka', room: m[1] ? m[1].toUpperCase() : 'radar' }); else if (window.JamEuIn) window.JamEuIn(); }; setTimeout(euGo, window.JamEuIn ? 0 : 80); addEventListener('hashchange', euGo); }
+    { const euGo = () => { const m = location.hash.match(/^#(?:eu=([a-z0-9]{5}(?:-\d{4})?)|radar)$/i); if (!m) return; try { history.replaceState({ jh: cur }, '', location.pathname + location.search); } catch (e) {} if (!xOff('field')) openAt('field', { tab: 'eureka', room: m[1] ? m[1].toUpperCase() : 'radar' }); else if (window.JamEuIn) window.JamEuIn(); }; setTimeout(euGo, window.JamEuIn && !lk0 ? 0 : 80); addEventListener('hashchange', euGo); }
     // 오른쪽 아래 「카드 관리」를 「관리자」 버튼 바로 옆에 붙임 (가운데 빈칸 없애기)
     const fabs = () => { const ad = document.querySelector('.adm-page') || document.querySelector('.adm-fab'), cm = document.querySelector('.rm-fab'); if (ad && cm) cm.style.right = Math.round(innerWidth - ad.getBoundingClientRect().left + 8) + 'px'; };
     addEventListener('resize', fabs);

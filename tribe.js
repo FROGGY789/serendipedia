@@ -346,6 +346,7 @@
   // 다른 화면에서 바로 가기
   function goAt() {
     const a = window.JamOpenAt; if (!a || a.k !== 'quest' || a.tab !== 'tribe' || !D || !body) return; window.JamOpenAt = null;
+    if (a.rw) { S.view = 'rw'; draw(); return; } // 보상 모아 보기 (주소로 옴)
     const t = T(+a.tribe); if (!t) return; Object.assign(S, { view: 'tribe', x: t.x, open: t.id, find: false, q: '', st: 'all' }); draw();
     requestAnimationFrame(() => { const c = $(`.tcd[data-t="${t.id}"]`); if (c) scr().scrollTop += c.getBoundingClientRect().top - 90; });
   }
@@ -449,5 +450,5 @@
   function unmount() {
     if (io) { io.disconnect(); io = null; } clearTimeout(qT); cancelAnimationFrame(rzT); removeEventListener('resize', onSize); if (dlg && dlg.open) dlg.close(); if (SY) { SY.stop(); SY = null; } root = body = null;
   }
-  window.JamTribe = { mount, unmount, load, _data: () => D };
+  window.JamTribe = { mount, unmount, at: () => !D || !body ? [] : S.view === 'rw' ? ['rw'] : S.open ? [S.open] : [], load, _data: () => D };
 })();

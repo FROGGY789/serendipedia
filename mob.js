@@ -482,6 +482,7 @@
       <div class="bd"></div><div class="toast" role="status" aria-live="polite"></div>`;
     body = root.querySelector('.bd'); bodyTab = ''; fMode = '';
     root.addEventListener('click', onClick);
+    root.addEventListener('click', e => { const c = e.target.closest('[data-smob]'); if (c) st.smob = +c.dataset.smob; }); // 마지막에 누른 S급 카드 (주소용)
     root.addEventListener('input', e => { if (e.target.matches('[data-q]')) { st.q = e.target.value; st.lim = 120; clearTimeout(root._qt); root._qt = setTimeout(findBody, 90); } });
     // A·B급: 확장 알약에 마우스를 올리거나(포커스) 누르면 지역 칩 펼침
     root.addEventListener('pointerover', e => { const b = e.target.closest('[data-abx]'); if (b && e.pointerType === 'mouse') flyOpen(+b.dataset.abx, b); if (e.target.closest('[data-pk]')) clearTimeout(flyT); });
@@ -896,7 +897,8 @@
     if (o && o.tab) tab = OLD[o.tab] || o.tab;
     if (window.JamOpenAt && window.JamOpenAt.k === 'mob') window.JamOpenAt = null; // 옵션은 mount 로 바로 받음
     if (o && o.zone && tab === 'fate') { Promise.all([loadZones(), loadFN()]).then(() => { const z = ZM[o.zone]; if (z) { st.fex = z.ex; st.fz = o.zone; st.fsel = +o.fate || 0; st.ftags.clear(); st.fnoev = false; } draw(true); if (o.fate) seek(`[data-fsel="${+o.fate}"]`); }, () => draw(true)); return; }
-    if (o && o.mob && tab === 's') { Promise.all([loadZones(), loadSR()]).then(() => { const s = SR.find(x => x.i === +o.mob); if (s) st.sex = s.x; draw(true); if (s) seek(`[data-smob="${s.i}"]`); }, () => draw(true)); return; }
+    if (o && o.mob && tab === 's') { Promise.all([loadZones(), loadSR()]).then(() => { const s = SR.find(x => x.i === +o.mob); if (s) { st.sex = s.x; st.smob = s.i; } draw(true); if (s) seek(`[data-smob="${s.i}"]`); }, () => draw(true)); return; }
+    if (o && o.mob && !o.q && tab === 'find') { loadBase().then(() => { const i = IDX.at[+o.mob]; if (i != null) { st.q = IDX.ko[i]; st.kind = 'all'; st.sel = +o.mob; st.selZ = 0; bodyTab = ''; } draw(true); }, () => draw(true)); return; } // 번호만 온 것(주소): 이름은 자료에서
     if (o && o.mob && tab === 'find') { st.q = o.q || ''; st.kind = 'all'; st.sel = +o.mob; st.selZ = 0; bodyTab = ''; draw(true); return; }
     if (o && o.zone && ZM[o.zone]) { openZone(o.zone, o.mob || 0); return; }
     if (o && o.zone) { loadZones().then(() => { if (ZM[o.zone]) openZone(o.zone, o.mob || 0); else draw(true); }, () => draw(true)); return; }
@@ -908,5 +910,6 @@
   addEventListener('jam:ach-done', () => achPaint());
   let rzT = 0; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(reslide, 150); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(reslide);
-  window.JamMob = { mount, unmount };
+  const at = () => !root || !root.isConnected ? null : [tab].concat(tab === 'find' ? (st.sel && body && body.querySelector('[data-mob].sel') ? st.sel : []) : tab === 's' ? (st.smob && body && body.querySelector(`[data-smob="${+st.smob}"]`) ? st.smob : []) : tab === 'ab' ? st.zid || [] : tab === 'fate' ? (st.fz ? [st.fz].concat(st.fsel || []) : []) : []); // 지금 보는 곳 (link.js)
+  window.JamMob = { mount, unmount, at };
 })();
