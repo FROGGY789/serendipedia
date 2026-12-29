@@ -156,10 +156,41 @@
     return `<div class="cdt${mp ? ' cdm' : ''}">${un}${ev}${h}${tx}</div>`; // 지도가 있으면 넓은 화면에서 왼쪽 글 · 오른쪽 지도
   }
   function chips(list, cur, attr) { return list.map(([k, t]) => `<button type="button" class="cfp${cur === k ? ' con' : ''}" data-${attr}="${k}" aria-pressed="${cur === k}">${t}</button>`).join(''); }
-  function head() {
+  function tabsHtml() {
     const tabs = TABS.map(([k, , ic, t]) => { const j = D[k], n = j ? j.E.filter(e => OWNED[k][e[0]]).length : 0; return `<button type="button" class="ctb${S.t === k ? ' con' : ''}" data-ctab="${k}" aria-pressed="${S.t === k}"><span>${ic}</span>${t}${j ? `<span class="ctn">${n} / ${j.E.length}</span>` : ''}</button>`; }).join('');
-    return `<div class="chd"><h2>🎒 수집 도감</h2><span class="csp0"></span><span class="cnt" data-sy>${syTxt()}</span></div><div class="ctbs" role="tablist" aria-label="수집 종류">${tabs}</div>`;
+    return `<div class="ctbs" role="tablist" aria-label="수집 종류">${tabs}</div>`;
   }
+  const head = () => `<div class="chd"><h2>🎒 수집 도감</h2><span class="csp0"></span><span class="cnt" data-sy>${syTxt()}</span></div><div class="ctw">${tabsHtml()}<div class="cus" data-cus><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input type="search" data-cuq placeholder="탈것 · 꼬마 친구 · 오케스트리온 한 번에 찾기" aria-label="수집 도감 전체에서 찾기" autocomplete="off" spellcheck="false"><div class="cup" data-cup hidden></div></div></div>`;
+  /* ---------- 전체 찾기: 세 종류를 한 번에 (이름 → 첫소리 → 아이템 · 설명 · 얻는 법) ---------- */
+  const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', cho = t => [...t].map(c => { const n = c.charCodeAt(0) - 0xac00; return n >= 0 && n < 11172 ? CHO[Math.floor(n / 588)] : c; }).join('');
+  const UMAX = 6; let uAll = {}, uAt = -1;
+  function uFind(k, q) {
+    const j = D[k]; if (!j) return null; const c = /^[ㄱ-ㅎ]+$/.test(q), L = [];
+    for (const e of j.E) { const n = e.un || (e.un = norm(e[1])), i = c ? (e.uc || (e.uc = cho(n))).indexOf(q) : n.indexOf(q), v = i === 0 ? 0 : i > 0 ? 1 : !c && e.q.includes(q) ? 2 : -1; if (v >= 0) L.push([v, e]); }
+    return L.sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  }
+  const uWhy = (j, e) => { const h = e[5][0]; return e[7] ? e[7][0] : e[8] ? e[8][0] + ' 우호부족' : !h ? '' : KD[h[0]] ? KD[h[0]][0] + (h.length > 1 ? ' · ' + names(j, h)[0] : '') : h[0] === 'g' ? `길 상점 ${num(h[1])}길` : h[0] === 'r' ? '제작' : '교환 · ' + (j.C[h[1]] || [''])[0]; };
+  function uDraw() {
+    const w = body && body.querySelector('[data-cus]'); if (!w) return; const p = w.querySelector('[data-cup]'), q = norm(w.querySelector('[data-cuq]').value); uAt = -1;
+    if (!q) { p.hidden = true; p.innerHTML = ''; return; }
+    let tot = 0, wait = 0, h = '';
+    for (const [k, , ic, t] of TABS) {
+      const L = uFind(k, q), j = D[k]; if (!L) { if (!DE[k]) { wait = 1; load(k).then(uDraw, uDraw); } continue; } if (!L.length) continue; tot += L.length;
+      h += `<section><h3><span aria-hidden="true">${ic}</span>${t}<em>${num(L.length)}</em></h3>${(uAll[k] ? L.slice(0, 200) : L.slice(0, UMAX)).map(e => `<button type="button" class="cui" data-cug="${k}:${e[0]}"><span class="cic">${e[2] ? `<img loading="lazy" decoding="async" src="${ICO(e[2])}" alt="" width="36" height="36">` : ''}</span><span class="cut"><b>${esc(e[1])}</b><small>${esc(uWhy(j, e))}</small></span>${OWNED[k][e[0]] ? '<i>가졌어요</i>' : ''}</button>`).join('')}${L.length > UMAX && !uAll[k] ? `<button type="button" class="cum" data-cua="${k}">${t} ${num(L.length - UMAX)}개 더 보기</button>` : ''}</section>`;
+    }
+    p.innerHTML = h || `<p class="cem">${wait ? '찾는 중…' : '찾는 것이 없어요'}</p>`; p.dataset.n = p.querySelectorAll('section').length; p.hidden = false;
+  }
+  const uClose = () => { const p = body && body.querySelector('[data-cup]'); if (p) p.hidden = true; };
+  function uGo(v) { const [k, id] = v.split(':'), i = body.querySelector('[data-cuq]'); if (i) { i.value = ''; i.blur(); } uAll = {}; uClose(); window.JamOpenAt = { k: 'book', tab: 'coll', t: k, id: +id }; if (S.t !== k) { offMt(); S.t = k; saveUI(); } openAt(); }
+  function onUKey(ev) {
+    if (!ev.target.matches('[data-cuq],.cui') || ev.isComposing) return; const B = [...body.querySelectorAll('[data-cup]:not([hidden]) .cui')], inp = body.querySelector('[data-cuq]');
+    if (ev.key === 'Escape') { if (!body.querySelector('[data-cup]').hidden) { ev.stopPropagation(); ev.preventDefault(); uClose(); inp.focus(); } return; }
+    if (!B.length) return;
+    if (ev.key === 'Enter' && ev.target === inp) { ev.preventDefault(); uGo(B[0].dataset.cug); return; }
+    const d = ev.key === 'ArrowDown' ? 1 : ev.key === 'ArrowUp' ? -1 : 0; if (!d) return; ev.preventDefault(); const i = B.indexOf(document.activeElement) + d; (i < 0 ? inp : B[Math.min(i, B.length - 1)]).focus();
+  }
+  const onUFocus = ev => { if (ev.target.matches('[data-cuq]') && ev.target.value) uDraw(); };
+  const onUOut = ev => { if (body && !(ev.target.closest && ev.target.closest('[data-cus]'))) uClose(); };
   function filters() {
     const j = D[S.t];
     const g = S.t === 'o' && j ? `<div class="cfl cfg"><span class="cfk">분류</span>${chips([['-1', '전체'], ...j.G.map((t, i) => [String(i), t])], String(S.g), 'cg')}</div>` : '';
@@ -239,13 +270,14 @@
     b.classList.toggle('con', own); b.setAttribute('aria-pressed', own); b.setAttribute('aria-label', ckLabel(e, own)); b.textContent = own ? '✓' : '';
   }
   function refreshCounts() {
-    if (!body) return; const tb = body.querySelector('.ctbs'); if (tb) tb.outerHTML = head().replace(/^[\s\S]*?(<div class="ctbs")/, '$1');
+    if (!body) return; const tb = body.querySelector('.ctbs'); if (tb) tb.outerHTML = tabsHtml();
     const sm = body.querySelector('[data-csum]'); if (sm) sm.innerHTML = sumHtml(cur);
   }
 
   /* ---------- 손 ---------- */
   function onClick(ev) {
     const t = ev.target;
+    const ug = t.closest('[data-cug]'); if (ug) { uGo(ug.dataset.cug); return; } const ua = t.closest('[data-cua]'); if (ua) { uAll[ua.dataset.cua] = 1; uDraw(); return; }
     const tb = t.closest('[data-ctab]'); if (!tb && t.closest('.jmq')) return; if (tb) { if (S.t !== tb.dataset.ctab) { offMt(); S.t = tb.dataset.ctab; S.g = -1; S.open = 0; saveUI(); draw(); } return; }
     const sr = t.closest('[data-csrc]'); if (sr) { S.src = sr.dataset.csrc; draw(); return; }
     const ow = t.closest('[data-cown]'); if (ow) { S.own = ow.dataset.cown; draw(); return; }
@@ -266,7 +298,7 @@
       return;
     }
   }
-  function onInput(ev) { if (ev.target.matches('[data-cq]')) { S.q = ev.target.value; drawList(); } }
+  function onInput(ev) { if (ev.target.matches('[data-cuq]')) { uAll = {}; uDraw(); return; } if (ev.target.matches('[data-cq]')) { S.q = ev.target.value; drawList(); } }
   addEventListener('storage', ev => { if ((ev.key === KEY || ev.key === GKEY) && root && root.isConnected) { readS(); draw(); } });
 
   /* ---------- 모양 ---------- */
@@ -278,6 +310,14 @@
 .jcol .chd{display:flex;align-items:center;gap:10px;margin:2px 0 10px}.jcol .chd h2{margin:0;font-size:19px;white-space:nowrap}.jcol .csp0{flex:1}
 .jcol .cnt{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:22px;line-height:22px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--cs);background:var(--soft);white-space:nowrap;word-break:keep-all}
 .jcol .ctbs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.jcol .ctw{position:relative;display:flex;align-items:center;gap:8px 16px;margin-bottom:12px;z-index:40}.jcol .ctw .ctbs{margin-bottom:0;flex:none}
+.jcol .cus{position:relative;margin-left:auto;flex:0 1 400px;min-width:240px}.jcol .cus>svg{position:absolute;left:14px;top:12px;width:18px;height:18px;fill:none;stroke:var(--pri);stroke-width:2.4;stroke-linecap:round;pointer-events:none}
+.jcol .cus input{display:block;width:100%;height:42px;border-radius:14px;border:1.5px solid var(--acb);background:var(--card);color:inherit;font:inherit;font-size:14px;padding:0 14px 0 41px;outline:0;text-overflow:ellipsis}.jcol .cus input:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--ac2)}
+.jcol .cup{position:absolute;right:0;top:50px;width:min(960px,calc(100vw - 48px));max-height:min(66vh,620px);overflow:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 26px 60px -20px #1b133f66;padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 14px;align-items:start}.jcol .cup[hidden]{display:none}.jcol .cup[data-n="1"]{width:min(420px,calc(100vw - 48px));grid-template-columns:minmax(0,1fr)}.jcol .cup[data-n="2"]{width:min(660px,calc(100vw - 48px));grid-template-columns:repeat(2,minmax(0,1fr))}.jcol .cup .cem{grid-column:1/-1;margin:0;padding:18px}.jcol .cup[data-n="0"]{width:min(400px,calc(100vw - 48px));grid-template-columns:minmax(0,1fr)}
+.jcol .cup h3{display:flex;align-items:center;gap:6px;margin:0;padding:4px 8px 8px;font-size:14px;line-height:20px;white-space:nowrap}.jcol .cup h3 em{font-style:normal;color:var(--pri);font-variant-numeric:tabular-nums}
+.jcol .cui,.jcol .cum{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px}.jcol .cui:hover,.jcol .cui:focus,.jcol .cum:hover,.jcol .cum:focus{background:var(--ac2)}.jcol .cui .cic{width:36px;height:36px;flex:none}.jcol .cui .cic img{width:36px;height:36px}
+.jcol .cut{min-width:0;flex:1;display:block}.jcol .cut b,.jcol .cut small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jcol .cut b{font-size:14px;line-height:19px}.jcol .cut small{font-size:12px;line-height:17px;color:var(--cs)}.jcol .cui i{flex:none;font-style:normal;font-size:12px;font-weight:700;color:var(--ok);white-space:nowrap}.jcol .cum{justify-content:center;height:34px;line-height:34px;padding:0;font-size:13px;font-weight:700;color:var(--pri);white-space:nowrap}
+@media(max-width:900px){.jcol .ctw{flex-direction:column;align-items:stretch}.jcol .cus{margin-left:0;flex:none;min-width:0;width:100%;order:-1}.jcol .cup.cup{left:0;right:0;width:auto;grid-template-columns:minmax(0,1fr)}}
 .jcol .ctb{display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;height:36px;padding:0 14px;line-height:34px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:14px;font-weight:800;white-space:nowrap;word-break:keep-all;cursor:pointer}
 .jcol .ctb.con{background:var(--ac2);border-color:var(--acb);color:var(--pri)}
 .jcol .ctn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:22px;line-height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:var(--soft);color:var(--cs);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -335,11 +375,11 @@
     C = Object.assign({}, ctx || {}); readS(); addCss(); host = el;
     host.innerHTML = '<div class="jcol"><div class="bd" aria-live="polite"></div></div>';
     root = host.firstChild; body = root.querySelector('.bd');
-    root.addEventListener('click', onClick); root.addEventListener('input', onInput); if (window.JamMapZoom) window.JamMapZoom.on(root);
+    root.addEventListener('click', onClick); root.addEventListener('input', onInput); root.addEventListener('keydown', onUKey); root.addEventListener('focusin', onUFocus); document.addEventListener('pointerdown', onUOut); if (window.JamMapZoom) window.JamMapZoom.on(root);
     if (GKEY[S.t]) mtFile().catch(() => {}); draw();
-    SY = window.JamBookSync ? window.JamBookSync('coll', [...Object.keys(KS), ...Object.keys(GSY)], () => Object.assign(Object.fromEntries(Object.entries(KS).map(([k, t]) => [k, Object.keys(OWNED[t])])), Object.fromEntries(Object.entries(GSY).map(([k, t]) => [k, Object.keys(GOAL[t])]))), o => { Object.entries(GSY).forEach(([k, t]) => { GOAL[t] = Object.fromEntries((o[k] || []).map(i => [i, 1])); wrGoal(t); }); Object.entries(KS).forEach(([k, t]) => { OWNED[t] = Object.fromEntries((o[k] || []).map(i => [i, 1])); }); wr(KEY, OWNED); if (body) { const y = host.scrollTop, q = document.activeElement && document.activeElement.matches('[data-cq]'); if (q) { drawList(); refreshCounts(); } else draw(); host.scrollTop = y; } }, syNote, Object.keys(GSY)) : null; syNote();
+    SY = window.JamBookSync ? window.JamBookSync('coll', [...Object.keys(KS), ...Object.keys(GSY)], () => Object.assign(Object.fromEntries(Object.entries(KS).map(([k, t]) => [k, Object.keys(OWNED[t])])), Object.fromEntries(Object.entries(GSY).map(([k, t]) => [k, Object.keys(GOAL[t])]))), o => { Object.entries(GSY).forEach(([k, t]) => { GOAL[t] = Object.fromEntries((o[k] || []).map(i => [i, 1])); wrGoal(t); }); Object.entries(KS).forEach(([k, t]) => { OWNED[t] = Object.fromEntries((o[k] || []).map(i => [i, 1])); }); wr(KEY, OWNED); if (body) { const y = host.scrollTop, q = document.activeElement && document.activeElement.matches('[data-cq],[data-cuq]'); if (q) { drawList(); refreshCounts(); } else draw(); host.scrollTop = y; } }, syNote, Object.keys(GSY)) : null; syNote();
     TABS.forEach(([k]) => { if (k !== S.t) load(k).then(() => { if (root && root.isConnected) refreshCounts(); }, () => {}); }); // 다른 탭 개수도 보이게
   }
-  function unmount() { offMt(); if (SY) SY.stop(); SY = null; clearTimeout(ownT); if (io) io.disconnect(); io = null; if (root) { root.removeEventListener('click', onClick); root.removeEventListener('input', onInput); } root = body = null; }
+  function unmount() { offMt(); if (SY) SY.stop(); SY = null; clearTimeout(ownT); if (io) io.disconnect(); io = null; if (root) { root.removeEventListener('click', onClick); root.removeEventListener('input', onInput); } document.removeEventListener('pointerdown', onUOut); root = body = null; }
   window.JamBookColl = { mount, unmount, load, _data: k => D[k] };
 })();
