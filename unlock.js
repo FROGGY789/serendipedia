@@ -19,26 +19,26 @@
  *   window.JamUnlock.unmount()
  *
  *   가는 길: 「지금 할 것」 한 단계만 크게(지도 · 가장 가까운 에테라이트), 나머지는 줄로. 지도 자료 data/unlock/maps.json (tools/unlock-map.py)
- * 해금함 체크: localStorage 'jamkeon.unlock' 에만 저장 ({번호: 체크한 때} · 'q퀘스트' = 가는 길에서 여기까지 했다고 표시한 단계) · 계정 저장 · 권한은 나중에 붙임
+ * 체크 · 저장 없음 (사용자가 뺌) · 가는 길은 단계를 누르면 그 단계의 지도와 설명이 큰 칸에 뜸
  */
 (function () {
   'use strict';
   const VER = ((document.currentScript && document.currentScript.src || '').match(/[?&]v=([0-9a-z]+)/) || [])[1] || String(Date.now());
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ICO = n => { const s = String(n).padStart(6, '0'); return `https://v2.xivapi.com/api/asset?path=ui/icon/${s.slice(0, 3)}000/${s}_hr1.tex&format=png`; };
-  const KEY = 'jamkeon.unlock';
+
   const GRP = ['던전', '토벌전', '레이드', '연합 레이드', '절', '그 외'];
   const XS = ['신생', '창천', '홍련', '칠흑', '효월', '황금'];
   const LORD = [1, 2, 3, 4, 0, 5];                                        // 노선도에서 줄 순서
   const LCOL = [['#2f7de1', '#c9defa'], ['#e0563a', '#f8d3ca'], ['#7a4fe0', '#ddd2fa'], ['#0e9a8b', '#bfe9e3'], ['#b7791f', '#f0dfbf'], ['#667085', '#d8dce5']]; // 묶음별 [선 색, 아직 안 지난 선 색]
   const CHUNK = 120;
-  const rd = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
-  const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 
-  let host = null, root = null, body = null, C = {}, D = null, dP = null, dErr = null, io = null, qT = 0, gT = 0, saveErr = false;
+
+
+  let host = null, root = null, body = null, C = {}, D = null, dP = null, dErr = null, io = null, qT = 0, gT = 0;
   let MP = null, mP = null;
-  let S = { view: 'map', mx: -1, x: -1, g: -1, todo: false, q: '', open: 0, sel: null, route: 0, hl: false, fold: {}, nq: {}, gq: '', gi: 0, past: false };
-  let done = {}, items = [], shown = 0;
+  let S = { view: 'map', mx: -1, x: -1, g: -1, q: '', open: 0, sel: null, route: 0, hl: false, fold: {}, nq: {}, gq: '', gi: 0, at: 0 };
+  let items = [], shown = 0;
 
   /* ---------- 데이터 ---------- */
   function load() {
@@ -48,9 +48,9 @@
   }
   function loadMaps() { if (MP || mP) return; mP = fetch('./data/unlock/maps.json?v=' + VER).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => { MP = j; if (S.route) drawRoute(); }).catch(() => { mP = null; }); } // 못 받으면 지도만 빼고 보여 줌
   // 검색용 글자 (임무 이름 · 퀘스트 이름 · NPC · 장소 · 종류) + 노선도용 찾아보기
-  let HAY = null, byId = null, byQ = null, U = {}, R = {}, KN = {}, HN = {}, kids = null, LN = {}, PS = null, GO = null;
+  let HAY = null, byId = null, byQ = null, U = {}, R = {}, KN = {}, HN = {}, kids = null, LN = {}, GO = null;
   function index() {
-    HAY = new Map(); byId = new Map(); byQ = new Map(); LN = {}; PS = null; GO = null;
+    HAY = new Map(); byId = new Map(); byQ = new Map(); LN = {}; GO = null;
     U = D.U || {}; R = D.R || {}; KN = D.K || {}; HN = D.H || {};
     D.D.forEach(d => {
       const q = d[6] && D.Q[d[6]];
@@ -60,13 +60,6 @@
     });
     kids = new Map();
     Object.keys(U).forEach(q => U[q].forEach(a => { if (!kids.has(a)) kids.set(a, []); kids.get(a).push(+q); }));
-  }
-  const isDone = id => !!done[id];
-  function setDone(id, on) {
-    if (on) done[id] = Date.now(); else delete done[id];
-    PS = null; saveErr = !wr(KEY, done);
-    if (saveErr && C.toast) C.toast('브라우저 저장 공간이 꽉 차서 저장하지 못했어요');
-    return !saveErr;
   }
 
   /* ---------- 노선: 줄 하나(확장팩 × 묶음)의 역과 앞뒤 ---------- */
@@ -113,49 +106,37 @@
     tr.forEach(rt => putM(rt, 0));
     return (LN[k] = { x, g, k, ds, stM, noq, iso, tree, tk, n: ds.length });
   }
-  // 지나온 퀘스트: 체크한 임무의 해금 퀘스트 + 그 앞 해금 퀘스트 전부 (뒤 역을 열었으면 앞 역은 지나온 것)
-  function passed() {
-    if (PS) return PS;
-    const P = new Set(), st = [];
-    byQ.forEach((ds, q) => { if (ds.some(d => done[d[0]])) st.push(q); });
-    while (st.length) { const q = st.pop(); if (P.has(q)) continue; P.add(q); (U[q] || []).forEach(a => st.push(a)); }
-    return (PS = P);
-  }
   const stOf = q => { const ds = byQ.get(q); return ds && ds.length ? line(ds[0][8], ds[0][2]).stM.get(q) : null; };
   const stName = s => s.ds[0][1];
 
   /* ---------- 노선도 그리기 ---------- */
   const lcss = g => `--lc:${LCOL[g][0]};--lcl:${LCOL[g][1]}`;
-  function stState(s, P) {
-    const on = s.ds.every(d => done[d[0]]), some = s.ds.some(d => done[d[0]]), ps = P.has(s.q);
-    return { on, some, ps, nx: !ps && s.par.every(p => P.has(p.q)) };
-  }
   const selIs = (s) => !!(S.sel && S.sel.q === s.q && S.sel.g === s.g);
-  function stLabel(s, st) { return `${s.ds.length > 1 ? `${stName(s)} 외 ${s.ds.length - 1}곳` : stName(s)} · ${st.on ? '해금함' : st.ps ? '지나온 곳' : st.nx ? '다음에 할 수 있는 곳' : '아직'}`; }
-  function stCell(s, P, H) {
-    const st = stState(s, P), sel = selIs(s);
-    const cls = `ust${st.on ? ' on' : st.some ? ' pt' : st.ps ? ' ps' : ''}${st.nx ? ' nx' : ''}${s.tf.length || s.ko.length > 1 ? ' tf' : ''}${s.ko.length > 1 ? ' br' : ''}${sel ? ' sel' : ''}${H && !H.has(s.q) ? ' dim' : ''}`;
+  function stLabel(s) { return s.ds.length > 1 ? `${stName(s)} 외 ${s.ds.length - 1}곳` : stName(s); }
+  function stCell(s, H) {
+    const sel = selIs(s);
+    const cls = `ust${s.tf.length || s.ko.length > 1 ? ' tf' : ''}${s.ko.length > 1 ? ' br' : ''}${sel ? ' sel' : ''}${H && !H.has(s.q) ? ' dim' : ''}`;
     let e = '';
-    if (s.pp) e += `<i class="ei${st.ps ? ' on' : ''}"></i><i class="em${st.ps ? ' on' : ''}${s.mt === s.pp.mt ? ' em0' : ''}" style="--dr:${s.mr - s.pp.mr};--dt:${s.mt - s.pp.mt}"></i>`;
+    if (s.pp) e += `<i class="ei"></i><i class="em${s.mt === s.pp.mt ? ' em0' : ''}" style="--dr:${s.mr - s.pp.mr};--dt:${s.mt - s.pp.mt}"></i>`;
     else if (U[s.q]) e += '<i class="ei rt"></i>';
-    s.ko.forEach((ch, i) => { const cp = P.has(ch.q); e += i ? `<i class="eb${cp ? ' on' : ''}" style="--dr:${ch.r - s.r}"></i>` : `<i class="eo${cp ? ' on' : ''}"></i>`; });
+    s.ko.forEach((ch, i) => { e += i ? `<i class="eb" style="--dr:${ch.r - s.r}"></i>` : '<i class="eo"></i>'; });
     const tf = s.tf.map(o => `<i class="utf" style="background:${LCOL[o][0]}" title="${GRP[o]}에도 있어요"></i>`).join('');
-    return `<div class="${cls}" style="--r:${s.r + 1};--c:${s.c + 1};--mr:${s.mr + 1};--mt:${s.mt + 1}">${e}<button type="button" class="usb" data-ust="${s.g}.${s.q}" aria-pressed="${sel}" aria-label="${esc(stLabel(s, st))}"><i class="udot"></i><span class="ulb"><b class="usn">${esc(stName(s))}</b>${s.ds.length > 1 ? `<span class="upl un">+${s.ds.length - 1}</span>` : ''}${tf}${st.nx ? '<span class="upl unx">다음</span>' : ''}</span></button></div>`;
+    return `<div class="${cls}" style="--r:${s.r + 1};--c:${s.c + 1};--mr:${s.mr + 1};--mt:${s.mt + 1}">${e}<button type="button" class="usb" data-ust="${s.g}.${s.q}" aria-pressed="${sel}" aria-label="${esc(stLabel(s))}"><i class="udot"></i><span class="ulb"><b class="usn">${esc(stName(s))}</b>${s.ds.length > 1 ? `<span class="upl un">+${s.ds.length - 1}</span>` : ''}${tf}</span></button></div>`;
   }
-  function stChip(s, P, H) {
-    const st = stState(s, P), sel = selIs(s);
-    return `<button type="button" class="uchp${st.on ? ' on' : st.some ? ' pt' : st.ps ? ' ps' : ''}${st.nx ? ' nx' : ''}${sel ? ' sel' : ''}${H && !H.has(s.q) ? ' dim' : ''}" data-ust="${s.g}.${s.q}" aria-pressed="${sel}" aria-label="${esc(stLabel(s, st))}"><i class="udot"></i><span class="uct">${esc(stName(s))}</span>${s.ds.length > 1 ? `<span class="uco">+${s.ds.length - 1}</span>` : ''}</button>`;
+  function stChip(s, H) {
+    const sel = selIs(s);
+    return `<button type="button" class="uchp${sel ? ' sel' : ''}${H && !H.has(s.q) ? ' dim' : ''}" data-ust="${s.g}.${s.q}" aria-pressed="${sel}" aria-label="${esc(stLabel(s))}"><i class="udot"></i><span class="uct">${esc(stName(s))}</span>${s.ds.length > 1 ? `<span class="uco">+${s.ds.length - 1}</span>` : ''}</button>`;
   }
   function noqChip(d, H) {
-    const on = isDone(d[0]), sel = !!(S.sel && !S.sel.q && S.sel.id === d[0]);
-    return `<button type="button" class="uchp nq${on ? ' on' : ''}${sel ? ' sel' : ''}${H && !(S.route === d[0]) ? ' dim' : ''}" data-ucid="${d[0]}" aria-pressed="${sel}" aria-label="${esc(d[1])} · ${on ? '해금함' : '아직'}"><i class="udot"></i><span class="uct">${esc(d[1])}</span></button>`;
+    const sel = !!(S.sel && !S.sel.q && S.sel.id === d[0]);
+    return `<button type="button" class="uchp nq${sel ? ' sel' : ''}${H && !(S.route === d[0]) ? ' dim' : ''}" data-ucid="${d[0]}" aria-pressed="${sel}" aria-label="${esc(d[1])}"><i class="udot"></i><span class="uct">${esc(d[1])}</span></button>`;
   }
-  function lineHtml(L, P, H) {
-    const fold = S.fold[L.k] != null ? S.fold[L.k] : L.g === 5, m = L.ds.filter(d => done[d[0]]).length, nst = L.tree.length + L.iso.length;
-    let h = `<section class="uln${fold ? ' ufd' : ''}" style="${lcss(L.g)}" data-uln="${L.k}"><button type="button" class="ulh" data-ufold="${L.k}" aria-expanded="${!fold}"><span class="ull">${GRP[L.g]}</span><span class="ucnt">${m}/${L.n}</span><span class="uls">역 ${nst}개${L.noq.length ? ` · 순서 정보 없음 ${L.noq.length}곳` : ''}</span><span class="usp"></span><span class="ulmo">옆으로 넘겨 보세요 →</span><span class="ulf">${fold ? '펼치기' : '접기'}</span></button>`;
+  function lineHtml(L, H) {
+    const fold = S.fold[L.k] != null ? S.fold[L.k] : L.g === 5, nst = L.tree.length + L.iso.length;
+    let h = `<section class="uln${fold ? ' ufd' : ''}" style="${lcss(L.g)}" data-uln="${L.k}"><button type="button" class="ulh" data-ufold="${L.k}" aria-expanded="${!fold}"><span class="ull">${GRP[L.g]}</span><span class="ucnt">${L.n}곳</span><span class="uls">역 ${nst}개${L.noq.length ? ` · 순서 정보 없음 ${L.noq.length}곳` : ''}</span><span class="usp"></span><span class="ulmo">옆으로 넘겨 보세요 →</span><span class="ulf">${fold ? '펼치기' : '접기'}</span></button>`;
     if (!fold) {
-      if (L.tree.length) h += `<div class="usc" data-usc="${L.k}"><div class="ugd" style="--tk:${L.tk}">${L.tree.map(s => stCell(s, P, H)).join('')}</div></div>`;
-      if (L.iso.length) h += `<div class="ubx"><div class="ubh"><b>따로 열리는 곳</b><span>다른 곳과 앞뒤 순서가 없어요</span></div><div class="ucs">${L.iso.map(s => stChip(s, P, H)).join('')}</div></div>`;
+      if (L.tree.length) h += `<div class="usc" data-usc="${L.k}"><div class="ugd" style="--tk:${L.tk}">${L.tree.map(s => stCell(s, H)).join('')}</div></div>`;
+      if (L.iso.length) h += `<div class="ubx"><div class="ubh"><b>따로 열리는 곳</b><span>다른 곳과 앞뒤 순서가 없어요</span></div><div class="ucs">${L.iso.map(s => stChip(s, H)).join('')}</div></div>`;
       if (L.noq.length) {
         const op = S.nq[L.k] != null ? S.nq[L.k] : L.noq.length <= 16;
         h += `<div class="ubx unq"><div class="ubh"><b>순서 정보 없음</b><span>게임 데이터에 해금 퀘스트가 없어서 순서를 알 수 없어요</span>${L.noq.length > 16 ? `<button type="button" class="ufp usm" data-unq="${L.k}" aria-expanded="${op}">${op ? '접기' : `${L.noq.length}곳 펼치기`}</button>` : ''}</div>${op ? `<div class="ucs">${L.noq.map(d => noqChip(d, H)).join('')}</div>` : ''}</div>`;
@@ -170,11 +151,11 @@
     return H;
   }
   function mapHtml() {
-    const x = S.mx, P = passed(), H = S.hl && S.route ? hlSet() : null, rd0 = H && byId.get(S.route);
+    const x = S.mx, H = S.hl && S.route ? hlSet() : null, rd0 = H && byId.get(S.route);
     const chips = D.X.map((t, i) => `<button type="button" class="ufp${x === i ? ' uon' : ''}" data-umx="${i}" aria-pressed="${x === i}">${esc(XS[i] || t)}<span class="un2">${D.D.filter(d => d[8] === i).length}</span></button>`).join('');
-    const lines = LORD.map(g => line(x, g)).filter(L => L.n).map(L => lineHtml(L, P, H)).join('');
+    const lines = LORD.map(g => line(x, g)).filter(L => L.n).map(L => lineHtml(L, H)).join('');
     return `<div class="ufl" role="group" aria-label="확장팩">${chips}</div>
-      <div class="ulg" aria-hidden="true"><span><i class="udot lg on"></i>해금함</span><span><i class="udot lg ps"></i>지나온 곳</span><span><i class="udot lg"></i>아직</span><span><i class="udot lg nx"></i>다음에 할 수 있는 곳</span><span><i class="udot lg tf"></i>갈림 · 환승역</span><span class="ulgh">역을 누르면 해금 퀘스트 · 시작 NPC · 장소가 나와요</span></div>
+      <div class="ulg" aria-hidden="true"><span><i class="udot lg tf"></i>갈림 · 환승역</span><span class="ulgh">역을 누르면 해금 퀘스트 · 시작 NPC · 장소가 나와요</span></div>
       ${H ? `<div class="uhb"><span class="uhbt">「${esc(rd0[1])}」까지 가는 길만 진하게 보여 드리고 있어요</span><button type="button" class="ufp usm" data-uhl="0">모두 보기</button></div>` : ''}
       <div class="umap${S.sel ? ' uop' : ''}"><div class="uml">${lines || '<div class="uem">이 확장팩에는 임무가 없어요</div>'}</div><aside class="uas${S.sel ? ' uop' : ''}" data-uas aria-live="polite">${asideHtml()}</aside></div>`;
   }
@@ -215,24 +196,21 @@
     return `<div class="udt">${questInfo(d[6])}</div>`;
   }
   const lvPills = d => `${d[2] === 5 && D.T[d[3]] ? `<span class="utg">${esc(D.T[d[3]])}</span>` : pill(esc(D.T[d[3]] || GRP[d[2]]), 'ux')}${d[4] > 1 ? pill('Lv ' + d[4], 'un') : ''}${d[5] ? pill('IL ' + d[5], 'ui') : ''}`;
-  function jump(q, P) { // 다른 역으로 가는 단추
+  function jump(q) { // 다른 역으로 가는 단추
     const s = stOf(q); if (!s) return '';
-    const st = stState(s, P);
-    return `<button type="button" class="uchp${st.on ? ' on' : st.some ? ' pt' : st.ps ? ' ps' : ''}" style="${lcss(s.g)}" data-ujump="${s.x}.${s.g}.${s.q}" title="${esc(XS[s.x])} · ${GRP[s.g]}"><i class="udot"></i><span class="uct">${esc(stName(s))}</span></button>`;
+    return `<button type="button" class="uchp" style="${lcss(s.g)}" data-ujump="${s.x}.${s.g}.${s.q}" title="${esc(XS[s.x])} · ${GRP[s.g]}"><i class="udot"></i><span class="uct">${esc(stName(s))}</span></button>`;
   }
   function asideHtml() {
     const sel = S.sel;
     if (!sel) return '';
     const s = sel.q ? line(sel.x, sel.g).stM.get(sel.q) : null, ds = s ? s.ds : [byId.get(sel.id)].filter(Boolean);
     if (!ds.length) return '';
-    const g = ds[0][2], x = ds[0][8], P = passed(), all = ds.every(d => done[d[0]]);
+    const g = ds[0][2], x = ds[0][8];
     let h = `<div class="uat" style="${lcss(g)}"><span class="ull">${GRP[g]}</span>${pill(esc(XS[x] || ''), 'ux')}<span class="usp"></span><button type="button" class="uax" data-uclose aria-label="상세 닫기">✕</button></div>`;
-    h += ds.map(d => `<div class="uac${isDone(d[0]) ? ' udn' : ''}"><button type="button" class="uck${isDone(d[0]) ? ' uon' : ''}" data-uck="${d[0]}" aria-pressed="${isDone(d[0])}" aria-label="${esc(d[1])} ${isDone(d[0]) ? '해금 표시 지우기' : '해금함'}">${isDone(d[0]) ? '✓' : ''}</button>${d[7] ? `<img class="uic" src="${ICO(d[7])}" alt="" loading="lazy" decoding="async" width="28" height="28">` : '<span class="uic"></span>'}<div class="uan"><b>${esc(d[1])}</b><span class="ulv">${lvPills(d)}</span></div></div>`).join('');
-    if (ds.length > 1) h += `<div class="uab"><button type="button" class="ufp usm" data-uall="${all ? 0 : 1}">${all ? '모두 해금 표시 지우기' : `${ds.length}곳 모두 해금함`}</button></div>`;
-    else h += `<div class="uab"><span class="uhint">${isDone(ds[0][0]) ? '해금함으로 표시했어요' : '왼쪽 네모를 누르면 해금함으로 표시돼요'}</span></div>`;
+    h += ds.map(d => `<div class="uac">${d[7] ? `<img class="uic" src="${ICO(d[7])}" alt="" loading="lazy" decoding="async" width="28" height="28">` : '<span class="uic"></span>'}<div class="uan"><b>${esc(d[1])}</b><span class="ulv">${lvPills(d)}</span></div></div>`).join('');
     if (s) {
       h += `<div class="udt">${questInfo(s.q)}</div>`;
-      const pv = (U[s.q] || []).map(q => jump(q, P)).join(''), nx = (kids.get(s.q) || []).filter(q => byQ.has(q)).sort((a, b) => D.Q[a][10] - D.Q[b][10]).map(q => jump(q, P)).join('');
+      const pv = (U[s.q] || []).map(q => jump(q)).join(''), nx = (kids.get(s.q) || []).filter(q => byQ.has(q)).sort((a, b) => D.Q[a][10] - D.Q[b][10]).map(q => jump(q)).join('');
       const tf = s.tf.map(o => { const t = line(s.x, o).stM.get(s.q); return t ? `<button type="button" class="uchp" style="${lcss(o)}" data-ujump="${t.x}.${t.g}.${t.q}"><i class="udot"></i><span class="uct">${GRP[o]} · ${esc(stName(t))}</span></button>` : ''; }).join('');
       if (pv) h += `<div class="urel"><b>바로 앞 역</b><div class="ucs">${pv}</div></div>`;
       if (nx) h += `<div class="urel"><b>다음 역</b><div class="ucs">${nx}</div></div>`;
@@ -284,12 +262,9 @@
       order.push(q);
     };
     visit(q0, true);
-    // 지나온 단계: 체크한 임무를 연 퀘스트와, 그 퀘스트가 거쳐 온 앞 단계
-    const P = new Set();
-    for (let i = order.length - 1; i >= 0; i--) { const q = order[i]; if (done['q' + q] || (byQ.get(q) || []).some(c => done[c[0]])) P.add(q); if (P.has(q)) (dep.get(q) || []).forEach(p => P.add(p)); }
     const steps = [];
-    if (msq) steps.push({ q: msq, m: 1, ps: P.has(msq) || !!done['q' + msq] });
-    order.forEach(q => steps.push({ q, m: D.Q[q][9] ? 1 : 0, ps: P.has(q), opens: byQ.get(q) || [], need: (R[q] || []).map(c => byId.get(c)).filter(Boolean), alt: alt.get(q) || [], first: !D.Q[q][9] && !D.Q[q][7].length }));
+    if (msq) steps.push({ q: msq, m: 1 });
+    order.forEach(q => steps.push({ q, m: D.Q[q][9] ? 1 : 0, opens: byQ.get(q) || [], need: (R[q] || []).map(c => byId.get(c)).filter(Boolean), alt: alt.get(q) || [], first: !D.Q[q][9] && !D.Q[q][7].length }));
     steps.forEach((s, i) => { s.n = i + 1; });
     return { d, steps, unk };
   }
@@ -319,33 +294,33 @@
     return [html, ae ? `${ae[3] && ae[3] !== ae[0] ? `<b>${esc(ae[3])}</b>${josa(ae[3], '으로', '로')} 텔레포한 뒤 <b>${esc(ae[0])}</b> 에테라이트로 이동` : `<b>${esc(ae[0])}</b>${josa(ae[0], '으로', '로')} 텔레포`}` : ''];
   }
   const cdt = q => q[5] ? `<span class="ucd">${q[5].toFixed(1)}, ${q[6].toFixed(1)}</span>` : '';
-  function nowHtml(s) { // 지금 할 것
+  function nowHtml(s, n) { // 고른 단계 (처음은 1단계)
     const q = D.Q[s.q], [mp, go] = mapBox(s.q), pl = q[4] >= 0 ? D.P[q[4]] : q[8] >= 0 ? D.P[q[8]] : '', op = opened(s), nt = notes(s);
-    return `<div class="unw">${mp}<div class="unb"><p class="una">지금 할 것 · ${s.n}단계${s.m || q[1] < 2 ? '' : `<span>Lv ${q[1]}</span>`}</p>
+    return `<div class="unw">${mp}<div class="unb"><p class="una">${n > 1 ? `${n}단계 중 ${s.n}단계` : '이것만 하면 돼요'}${s.m || q[1] < 2 ? '' : `<span>Lv ${q[1]}</span>`}</p>
       <h3>${s.m ? `「${esc(q[0])}」까지<br>메인 퀘스트 진행하기` : stTitle(s)}</h3>
       ${pl || q[3] >= 0 ? `<p class="unp">${s.m ? '<span class="unl">퀘스트 받는 곳</span>' : ''}${q[3] >= 0 ? `<b>${esc(D.N[q[3]])}</b>` : ''}<span class="unz">${esc(pl)}${cdt(q)}</span></p>` : ''}
       ${go ? `<p class="unt">${go}</p>` : ''}
       ${nt.map(t => `<p class="unk">${t}</p>`).join('')}
       ${op ? `<p class="uno">하고 나면 <b>${op}</b> 열려요</p>` : ''}
-      <button type="button" class="ungo" data-uwent="${s.q}">${TICK}<span>여기까지 했어요</span></button></div></div>`;
+      ${n > 1 ? `<div class="unv"><button type="button" class="umg" data-uat="${s.n - 2}"${s.n < 2 ? ' disabled' : ''}>이전 단계</button><button type="button" class="umg" data-uat="${s.n}"${s.n >= n ? ' disabled' : ''}>다음 단계</button></div>` : ''}</div></div>`;
   }
-  function stepHtml(s) { // 그다음 줄 하나
+  function stepHtml(s, on) { // 단계 줄 하나 · 누르면 큰 칸에
     const q = D.Q[s.q], pl = q[4] >= 0 ? D.P[q[4]] : q[8] >= 0 ? D.P[q[8]] : '', op = opened(s), nt = notes(s);
-    return `<li class="ukp${s.ps ? ' ps' : ''}">${s.ps ? `<span class="ugn">${TICK}</span>` : `<button type="button" class="ugn" data-uwent="${s.q}" aria-label="${s.n}단계 「${esc(q[0])}」까지 했다고 표시"><span>${s.n}</span>${TICK}</button>`}<div class="ugb"><b class="ugq">${stTitle(s)}</b>
+    return `<li class="ukp${on ? ' on' : ''}" data-uat="${s.n - 1}"><button type="button" class="ugn" aria-pressed="${on}" aria-label="${s.n}단계 「${esc(q[0])}」 보기"><span>${s.n}</span></button><div class="ugb"><b class="ugq">${stTitle(s)}</b>
       <p class="uk2">${q[3] >= 0 && s.q < TALK ? `<span>${esc(D.N[q[3]])}</span>` : ''}<span>${esc(pl)}${cdt(q)}</span></p>
       ${nt.map(t => `<p class="uk4">${t}</p>`).join('')}</div>${op ? `<span class="ukr">${op}<i>열림</i></span>` : ''}</li>`;
   }
   function routeHtml() {
     if (!S.route) return '';
     const r = route(S.route), d = r.d; if (!d) return ''; loadMaps();
-    const past = r.steps.filter(s => s.ps), todo = r.steps.filter(s => !s.ps), n = r.steps.length;
-    const head = `<div class="urh"><h3 class="urt">${esc(d[1])}</h3>${r.none ? '' : `<span class="urs">${todo.length ? `까지 ${todo.length}단계${past.length ? ' 남았어요' : ''}` : '열렸어요'}</span><span class="urb" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${past.length}" aria-label="진행"><i style="width:${Math.max(3, past.length / n * 100).toFixed(1)}%"></i></span>`}<span class="urx"><button type="button" class="umg" data-umapgo>노선도에서 보기</button><button type="button" class="umc" data-urx aria-label="가는 길 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></span></div>`;
-    if (r.none) return `<section class="urt0" aria-label="가는 길">${head}<div class="urq"><p>${noq(d)}${HN[d[0]] ? '' : '<br>그 앞 순서는 정보가 없어요.'}</p><button type="button" class="ungo${isDone(d[0]) ? ' on' : ''}" data-uck="${d[0]}" aria-pressed="${isDone(d[0])}">${TICK}<span>${isDone(d[0]) ? '해금함' : '해금했어요'}</span></button></div></section>`;
-    return `<section class="urt0" aria-label="가는 길">${head}<div class="ura${todo.length === 1 ? ' one' : ''}">
-      ${todo.length ? nowHtml(todo[0]) : `<div class="urf">${TICK}<h3>${esc(d[1])}</h3><p>가는 길을 모두 지나왔어요</p></div>`}
-      <div class="unx">${todo.length > 1 ? `<h4>그다음<span>이미 한 단계는 번호를 누르세요</span></h4><ol class="ugl">${todo.slice(1).map(stepHtml).join('')}</ol>` : ''}
+    const n = r.steps.length; S.at = Math.max(0, Math.min(n - 1, S.at));
+    const head = `<div class="urh"><h3 class="urt">${esc(d[1])}</h3>${r.none ? '' : `<span class="urs">까지 ${n}단계</span>`}<span class="urx"><button type="button" class="umg" data-umapgo>노선도에서 보기</button><button type="button" class="umc" data-urx aria-label="가는 길 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></span></div>`;
+    if (r.none) return `<section class="urt0" aria-label="가는 길">${head}<div class="urq"><p>${noq(d)}${HN[d[0]] ? '' : '<br>그 앞 순서는 정보가 없어요.'}</p></div></section>`;
+    return `<section class="urt0" aria-label="가는 길">${head}<div class="ura${n === 1 ? ' one' : ''}">
+      ${nowHtml(r.steps[S.at], n)}
+      <div class="unx">${n > 1 ? `<h4>순서<span>누르면 그 단계가 보여요</span></h4><ol class="ugl">${r.steps.map((s, i) => stepHtml(s, i === S.at)).join('')}</ol>` : ''}
       ${r.unk ? '<p class="uk4">1단계보다 앞 순서는 정보가 없어요</p>' : ''}
-      ${past.length ? `<details class="ugp"${S.past || !todo.length ? ' open' : ''}><summary>지나온 단계 ${past.length}개</summary><ol class="ugl">${past.map(stepHtml).join('')}</ol><button type="button" class="umg" data-uback="${past[past.length - 1].q}">마지막 단계 되돌리기</button></details>` : ''}</div></div>
+      </div></div>
     </section>`;
   }
   function goBoxHtml() {
@@ -359,25 +334,25 @@
   /* ---------- 목록 ---------- */
   function filtered() {
     const q = S.q.trim().toLowerCase(), qs = q ? q.split(/\s+/) : [];
-    return D.D.filter(d => (S.x < 0 || d[8] === S.x) && (S.g < 0 || d[2] === S.g) && (!S.todo || !done[d[0]]) && (!qs.length || qs.every(w => HAY.get(d[0]).includes(w))));
+    return D.D.filter(d => (S.x < 0 || d[8] === S.x) && (S.g < 0 || d[2] === S.g) && (!qs.length || qs.every(w => HAY.get(d[0]).includes(w))));
   }
   function build() {
     const L = filtered(); items = [];
     let k = '', h = null;
-    L.forEach(d => { const nk = d[8] + '.' + d[2]; if (nk !== k) { k = nk; h = { h: 1, x: d[8], g: d[2], n: 0, m: 0 }; items.push(h); } h.n++; if (done[d[0]]) h.m++; items.push({ d }); });
+    L.forEach(d => { const nk = d[8] + '.' + d[2]; if (nk !== k) { k = nk; h = { h: 1, x: d[8], g: d[2], n: 0 }; items.push(h); } h.n++; items.push({ d }); });
     return L;
   }
   function row(d) {
-    const on = isDone(d[0]), op = S.open === d[0], q = d[6] && D.Q[d[6]];
+    const op = S.open === d[0], q = d[6] && D.Q[d[6]];
     const tag = d[2] === 5 && D.T[d[3]] ? `<span class="utg">${esc(D.T[d[3]])}</span>` : '';
-    return `<article class="ur${on ? ' udn' : ''}${op ? ' uop' : ''}" data-uid="${d[0]}">
-      <div class="urw"><button type="button" class="uck${on ? ' uon' : ''}" data-uck="${d[0]}" aria-pressed="${on}" aria-label="${esc(d[1])} ${on ? '해금 표시 지우기' : '해금함'}">${on ? '✓' : ''}</button>
+    return `<article class="ur${op ? ' uop' : ''}" data-uid="${d[0]}">
+      <div class="urw">
       ${d[7] ? `<img class="uic" src="${ICO(d[7])}" alt="" loading="lazy" decoding="async" width="28" height="28">` : '<span class="uic"></span>'}
       <button type="button" class="unm" data-uop="${d[0]}" aria-expanded="${op}"><b class="unn">${esc(d[1])}</b><span class="usb2">${q ? `${esc(q[0])}${where(q) ? ' · ' + where(q) : ''}` : '해금 퀘스트 정보 없음'}</span></button>
       <span class="ulv">${tag}${d[4] > 1 ? pill('Lv ' + d[4], 'un') : ''}${d[5] ? pill('IL ' + d[5], 'ui') : ''}</span></div>
       ${op ? detail(d) : ''}</article>`;
   }
-  function head(h) { return `<h3 class="ugh" data-ugh="${h.x}.${h.g}"><span>${esc(D.X[h.x] || '')}</span><span class="ugs2">${GRP[h.g]}</span><span class="ucnt">${h.m}/${h.n}</span></h3>`; }
+  function head(h) { return `<h3 class="ugh" data-ugh="${h.x}.${h.g}"><span>${esc(D.X[h.x] || '')}</span><span class="ugs2">${GRP[h.g]}</span><span class="ucnt">${h.n}곳</span></h3>`; }
   function more() {
     const el = body && body.querySelector('[data-ulist]'); if (!el) return;
     const end = Math.min(items.length, shown + CHUNK); let html = '';
@@ -401,16 +376,13 @@
   }
   function updHead() {
     if (!body || !D) return;
-    const t = D.D.filter(d => done[d[0]]).length, h = body.querySelector('[data-utot]');
-    if (h) h.textContent = `해금함 ${t}/${D.D.length}`;
     body.querySelectorAll('[data-ux]').forEach(b => { const k = +b.dataset.ux, L = k < 0 ? D.D : D.D.filter(d => d[8] === k); b.querySelector('.un2').textContent = L.length; });
-    const w = body.querySelector('[data-uwarn]'); if (w) w.hidden = !saveErr;
   }
   function chipsX() { return [[-1, '전체'], ...D.X.map((t, i) => [i, XS[i] || t])].map(([k, t]) => `<button type="button" class="ufp${S.x === k ? ' uon' : ''}" data-ux="${k}" aria-pressed="${S.x === k}">${esc(t)}<span class="un2"></span></button>`).join(''); }
   function chipsG() { return [[-1, '전체'], ...GRP.map((t, i) => [i, t])].map(([k, t]) => `<button type="button" class="ufp${S.g === k ? ' uon' : ''}" data-ug="${k}" aria-pressed="${S.g === k}">${esc(t)}</button>`).join(''); }
   function listHtml() {
     return `<div class="ufl" role="group" aria-label="확장팩">${chipsX()}</div>
-      <div class="ufl" role="group" aria-label="종류">${chipsG()}<button type="button" class="ufp${S.todo ? ' uon' : ''}" data-utodo aria-pressed="${S.todo}">안 연 것만</button></div>
+      <div class="ufl" role="group" aria-label="종류">${chipsG()}</div>
       <div class="ufl"><input type="search" class="uq" data-uq placeholder="임무 · 퀘스트 · NPC · 장소" value="${esc(S.q)}" aria-label="검색"><span class="ucnt2" data-ucount></span></div>
       <div class="ulist" data-ulist></div>`;
   }
@@ -422,7 +394,7 @@
     if (body) body.querySelectorAll('[data-usc]').forEach(e => {
       const k = e.dataset.usc; if (pos[k] != null) { if (pos[k]) e.scrollLeft = pos[k]; return; }
       if (e.scrollWidth <= e.clientWidth + 2) return;
-      const n = e.querySelector('.ust.nx'); if (n && n.offsetLeft > e.clientWidth * 0.6) e.scrollLeft = n.offsetLeft - e.clientWidth * 0.3;
+
     });
   }
   function drawView() {
@@ -446,11 +418,8 @@
   function draw() {
     if (!body) return;
     if (!D) { body.innerHTML = dErr ? `<div class="uem"><b>해금 정보를 불러오지 못했어요</b> ${esc(dErr.message)}</div>` : '<div class="uem">해금 정보를 불러오는 중이에요…</div>'; return; }
-    if (S.mx < 0) { // 처음: 마지막으로 체크한 임무의 확장팩, 없으면 신생
-      let last = 0, lx = 0; Object.keys(done).forEach(k => { const d = byId.get(+k); if (d && done[k] > last) { last = done[k]; lx = d[8]; } }); S.mx = lx;
-    }
-    body.innerHTML = `<div class="uhd"><h2>🔓 콘텐츠 해금</h2><span class="utot" data-utot></span><span class="usp"></span><span class="ulc">이 브라우저에만 저장돼요</span></div>
-      <p class="uwarn" data-uwarn role="alert" hidden>브라우저 저장 공간이 꽉 차서 방금 체크한 내용을 저장하지 못했어요. 이 화면을 닫으면 사라질 수 있어요.</p>
+    if (S.mx < 0) S.mx = 0;
+    body.innerHTML = `<div class="uhd"><h2>🔓 콘텐츠 해금</h2><span class="utot">${D.D.length}곳</span></div>
       <div class="ugw"><b class="ugtl">🎯 가고 싶은 곳</b><div class="ugf"><input type="search" id="jul-go" class="uq" data-ugq placeholder="임무 이름 일부나 초성 (예: 극 이프리트 · ㅈㅂㅎㅁㅌ)" value="${esc(S.gq)}" autocomplete="off" aria-label="가고 싶은 곳"><div data-ugbox></div></div><div class="usg" role="group" aria-label="보기"><button type="button" class="ufp" data-uvw="map">노선도</button><button type="button" class="ufp" data-uvw="list">목록</button></div></div>
       <div data-uroute>${routeHtml()}</div>
       <div data-uview></div>
@@ -470,18 +439,13 @@
   function selOf(d) { return d[6] && D.Q[d[6]] ? { x: d[8], g: d[2], q: d[6] } : { x: d[8], g: d[2], q: 0, id: d[0] }; }
   function pickGoal(id) {
     const d = byId.get(id); if (!d) return;
-    S.route = id; S.gq = ''; S.gi = 0; S.hl = false; S.past = false;
+    S.route = id; S.gq = ''; S.gi = 0; S.hl = false; S.at = 0;
     if (S.sel && window.matchMedia && matchMedia('(max-width:760px)').matches) S.sel = null; // 폰: 아래 시트가 길을 가리지 않게 닫음
     const inp = body.querySelector('[data-ugq]'); if (inp) { inp.value = ''; inp.blur(); }
     const bx = body.querySelector('[data-ugbox]'); if (bx) bx.innerHTML = '';
     drawRoute(); if (S.view === 'map') drawView();
     const r = body.querySelector('[data-uroute]'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
-  function refresh() { // 체크가 바뀐 뒤: 보이는 것 전부 다시
-    const a = body.querySelector('[data-uas]'), top = a ? a.scrollTop : 0;
-    drawRoute(); if (S.view === 'map') { drawView(); const b = body.querySelector('[data-uas]'); if (b) b.scrollTop = top; } else updHead();
-  }
-
   /* ---------- 입력 ---------- */
   // 마우스로 바탕(역 위에서 눌러도 됨)을 누른 채 끌면 노선도가 따라 움직임 · 5px 넘게 끌었으면 누르기로 안 침 · 폰은 원래 손가락으로 밀림
   let PAN = null;
@@ -505,32 +469,11 @@
     const st = t.closest('[data-ust]'); if (st) { const [g, q] = st.dataset.ust.split('.').map(Number); select(S.sel && S.sel.q === q && S.sel.g === g ? null : { x: S.mx, g, q }); return; }
     const ci = t.closest('[data-ucid]'); if (ci) { const d = byId.get(+ci.dataset.ucid); select(S.sel && !S.sel.q && S.sel.id === d[0] ? null : selOf(d)); return; }
     if (t.closest('[data-uclose]')) { select(null); return; }
-    const al = t.closest('[data-uall]'); if (al && S.sel && S.sel.q) {
-      const s = line(S.sel.x, S.sel.g).stM.get(S.sel.q), on = al.dataset.uall === '1'; if (!s) return;
-      s.ds.forEach(d => { if (on) done[d[0]] = done[d[0]] || Date.now(); else delete done[d[0]]; });
-      setDone(s.ds[0][0], on); refresh(); if (C.toast && !saveErr) C.toast(on ? '모두 해금함으로 표시했어요' : '해금 표시를 지웠어요');
-      return;
-    }
     const x = t.closest('[data-ux]'); if (x) { S.x = +x.dataset.ux; S.open = 0; drawView(); return; }
     const g = t.closest('[data-ug]'); if (g) { S.g = +g.dataset.ug; S.open = 0; drawView(); return; }
-    if (t.closest('[data-utodo]')) { S.todo = !S.todo; drawView(); return; }
-    const wt = t.closest('[data-uwent]'); if (wt) { // 여기까지 했어요: 이 단계와 앞 단계 모두 지나온 것 · 이 퀘스트로 열리는 임무는 해금함
-      const q = +wt.dataset.uwent, L = route(S.route).steps, i = L.findIndex(s => s.q === q); if (i < 0) return;
-      L.slice(0, i + 1).forEach(s => { if (!s.ps) done['q' + s.q] = Date.now(); }); (L[i].opens || []).forEach(d => { done[d[0]] = done[d[0]] || Date.now(); });
-      PS = null; saveErr = !wr(KEY, done); refresh();
-      const nb = body.querySelector('.urt0 .unw,.urt0 .urf'); if (nb) { if (nb.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) nb.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)' }); const b = nb.getBoundingClientRect(); if (b.top < 0) nb.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
-      return;
-    }
-    const bk = t.closest('[data-uback]'); if (bk) { const q = +bk.dataset.uback; delete done['q' + q]; (byQ.get(q) || []).forEach(d => { delete done[d[0]]; }); S.past = true; PS = null; saveErr = !wr(KEY, done); refresh(); return; }
-    const ck = t.closest('[data-uck]'); if (ck) {
-      const id = +ck.dataset.uck, on = !isDone(id), ok = setDone(id, on), card = ck.closest('.ur');
-      if (card) { // 목록: 그 줄만 고침
-        card.classList.toggle('udn', on); ck.classList.toggle('uon', on); ck.setAttribute('aria-pressed', on); ck.textContent = on ? '✓' : '';
-        const d = byId.get(id), it = items.find(i => i.h && i.x === d[8] && i.g === d[2]);
-        if (it) { it.m += on ? 1 : -1; const h = body.querySelector(`[data-ugh="${it.x}.${it.g}"] .ucnt`); if (h) h.textContent = `${it.m}/${it.n}`; }
-        drawRoute(); updHead();
-      } else refresh();
-      if (C.toast && ok) C.toast(on ? '해금함으로 표시했어요' : '해금 표시를 지웠어요');
+    const at = t.closest('[data-uat]'); if (at) { // 단계 고르기
+      if (at.disabled) return; const ls = body.querySelector('.ugl'), tp = ls ? ls.scrollTop : 0; S.at = +at.dataset.uat; drawRoute(); const l2 = body.querySelector('.ugl'); if (l2) l2.scrollTop = tp;
+      const nb = body.querySelector('.urt0 .unw'); if (nb) { if (nb.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) nb.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.3,1)' }); const b = nb.getBoundingClientRect(); if (b.top < 0 || b.top > innerHeight * .7) nb.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
       return;
     }
     const op = t.closest('[data-uop]'); if (op) {
@@ -551,7 +494,6 @@
     else if (ev.key === 'Enter') { if (ev.isComposing) return; clearTimeout(gT); if (L.length) { ev.preventDefault(); pickGoal(L[Math.min(S.gi, L.length - 1)][0]); } }
     else if (ev.key === 'Escape') { S.gq = ''; ev.target.value = ''; drawGoBox(); }
   }
-  function onToggle(ev) { if (ev.target.matches && ev.target.matches('.ugp')) S.past = ev.target.open; }
   function onDoc(ev) { if (!root || !S.gq) return; if (!ev.target.closest || !ev.target.closest('.ugf')) { const bx = body && body.querySelector('[data-ugbox]'); if (bx) bx.innerHTML = ''; } }
   let zT = 0;
   function onSize() { clearTimeout(zT); zT = setTimeout(over, 150); }
@@ -564,8 +506,8 @@
 .jul{--u-sub:var(--sub,#6f6c78);--u-line:#e7e3f3;--u-card:#fff;--u-soft:#f4f2fa;--u-pri:#6d4fe0;--u-ac:#efedff;--u-ok:#16a36a;--u-okb:#effaf4;--u-ink:#1d1a2b;--u-glass:rgba(255,255,255,.72);--u-okt:#177a4f}
 .jul .uhd{display:flex;align-items:center;gap:8px 10px;margin:2px 0 10px;flex-wrap:wrap;line-height:28px}.jul .uhd h2{margin:0;font-size:19px;line-height:28px;white-space:nowrap}.jul .usp{flex:1}
 .jul .utot{font-size:13px;font-weight:700;color:var(--u-sub);white-space:nowrap}
-.jul .ulc{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:22px;line-height:22px;padding:0 9px;border-radius:999px;background:var(--u-soft);color:var(--u-sub);font-size:11.5px;font-weight:700;white-space:nowrap;word-break:keep-all}
-.jul .uwarn{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:#fff1ee;color:#b3341c;font-size:12.5px;font-weight:700;line-height:1.5;word-break:keep-all}.jul .uwarn[hidden]{display:none}
+
+
 .jul .ufl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}
 .jul .ufp{display:inline-flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;height:31px;line-height:31px;padding:0 12px;border-radius:999px;border:1px solid var(--u-line);background:var(--u-card);color:inherit;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;word-break:keep-all;cursor:pointer}
 .jul .ufp.uon{background:var(--u-ac);border-color:#d6cffc;color:var(--u-pri)}.jul .ufp .un2{font-size:11px;color:var(--u-sub);font-weight:700}.jul .ufp.uon .un2{color:var(--u-pri)}.jul .ufp .un2:empty{display:none}
@@ -574,9 +516,9 @@
 .jul .ucnt2{font-size:12px;color:var(--u-sub);white-space:nowrap}
 .jul .ugh{display:flex;align-items:center;gap:8px;font-size:15px;margin:16px 0 8px;white-space:nowrap}.jul .ugh .ugs2{color:var(--u-pri)}
 .jul .ucnt{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:22px;line-height:22px;min-width:24px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:var(--u-soft);color:var(--u-sub);font-variant-numeric:tabular-nums;white-space:nowrap}
-.jul .ur{background:var(--u-card);border:1px solid var(--u-line);border-radius:12px;margin-bottom:6px;overflow:hidden;content-visibility:auto;contain-intrinsic-size:auto 56px}.jul .ur.udn{background:var(--u-okb)}.jul .ur.uop{box-shadow:0 4px 14px rgba(60,40,140,.12)}
+.jul .ur{background:var(--u-card);border:1px solid var(--u-line);border-radius:12px;margin-bottom:6px;overflow:hidden;content-visibility:auto;contain-intrinsic-size:auto 56px}.jul .ur.uop{box-shadow:0 4px 14px rgba(60,40,140,.12)}
 .jul .urw{display:grid;grid-template-columns:26px 28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px}
-.jul .uck{flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid #cfc9e4;background:var(--u-card);color:#fff;font-weight:900;font-size:13px;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;line-height:1}.jul .uck.uon{background:var(--u-ok);border-color:var(--u-ok)}
+
 .jul .uic{flex:none;width:28px;height:28px;object-fit:contain;display:block}
 .jul .unm{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;min-width:0}
 .jul .unm .unn{font-size:14px;line-height:20px;white-space:nowrap;word-break:keep-all;max-width:100%;overflow:hidden;text-overflow:ellipsis}.jul .unm:hover .unn{color:var(--u-pri)}
@@ -584,7 +526,7 @@
 .jul .ulv{display:flex;gap:4px;align-items:center;justify-content:flex-end;flex-wrap:nowrap}
 .jul .upl,.jul .utg{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:22px;line-height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;word-break:keep-all;font-variant-numeric:tabular-nums;flex:none}
 .jul .upl.un{background:var(--u-ac);color:var(--u-pri)}.jul .upl.ui{background:#fff3e0;color:#a35b00}.jul .upl.ux{background:var(--u-soft);color:var(--u-sub)}
-.jul .upl.um{background:#e8f1ff;color:#1f5fc4}.jul .upl.unx{background:var(--lc,var(--u-pri));color:#fff}.jul .upl.unow{background:var(--u-ink);color:#fff}
+.jul .upl.um{background:#e8f1ff;color:#1f5fc4}.jul .upl.unow{background:var(--u-ink);color:#fff}
 .jul .utg{background:var(--u-soft);color:var(--u-sub)}
 .jul .ucd{font-variant-numeric:tabular-nums;white-space:nowrap}
 .jul .udt{padding:2px 14px 14px 76px;animation:julIn .2s ease}@keyframes julIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
@@ -608,9 +550,9 @@
 /* 가는 길 */
 .jul .urt0{margin-bottom:14px;border-radius:20px;background:var(--u-card);border:1px solid var(--u-line);overflow:hidden;color:var(--u-ink);word-break:keep-all;scroll-margin-top:70px}.jul .urt0 p,.jul .urt0 h3,.jul .urt0 h4{margin:0;padding:0}.jul .urt0 svg{width:22px;height:22px;flex:none;display:block}
 .jul .urh{display:flex;align-items:center;gap:8px 16px;padding:20px 24px 16px}.jul .urt{font-size:24px;line-height:32px;font-weight:800;letter-spacing:-.02em}.jul .urs{font-size:16px;font-weight:600;color:var(--u-sub);white-space:nowrap;margin-left:-8px}
-.jul .urb{flex:1;min-width:80px;height:8px;border-radius:9px;background:var(--u-ac);overflow:hidden}.jul .urb i{display:block;height:100%;border-radius:9px;background:var(--u-pri);transition:width .3s}
-.jul .urx{display:flex;gap:8px;flex:none;margin-left:auto}.jul .umg,.jul .umc{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:38px;line-height:38px;padding:0 16px;border-radius:12px;background:var(--u-ac);color:var(--u-pri);font-size:14.5px;font-weight:700;white-space:nowrap;cursor:pointer}.jul .umc{width:38px;padding:0;background:none;color:var(--u-sub)}
-.jul .umg:focus-visible,.jul .umc:focus-visible,.jul .ungo:focus-visible,.jul button.ugn:focus-visible{outline:2px solid var(--u-pri);outline-offset:2px}
+
+.jul .urx{display:flex;gap:8px;flex:none;margin-left:auto}.jul .umg,.jul .umc{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:38px;line-height:38px;padding:0 16px;border-radius:12px;background:var(--u-ac);color:var(--u-pri);font-size:14.5px;font-weight:700;white-space:nowrap;cursor:pointer}.jul .umg:disabled{opacity:.4;cursor:default}.jul .unv{display:flex;gap:8px;margin-top:18px}.jul .unv .umg{flex:1;height:46px;line-height:46px;background:var(--u-card)}.jul .ukp[data-uat]{cursor:pointer;border-radius:12px}.jul .ukp.on .ugn.ugn{background:var(--u-pri);color:var(--u-card);box-shadow:none}.jul .ukp.on .ugq{color:var(--u-pri)}.jul .umc{width:38px;padding:0;background:none;color:var(--u-sub)}
+.jul .umg:focus-visible,.jul .umc:focus-visible,.jul button.ugn:focus-visible{outline:2px solid var(--u-pri);outline-offset:2px}
 .jul .ura{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:0 32px;align-items:start;padding:0 24px 24px}.jul .unw{border-radius:18px;overflow:hidden;background:var(--u-ac)}
 .jul .umx{position:relative;overflow:hidden;background:#cdbf8f;isolation:isolate}.jul .umx img{position:absolute;max-width:none;display:block}.jul .umx svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.jul .umx path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}.jul .umx .a{stroke:#fff;stroke-width:6px;opacity:.85}.jul .umx .b{stroke:#2a2346;stroke-width:2.6px;stroke-dasharray:1px 7px}
 .jul .umx i{position:absolute;width:0;height:0;font-style:normal}.jul .umx i::before{content:'';position:absolute;box-sizing:border-box}.jul .umx .ae::before{width:16px;height:16px;left:-8px;top:-8px;background:#2f8fe0;border-radius:3px;transform:rotate(45deg);box-shadow:0 0 0 2.5px #fff,0 1px 5px #0006}.jul .umx .pn{z-index:2}.jul .umx .pn::before{width:28px;height:28px;left:-14px;top:-34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#e0332f;border:4px solid #fff;box-shadow:-1px 2px 6px #0006}.jul .umx .pn::after{content:'';position:absolute;width:8px;height:8px;left:-4px;top:-24px;border-radius:50%;background:#fff}
@@ -619,19 +561,19 @@
 .jul .unb{padding:20px 22px 22px}.jul .una{font-size:15px;line-height:22px;font-weight:700;color:var(--u-pri)}.jul .una span{margin-left:10px;color:var(--u-sub);font-weight:600}.jul .unb h3{margin:4px 0 10px;font-size:25px;line-height:34px;font-weight:800;letter-spacing:-.02em}
 .jul .unp{display:flex;flex-wrap:wrap;gap:0 10px;font-size:17px;line-height:27px}.jul .unp b,.jul .unz{white-space:nowrap}.jul .unl{flex-basis:100%;font-size:14.5px;line-height:21px;color:var(--u-sub)}.jul .urt0 .ucd{margin-left:8px;color:var(--u-pri);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .jul .unt{margin-top:4px;font-size:15px;line-height:23px;color:var(--u-sub)}.jul .unt b,.jul .uno b{color:var(--u-ink);white-space:nowrap}.jul .unk,.jul .uk4{font-size:14.5px;line-height:22px;color:var(--u-sub)}.jul .unk{margin-top:8px}.jul .uk4 b,.jul .unk b{color:var(--u-ink)}.jul .uno{margin-top:8px;font-size:15px;line-height:23px;color:var(--u-okt)}.jul .uno b{color:inherit}
-.jul .ungo{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;margin-top:18px;border-radius:14px;background:#4a2fc0;color:#fff;font-size:17px;font-weight:700;line-height:52px;white-space:nowrap;cursor:pointer;transition:background .15s}.jul .ungo:hover{background:#3b22a6}.jul .ungo.on{background:var(--u-ok)}
+
 .jul .unx{min-width:0}.jul .unx h4{font-size:17px;line-height:26px;font-weight:800;margin:0 0 4px}.jul .unx h4 span{margin-left:10px;font-size:13.5px;font-weight:600;color:var(--u-sub);white-space:nowrap}
 .jul .ugl{list-style:none;margin:0;padding:0}.jul .ukp{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--u-line)}.jul .ukp:first-child{border-top:0}.jul .ugb{flex:1;min-width:0}.jul .ugq{display:block;font-size:16px;line-height:24px;font-weight:700}
 .jul .uk2{display:flex;flex-wrap:wrap;gap:0 10px;font-size:14.5px;line-height:21px;color:var(--u-sub)}.jul .uk2>span{white-space:nowrap}
 .jul .ugn{all:unset;position:relative;flex:none;box-sizing:border-box;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:16px;font-weight:700;color:var(--u-sub)}.jul button.ugn{cursor:pointer;box-shadow:inset 0 0 0 1.5px var(--u-line)}.jul .ugn>*{grid-area:1/1}.jul button.ugn svg{opacity:0;width:18px;height:18px}.jul .ukp.ps .ugn{color:var(--u-okt)}
 @media(hover:hover){.jul button.ugn:hover{background:var(--u-pri);color:var(--u-card);box-shadow:none}.jul button.ugn:hover span{opacity:0}.jul button.ugn:hover svg{opacity:1}}
 .jul .ukr{flex:none;max-width:44%;font-size:14.5px;line-height:20px;font-weight:700;color:var(--u-okt);text-align:right}.jul .ukr i{font-style:normal;margin-left:5px;white-space:nowrap}
-.jul .ugp{margin-top:10px;border-top:1px solid var(--u-line);padding-top:10px}.jul .ugp summary{cursor:pointer;font-size:15px;line-height:24px;font-weight:700;color:var(--u-sub)}.jul .ugp .umg{margin-top:8px}
-.jul .ura.one{grid-template-columns:minmax(0,1fr);max-width:720px}
-.jul .urf,.jul .urq{padding:26px 24px;border-radius:18px;background:var(--u-okb);text-align:center}.jul .urf svg{width:44px;height:44px;margin:0 auto 8px;color:var(--u-okt)}.jul .urf h3{font-size:24px;line-height:32px;font-weight:800}.jul .urf p{margin-top:4px;font-size:16px;color:var(--u-sub)}.jul .urq{margin:0 24px 24px;background:var(--u-ac)}.jul .urq p{font-size:16px;line-height:25px}.jul .urq .ungo{max-width:320px;margin:16px auto 0}
+
+.jul .ura.one{grid-template-columns:minmax(0,1fr)}.jul .ura.one .unx:empty{display:none}@media(min-width:900px){.jul .ura.one .unw{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:center}.jul .ura.one .umx{height:100%}}
+.jul .urf,.jul .urq{padding:26px 24px;border-radius:18px;background:var(--u-okb);text-align:center}.jul .urq{margin:0 24px 24px;background:var(--u-ac)}.jul .urq p{font-size:16px;line-height:25px}
 .jul .uct{display:inline-block;line-height:inherit}.jul .uco{font-size:11.5px;font-weight:800;color:var(--u-sub);white-space:nowrap;font-variant-numeric:tabular-nums}
 /* 노선도 */
-.jul .ulg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:2px 2px 10px;font-size:12px;color:var(--u-sub);--lc:var(--u-pri);--lcl:#ddd2fa}.jul .ulg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.jul .ulg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:2px 2px 10px;font-size:12px;color:var(--u-sub);--lc:var(--u-pri);--lcl:#ddd2fa}.jul .ulg span{display:inline-flex;align-items:center;gap:6px;height:20px;line-height:20px;white-space:nowrap}.jul .ulg .udot.lg.lg{position:static;margin:0;align-self:center}
 .jul .uhb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 12px;border-radius:12px;background:var(--u-ac);color:var(--u-pri);font-size:12.5px;font-weight:700}.jul .uhbt{word-break:keep-all}
 .jul .umap{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}.jul .umap.uop{grid-template-columns:minmax(0,1fr) 340px}.jul .uas{display:none}.jul .uas.uop{display:block}.jul .ulgh{margin-left:auto;color:var(--u-sub)}.jul .uml{min-width:0}
 .jul .uln{margin-bottom:10px;border-radius:14px;background:var(--u-glass);border:1px solid var(--u-line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 18px -12px rgba(40,30,90,.35)}
@@ -645,18 +587,18 @@
 .jul .br>.usb{padding-left:24px} /* 아래로 갈라지는 역: 세로 선(13~17px)이 이름을 뚫지 않게 이름을 선 오른쪽에 */
 .jul .udot{position:absolute;left:8px;top:5px;box-sizing:border-box;width:14px;height:14px;border-radius:50%;border:3px solid var(--lc);background:var(--u-card);font-style:normal}
 .jul .tf .udot{left:6px;top:3px;width:18px;height:18px;border-color:var(--u-ink);box-shadow:inset 0 0 0 2px var(--u-card)}
-.jul .on>.usb .udot,.jul .uchp.on .udot,.jul .udot.lg.on{background:var(--lc)}.jul .ps>.usb .udot,.jul .uchp.ps .udot,.jul .udot.lg.ps{background:var(--lcl)}
-.jul .pt>.usb .udot,.jul .uchp.pt .udot{background:radial-gradient(circle,var(--lc) 0 38%,var(--u-card) 42%)}
-.jul .nx>.usb .udot,.jul .uchp.nx .udot,.jul .udot.lg.nx{box-shadow:0 0 0 4px color-mix(in srgb,var(--lc) 28%,transparent)}.jul .tf.nx>.usb .udot{box-shadow:inset 0 0 0 2px var(--u-card),0 0 0 4px color-mix(in srgb,var(--lc) 28%,transparent)}
+
+
+
 .jul .ulb{display:flex;align-items:center;gap:5px;height:22px;white-space:nowrap}.jul .usn{font-size:13px;line-height:22px;font-weight:700;white-space:nowrap;word-break:keep-all}
-.jul .on>.usb .usn{color:var(--u-ink)}.jul .ust:not(.on):not(.ps):not(.nx):not(.pt) .usn{color:var(--u-sub)}.jul .usb:hover .usn{color:var(--u-pri)}
+.jul .usb:hover .usn{color:var(--u-pri)}
 .jul .sel>.usb{background:var(--u-ac)}.jul .sel>.usb .usn{color:var(--u-pri)}
 .jul .utf{flex:none;width:8px;height:8px;border-radius:2px}
 .jul .ei,.jul .eo,.jul .eb,.jul .em{position:absolute;pointer-events:none;box-sizing:border-box;border:0 solid var(--lcl)}
 .jul .ei{left:0;top:10px;width:15px;height:4px;background:var(--lcl)}.jul .eo{left:15px;right:0;top:10px;height:4px;background:var(--lcl)}
 .jul .ei.rt{left:0;width:9px;background:none;height:0;border-top:4px dotted var(--lcl)}
 .jul .eb{left:13px;top:12px;width:calc(100% - 13px);height:calc(var(--dr)*48px + 2px);border-left-width:4px;border-bottom-width:4px;border-bottom-left-radius:14px}
-.jul .ei.on,.jul .eo.on{background:var(--lc)}.jul .eb.on,.jul .em.on{border-color:var(--lc);z-index:1}
+.jul .ei.ei,.jul .eo.eo{background:var(--lc)}.jul .eb.eb,.jul .em.em{border-color:var(--lc)}
 .jul .em{display:none}
 .jul .dim{opacity:.22}
 .jul .ubx{margin:2px 12px 12px;padding:8px 10px 10px;border-radius:10px;border:1px dashed var(--u-line);background:color-mix(in srgb,var(--u-card) 60%,transparent)}
@@ -664,20 +606,20 @@
 .jul .ubx.unq .ubh:last-child{margin-bottom:0}
 .jul .ucs{display:flex;flex-wrap:wrap;gap:6px}
 .jul .uchp{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;height:30px;line-height:30px;padding:0 11px 0 8px;border-radius:999px;border:1px solid var(--u-line);background:var(--u-card);color:inherit;font:inherit;font-size:11.5px;font-weight:700;white-space:nowrap;word-break:keep-all;cursor:pointer;transition:opacity .2s}
-.jul .uchp .udot{position:static;flex:none;width:12px;height:12px;border-width:2.5px}.jul .uchp.nq .udot{border-style:dotted;border-color:#9aa1b2}.jul .uchp.nq.on .udot{border-style:solid;border-color:var(--u-ok);background:var(--u-ok)}
+.jul .uchp .udot{position:static;flex:none;width:12px;height:12px;border-width:2.5px}.jul .uchp.nq .udot{border-style:dotted;border-color:#9aa1b2}
 .jul .uchp.sel{background:var(--u-ac);border-color:#cfc5fb;color:var(--u-pri)}.jul .uchp:hover{border-color:#cfc5fb}
 .jul .udot.lg{position:static;flex:none}.jul .udot.lg.tf{width:16px;height:16px;border-color:var(--u-ink);box-shadow:inset 0 0 0 2px var(--u-card)}
 /* 상세 */
 .jul .uas{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;box-sizing:border-box;padding:12px;border-radius:14px;background:var(--u-card);border:1px solid var(--u-line);box-shadow:0 8px 22px -14px rgba(40,30,90,.4)}
 .jul .uat{display:flex;align-items:center;gap:6px;margin-bottom:10px}
 .jul .uax{flex:none;width:28px;height:28px;border-radius:50%;border:0;background:var(--u-soft);color:var(--u-sub);font-size:12px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
-.jul .uac{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;border:1px solid var(--u-line);margin-bottom:6px}.jul .uac.udn{background:var(--u-okb)}
+.jul .uac{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;border:1px solid var(--u-line);margin-bottom:6px}
 .jul .uan{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none}.jul .uan b{font-size:14px;line-height:20px;white-space:nowrap;word-break:keep-all}.jul .uan .ulv{justify-content:flex-start}
-.jul .uab{display:flex;align-items:center;gap:8px;margin:8px 0 10px}.jul .uhint{font-size:12px;color:var(--u-sub);word-break:keep-all}
+.jul .uab{display:flex;align-items:center;gap:8px;margin:8px 0 10px}
 .jul .uas .udt{padding:0 0 4px;animation:none}.jul .uas .udt dd b{white-space:nowrap}
 .jul .urel{margin:10px 0 0}.jul .urel>b{display:block;margin-bottom:6px;font-size:12px;color:var(--u-sub)}
 @media(max-width:1100px){.jul .umap.uop{grid-template-columns:minmax(0,1fr) 300px}}
-@media(max-width:760px){.jul .urh{flex-wrap:wrap;padding:16px 16px 12px}.jul .urt{font-size:21px;line-height:29px}.jul .urs{margin-left:0}.jul .urb{flex:1 1 100%;order:3}.jul .urx{margin-left:auto}.jul .umc{width:30px}.jul .ura,.jul .ura.one{grid-template-columns:minmax(0,1fr);gap:18px;padding:0 16px 18px}.jul .unb{padding:16px 16px 18px}.jul .unb h3{font-size:21px;line-height:29px}.jul .urq{margin:0 16px 16px}.jul .ukp{flex-wrap:wrap;align-items:flex-start;gap:0 12px}.jul .ugb{flex:1 1 calc(100% - 60px)}.jul .ukr{flex:0 1 100%;box-sizing:border-box;max-width:none;text-align:left;padding-left:46px}.jul .urw{grid-template-columns:26px 28px minmax(0,1fr);gap:6px 10px}.jul .urw .ulv{grid-column:3;justify-content:flex-start}.jul .ur .udt{padding:2px 12px 12px 12px}.jul .ufl .uq{max-width:none}.jul .ufl[role=group]{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.jul .ufl[role=group]::-webkit-scrollbar{display:none}.jul .ufp{flex:none}
+@media(max-width:760px){.jul .urh{flex-wrap:wrap;padding:16px 16px 12px}.jul .urt{font-size:21px;line-height:29px}.jul .urs{margin-left:0}.jul .urx{margin-left:auto}.jul .umc{width:30px}.jul .ura,.jul .ura.one{grid-template-columns:minmax(0,1fr);gap:18px;padding:0 16px 18px}.jul .unb{padding:16px 16px 18px}.jul .unb h3{font-size:21px;line-height:29px}.jul .urq{margin:0 16px 16px}.jul .ukp{flex-wrap:wrap;align-items:flex-start;gap:0 12px}.jul .ugb{flex:1 1 calc(100% - 60px)}.jul .ukr{flex:0 1 100%;box-sizing:border-box;max-width:none;text-align:left;padding-left:46px}.jul .urw{grid-template-columns:26px 28px minmax(0,1fr);gap:6px 10px}.jul .urw .ulv{grid-column:3;justify-content:flex-start}.jul .ur .udt{padding:2px 12px 12px 12px}.jul .ufl .uq{max-width:none}.jul .ufl[role=group]{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.jul .ufl[role=group]::-webkit-scrollbar{display:none}.jul .ufp{flex:none}
 .jul .ugf{min-width:0;max-width:none;flex:1 1 100%;order:3}.jul .ugx{min-width:0}.jul .ugi span{display:none}
 .jul .umap,.jul .umap.uop{display:block}.jul .ulgh{margin-left:0}
 .jul .ugd{grid-template-columns:repeat(var(--tk),22px) minmax(max-content,1fr);grid-auto-rows:40px;grid-auto-columns:auto;width:auto;min-width:max-content}
@@ -688,8 +630,8 @@
 .jul .em{display:block;left:calc(9px - var(--dt)*22px);top:calc(20px - var(--dr)*40px);width:calc(var(--dt)*22px + 2px);height:calc(var(--dr)*40px + 2px);border-left-width:4px;border-bottom-width:4px;border-bottom-left-radius:12px}.jul .em.em0{width:4px;border-bottom-width:0;border-radius:0}
 .jul .uas{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:1200;max-height:60vh;border-radius:18px 18px 0 0;border-width:1px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 34px rgba(30,20,70,.28)}
 .jul .ubx{margin:2px 6px 10px;padding:8px 6px 10px}.jul .ucs{flex-wrap:nowrap;flex-direction:column;align-items:flex-start;overflow-x:auto}.jul .urel .ucs{flex-direction:row;flex-wrap:wrap}}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .jul{--u-sub:var(--sub,#a09cb0);--u-line:#3a3550;--u-card:#24212f;--u-soft:#2e2a3d;--u-pri:#b3a3ff;--u-ac:#2c2750;--u-okb:#1d3329;--u-ink:#eceaf3;--u-glass:rgba(36,33,47,.72);--u-okt:#5fd39b}:root:not([data-theme=light]) .jul .upl.ui{background:#3a2c17;color:#f0b46a}:root:not([data-theme=light]) .jul .uck,:root:not([data-theme=light]) .jul .ubox{border-color:#4a4466}:root:not([data-theme=light]) .jul .ufp.uon{border-color:#4b4380}:root:not([data-theme=light]) .jul .ufp.upr,:root:not([data-theme=light]) .jul .upl.unow{color:#1d1a2b}:root:not([data-theme=light]) .jul .upl.um{background:#1f2f4d;color:#9cc2ff}:root:not([data-theme=light]) .jul .uwarn{background:#3d211c;color:#ffb4a3}:root:not([data-theme=light]) .jul .ei,:root:not([data-theme=light]) .jul .eo,:root:not([data-theme=light]) .jul .eb,:root:not([data-theme=light]) .jul .em{opacity:.9}}
-:root[data-theme=dark] .jul{--u-sub:var(--sub,#a09cb0);--u-line:#3a3550;--u-card:#24212f;--u-soft:#2e2a3d;--u-pri:#b3a3ff;--u-ac:#2c2750;--u-okb:#1d3329;--u-ink:#eceaf3;--u-glass:rgba(36,33,47,.72);--u-okt:#5fd39b}:root[data-theme=dark] .jul .upl.ui{background:#3a2c17;color:#f0b46a}:root[data-theme=dark] .jul .uck,:root[data-theme=dark] .jul .ubox{border-color:#4a4466}:root[data-theme=dark] .jul .ufp.uon{border-color:#4b4380}:root[data-theme=dark] .jul .ufp.upr,:root[data-theme=dark] .jul .upl.unow{color:#1d1a2b}:root[data-theme=dark] .jul .upl.um{background:#1f2f4d;color:#9cc2ff}:root[data-theme=dark] .jul .uwarn{background:#3d211c;color:#ffb4a3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .jul{--u-sub:var(--sub,#a09cb0);--u-line:#3a3550;--u-card:#24212f;--u-soft:#2e2a3d;--u-pri:#b3a3ff;--u-ac:#2c2750;--u-okb:#1d3329;--u-ink:#eceaf3;--u-glass:rgba(36,33,47,.72);--u-okt:#5fd39b}:root:not([data-theme=light]) .jul .upl.ui{background:#3a2c17;color:#f0b46a}:root:not([data-theme=light]) .jul .uck,:root:not([data-theme=light]) .jul .ubox{border-color:#4a4466}:root:not([data-theme=light]) .jul .ufp.uon{border-color:#4b4380}:root:not([data-theme=light]) .jul .ufp.upr,:root:not([data-theme=light]) .jul .upl.unow{color:#1d1a2b}:root:not([data-theme=light]) .jul .upl.um{background:#1f2f4d;color:#9cc2ff}:root:not([data-theme=light]) :root:not([data-theme=light]) .jul .ei,:root:not([data-theme=light]) .jul .eo,:root:not([data-theme=light]) .jul .eb,:root:not([data-theme=light]) .jul .em{opacity:.9}}
+:root[data-theme=dark] .jul{--u-sub:var(--sub,#a09cb0);--u-line:#3a3550;--u-card:#24212f;--u-soft:#2e2a3d;--u-pri:#b3a3ff;--u-ac:#2c2750;--u-okb:#1d3329;--u-ink:#eceaf3;--u-glass:rgba(36,33,47,.72);--u-okt:#5fd39b}:root[data-theme=dark] .jul .upl.ui{background:#3a2c17;color:#f0b46a}:root[data-theme=dark] .jul .uck,:root[data-theme=dark] .jul .ubox{border-color:#4a4466}:root[data-theme=dark] .jul .ufp.uon{border-color:#4b4380}:root[data-theme=dark] .jul .ufp.upr,:root[data-theme=dark] .jul .upl.unow{color:#1d1a2b}:root[data-theme=dark] .jul .upl.um{background:#1f2f4d;color:#9cc2ff}:root[data-theme=dark] 
 /* 알약 · 버튼 글씨 가운데: 줄 높이 = 상자 높이. 이 화면의 크기 조합(22px/11.5px · 24px/11.5px · 30px/11.5px · 31px/13px · 24px/12px)은 줄 안 위아래 남는 칸이 같아서
    글자 잉크가 이미 가운데 — padding-top 을 주면 100%에서 1px, 80%에서 1~2점 아래로 내려가서 0 으로 둠 (80·90·100·125%, 화면 속 소수 위치 20가지로 잉크를 재서 고름 · 공통 규칙이 덮지 않게 선택자를 세게) */
 .jul .upl.upl,.jul .utg.utg,.jul .ulc.ulc,.jul .ucnt.ucnt{line-height:22px;padding-top:0;padding-bottom:0}.jul .ufp.ufp{line-height:31px;padding-top:1px;padding-bottom:0}.jul .ufp.usm.usm{height:24px;line-height:24px;padding:0 10px;font-size:11.5px}.jul .ull.ull{line-height:24px;padding-top:0;padding-bottom:0}.jul .ugn.ugn{line-height:24px;padding:1px 0 0}
@@ -697,32 +639,31 @@
   }
 
   function mount(el, ctx) {
-    C = Object.assign({}, ctx || {}); done = rd(KEY, {}); if (!done || typeof done !== 'object' || Array.isArray(done)) done = {};
-    PS = null; saveErr = false;
+    C = Object.assign({}, ctx || {});
+    try { localStorage.removeItem('jamkeon.unlock'); } catch (e) {} // 예전 체크 기록 치우기
     addCss(); host = el;
     host.innerHTML = '<div class="jul"><div class="ubd"></div></div>';
     root = host.firstChild; body = root.querySelector('.ubd');
-    root.addEventListener('click', onClick); root.addEventListener('pointerdown', onDown); root.addEventListener('input', onInput); root.addEventListener('keydown', onKey); root.addEventListener('toggle', onToggle, true); root.addEventListener('focusin', onFocus);
+    root.addEventListener('click', onClick); root.addEventListener('pointerdown', onDown); root.addEventListener('input', onInput); root.addEventListener('keydown', onKey); root.addEventListener('focusin', onFocus);
     document.addEventListener('click', onDoc); addEventListener('resize', onSize);
     draw();
     if (!D) load().then(() => { draw(); openAt(); }, draw); else openAt();
   }
   // 통합검색 등에서 바로 올 때 (약속: hub.js 의 JamHub.open)
   function openAt() {
-    const o = window.JamOpenAt; if (!o || o.k !== 'quest' || o.tab !== 'unlock' || !D || !body) return; window.JamOpenAt = null; if (+o.duty && byId.get(+o.duty)) { S.past = true; pickGoal(+o.duty); setTimeout(() => { const e = body && body.querySelector('[data-uroute]'); if (e) window.JamHub.flash(e.firstElementChild || e); }, 350); return; } const q = +o.q || 0; if (!q) return;
+    const o = window.JamOpenAt; if (!o || o.k !== 'quest' || o.tab !== 'unlock' || !D || !body) return; window.JamOpenAt = null; if (+o.duty && byId.get(+o.duty)) { pickGoal(+o.duty); setTimeout(() => { const e = body && body.querySelector('[data-uroute]'); if (e) window.JamHub.flash(e.firstElementChild || e); }, 350); return; } const q = +o.q || 0; if (!q) return;
     const ds = byQ.get(q); if (ds && ds.length) { select(selOf(ds[0]), true); return; } // 임무를 바로 여는 퀘스트: 노선도의 그 역
     // 가는 길에 있는 퀘스트: 그 퀘스트를 지나는 가장 짧은 길을 펼치고 그 칸을 표시
     let b = null; D.D.forEach(d => { if (!d[6]) return; const s = route(d[0]).steps, i = s.findIndex(x => x.q === q); if (i >= 0 && (!b || s.length - i < b[1])) b = [d[0], s.length - i]; });
     // 메인 퀘스트는 한 줄로 접혀 있으니, 그 뒤로 가장 먼저 열리는 곳을 보여 줌
     if (!b && D.Q[q] && D.Q[q][9]) D.D.forEach(d => { if (!d[6]) return; const m = route(d[0]).steps[0], n = m && m.m ? D.Q[m.q][10] : 0; if (n >= D.Q[q][10] && (!b || n < b[1])) b = [d[0], n]; });
-    if (b) { S.past = true; pickGoal(b[0]); S.past = true; drawRoute(); setTimeout(() => { const e = body && [...body.querySelectorAll('[data-uroute] .unw,[data-uroute] .ukp')].find(x => { const n = x.querySelector('.ugq,h3'); return n && n.textContent.includes('「' + D.Q[q][0] + '」'); }) || body.querySelector('[data-uroute] .unw,[data-uroute] .urf'); if (e) window.JamHub.flash(e); }, 350); }
+    if (b) { pickGoal(b[0]); S.at = Math.max(0, route(b[0]).steps.findIndex(x => x.q === q)); drawRoute(); setTimeout(() => { const e = body && body.querySelector('[data-uroute] .unw'); if (e) window.JamHub.flash(e); }, 350); }
   }
   addEventListener('jam:openat', openAt);
   function unmount() {
     if (io) { io.disconnect(); io = null; } clearTimeout(qT); clearTimeout(gT); clearTimeout(zT); document.removeEventListener('click', onDoc); removeEventListener('resize', onSize);
-    if (root) { root.removeEventListener('click', onClick); root.removeEventListener('pointerdown', onDown); root.removeEventListener('input', onInput); root.removeEventListener('keydown', onKey); root.removeEventListener('toggle', onToggle, true); root.removeEventListener('focusin', onFocus); }
+    if (root) { root.removeEventListener('click', onClick); root.removeEventListener('pointerdown', onDown); root.removeEventListener('input', onInput); root.removeEventListener('keydown', onKey); root.removeEventListener('focusin', onFocus); }
     root = body = null; if (host) host.innerHTML = ''; host = null;
   }
-  addEventListener('storage', e => { if (e.key === KEY && root && D) { done = rd(KEY, {}); if (!done || typeof done !== 'object' || Array.isArray(done)) done = {}; PS = null; drawRoute(); drawView(); } });
   window.JamUnlock = { mount, unmount, load, _data: () => D, _line: (x, g) => line(x, g) };
 })();

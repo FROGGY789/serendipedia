@@ -595,7 +595,7 @@ li[data-why].has-why::marker{content:counter(list-item) ".* ";color:#d49a00;font
       after.insertAdjacentElement('afterend', btn);
     });
   }
-  const mo = new MutationObserver(ms => { if (ms.every(m => m.target.closest && m.target.closest('.r3,.rpv,.fbr,.flS'))) return; attach(); markStars(); }); // 다시보기 화면의 글자는 매 순간 바뀌므로 거름
+  const mo = new MutationObserver(ms => { if (ms.every(m => m.target.closest && m.target.closest('.jr3d,.rpv,.fbr,.flS'))) return; attach(); markStars(); }); // 다시보기 화면의 글자는 매 순간 바뀌므로 거름
   const boot = () => { attach(); markStars(); mo.observe(document.body, { childList: true, subtree: true }); };
   if (document.body) boot(); else addEventListener('DOMContentLoaded', boot);
 

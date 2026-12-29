@@ -1325,7 +1325,7 @@ html.jprinting .jdprint{display:block;color:#151320;font:13px/1.55 "Pretendard",
     const tt = `<section class="pg">${hd('2부 · 이렇게 깨요', `${esc(C.title)} 전체 시간표`, '⏱️')}
       <table class="t1 tt"><tr><th>시각</th><th>무엇이 오나</th><th>전원이 할 일</th></tr>${steps(C).map(q => `<tr${q.hot ? ' class="hot"' : ''}><td class="n">${esc(sec(q.t))}</td><td>${esc(q.w)}</td><td>${esc(q.all || '')}</td></tr>`).join('')}</table>${foot()}</section>`;
     const pats = C.pats ? `<section class="pg">${hd('2부 · 이렇게 깨요', '인두질 무늬별 자리', '🟢')}<p>${esc(C.patNote || '')}</p><div class="pats">${C.pats.map(p => `<div><h4>${esc(p.name)} <small>우리 판 ${M.pat[p.n] || 0}번</small></h4>${arena(C, p)}<table class="t1"><tr><th>초록1</th><td>${esc(p.g1t)}</td></tr><tr><th>초록2</th><td>${esc(p.g2t)}</td></tr><tr><th>무리</th><td>${esc(p.grpt)}</td></tr><tr><th>보라 4명</th><td>${esc(p.purt)}</td></tr></table></div>`).join('')}</div>${foot()}</section>` : '';
-    const brief = `<section class="pg">${hd('2부 · 이렇게 깨요', '다음 트라이 전에 공대장이 말할 것', '📣')}<ol class="bl">${C.brief.map(b => `<li>${esc(b)}</li>`).join('')}</ol>${foot()}</section>`;
+    const brief = `<section class="pg">${hd('2부 · 이렇게 깨요', '다음 트라이 전에 공대장이 말할 것', '📣')}<ol class="fbbl">${C.brief.map(b => `<li>${esc(b)}</li>`).join('')}</ol>${foot()}</section>`;
     const old = document.querySelector('.jdprint'); if (old) old.remove();
     const box = document.createElement('div'); box.className = 'jdprint';
     box.innerHTML = cover + toc + now + exp + mech + tt + pats + brief;

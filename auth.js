@@ -267,7 +267,7 @@
   const pend = () => !!(st.t && st.me && st.me.status === 'pending');
   const needHtml = t => ready() ? '' : `<button type="button" class="ja-need" data-need="${esc(t || NEED_FN)}">${esc(pend() ? '가입 수락을 기다리는 중이에요' : t || NEED_FN)}</button>`;
   // 「이 브라우저에만 저장」 표시 옆 (계정에 저장되는 화면만 · 보즈야 · 초승달 체크처럼 원래 이 브라우저에만 저장되는 곳은 빼고)
-  const NEED_AT = '[data-gsy],[data-sy],.jch .note,.jbk .svd,.jtt .znote,.jbk .hd>.loc,.jgr .hd .sv.pl,.jhw .hd .sv.pl,.jsb .pl.save,.jqs .hd>.sv,[data-sv].sv2,.jdy .dy-sv,.jph .ph-sv,.jmq .sv,.jfd .pl.sv,.bf .where';
+  const NEED_AT = '[data-gsy],[data-sy],.jch .note,.jbk .svd,.jtt .znote,.jbk .hd>.loc,.jgr .hd .sv.pl,.jhw .hd .sv.pl,.jsb .pl.save,.jqs .hd>.sv,[data-sv].sv2,.jdy .dy-sv,.jph .ph-sv,.jmsq .sv,.jfd .pl.sv,.bf .where';
   function needs(root) {
     within(root, NEED_AT).forEach(el => {
       const p = el.parentElement; if (!p || (el.nextElementSibling && el.nextElementSibling.matches('.ja-need'))) return;
