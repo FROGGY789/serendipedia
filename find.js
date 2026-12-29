@@ -18,7 +18,7 @@
   const wide = () => innerWidth > 760, huge = () => innerWidth >= 1180;
   const CLS = ['목수', '대장장이', '갑주제작사', '보석공예가', '가죽공예가', '재봉사', '연금술사', '요리사', '부대 제작'];
   const KIND = { item: '아이템', mob: '마물', quest: '퀘스트', raid: '공략', open: '여는 방법', coll: '수집', job: '직업', ach: '업적', etc: '그 외' };
-  const RK = { ult: '절', ex: '토벌전', raid: '레이드', ally: '연합 레이드', dun: '던전' };
+  const RK = { ult: '절', ex: '토벌전', raid: '레이드', ally: '연합 레이드', dun: '던전', vault: '보물지도' };
   const CK = { m: '탈것', c: '꼬마 친구', o: '오케스트리온' }, CF = { m: 'mount', c: 'minion', o: 'orch' };
   const CRK = { j: '서포트 잡', c: '비상 조우', f: '돌발 임무', m: '마물', n: '탐사기록', r: '포크 타워' };
   const BZK = { a: '로스트 기술', f: '돌발 교전', c: '비상 교전', m: '마물', n: '전과기록', r: '공성전' };
