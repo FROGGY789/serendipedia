@@ -3992,5 +3992,17 @@
   "ph": "보물고 리예 기아 지하미궁 제전 사진",
   "n": 6,
   "img": "assets/raids/vault-lyhe-altar.webp"
+ },
+ {
+  "id": "vault-gymnasion",
+  "kind": "vault",
+  "no": "322",
+  "code": "TM",
+  "name": "보물고 엘피스 김나시온 제전",
+  "en": "The Shifting Gymnasion Agonon",
+  "exp": "ew",
+  "ph": "보물고 엘피스 김나시온 제전 사진",
+  "n": 6,
+  "img": "assets/raids/vault-gymnasion.webp"
  }
 ]
