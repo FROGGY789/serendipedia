@@ -3944,5 +3944,29 @@
   "ph": "보물고 볼트 오네이론 사진",
   "n": 6,
   "img": "assets/raids/vault-oneiron.webp"
+ },
+ {
+  "id": "vault-excitatron",
+  "kind": "vault",
+  "no": "318",
+  "code": "TM",
+  "name": "보물고 익사이트론",
+  "en": "The Excitatron 6000",
+  "exp": "ew",
+  "ph": "보물고 익사이트론 사진",
+  "n": 4,
+  "img": "assets/raids/vault-excitatron.webp"
+ },
+ {
+  "id": "vault-lyhe",
+  "kind": "vault",
+  "no": "319",
+  "code": "TM",
+  "name": "보물고 리예 기아 지하미궁",
+  "en": "The Dungeons of Lyhe Ghiah",
+  "exp": "shb",
+  "ph": "보물고 리예 기아 지하미궁 사진",
+  "n": 4,
+  "img": "assets/raids/vault-lyhe.webp"
  }
 ]
