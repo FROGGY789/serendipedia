@@ -821,8 +821,7 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
 
   function renderSet() {
     const t = lsGet(TOK, null);
-    const AK = window.JamAsk;
-    bd.innerHTML = `${AK ? `<h3 style="margin:0 0 4px">화면 모양</h3><p class="hint">전투 기록을 볼 때의 화면이에요. 바꿔도 기록 · 점수 · 멤버는 그대로이고, 언제든 다시 바꿀 수 있어요.</p><div class="row" style="margin-bottom:18px"><button type="button" class="dbtn aktg">${AK.on() ? '예전 화면으로' : '새 화면으로'}</button><span class="hint akms">지금은 ${AK.on() ? '새 화면' : '예전 화면'}이에요</span></div>` : ''}<h3 style="margin:0 0 4px">실시간</h3><p class="hint">ACT로 지금 하는 전투를 실시간으로 봐요.</p><div class="row"><button type="button" class="dbtn golive">📡 실시간 열기</button></div>
+    bd.innerHTML = `<h3 style="margin:0 0 4px">실시간</h3><p class="hint">ACT로 지금 하는 전투를 실시간으로 봐요.</p><div class="row"><button type="button" class="dbtn golive">📡 실시간 열기</button></div>
       <h3 style="margin:18px 0 4px">공대원 명단</h3><p class="hint">대시보드 「누구」·공대 비교·주간 리포트에 쓰는 이름이에요 (게임 캐릭터 이름 그대로, 쉼표나 줄바꿈으로 구분). ${A().on ? '저장하면 공격대 데이터에 함께 저장돼서 모든 PC와 방문자 화면에 같은 명단이 보여요.' : '관리자가 저장한 공격대 명단을 보여 드려요. 여기서 고치면 이 PC에서만 바뀌어요.'}</p>
       <div class="row" style="gap:8px;align-items:flex-start"><textarea class="memtx" style="flex:1;min-height:60px;font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#dddbe2)">${esc((window.JamLive ? window.JamLive.members() : []).join(', '))}</textarea><button type="button" class="dbtn memsv">저장</button></div><p class="hint memmsg"></p>
       <h3 style="margin:18px 0 4px">FFLogs 연결</h3>
@@ -838,7 +837,7 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
       <div class="row"><button type="button" class="pri save">저장</button><button type="button" class="login">FFLogs 로그인</button><button type="button" class="out">연결 끊기</button>
       <span class="hint">${t && t.exp > Date.now() ? (t.user ? '내 계정으로 연결됨' : '키로 연결됨') : '연결 안 됨'}</span></div>
       <p class="hint rl">FFLogs 사용량 확인 중…</p><p class="hint"><span class="cc">저장된 전투 데이터 확인 중…</span> <button type="button" class="ccl" style="padding:3.75px 10px 2.25px;font-size:12px">저장 데이터 비우기</button></p><div class="err" aria-live="polite"></div>`;
-    { const b = bd.querySelector('.aktg'); if (b) b.addEventListener('click', () => { AK.toggle(!AK.on()); b.textContent = AK.on() ? '예전 화면으로' : '새 화면으로'; bd.querySelector('.akms').textContent = `지금은 ${AK.on() ? '새 화면' : '예전 화면'}이에요`; crumb([]); moveUl(false); }); }
+
     gql('query{rateLimitData{limitPerHour pointsSpentThisHour pointsResetIn}}').then(d => { const x = d.rateLimitData, el = bd.querySelector('.rl'); if (el && x) el.textContent = `FFLogs 사용량: 이번 1시간 ${Math.round(x.pointsSpentThisHour)} / ${x.limitPerHour} 포인트 · ${Math.ceil(x.pointsResetIn / 60)}분 뒤 초기화`; }).catch(e => { const el = bd.querySelector('.rl'); if (el) el.textContent = e.message === 'RATE' ? 'FFLogs 사용량 한도를 다 씀 (1시간 안에 풀림)' : ''; });
     window.JamFFCache.count().then(n => { const el = bd.querySelector('.cc'); if (el) el.textContent = `이 브라우저에 저장된 전투 데이터 ${n || 0}개 (다시 열 때 FFLogs 사용량 0)`; });
     bd.querySelector('.golive').addEventListener('click', () => show('live'));
@@ -1085,20 +1084,11 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
     // 보던 판이 있으면 위 메뉴(트라이 비교 · 전투 리포트 · 개인 코칭)를 그대로 보여 줌 → 언제든 그 판으로 돌아감
     const modeBar = from ? `<div class="jf" style="padding:0;margin:0 0 12px"><div class="jmode" role="group" aria-label="보기"><button type="button" aria-pressed="true">📊 트라이 비교<small>${from.all ? '이 목록의 트라이 전부' : '공격대에 담은 판만'}</small></button>${window.JamFB ? '<button type="button" data-fm="fb" aria-pressed="false">🏫 파티 피드백<small>칭찬스티커 · 오답노트</small></button>' : ''}<button type="button" data-fm="party" aria-pressed="false">🛡 전투 리포트<small>파티 전체</small></button><button type="button" data-fm="coach" aria-pressed="false">🎯 개인 코칭<small>당신을 위한 피드백</small></button></div></div>` : '';
     const HD = from && window.JamFight && window.JamFight.cmpHead && String(window.JamFight.cmpHead.id) === String(from.id) ? window.JamFight.cmpHead : null;
-    const headH = HD && HD.ask ? `<div class="jf jfh aq" style="padding:0">${window.JamAsk.cmpHtml(HD)}</div>` : HD ? `<div class="jf jfh" style="padding:0">${HD.top}${HD.pick}<div class="hrow">${HD.mode}</div></div>` : `<div class="row ctop" style="margin:0 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px"><button type="button" class="back">← 기록으로</button></div>${modeBar}`;
+    const headH = HD ? `<div class="jf jfh aq" style="padding:0">${window.JamAsk.cmpHtml(HD)}</div>` : `<div class="row ctop" style="margin:0 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px"><button type="button" class="back">← 기록으로</button></div>${modeBar}`;
     bd.innerHTML = `<div class="cmp${from ? ' cmpj' : ''}">${headH}
       <div class="dbar"><span class="prog hint"></span></div><div class="cbody"></div></div>`;
     bd.querySelector('.back').addEventListener('click', () => show('logs'));
-    if (HD && HD.ask) window.JamAsk.cmpBind(bd.querySelector('.jfh'), HD, (id, m, mode) => { cmpCtx = null; tab = 'fight'; window.JamLive.setBack(() => show('logs')); window.JamLive.openIn(bd, id, m || from.month, from.who, mode); });
-    else if (HD) {
-      const hj = bd.querySelector('.jfh');
-      hj.querySelectorAll('.jshr,.jppt').forEach(x => x.remove());
-      const jm = hj.querySelector('.jmode'); jm.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.classList.contains('jcmp'))));
-      const goMode = (b, m) => { if (window.JamFight.glassMove) { jm.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); window.JamFight.glassMove(jm, b); } cmpCtx = null; tab = 'fight'; window.JamLive.setBack(() => show('logs')); window.JamLive.openIn(bd, from.id, from.month, from.who, m); };
-      jm.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => goMode(b, b.dataset.mode)));
-      { const ind = jm.querySelector('.jind'), on = jm.querySelector('.jcmp'); if (ind && on) { ind.style.transition = 'none'; const fit = () => { if (window.JamFight.glassMove) window.JamFight.glassMove(jm, on); }; fit(); requestAnimationFrame(() => { fit(); requestAnimationFrame(() => { ind.style.transition = ''; }); }); setTimeout(fit, 350); } }
-      const P = HD.P; hj.querySelectorAll('[data-pr]').forEach(b => b.addEventListener('click', () => { const g = P && P.R[+b.dataset.pr]; if (!g || b.getAttribute('aria-pressed') === 'true') return; const x = g.list[g.list.length - 1]; cmpCtx = null; tab = 'fight'; window.JamLive.setBack(() => show('logs')); window.JamLive.openIn(bd, x.id, x.m, from.who, 'cmp'); }));
-    }
+    if (HD) window.JamAsk.cmpBind(bd.querySelector('.jfh'), HD, (id, m, mode) => { cmpCtx = null; tab = 'fight'; window.JamLive.setBack(() => show('logs')); window.JamLive.openIn(bd, id, m || from.month, from.who, mode); });
     if (window.JamFight && window.JamFight.glass) window.JamFight.glass(bd.querySelector('.jmode'));
     bd.querySelectorAll('[data-fm]').forEach(b => b.addEventListener('click', () => { if (window.JamFight.glassMove) { bd.querySelectorAll('.jmode button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); window.JamFight.glassMove(bd.querySelector('.jmode'), b); } cmpCtx = null; tab = 'fight'; window.JamLive.setBack(() => show('logs')); window.JamLive.openIn(bd, from.id, from.month, from.who, b.dataset.fm); }));
     const pg = bd.querySelector('.prog');
