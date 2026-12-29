@@ -677,7 +677,7 @@ const routes = {
     const j = await body(req), p = parseJ(u.prefs, {}), int = (x, a, b) => Number.isInteger(x) && x >= a && x <= b, obj = x => x && typeof x === 'object' && !Array.isArray(x);
     const id = x => typeof x === 'string' && /^[a-z0-9]{4,12}$/.test(x), map = (o, v) => obj(o) && Object.keys(o).length <= 600 && Object.entries(o).every(([k, x]) => /^\d{1,7}$/.test(k) && v(x));
     const list = l => obj(l) && Object.keys(l).every(k => ['i', 'n', 'u', 'p', 'it', 'w', 'hv', 'ck'].includes(k)) && id(l.i) && typeof l.n === 'string' && l.n.length >= 1 && l.n.length <= 20 && int(l.u, 1, 1e14) && ['save', 'mix', 'fast'].includes(l.p)
-      && Array.isArray(l.it) && l.it.length <= 60 && l.it.every(x => Array.isArray(x) && x.length === 2 && int(x[0], 1, 1e7) && int(x[1], 1, 9999)) && map(l.w, x => ['shop', 'mkt', 'get', 'craft'].includes(x)) && map(l.hv, x => int(x, 1, 9999)) && map(l.ck, x => x === 1);
+      && Array.isArray(l.it) && l.it.length <= 300 && l.it.every(x => Array.isArray(x) && x.length === 2 && int(x[0], 1, 1e7) && int(x[1], 1, 9999)) && map(l.w, x => ['shop', 'mkt', 'get', 'craft'].includes(x)) && map(l.hv, x => int(x, 1, 9999)) && map(l.ck, x => x === 1);
     const ok = Array.isArray(j.l) && j.l.length <= 20 && j.l.every(list) && new Set(j.l.map(l => l.i)).size === j.l.length && obj(j.d) && Object.keys(j.d).length <= 40 && Object.entries(j.d).every(([k, x]) => id(k) && int(x, 1, 1e14));
     if (!ok || JSON.stringify([j.l, j.d]).length > 120000) throw new HttpError(400, 'bad_input', '제작 리스트 모양이 이상해요');
     if ((j.s || 0) !== (p.clt || 0)) { const c = p.cl || {}; return { x: 1, l: c.l || [], d: c.d || {}, t: p.clt || 0 }; }
