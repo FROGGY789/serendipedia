@@ -4016,5 +4016,17 @@
   "ph": "보물고 우즈네어 운하 심층 사진",
   "n": 4,
   "img": "assets/raids/vault-uznair-deep.webp"
+ },
+ {
+  "id": "vault-uznair",
+  "kind": "vault",
+  "no": "324",
+  "code": "TM",
+  "name": "보물고 우즈네어 운하",
+  "en": "The Lost Canals of Uznair",
+  "exp": "sb",
+  "ph": "보물고 우즈네어 운하 사진",
+  "n": 4,
+  "img": "assets/raids/vault-uznair.webp"
  }
 ]
