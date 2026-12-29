@@ -18,7 +18,7 @@
   const SHARDS = 32, HQ_OFF = 10000000, UNI = 'https://universalis.app/api/v2';
   const QK = { NQ: 'nq', HQ: 'hq', '통합': 'all' };
   const CATS_C = [['all', '전체'], ['가구', '가구'], ['장비', '장비'], ['재료', '재료'], ['소모품', '소모품'], ['기타', '기타']];
-  const SORTS_C = [['net', '💰 많이 남는 순'], ['margin', '📈 수익률 순'], ['daily', '⏱ 하루 벌이 순']];
+  const SORTS_C = [['net', '💰 많이 남는 순'], ['margin', '📈 수익률 순'], ['daily', '⏱ 하루 벌이 순'], ['perDay', '🔥 팔리는 속도 순']];
   const ICON_C = { 가구: '🪑', 재료: '🧱', 소모품: '🍲', 기타: '📦', 무기: '⚔️', 방어구: '🛡️', 액세서리: '💍', 도구: '🔨', 장비: '🎽' };
   // 채집: 원본 GATHER_CATS (일반 = 언제든 · 시간 한정 = 정해진 시간에만 · 크리스탈)
   const CATS_G = [['all', '전체'], ['일반', '언제든'], ['시간 한정', '시간 한정'], ['크리스탈', '크리스탈']];
@@ -113,7 +113,7 @@
 .mkc .tg{font-style:normal;font-size:11.5px;font-weight:600;border-radius:7px;padding:0 7px;height:22px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:3px;line-height:normal;background:#f1eff6;color:#4f4a66;white-space:nowrap}
 .mkc .tg.hq{background:#fff1c2;color:#7a5700}.mkc .tg.good{background:var(--goodbg);color:#17703e}.mkc .tg.bad{background:var(--badbg);color:#b3262b}
 .mkc .tg.warn{background:var(--warnbg);color:#8f5200}.mkc .tg.info{background:var(--infobg);color:#2f47ad}.mkc .tg.book{background:#efe6ff;color:#5b34b0}
-.mkc .spd{font-variant-numeric:tabular-nums}
+.mkc .row .sd{display:none}.mkc .spd{font-variant-numeric:tabular-nums}
 .mkc .spd b{display:block;font-size:14.5px;font-weight:700}.mkc .spd small{font-size:11.5px;font-weight:500;color:var(--sub)}
 .mkc .spd i{display:block;height:5px;border-radius:3px;background:#ece9f4;margin-top:5px;overflow:hidden}.mkc .spd i u{display:block;height:100%;background:#7c6cf0;border-radius:3px}
 .mkc .pr{text-align:right;font-variant-numeric:tabular-nums;min-width:0}
@@ -256,7 +256,7 @@
 .mkc .chip,.mkc .sw button{transition:background .2s,color .2s,border-color .2s,box-shadow .2s}
 .mkc .pill,.mkc .row{transition:background .18s,box-shadow .18s}
 @media(prefers-reduced-motion:reduce){.mkc *{animation:none!important;transition:none!important}}
-@media(max-width:1100px){.mkc.cc .rhead,.mkc.cc .row{grid-template-columns:30px 40px minmax(0,1fr) 120px 104px 36px}.mkc.xx .rhead,.mkc.xx .row{grid-template-columns:30px 40px minmax(0,1fr) 110px 124px}.mkc .pill small.dup{display:block}.mkc .rhead,.mkc .row{grid-template-columns:30px 40px minmax(0,1fr) 120px 104px}.mkc .rhead .c-spd,.mkc .row .spd{display:none}.mkc .ic{width:40px;height:40px;font-size:20px}}
+@media(max-width:1100px){.mkc.cc .rhead,.mkc.cc .row{grid-template-columns:30px 40px minmax(0,1fr) 120px 104px 36px}.mkc.xx .rhead,.mkc.xx .row{grid-template-columns:30px 40px minmax(0,1fr) 110px 124px}.mkc .pill small.dup{display:block}.mkc .rhead,.mkc .row{grid-template-columns:30px 40px minmax(0,1fr) 120px 104px}.mkc .rhead .c-spd,.mkc .row .spd{display:none}.mkc.bs .row .sd{display:block;color:#5b3fd6;font-weight:700}.mkc .ic{width:40px;height:40px;font-size:20px}}
 @media(max-width:960px){
   .mkc .hero{grid-template-columns:repeat(2,minmax(0,1fr))}.mkc .hero .best{grid-column:1/-1}
   .mkc .grid{grid-template-columns:minmax(0,1fr)}
@@ -274,7 +274,7 @@
   .mkc.xx .row{grid-template-columns:24px 38px minmax(0,1fr) auto}
   .mkx-mode small{display:none}.mkx-mode button{padding:12px 14px;gap:10px}.mkx-mode button .e{font-size:22px}.mkx-mode button b{font-size:15px}
   .mkc .hero .v{font-size:22px}.mkc .hero>div{padding:14px 15px}
-  .mkc .rhead{display:none}
+  .mkc .rhead{display:none}.mkc .sw[data-sw=sort]:has(>:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;box-sizing:border-box}.mkc .sw[data-sw=sort]:has(>:nth-child(4)) button{text-align:center}
   .mkc .row{grid-template-columns:24px 38px minmax(0,1fr) auto;gap:8px 10px;padding:11px 8px}
   .mkc .row .pr{grid-column:3;grid-row:2;text-align:left;display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}
   .mkc .row .pr b{font-size:14px;display:inline}.mkc .row .pr small{display:inline;margin:0}
@@ -488,7 +488,7 @@
       <div class="no${i < 3 && !dim ? ' t' : ''}">${dim ? '·' : i + 1}</div><div class="ic" aria-hidden="true">${iconOf(r)}</div>
       <div class="nm"><b>${esc(r.name)}</b><span class="tags">${G ? gaBtn(r) : ''}${nameHq(r) ? '<i class="tg hq">✨ HQ</i>' : ''}${XX ? rateTag(r) : `<i class="tg">${esc(r.job)} Lv${r.level}${r.stars ? ' ' + '★'.repeat(r.stars) : ''}</i>`}${bds.map(badgeTag).join('')}</span></div>
       <div class="spd"><b>${perDayTxt(x.perDay)}개<small>/일</small></b><small>매물 ${gil(x.s.listings)}건</small><i><u style="width:${spdW}%"></u></i></div>
-      <div class="pr"><b>${gil(x.s.sell)}<small style="display:inline;margin-left:2px">길</small></b><small>${NOCOST ? `세금 뒤 ${gil(x.s.sell == null ? null : x.s.sell * (1 - (lastC ? lastC.tax : 0)))}` : `재료비 ${gil(x.cost)}`}</small></div>
+      <div class="pr"><b>${gil(x.s.sell)}<small style="display:inline;margin-left:2px">길</small></b><small>${NOCOST ? `세금 뒤 ${gil(x.s.sell == null ? null : x.s.sell * (1 - (lastC ? lastC.tax : 0)))}` : `재료비 ${gil(x.cost)}`}</small>${G ? '' : `<small class="sd">하루 ${perDayTxt(x.perDay)}개 팔림</small>`}</div>
       <div class="pill ${pillCls(x)}">${XX && x.net != null ? `<b>${perTxt(x.perCur)}길</b><small class="cu" title="${esc(r.job)} 1개당">${esc(curTiny(r.job))}${curTiny(r.job).length > 7 ? '' : ' 1개당'}</small></div>` : `<b>${x.net == null ? '시세 없음' : sgn(x.net)}</b>${x.net == null ? '' : `<small${G ? ' class="dup"' : ''}>${G ? `하루 ${perDayTxt(x.perDay)}개` : pct(x.margin)}</small>`}</div>`}
 ${cartPlus(r)}
       ${dim && x.why ? `<div class="why">${esc(x.why)}</div>` : ''}</div>`;
@@ -762,9 +762,9 @@ ${cartPlus(r)}
     const subAll = UI.cat === '장비' ? '장비 전체' : '전체', subIc = s => s === '제작자' ? '⚒️' : s === '채집가' ? '⛏️' : ICON[s] || '';
     const sortLbl = (SORTS.find(s => s[0] === by) || SORTS[0])[1];
     const scroll = host.querySelector('.det') ? host.querySelector('.det').scrollTop : 0, qFocus = document.activeElement && document.activeElement.matches && document.activeElement.matches('.mkc .q input');
-    const html = `<div class="mkc${XX ? ' xx' : ''}${CC && A.cart ? ' cc' : ''}">
+    const html = `<div class="mkc${XX ? ' xx' : ''}${by === 'perDay' ? ' bs' : ''}${CC && A.cart ? ' cc' : ''}">
       <div class="hero">${XX ? heroX(hp, inScope, top, bestDaily, avgM) : `
-        <div class="card best" data-id="${top ? top.r.id : ''}" role="button" tabindex="0"><div class="k">🏆 지금 제일 ${G ? '돈 되는 채집' : '남는 장사'} · ${esc(sortLbl.replace(/^\S+ /, ''))}</div>${top ? `<div class="nm"><span class="ic">${iconOf(top.r, true)}</span><span>${esc(top.r.name)}</span></div><div class="v">${sgn(top.net)}<small style="color:#d9d3ff">길 / 1개</small></div><div class="d">${G ? `${esc(top.r.job)} Lv${top.r.level}` : `수익률 ${pct(top.margin)}`} · 하루 ${perDayTxt(top.perDay)}개 팔림</div>` : '<div class="d" style="margin-top:10px">지금 필터를 통과한 템이 없어요</div>'}</div>
+        <div class="card best" data-id="${top ? top.r.id : ''}" role="button" tabindex="0"><div class="k">${by === 'perDay' && !G ? '🔥 지금 제일 잘 팔리는 템' : `🏆 지금 제일 ${G ? '돈 되는 채집' : '남는 장사'} · ${esc(sortLbl.replace(/^\S+ /, ''))}`}</div>${top ? `<div class="nm"><span class="ic">${iconOf(top.r, true)}</span><span>${esc(top.r.name)}</span></div><div class="v">${sgn(top.net)}<small style="color:#d9d3ff">길 / 1개</small></div><div class="d">${G ? `${esc(top.r.job)} Lv${top.r.level}` : `수익률 ${pct(top.margin)}`} · 하루 ${perDayTxt(top.perDay)}개 팔림</div>` : '<div class="d" style="margin-top:10px">지금 필터를 통과한 템이 없어요</div>'}</div>
         <div class="card"><div class="k">✅ 추천 목록</div><div class="v">${gil(pass.length)}<small>개</small></div><div class="d">내 레벨로 ${G ? '캘' : '만들'} 수 있는 ${gil(inScope.length)}개 중 필터 통과</div></div>
         <div class="card"><div class="k">📈 상위 20개 보통 ${G ? '개당 남는 돈' : '수익률'}</div><div class="v">${avgM == null ? '-' : G ? gil(avgM) + '<small>길</small>' : pct(avgM)}</div><div class="d">${G ? '판매세 뺀 값 (중앙값)' : '재료비 대비 남는 비율 (중앙값)'}</div></div>
         ${G ? `<div class="card"><div class="k">🔥 제일 잘 팔리는 템</div><div class="v" style="font-size:22px">${bestDaily ? perDayTxt(bestDaily.perDay) + '<small>개/일</small>' : '-'}</div><div class="d">${bestDaily ? `${esc(bestDaily.r.name)} · 개당 ${sgn(bestDaily.net)}길` : ''}</div></div>` : `<div class="card" title="${DAILY_TIP}"><div class="k">⏱ 하루 벌이 1위 <span style="cursor:help">ⓘ</span></div><div class="v" style="font-size:22px">${bestDaily ? sgn(bestDaily.daily) + '<small>길/일</small>' : '-'}</div><div class="d">${bestDaily ? esc(bestDaily.r.name) : ''}<br>시장 전체 판매량 기준</div></div>`}`}
