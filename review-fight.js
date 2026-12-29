@@ -637,20 +637,24 @@
       { const pb = S.el.querySelector('[data-tuppt]'); if (pb) pb.addEventListener('click', () => { if (S.tuSub === 'long') { if (window.JamReel && window.JamReel.ppt) window.JamReel.ppt(S); } else if (window.JamTutor && window.JamTutor.open) window.JamTutor.open(S, tuApi); }); } }
     S.el.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { S.tab = b.dataset.go; swap(S); }));
     S.el.querySelectorAll('[data-dsub]').forEach(b => b.addEventListener('click', () => { if (S.dSub === b.dataset.dsub) return; S.dSub = b.dataset.dsub; swap(S); }));
-    if (window.JamNoteLink) window.JamNoteLink.bind(S.el);
-    S.el.querySelectorAll('[data-gph]').forEach(b => b.addEventListener('click', () => { const G = gdSet(S), ph = G.set.PH[+b.dataset.gph], ci = (ph.cards || []).findIndex(c => c.d); if (ci < 0) return; const c = ph.cards[ci]; window.JamNoteLink.open3d({ set: G.set, ph, ci, card: c, title: gdTxt(c.h) }); }));
-    S.el.querySelectorAll('[data-g3]').forEach(b => b.addEventListener('click', () => { const G = gdSet(S), [pi, ci] = b.dataset.g3.split(':').map(Number), ph = G.set.PH[pi], c = ph.cards[ci]; window.JamNoteLink.open3d({ set: G.set, ph, ci, card: c, title: gdTxt(c.h) }); }));
-    S.el.querySelectorAll('[data-gopen]').forEach(b => b.addEventListener('click', () => window.JamNoteLink.open(gdSet(S).r)));
-    if (S.tab === 'rp' && window.JamReplay) { if (!S.dc && !S.dcBusy && S.deaths.length) loadDC(S).then(() => { if (S.tab === 'rp') render(S); }); S._rpOff = window.JamReplay.mount(S.el.querySelector('.rp-host'), S.opt.replay, { zone: zoneOf(S), t0: S.rpT || 0, onTime: t => { S.rpT = t; }, causes: S.dc && !S.dc.err ? S.dc.D.map(x => ({ t: x.d.t, id: x.id, name: x.name, why: String(x.s || x.why || '').replace(/\s*\(감점 없음\)/g, ''), sk: x.kb ? abName(S, x.kb.g) : x.d.by })) : null }); }
-    S.el.querySelectorAll('[data-rp]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); if (window.JamFB && window.JamFB.popReplay && S.opt.replay) { window.JamFB.popReplay(S.opt.replay, +b.dataset.rp, zoneOf(S)); return; } S.rpT = Math.max(0, +b.dataset.rp - 6000); S.tab = 'rp'; render(S); }));
-    hidePP(S, S.el);
-    S.el.querySelectorAll('[data-pp]').forEach(tr => tr.addEventListener('click', () => { if (S.mode === 'party') { S.mode = 'coach'; S.tab = 'sum'; } pick(S, +tr.dataset.pp); }));
-    S.el.querySelectorAll('.pleg [data-hl]').forEach(b => b.addEventListener('click', () => { const sv = S.el.querySelector('.pgr svg'); const on = b.getAttribute('aria-pressed') !== 'true'; S.el.querySelectorAll('.pleg [data-hl]').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', String(on)); sv.querySelectorAll('[data-ln]').forEach(l => { const me = l.dataset.ln === b.dataset.hl; l.style.opacity = !on || me ? '' : '.12'; l.style.strokeWidth = on && me ? '3.2' : ''; }); }));
+    bindIn(S, S.el);
     if (S.tab === 'sum') { bindMemo(S); whipFill(S); }
-    if (S.tab === 'ppl') { if (S.party) partyScores(S); const pr = S.el.querySelector('.prun'); if (pr) pr.addEventListener('click', () => { S.party = {}; partyScores(S); }); }
+    if (S.tab === 'rp' && window.JamReplay) { if (!S.dc && !S.dcBusy && S.deaths.length) loadDC(S).then(() => { if (S.tab === 'rp') render(S); }); S._rpOff = window.JamReplay.mount(S.el.querySelector('.rp-host'), S.opt.replay, { zone: zoneOf(S), t0: S.rpT || 0, onTime: t => { S.rpT = t; }, causes: S.dc && !S.dc.err ? S.dc.D.map(x => ({ t: x.d.t, id: x.id, name: x.name, why: String(x.s || x.why || '').replace(/\s*\(감점 없음\)/g, ''), sk: x.kb ? abName(S, x.kb.g) : x.d.by })) : null }); }
     const sx = S.el.querySelector('details.scx'); if (sx) sx.addEventListener('toggle', () => { S._scxOpen = sx.open; });
     const tg = S.el.querySelector('.dtog');
     if (tg) tg.addEventListener('click', async () => { try { localStorage.setItem(DOWN_KEY, downOn() ? '0' : '1'); } catch (e) {} tg.disabled = true; S.downDone = 0; S.party = S.party ? {} : null; pick(S, S.target); });
+  }
+  // 본문 안의 버튼 연결 (화면 전체 · 새 화면에서 아래에 펼친 칸 둘 다 씀)
+  function bindIn(S, root) {
+    if (window.JamNoteLink) window.JamNoteLink.bind(root);
+    root.querySelectorAll('[data-gph]').forEach(b => b.addEventListener('click', () => { const G = gdSet(S), ph = G.set.PH[+b.dataset.gph], ci = (ph.cards || []).findIndex(c => c.d); if (ci < 0) return; const c = ph.cards[ci]; window.JamNoteLink.open3d({ set: G.set, ph, ci, card: c, title: gdTxt(c.h) }); }));
+    root.querySelectorAll('[data-g3]').forEach(b => b.addEventListener('click', () => { const G = gdSet(S), [pi, ci] = b.dataset.g3.split(':').map(Number), ph = G.set.PH[pi], c = ph.cards[ci]; window.JamNoteLink.open3d({ set: G.set, ph, ci, card: c, title: gdTxt(c.h) }); }));
+    root.querySelectorAll('[data-gopen]').forEach(b => b.addEventListener('click', () => window.JamNoteLink.open(gdSet(S).r)));
+    root.querySelectorAll('[data-rp]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); if (window.JamFB && window.JamFB.popReplay && S.opt.replay) { window.JamFB.popReplay(S.opt.replay, +b.dataset.rp, zoneOf(S)); return; } S.rpT = Math.max(0, +b.dataset.rp - 6000); S.tab = 'rp'; render(S); }));
+    hidePP(S, root);
+    root.querySelectorAll('[data-pp]').forEach(tr => tr.addEventListener('click', () => { if (S.mode === 'party') { S.mode = 'coach'; S.tab = 'sum'; } pick(S, +tr.dataset.pp); }));
+    root.querySelectorAll('.pleg [data-hl]').forEach(b => b.addEventListener('click', () => { const sv = b.closest('section').querySelector('.pgr svg'); const on = b.getAttribute('aria-pressed') !== 'true'; root.querySelectorAll('.pleg [data-hl]').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', String(on)); sv.querySelectorAll('[data-ln]').forEach(l => { const me = l.dataset.ln === b.dataset.hl; l.style.opacity = !on || me ? '' : '.12'; l.style.strokeWidth = on && me ? '3.2' : ''; }); }));
+    if (root.querySelector('.pscores')) { if (S.party) partyScores(S); const pr = root.querySelector('.prun'); if (pr) pr.addEventListener('click', () => { S.party = {}; partyScores(S); }); }
   }
 
   /* ================= 전투 리포트 (파티 전체) =================
@@ -812,11 +816,12 @@
     else head = f.kill ? '사망 없이 클리어했어요' : '사망 없이 시간이 끝났거나 중단됐어요';
     const chain = dc && dc.wipe ? `<div class="chain">${dc.wipe.chain.map((x, i) => `<span>${i ? '→ ' : ''}${mmss(x.d.t)} ${esc(x.name)} <b>✕</b> ${esc(x.kb ? abName(S, x.kb.g) : x.d.by)}</span>`).join('')}<span>→ 전멸</span></div>` : '';
     const rows = S.dmgRows.slice().sort((a, b) => b.total - a.total), mx = Math.max(1, ...rows.map(r => r.dps));
-    return `<div class="pgrid1"><section class="pres"><h3>결과</h3>${res}<div class="rchips">${f.kill ? '' : `<span>⏱ ${mmss(S.dur)}</span>`}<span>⚔ 파티 DPS <b>${num(totD / (S.dur / 1000))}</b></span><span>☠ 사망 <b>${nd}</b></span><span>✨ 버스트 <b>${W.length}</b></span></div></section>
+    const aq = askOn(S); // 새 화면: 결과 · 사망 · 뼈아픈 기믹은 다른 칸에 이미 있음
+    return `<div class="pgrid1${aq ? ' one' : ''}"><section class="pres"${aq ? ' hidden' : ''}><h3>결과</h3>${res}<div class="rchips">${f.kill ? '' : `<span>⏱ ${mmss(S.dur)}</span>`}<span>⚔ 파티 DPS <b>${num(totD / (S.dur / 1000))}</b></span><span>☠ 사망 <b>${nd}</b></span><span>✨ 버스트 <b>${W.length}</b></span></div></section>
       <section class="story news"><h3>${dc && dc.wipe ? '전멸 요약' : '이번 판'} <small><button type="button" data-go="death" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:nowrap;word-break:keep-all;height:22px;line-height:22px;padding:.5px 8px 0;font-size:12px">사망·전멸 자세히 →</button></small></h3>${newsHtml(S, dc, f, head, sub)}${chain}</section></div>
       <section><h3>딜 흐름 · 버스트 · 사망 <small><button type="button" data-go="pdmg" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:nowrap;word-break:keep-all;height:22px;line-height:22px;padding:.5px 8px 0;font-size:12px">딜·버스트 자세히 →</button></small></h3>${partyGraph(S, { h: 240, total: 1 })}</section>
-      <div class="pgrid3"><section><h3>사망과 원인</h3>${deathRows(S, 6)}</section>
-        <section><h3>뼈아픈 기믹 <small><button type="button" data-go="mit" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:nowrap;word-break:keep-all;height:22px;line-height:22px;padding:.5px 8px 0;font-size:12px">기믹·경감 →</button></small></h3>${dc ? painHtml(S, 5) : '<p class="loading" style="margin:0">분석하는 중…</p>'}</section>
+      <div class="pgrid3${aq ? ' one' : ''}"><section${aq ? ' hidden' : ''}><h3>사망과 원인</h3>${deathRows(S, 6)}</section>
+        <section${aq ? ' hidden' : ''}><h3>뼈아픈 기믹 <small><button type="button" data-go="mit" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:nowrap;word-break:keep-all;height:22px;line-height:22px;padding:.5px 8px 0;font-size:12px">기믹·경감 →</button></small></h3>${dc ? painHtml(S, 5) : '<p class="loading" style="margin:0">분석하는 중…</p>'}</section>
         <section><h3>시너지 타이밍</h3>${W.length ? (() => { const ORD = []; W.forEach(w => w.u.concat(w.miss).forEach(r => { if (!ORD.includes(r.id)) ORD.push(r.id); })); ORD.sort((a, b) => String(abName(S, a)).localeCompare(String(abName(S, b)), 'ko'));
           return W.map(w => `<div class="sy"><b>${mmss(w.s)}</b><div class="row">${w.u.map(r => { const l = Math.round((r.t - w.u[0].t) / 1000); return [r.id, `<span class="${l > 4 ? 'late' : ''}">${esc(abName(S, r.id))}${l > 4 ? ` +${l}초` : ''}</span>`]; }).concat(w.miss.map(r => [r.id, `<span class="late">${esc(abName(S, r.id))} 안 씀</span>`])).sort((a, b) => ORD.indexOf(a[0]) - ORD.indexOf(b[0])).map(x => x[1]).join('')}</div></div>`).join(''); })() + `<p class="meta" style="margin:6px 0 0">${W.length}번 중 <b>${W.filter(w => !w.miss.length && w.u.every(r => r.t - w.u[0].t <= 4000)).length}번</b> 다 같이 맞음</p>` : '<p class="empty" style="margin:0">시너지 기록 없음</p>'}</section></div>
       <section><h3>파티원 <small>이름을 누르면 그 사람 개인 코칭으로</small></h3><table><tr><th>이름</th><th>DPS</th><th></th><th class="n">딜 비중</th><th class="n">받은 피해</th><th>사망</th><th></th></tr>
@@ -838,7 +843,7 @@
       <section><h3>사람별 딜 <small>버스트 비중 = 버스트 구간 안에서 넣은 딜 비율 · 버스트 배율 = 버스트 안 DPS ÷ 평소 DPS (1.15배 이상이면 초록) · 시너지 기여 = 내 시너지로 남들이 더 넣은 딜(초당, 추정)</small></h3>
         <div style="overflow-x:auto"><table><tr><th>이름</th><th class="n">총 피해</th><th></th><th class="n">DPS</th><th class="n">비중</th><th class="n">버스트 비중</th><th class="n">버스트 배율</th><th class="n">시너지 기여</th><th>사망</th></tr>${tbl}</table></div></section>
       <section><h3>버스트 구간 ${W.length}번 <small>누가 언제 시너지를 눌렀나 · +초 = 첫 시너지보다 늦게 씀(4초 넘으면 빨강) · 안 씀 = 다른 구간엔 썼는데 여기선 빠짐</small></h3>${burstTable(S, true)}</section>
-      <section><h3>사망 시점과 원인${allSc(S) ? ' <small>행을 누르면 그 사람 개인 코칭</small>' : ''}</h3>${deathRows(S)}</section>`;
+      <section${askOn(S) ? ' hidden' : ''}><h3>사망 시점과 원인${allSc(S) ? ' <small>행을 누르면 그 사람 개인 코칭</small>' : ''}</h3>${deathRows(S)}</section>`;
   }
   /* 파티원: 점수 · 딜 · 치유 · 받은 피해 표 */
   function vPpl(S) {
@@ -2330,7 +2335,7 @@
   // 파티 피드백 화면에 넘겨 주는 도구들
   const tuApi = { mechEvents, deathSplit, esc, mmss, num, pct, jobTag, roleOf, jobKo, ROLE_C, JO, zoneOf: S => zoneOf(S), nl: (S, n) => nl(S, n), render: S => render(S), swap: S => swap(S), abName: (S, g) => abName(S, g), icon: (S, g) => icon(S, g), loadDC: S => loadDC(S), tname, tjob, lvOf: S => lvOf(S), bursts: S => bursts(S), CAT, FORCED, VULN, BURST, HEALER, RBUF, gdSet: S => gdSet(S) };
   const fbApi = { mechEvents, deathSplit, esc, mmss, num, pct, jobTag, jobIc, roleOf, jobKo, ROLE_C, digest, zoneOf: S => zoneOf(S), nl: (S, n) => nl(S, n), render: S => render(S), swap: S => swap(S), JO };
-  const askApi = Object.assign({}, tuApi, fbApi, { pick: (S, id) => pick(S, id), pickRow: S => pickRow(S), tuRow: S => tuRow(S) });
+  const askApi = Object.assign({}, tuApi, fbApi, { part: (S, k) => ({ ps: vPS, death: vDeath, gd: vGd, ppl: vPpl })[k](S), bindIn: (S, el) => bindIn(S, el), bursts: S => bursts(S), pick: (S, id) => pick(S, id), pickRow: S => pickRow(S), tuRow: S => tuRow(S) });
   async function analyzeOnly(opt) {
     const S = { opt, code: opt.code, fid: opt.fid, pc: new Map(), diag: {} };
     await loadBase(S); await loadTime(S, false);
