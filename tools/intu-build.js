@@ -29,7 +29,7 @@ for (const [id, e] of Object.entries(I.f)) {
   const free = pr.filter(p => !(p.t || p.w || p.pw)), lf = free.length && free.length < pr.length ? est(e.s, free) : {};
   const b = tf.b || (s.b || []).slice().sort((x, y) => x.length - y.length)[0] || []; b.forEach(use);
   out.wr[z.wr] = D.wr[z.wr];
-  out.f.push(lean({ id: +id, exp: f.exp, s: e.s, sp: sp.ko, z: z.ko, x: sp.x, y: sp.y, ae: ae && ae.ko, map: z.map, sf: z.sf && z.sf !== 100 ? z.sf : undefined, wr: z.wr,
+  out.f.push(lean({ id: +id, exp: f.exp, s: e.s, sp: sp.ko, z: z.ko, x: sp.x, y: sp.y, ae: ae && ae.ko, aq: ae ? [ae.x, ae.y] : undefined, map: z.map, sf: z.sf && z.sf !== 100 ? z.sf : undefined, wr: z.wr,
     t: nt(s.t), w: useW(+id in FIX ? FIX[id] : s.w), pw: useW(s.pw), b, tg: tf.tg || s.tg, hs: tf.hs || s.hs, bt: s.bt, d: e.d, pr, lead: e.est && e.est.lead, leadF: lf.lead }));
 }
 fs.writeFileSync(R + 'data/gather/intuplan.json', JSON.stringify(out));

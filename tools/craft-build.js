@@ -28,7 +28,7 @@
  *   (행 배열의 [0] 은 키, [k] 는 k-1 번 열)
  *
  * 결과:
- *   data/craft/index.json   { v, J:[[직업 id, 이름]×8], B:[구간 이름×20], N:[[직업마다 구간별 레시피 수]] }
+ *   data/craft/index.json   { v, J:[[직업 id, 이름]×8], B:[구간 이름×20], N:[[직업마다 구간별 레시피 수]], O:'레시피 번호 자리마다 직업 0~7 (없으면 .)' }
  *   data/craft/items.json   { v, I:{아이템: [이름, 아이콘, 가격(살 수 있으면, 아니면 0), 채집(16 광부 · 17 원예가 · 0), 채집 레벨, 채집 별, 낚시 레벨(+1000 = 작살), 크리스탈 1]},
  *                             S:{만들 수 있는 재료: [직업 0~7, 레벨, 별, 개수, 재료, 개수, …]},
  *                             V:{상점 위치 — N:[NPC 이름], Z:[지역 이름], P:[[N 번호, Z 번호, x, y]], I:{상점 재료: [더 있는 곳 수, P 번호 ×1~3]}} }
@@ -418,7 +418,7 @@ for (let ct = 0; ct < 8; ct++) {
 // 레시피가 하나라도 있는 구간까지만
 let lastBand = 0; N.forEach(a => a.forEach((n, d) => { if (n && d > lastBand) lastBand = d; }));
 const B = BANDS.slice(0, lastBand + 1).map(s => s.replace('-', '~'));
-fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify({ v: V, J: JOBS.map(j => [j[0], j[1]]), B, N: N.map(a => a.slice(0, lastBand + 1)) }));
+fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify({ v: V, J: JOBS.map(j => [j[0], j[1]]), B, N: N.map(a => a.slice(0, lastBand + 1)), O: (() => { const m = new Map(logRecipes.map(x => [x.id, x.ct])); return Array.from({ length: Math.max(...m.keys()) + 1 }, (_, i) => m.has(i) ? m.get(i) : '.').join(''); })() }));
 // 상점 위치는 재료(레시피에 들어가는 것)로 쓰이고 상점 가격이 있는 것만 (완성품 장비는 뺌 · 크리스탈은 가격이 없음)
 const VD = buildVendors([...seen].filter(it => I[it] && I[it][2] && !I[it][7]).sort((a, b) => a - b));
 fs.writeFileSync(path.join(OUT, 'items.json'), JSON.stringify({ v: V, I, S, V: VD }));

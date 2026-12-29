@@ -165,11 +165,11 @@
     const inWin = lim && P.every(p => { const m = mk(p.id); return m && m.a >= o.S; }), winMin = lim ? Math.round((o.E - o.S) / 60e3) : null;
     // 한 줄 요약
     let small, big, pill = '', subl = '';
-    if (!o) { small = '도착 시각'; big = `<b>${rd ? '90일 안에 창이 없어요' : '도착 계산을 못 불러왔어요'}</b>`; }
-    else if (o.any) { small = '창이 따로 없어요 · 언제든 채우면 돼요'; big = est ? `<b>직감까지 입질만 약 <em>${est.lead}분</em></b>` : '<b>채우는 시간은 확인 안 됨</b>'; }
+    if (!o) { small = '도착 시각'; big = `<b>${rd ? '90일 안에 잡히는 시간이 없어요' : '도착 계산을 못 불러왔어요'}</b>`; }
+    else if (o.any) { small = '정해진 시간이 없어요 · 언제든 채우면 돼요'; big = est ? `<b>직감까지 입질만 약 <em>${est.lead}분</em></b>` : '<b>채우는 시간은 확인 안 됨</b>'; }
     else {
       const st = IG.stOf(o, now);
-      small = `다음 창 ${T(o.S)} ~ ${hm(o.E)} · 약 ${winMin}분`;
+      small = `잡히는 시간 ${T(o.S)} ~ ${hm(o.E)} · 약 ${winMin}분`;
       big = `<b>늦어도 <em>${T(o.arrive)}</em>까지 도착</b>`;
       if (st === 'open') pill = `<span class="fz-iq g">지금 열려 있어요 · ${hm(o.E)}까지</span>`;
       else if (st === 'go') pill = '<span class="fz-iq">지금 출발</span>';
@@ -205,8 +205,8 @@
     (ij.tips || []).forEach(([k, t]) => (k === 'keep' ? keep : k === 'warn' ? warn : how).push(esc(t)));
     const tot = P.reduce((t, p) => t + p.n, 0);
     const tm = lim && o.trig ? mk(o.trig) : null, tn = o && o.trig ? itKo(o.trig) : '', dt = durTxt(ij.d);
-    if (tm && !o.hold && tm.b <= o.S) keep.push(`${esc(jo(tn, '은', '는'))} 창이 열리기 직전까지만 물어요. 직감 ${dt}이 창까지 이어지게, 마지막 1마리는 그 시간 끝쪽에 낚으세요.`);
-    else if (lim && !inWin && !o.hold && !(tm && P.find(p => p.id === o.trig).coll)) keep.push(tot > 1 ? `잡은 마릿수는 같은 낚시터에 있으면 그대로 남아요. 직감은 ${dt}뿐이니 마지막 1마리는 창이 열린 뒤에 낚으세요 — 창이 열리기 전에 마지막 물고기가 물면 낚아채지 않고 흘려보내면 돼요.` : `1마리만 낚으면 바로 직감이 켜져요. 직감은 ${dt}뿐이니 창이 열린 뒤에 낚으세요.`);
+    if (tm && !o.hold && tm.b <= o.S) keep.push(`${esc(jo(tn, '은', '는'))} 대상 물고기가 잡히기 직전까지만 물어요. 직감 ${dt}이 잡히는 시간까지 이어지게, 마지막 1마리는 그 시간 끝쪽에 낚으세요.`);
+    else if (lim && !inWin && !o.hold && !(tm && P.find(p => p.id === o.trig).coll)) keep.push(tot > 1 ? `잡은 마릿수는 같은 낚시터에 있으면 그대로 남아요. 직감은 ${dt}뿐이니 마지막 1마리는 잡히는 시간이 된 뒤에 낚으세요 — 그 전에 마지막 물고기가 물면 낚아채지 않고 흘려보내면 돼요.` : `1마리만 낚으면 바로 직감이 켜져요. 직감은 ${dt}뿐이니 잡히는 시간이 된 뒤에 낚으세요.`);
     const co = P.filter(p => p.coll && !(ij.tips || []).some(([k]) => k === 'keep'));
     if (co.length) keep.push(`${co.slice(0, -1).map(p => esc(itKo(p.id)) + ' · ').join('')}${esc(jo(itKo(co[co.length - 1].id), '은', '는'))} 소장품이에요. 「소장품 채집」을 켜고 낚은 뒤 소장품 창을 닫지 않고 두면, 창을 닫을 때 직감 진행이 올라가요.`);
     keep.push('직감 중에 먼저 잡을 물고기를 또 낚으면 직감 시간이 처음으로 돌아갈 때가 있어요 (어부 레벨 50 특성 · 확률).');
@@ -214,7 +214,7 @@
     warn.push('다른 낚시터에 던지거나, 지역을 떠나거나, 임무에 들어가거나, 에테라이트에서 인스턴스를 직접 바꾸면 쌓은 마릿수가 사라져요. 잠깐 그만두기 · 로그아웃 · 직업 바꾸기는 괜찮아요.');
     warn.push('직감이 켜져 있는 동안에는 다음 직감을 쌓을 수 없어요.');
     if (cond.length) warn.push(`${cond.slice(0, -1).map(p => esc(itKo(p.id)) + ' · ').join('')}${esc(jo(itKo(cond[cond.length - 1].id), '은', '는'))} 정해진 시간·날씨에만 낚여요(위 단계에 적어 둠). 그때 미리 잡아 두면 마릿수는 남아요.`);
-    if (inWin && !o.tight && est && est.w80 / 60 > winMin * 0.6) warn.push(`다음 창은 약 ${winMin}분이라 조건을 다 채우기 빠듯할 수 있어요.`);
+    if (inWin && !o.tight && est && est.w80 / 60 > winMin * 0.6) warn.push(`다음 잡히는 시간은 약 ${winMin}분이라 조건을 다 채우기 빠듯할 수 있어요.`);
     if (est && est.lead >= 30) warn.push('한 낚시터에서 50분 넘게 낚으면 물고기가 경계해서 자리를 옮겨야 해요. 그만두고 몇 걸음 떨어졌다가 다시 던지면 풀리고, 직감은 남지만 「교환 방생」 효과는 사라져요.');
     const lst = (t, a, ic) => a.length ? `<div class="fz-isc"><b>${t}</b><ul>${a.map(x => `<li><i aria-hidden="true">${ic}</i><span>${x}</span></li>`).join('')}</ul></div>` : '';
     const src = [];

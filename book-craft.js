@@ -632,7 +632,7 @@
     '<circle cx="9.5" cy="13.5" r="6"/><path d="M14.4 9.9 21 4.5"/><path d="M6.6 13.5a2.9 2.9 0 0 1 2.9-2.9"/>'
   ];
   const EXP = [['신생', '1~50', 0, 10], ['창천', '51~60', 10, 2], ['홍련', '61~70', 12, 2], ['칠흑', '71~80', 14, 2], ['효월', '81~90', 16, 2], ['황금', '91~100', 18, 2]];
-  const jTot = ct => IDX.N[ct].reduce((a, b) => a + b, 0), jDn = ct => Object.values(S.done).filter(v => v === ct).length;
+  const jTot = ct => IDX.N[ct].reduce((a, b) => a + b, 0), jDn = ct => Object.keys(S.done).filter(i => IDX.O[i] === String(ct)).length; // 직업은 레시피 번호로 앎 (계정에서 받은 체크에는 직업이 없음)
   const allTxt = () => `전체 ${num(Object.keys(S.done).length)} / ${num(IDX.N.reduce((a, r) => a + r.reduce((x, y) => x + y, 0), 0))}`;
   /* ---------- 고른 칸 바탕이 미끄러져 감 (직업 · 레벨 구간 · 전체/안 한 것/한 것) ----------
    * 묶음마다 바탕 <i class="sld"> 하나. 다시 그리기 전 자리(움직이던 중이면 그 순간의 자리)를 적어 뒀다가 거기서 새 칸으로 감 */
