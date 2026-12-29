@@ -3,6 +3,7 @@
  * - 각자 설정에서 집사 이름 + 서버만 적으면 됨. 매물은 거래소 매물 목록에서 자동으로 찾음.
  * - 찾아보는 템 = 부대원 모두의 ⭐ 즐겨찾기 · 📈 트래킹 · 🛒 장바구니 템 (각자 목록을 계정 서버에 올려 둠).
  * - 화면엔 집사 이름 대신 부대원 닉네임만 보여 줌. 부대 밖 판매자는 이름을 아예 안 다룸.
+ * - 집사가 파는 템은 거래소를 통째로 훑어 「내가 파는 템」으로 자동 체크 (하루 두 번 자정 · 정오 · 「다시 찾기」).
  * 계정 서버: GET /api/fc · PUT /api/fc/me { ret, items } (JamAuth.fcGet / fcSave)
  * 다른 탭(시세 검색 · 제작 수익)은 window.JamMarketFC.who / sellers / fetch 로 배지를 붙임. */
 (function () {
@@ -102,12 +103,74 @@
     if (sellBusy || !on() || !canW()) return; sellBusy = true;
     const cur = (st.sell || []).slice(), v = !cur.includes(id), next = v ? cur.concat(id) : cur.filter(x => x !== id);
     st.sell = next; paintSell(id);
+    { const a = auto0(); a.ids = a.ids.filter(x => x !== id); a.off = a.off.filter(x => x !== id); if (!v) a.off.push(id); autoSave(a); }
     try {
       const r = await AU().fcSave({ sell: next }); st.sell = r.sell || next;
       const m = (st.fc.members || []).find(x => x.me); if (m) m.sell = st.sell;
       if (A) A.toast(v ? '🏠 내가 파는 템으로 등록했어요 · 부대원에게 보여요' : '🏠 판매 등록을 뺐어요');
     } catch (e) { st.sell = cur; if (A) A.toast(e.message); }
     sellBusy = false; paintSell(id);
+  }
+  /* ---------- 집사가 파는 템 자동으로 체크 ----------
+   * 거래소 템 전체를 내 집사가 있는 서버에서 판매자 이름만 받아 훑음 (한 서버 약 12초 · 0.5MB). 이름은 비교만 하고 버림.
+   * 자동으로 체크한 것(AUTO.ids)만 다 팔리면 자동으로 풀고, 손으로 체크한 것은 그대로. 손으로 푼 것(AUTO.off)은 그 매물이 사라질 때까지 다시 안 켬. */
+  const AKEY = 'jamkeon.mkt.fcAuto';
+  // 하루 두 번: 자정 · 정오가 지나고 장터를 처음 열 때 (열어 둔 채 넘어가면 그때). 덜 받았으면 10분 뒤부터 다시
+  const slot0 = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours() < 12 ? 0 : 12).getTime();
+  const due = a => a.t < slot0() || (a.bad && Date.now() - a.t > 10 * 60e3);
+  let slotT = 0; const arm = () => { clearTimeout(slotT); const d = new Date(); slotT = setTimeout(() => { scan(false); arm(); }, new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours() < 12 ? 12 : 24).getTime() - Date.now() + 5000 + Math.random() * 60e3); };
+  const auto0 = () => { try { return Object.assign({ t: 0, sig: '', ids: [], off: [] }, JSON.parse(localStorage.getItem(AKEY)) || {}); } catch (e) { return { t: 0, sig: '', ids: [], off: [] }; } };
+  const autoSave = v => { try { localStorage.setItem(AKEY, JSON.stringify(v)); } catch (e) {} };
+  const retSig = () => (st && st.ret || []).map(r => key(r.n, r.w)).sort().join('|');
+  let scanP = null, scanTx = '';
+  const agoTx = t => { const m = Math.floor((Date.now() - t) / 60e3); return m < 1 ? '방금' : m < 60 ? m + '분 전' : m < 1440 ? Math.floor(m / 60) + '시간 전' : Math.floor(m / 1440) + '일 전'; };
+  function scanSay(tx) {
+    if (tx != null) scanTx = tx; const el = host && host.querySelector('[data-au]'); if (!el) return;
+    const a = auto0(), same = a.t && a.sig === retSig();
+    el.querySelector('span').textContent = scanP ? scanTx : scanTx || (same ? `집사가 파는 템 ${a.ids.length}개 자동 체크 · ${agoTx(a.t)}` : '집사가 파는 템은 하루 두 번(자정 · 정오) 자동으로 체크돼요');
+    el.querySelector('button').disabled = !!scanP;
+  }
+  function scan(force) {
+    if (scanP) return scanP;
+    if (!on() || !canW() || !(st.ret || []).length) return Promise.resolve(false);
+    const a = auto0(), sig = retSig(); if (!force && a.sig === sig && !due(a)) return Promise.resolve(false);
+    scanTx = '거래소에서 찾는 중… 0%';
+    scanP = scanRun(sig).catch(e => { scanTx = '못 찾았어요 · ' + e.message; return false; }).finally(() => { scanP = null; scanSay(); });
+    scanSay(); return scanP;
+  }
+  async function scanRun(sig) {
+    await loadNames(); const all = [...names.keys()].filter(i => i > 0 && i < HQ_OFF), S = (A.meta() || {}).servers || [], jobs = [], hit = new Set(); let bad = 0, done = 0;
+    [...new Set(st.ret.map(r => r.w))].forEach(w => { const sv = S.find(x => x.name === w); if (!sv) { bad++; return; } const mine = new Set(st.ret.filter(r => r.w === w).map(r => key(r.n, w))); for (let i = 0; i < all.length; i += 100) jobs.push([sv.key, w, mine, all.slice(i, i + 100)]); });
+    if (!jobs.length) throw new Error('집사 서버를 확인해 주세요');
+    const n = jobs.length, one = async ([k, w, mine, ids]) => {
+      for (let t = 0; ; t++) {
+        try {
+          const j = await fetch(`${UNI}/${k}/${ids.join(',')}?listings=500&entries=0&fields=items.listings.retainerName`).then(x => x.status === 404 ? {} : x.ok ? x.json() : Promise.reject(new Error('시세 서버 응답 ' + x.status)));
+          for (const [id, it] of Object.entries(j.items || {})) if ((it.listings || []).some(o => mine.has(key(o.retainerName, w)))) hit.add(+id);
+          return;
+        } catch (e) { if (t > 1 || bad > 3) { bad++; return; } await new Promise(r => setTimeout(r, 1200 * (t + 1))); }
+      }
+    };
+    const work = async () => { for (let j; (j = jobs.shift());) { await one(j); if (bad > 3) { bad += jobs.length; jobs.length = 0; } done++; scanSay(`거래소에서 찾는 중… ${Math.round(done / n * 100)}%`); } };
+    await Promise.all([work(), work(), work(), work()]);
+    if (bad > 3 && !hit.size) throw new Error('시세 서버가 대답하지 않아요');
+    if (sig !== retSig()) { scanTx = ''; return false; } // 찾는 사이 집사를 바꿈
+    while (sellBusy) await new Promise(r => setTimeout(r, 200));
+    sellBusy = true;
+    try {
+      const a = auto0(), cur = (st.sell || []).slice(), off = a.off.filter(i => bad || hit.has(i)), want = [...hit].filter(i => !off.includes(i));
+      const gone = bad ? [] : a.ids.filter(i => !hit.has(i)); // 못 받은 묶음이 있으면 풀지는 않음
+      const next = [...new Set(cur.filter(i => !gone.includes(i)).concat(want))].slice(0, 300), add = next.filter(i => !cur.includes(i)), del = cur.filter(i => !next.includes(i));
+      if (add.length || del.length) {
+        const r = await AU().fcSave({ sell: next }); st.sell = r.sell || next; const m = (st.fc.members || []).find(x => x.me); if (m) m.sell = st.sell;
+        add.concat(del).forEach(paintSell);
+        if (A) A.toast([add.length ? `🏠 집사가 파는 템 ${add.length}개를 자동으로 체크했어요` : '', del.length ? `${add.length ? '' : '🏠 '}다 팔린 템 ${del.length}개는 뺐어요` : ''].filter(Boolean).join(' · '));
+      }
+      const was = a.sig === sig ? a.ids : a.ids.filter(i => hit.has(i));
+      autoSave({ t: Date.now(), bad: bad ? 1 : 0, sig, off, ids: [...new Set((bad ? was : was.filter(i => hit.has(i))).concat(add))] });
+      scanTx = `집사가 파는 템 ${want.length}개 자동 체크 · 방금`; if (add.length || del.length) reStore();
+    } finally { sellBusy = false; }
+    return true;
   }
   function paintSell(id) { document.querySelectorAll(`[data-fsell="${id}"]`).forEach(b => { const v = isSell(id); b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); b.textContent = '🏠 ' + (v ? '판매 등록됨' : '내가 파는 템'); }); }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fsell]'); if (!b) return; e.preventDefault(); e.stopPropagation(); toggleSell(+b.dataset.fsell); }, true);
@@ -147,6 +210,9 @@
 .mkf .rbar .add{border:1px dashed #c9c2e6;background:none;color:#5b4bdb}
 .mkf .rbar .sv{border:0;background:#221d3d;color:#fff}.mkf .rbar .sv:disabled{opacity:.5;cursor:default}
 .mkf .rbar small{color:var(--sub);font-size:12px}
+.mkf .au{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:8px 8px 8px 14px;border-radius:12px;background:var(--fcb);font-size:13px;font-weight:700;min-height:46px;box-sizing:border-box}
+.mkf .au span{min-width:0;padding-top:1.5px;word-break:keep-all;line-height:1.4}
+.mkf .au button{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:30px;line-height:28px;padding:0 13px;border-radius:999px;border:1px solid #d6cbff;background:#fff;color:#5b3fd9;font-family:inherit;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer}.mkf .au button:disabled{opacity:.45;cursor:default}
 .mkf .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .mkf .sum div{border-radius:14px;background:#f8f7fc;padding:12px 14px}.mkf .sum b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.mkf .sum small{color:var(--sub);font-size:12px;white-space:nowrap}
 .mkf .sum .lo b{color:var(--up)}.mkf .sum .un b{color:var(--dn)}
@@ -166,7 +232,7 @@
 .mkf .empty{padding:18px;text-align:center;color:var(--sub);font-size:13.5px;line-height:1.6}
 .mkf .note{font-size:12px;color:var(--sub);margin:12px 0 0;line-height:1.55}
 @media(max-width:760px){.mkf .g2{grid-template-columns:1fr}.mkf .st{grid-template-columns:36px minmax(0,1fr) auto}.mkf .st .ps{grid-column:2/-1;justify-content:flex-start}.mkf .st .ic,.mkf .st .ic img{width:36px;height:36px}}
-@media(prefers-color-scheme:dark){.fsb{background:#262040;border-color:#4a3d8a;color:#cfc3ff}.fsb:hover{background:#2f2850}.fsb.on{background:#7c5cff;color:#fff}.mkf .pill.reg{background:#2c2550;color:#cfc3ff}.fcb.me{background:#2c2550;color:#cfc3ff;box-shadow:inset 0 0 0 1px #4a3d8a}.fcw{background:#262040;color:#cfc3ff}
+@media(prefers-color-scheme:dark){.mkf .au button{background:#1d1b24;border-color:#4a3d8a;color:#cfc3ff}.fsb{background:#262040;border-color:#4a3d8a;color:#cfc3ff}.fsb:hover{background:#2f2850}.fsb.on{background:#7c5cff;color:#fff}.mkf .pill.reg{background:#2c2550;color:#cfc3ff}.fcb.me{background:#2c2550;color:#cfc3ff;box-shadow:inset 0 0 0 1px #4a3d8a}.fcw{background:#262040;color:#cfc3ff}
 .mkf{--fcb:#262040;--line:#34303f;--sub:#a29db0}.mkf .fch{background:var(--fcb)}.mkf .mem span{background:#1d1b24;border-color:#4a3d8a}.mkf .rrow input,.mkf .rrow select{background:#1d1b24}.mkf .rrow button{background:#1d1b24}.mkf .rbar .sv{background:#7c5cff}
 .mkf .sum div{background:#211f29}.mkf .st{border-color:#2b2834}.mkf .st:hover{background:#221f2b}.mkf .st .ic{background:#2a2733}.mkf .pill.lo{background:#173826}.mkf .pill.un{background:#3d1f22}.mkf .pill.dup{background:#3a2e14;color:#e8b64a}}
 /* 글씨 가운데: 줄 높이 = 알약 높이. padding-top 은 배율 80·90·100·125% 에서 픽셀로 재어 고름 (기본 1.5px · 잰 결과 짝수 높이 작은 글씨는 0 이 맞음) */
@@ -188,6 +254,7 @@
     return `<div class="card"><h3>내 집사</h3><p class="s">게임 안 집사 이름 그대로 적어 주세요. 부대원 화면엔 집사 이름 대신 내 닉네임이 보여요.</p>
       <div class="rlist">${R.map(r => `<div class="rrow"><input type="text" maxlength="20" autocomplete="off" spellcheck="false" aria-label="집사 이름" placeholder="집사 이름" value="${esc(r.n)}"${W ? '' : ' disabled'}><select aria-label="서버"${W ? '' : ' disabled'}>${S.map(n => `<option${n === r.w ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select><button type="button" data-rx aria-label="이 집사 빼기"${W ? '' : ' disabled'}>✕</button></div>`).join('')}</div>
       <div class="rbar">${W ? '<button type="button" class="add" data-ra>+ 집사 추가</button><button type="button" class="sv" data-rs>저장</button>' : '<small>집사를 등록할 권한이 없어요</small>'}<small class="rst" aria-live="polite"></small></div>
+      ${W ? '<div class="au" data-au><span aria-live="polite"></span><button type="button" data-aus>다시 찾기</button></div>' : ''}
       <p class="note">매물을 올린 뒤 다른 사람이 거래소 매물을 받아 와야 화면에 잡혀요 (보통 몇 분~몇 시간).</p></div>`;
   }
   function wireRet(el) {
@@ -201,6 +268,7 @@
       list.appendChild(d); d.querySelector('input').focus();
     });
     list.addEventListener('click', e => { const x = e.target.closest('[data-rx]'); if (!x) return; const row = x.closest('.rrow'); if (list.children.length > 1) row.remove(); else row.querySelector('input').value = ''; });
+    const au = el.querySelector('[data-aus]'); if (au) { scanSay(); au.addEventListener('click', () => { if (!(st.ret || []).length) return A.toast('집사 이름을 먼저 저장해 주세요'); scan(true); }); }
     const sv = el.querySelector('[data-rs]'), msg = el.querySelector('.rst');
     if (sv) sv.addEventListener('click', async () => {
       const ret = [...list.querySelectorAll('.rrow')].map(r => ({ n: r.querySelector('input').value.trim(), w: r.querySelector('select').value })).filter(r => r.n);
@@ -210,12 +278,20 @@
         const m = (st.fc.members || []).find(x => x.me); if (m) { m.ret = st.ret; m.items = st.items; }
         build(); cache.clear();
         msg.textContent = st.ret.length < ret.length ? `저장했어요 · ${ret.length - st.ret.length}개는 이름이 짧거나 겹쳐서 뺐어요` : '저장했어요';
-        draw();
+        scanTx = ''; await draw(); scan(false);
       } catch (e) { msg.textContent = e.message; sv.disabled = false; }
     });
   }
 
   let host = null, seq = 0;
+  const allIds = () => [...new Set([].concat(myIds(), ...((st.fc && st.fc.members) || []).map(m => (m.items || []).concat(m.sell || []))))];
+  // 부대 매장만 다시 (집사 이름을 적는 중이어도 안 지워지게)
+  async function reStore() {
+    const box = host && host.isConnected && host.querySelector('.sto'); if (!box) return; const my = seq, ids = allIds();
+    const n = host.querySelector('[data-fcn]'); if (n) n.textContent = ids.length;
+    try { await Promise.all([fetchL(ids), loadNames(), A.icons()]); } catch (e) { return; }
+    if (my === seq && box.isConnected) drawStore(box, ids);
+  }
   async function draw() {
     if (!host || !host.isConnected) return;
     const my = ++seq;
@@ -224,12 +300,12 @@
       return;
     }
     const F = st.fc, members = F.members || [];
-    const ids = [...new Set([].concat(myIds(), ...members.map(m => (m.items || []).concat(m.sell || []))))];
+    const ids = allIds();
     host.innerHTML = `<div class="mkf"><div class="g2">
       <div class="card"><h3>우리 부대</h3><p class="s">같은 부대 사람끼리 누가 무엇을 팔고 있는지 서로 보여요.</p>
-        <div class="fch"><span aria-hidden="true">🏠</span><div><b>${esc(F.name)}</b><br><small>부대원 ${members.length}명 · 찾아보는 템 ${ids.length}개</small></div></div>
+        <div class="fch"><span aria-hidden="true">🏠</span><div><b>${esc(F.name)}</b><br><small>부대원 ${members.length}명 · 찾아보는 템 <span data-fcn>${ids.length}</span>개</small></div></div>
         <div class="mem">${members.map(m => `<span class="${(m.ret || []).length ? '' : 'no'}" title="${(m.ret || []).length ? '집사 ' + m.ret.length + '명' : '집사 등록 전'}">${esc(m.nick)}${m.me ? ' (나)' : ''}</span>`).join('')}</div>
-        <p class="note">찾아보는 템 = 부대원 모두의 ⭐ 즐겨찾기 · 📈 트래킹 · 🛒 장바구니 템이에요.</p></div>
+        <p class="note">찾아보는 템 = 부대원 모두의 ⭐ 즐겨찾기 · 📈 트래킹 · 🛒 장바구니 · 집사가 파는 템이에요.</p></div>
       ${retHtml()}</div>
       <div class="card"><h3>부대 매장</h3><p class="s">부대원이 지금 올려 둔 매물 · 내 매물이 최저가인지 · 부대원끼리 겹치는지.</p><div class="sto"><div class="empty">매물 받는 중…</div></div></div></div>`;
     wireRet(host);
@@ -259,7 +335,7 @@
   }
 
   window.JamMarketFC = {
-    init(api) { A = api; css(); return load(!on()).then(s => { if (on()) syncItems(); return s; }); },
+    init(api) { A = api; css(); return load(!on()).then(s => { if (on()) { syncItems(); setTimeout(() => scan(false), 2500); arm(); } return s; }); },
     load, on, who, sellers, badge, fetch: fetchL, canW, sellBtn, isSell,
     mount(el, api) { A = api; css(); host = el; el.innerHTML = '<div class="card msg">부대 정보 받는 중…</div>'; load(true).then(draw); }
   };
