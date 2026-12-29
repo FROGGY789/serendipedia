@@ -21,6 +21,10 @@
   // 계정 모드: 공대마다 열쇠가 따로 (계정 서버가 내 공대 열쇠만 줌)
   const AU = () => (window.JamAuth && window.JamAuth.active ? window.JamAuth : null);
   const gKey = g => { const a = AU(); return a && g ? (a.squadKeys() || {})[g] || null : null; };
+  // 주인 계정이지만 이 브라우저에서 관리자 모드가 꺼져 있을 때: 쓰기 버튼은 보이고, 누르면 관리자 비밀번호 창 → 켜지면 쓰던 날로 돌아옴
+  const mayW = () => adm() || !!(AU() && AU().isOwner && AU().isOwner());
+  const EDK = 'jamkeon.dyEd', edGet = () => { try { const v = JSON.parse(sessionStorage.getItem(EDK) || 'null'); return v && Date.now() - v.t < 9e5 ? v : null; } catch (e) { return null; } }, edDel = () => { try { sessionStorage.removeItem(EDK); } catch (e) {} };
+  function needAdm(k) { if (adm()) return false; try { sessionStorage.setItem(EDK, JSON.stringify({ g: curG, k, t: Date.now() })); } catch (e) {} if (A() && A().login) A().login(); return true; }
   const DFILE = g => `sq2-${g}-diary.enc`;
   // 칭찬 스티커 글: 그 사람 점수를 못 보는 공대원에게는 점수 숫자를 뺀 글(ns) · 예전에 저장돼 ns 가 없는 상은 점수가 들어간 글이면 비움
   // 칭찬 스티커를 사람별로: 탱 → 힐 → 딜 순 (역할이 없는 예전 기록은 맨 뒤 · 같은 역할은 처음 나온 순서)
@@ -241,6 +245,7 @@
 /* 목록: 메모지 */
 .dy .y-mo{display:inline-block;margin:20px 0 12px;font:700 22px/1 ${PEN};padding:4px 14px 2px;background:linear-gradient(transparent 55%,#ffe58a 55%,#ffe58a 90%,transparent 90%)}
 .dy .y-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px 18px;padding:6px 2px}
+.dy .y-dw{position:relative;display:grid}.dy .y-dw .y-dm{padding-right:84px}.dy .y-de{position:absolute;right:14px;bottom:10px;z-index:1;box-sizing:border-box;height:30px;line-height:30px;padding:1.5px 12px 0;border:0;border-radius:10px;background:#ffe9a8;color:#5c4300;font:inherit;font-size:13px;line-height:30px;font-weight:700;cursor:pointer;white-space:nowrap;transform:rotate(var(--r,0deg))}.dy .y-de:hover{background:#ffdf80}
 .dy .y-dc{position:relative;display:block;text-align:left;border:0;color:var(--ink);font:inherit;cursor:pointer;padding:22px 18px 14px 22px;border-radius:3px 3px 14px 3px;background:var(--pa) repeating-linear-gradient(transparent 0 27px,var(--rule) 27px 28px);background-position:0 16px;box-shadow:0 1px 2px rgba(60,40,0,.12),0 8px 18px -8px rgba(60,40,0,.25);transform:rotate(var(--r,0deg));transition:transform .18s,box-shadow .18s}
 .dy .y-dc::before{content:"";position:absolute;top:-9px;left:50%;width:78px;height:20px;margin-left:-39px;background:var(--tape);transform:rotate(-3deg);box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .dy .y-dc::after{content:"";position:absolute;left:10px;top:0;bottom:0;border-left:1.5px solid var(--mar)}
@@ -322,17 +327,20 @@ ${Object.entries(TC).map(([k, c]) => `.dy .c-${k}{color:${c}}`).join('')}${Objec
   // 날마다 같은 기울기 (날짜로 정함)
   const tilt = (k, i, m) => { let h = 0; for (const c of k + (i || '')) h = (h * 31 + c.charCodeAt(0)) | 0; return (((h % 1000) + 1000) % 1000 / 1000 * 2 - 1) * (m || 1.4); };
 
+  let edNext = 0; // 다음에 그 날을 열 때 바로 쓰기 화면으로
   let cur = null, curG = null; // 보고 있는 공대 · 날 (null = 목록)
   async function mount(el, k, g) {
     ensureCss(); if (g !== undefined && g !== curG) { curG = g; cur = null; } if (k !== undefined) cur = k;
+    if (adm()) { const v = edGet(); if (v && v.g === curG) { edDel(); cur = v.k; edNext = 1; } }
     if (!el.querySelector('.dy')) el.innerHTML = '<div class="dy"><p class="hint">공대 일지 불러오는 중…</p></div>';
     try { await load(curG); } catch (e) { el.innerHTML = `<div class="dy"><p class="hint">못 불러옴: ${esc(e.message)}</p></div>`; return; }
     if (!el.isConnected) return;
     const AU = autoOf(), keys = [...new Set([...AU.keys(), ...Object.keys(book.days)])].sort().reverse();
     if (cur && !keys.includes(cur) && !adm()) cur = null;
-    if (cur) page(el, cur, keys, AU); else list(el, keys, AU);
+    if (cur) { const ed = edNext; edNext = 0; page(el, cur, keys, AU, ed); if (ed) focusEd(el); } else list(el, keys, AU);
     stat(); fillAw(el);
   }
+  const focusEd = el => setTimeout(() => { const t = el.querySelector('.y-rt'); if (!t) return; t.scrollIntoView({ block: 'center' }); t.focus({ preventScroll: true }); }, still() ? 0 : 560); // 종이 펴지는 움직임이 끝난 뒤
   const resOf = z => z.kills ? `🎉 클리어${z.kills > 1 ? ' ' + z.kills + '번' : ''}` : z.best != null ? `최고 ${r1(z.best)}% 남김` : '';
   // 클리어 도장 · 최고 기록 도장
   function stampOf(Z) {
@@ -344,7 +352,7 @@ ${Object.entries(TC).map(([k, c]) => `.dy .c-${k}{color:${c}}`).join('')}${Objec
   function list(el, keys, AU) {
     const box = document.createElement('div'); box.className = 'dy';
     const gn = (sq.G.find(g => g.id === curG) || {}).name || '';
-    let h = `<div class="dyh"><h3>📔 ${esc(gn)} 공대 일지</h3><small>하루 한 장 · 간 곳 · 트라이 · 시간 · 진도 · 상은 자동</small><span class="dy-aws" hidden></span>${adm() ? '<span style="flex:1"></span><button type="button" class="dyb dy-new">＋ 다른 날 일기</button>' : ''}</div>`;
+    let h = `<div class="dyh"><h3>📔 ${esc(gn)} 공대 일지</h3><small>하루 한 장 · 간 곳 · 트라이 · 시간 · 진도 · 상은 자동</small><span class="dy-aws" hidden></span>${mayW() ? '<span style="flex:1"></span><button type="button" class="dyb dy-new">＋ 다른 날 일기</button>' : ''}</div>`;
     { // 🏅 메달 누적: 날마다 저장된 상 중 메달만 모아 사람별로
       const T = new Map(); Object.values(book.days || {}).forEach(E => (E.aw || []).forEach(a => (a.L || []).forEach(x => { if (!x.md) return; const q = T.get(x.n) || T.set(x.n, { n: x.n, role: x.role || '', g: 0, s: 0, b: 0, w: 0 }).get(x.n); q[x.md]++; if (!q.role && x.role) q.role = x.role; })));
       const L = [...T.values()].sort((a, b) => b.g - a.g || b.s - a.s || b.b - a.b || b.w - a.w || a.n.localeCompare(b.n));
@@ -356,18 +364,19 @@ ${Object.entries(TC).map(([k, c]) => `.dy .c-${k}{color:${c}}`).join('')}${Objec
       const d = keyDate(k), m = `${d.getFullYear()}년 ${d.getMonth() + 1}월`, E = book.days[k] || {}, Z = AU.get(k) || [];
       if (m !== mo) { h += (mo ? '</div>' : '') + `<div><span class="y-mo">${m}</span></div><div class="y-grid">`; mo = m; }
       const n = Z.reduce((a, z) => a + z.n, 0), aw = (E.aw || []).reduce((a, x) => a + x.L.length, 0), kill = Z.some(z => z.kills);
-      h += `<button type="button" class="y-dc" data-k="${k}" style="--r:${tilt(k).toFixed(2)}deg">${kill ? '<span class="y-stp" style="color:#d23c3c">CLEAR</span>' : ''}
+      h += `<div class="y-dw" style="--r:${tilt(k).toFixed(2)}deg"><button type="button" class="y-dc" data-k="${k}">${kill ? '<span class="y-stp" style="color:#d23c3c">CLEAR</span>' : ''}
         <div class="y-dn${d.getDay() === 0 || d.getDay() === 6 ? ' y-we' : ''}">${d.getDate()}일<span>${WD[d.getDay()]}요일</span></div>
         ${Z.length ? Z.map(z => `<p class="y-dz">${esc(z.z)} <em>· ${z.n}트${resOf(z) ? ' · ' + resOf(z) : ''}</em></p>`).join('') : '<p class="y-dz"><em>레이드 없는 날</em></p>'}
-        <p class="y-dt${E.txt ? '' : ' y-no'}">${E.txt ? esc(E.txt) : adm() ? '✎ 아직 안 썼어' : '일기 없음'}</p>
-        <div class="y-dm">${[n ? `${hm(Math.min(...Z.map(z => z.from)))}~${hm(Math.max(...Z.map(z => z.to)))}` : '', aw ? `🏆 ${aw}` : '', (E.ph || []).length ? `📷 ${E.ph.length}` : ''].filter(Boolean).join(' · ')}</div></button>`;
+        <p class="y-dt${E.txt ? '' : ' y-no'}">${E.txt ? esc(E.txt) : '아직 일기가 없어요'}</p>
+        <div class="y-dm">${[n ? `${hm(Math.min(...Z.map(z => z.from)))}~${hm(Math.max(...Z.map(z => z.to)))}` : '', aw ? `🏆 ${aw}` : '', (E.ph || []).length ? `📷 ${E.ph.length}` : ''].filter(Boolean).join(' · ')}</div></button>${mayW() ? `<button type="button" class="y-de" data-ed="${k}" aria-label="${esc(dayTitle(k))} ${E.txt ? '일기 고치기' : '일기 쓰기'}">${E.txt ? '고치기' : '일기 쓰기'}</button>` : ''}</div>`;
     });
     if (mo) h += '</div>';
     box.innerHTML = h; el.innerHTML = ''; el.appendChild(box); penFit(box);
     box.querySelectorAll('.y-dc').forEach(b => b.addEventListener('click', () => swap(el, b.dataset.k, 'open')));
+    box.querySelectorAll('.y-de').forEach(b => b.addEventListener('click', () => { if (needAdm(b.dataset.ed)) return; edNext = 1; swap(el, b.dataset.ed, 'open'); }));
     const nb = box.querySelector('.dy-new'); if (nb) nb.addEventListener('click', async () => {
       const t = new Date(Date.now() - CUT), v = await JamUI.prompt('어느 날 일기를 쓸까?', `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`, { type: 'date', ok: '열기' });
-      if (v && /^\d{4}-\d\d-\d\d$/.test(v)) swap(el, v, 'open');
+      if (v && /^\d{4}-\d\d-\d\d$/.test(v)) { if (needAdm(v)) return; edNext = 1; swap(el, v, 'open'); }
     });
   }
   /* 넘기는 애니메이션: 펴기(목록 → 한 장) · 접기(한 장 → 목록) · 다음 날/이전 날(종이 넘기기). 움직임 줄이기 설정이면 안 함 */
@@ -428,8 +437,8 @@ ${Object.entries(TC).map(([k, c]) => `.dy .c-${k}{color:${c}}`).join('')}${Objec
     const body = box.querySelector('.dy-body');
     if (editing && adm()) editor(el, body, k, E);
     else {
-      body.innerHTML = `<div class="y-txt${E.txt ? '' : ' y-no'}">${E.txt ? rtOf(E) : adm() ? '아직 안 썼어. 아래 「✎ 일기 쓰기」로!' : '이날은 일기가 없어요'}</div>${adm() ? `<p style="margin:14px 0 0"><button type="button" class="dyb p dy-ed">✎ ${E.txt || (E.ph || []).length ? '일기 고치기' : '일기 쓰기'}</button></p>` : ''}`;
-      const b = body.querySelector('.dy-ed'); if (b) b.addEventListener('click', () => { page(el, k, keys, AU, 1); const t = el.querySelector('.y-rt'); if (t) t.focus(); if (!still()) anim(el.querySelector('.y-ed'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 300); });
+      body.innerHTML = `<div class="y-txt${E.txt ? '' : ' y-no'}">${E.txt ? rtOf(E) : mayW() ? '아직 일기가 없어요' : '이날은 일기가 없어요'}</div>${mayW() ? `<p style="margin:14px 0 0"><button type="button" class="dyb p dy-ed">✎ ${E.txt || (E.ph || []).length ? '일기 고치기' : '일기 쓰기'}</button></p>` : ''}`;
+      const b = body.querySelector('.dy-ed'); if (b) b.addEventListener('click', () => { if (needAdm(k)) return; page(el, k, keys, AU, 1); const t = el.querySelector('.y-rt'); if (t) t.focus(); if (!still()) anim(el.querySelector('.y-ed'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 300); });
     }
   }
   function lightbox(src) {

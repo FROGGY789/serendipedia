@@ -844,6 +844,8 @@ html.jgated body{overflow:hidden}`;
     if (new URLSearchParams(location.search).get('code')) { cur = 'review'; hub.hidden = true; document.documentElement.classList.add('jp-notes'); navMark('review'); }
     else { cur = 'hub'; document.documentElement.style.overflow = 'hidden'; requestAnimationFrame(deal); }
     { let b = null; try { b = sessionStorage.getItem('jamkeon.back'); sessionStorage.removeItem('jamkeon.back'); } catch (e) {} if (b && cur === 'hub' && b !== 'review' && b !== 'album') setTimeout(() => show(b), 60); } // 로그인하고 새로고침된 뒤: 보던 화면으로
+    // 공대 일지에서 관리자 모드를 켜고 새로고침된 뒤: 쓰던 일지로 (날짜는 diary.js 가 이어서 엶)
+    { let v = null; try { v = JSON.parse(sessionStorage.getItem('jamkeon.dyEd') || 'null'); } catch (e) {} if (v && Date.now() - v.t < 9e5 && cur === 'hub' && window.JamAdmin && window.JamAdmin.on) { let n = 0; const go = () => { if (cur !== 'hub' || ++n > 60) return; if (!window.JamAuth || !window.JamAuth.ready || locked() || xOff('review')) { setTimeout(go, 250); return; } show('review'); }; setTimeout(go, 60); } }
     addEventListener('popstate', e => { const s = e.state || {}; if (s.rv || !s.jh && /^#(eu=|radar$)/.test(location.hash)) return; show(s.jh || 'hub', false); });
     addEventListener('jam:review-close', () => { if (cur === 'review') { try { history.back(); } catch (e) { show('hub'); } } });
     // 연말 앨범을 볼 수 있는 사람이면 손글씨 글꼴을 한가할 때 미리 받아 둠 (album-font.js)
