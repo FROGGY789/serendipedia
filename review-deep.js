@@ -5,7 +5,9 @@
 (() => {
   const VER = 1, LS = 'jamkeon.deep.v' + VER;
   // 판마다 계산 방식(타임라인 · 채점)을 바꾸면 올림 → 브라우저에 저장된 예전 계산을 버리고 다시 셈
-  const CALC_V = 4;
+  const CALC_V = 5;
+  // deep-data.js 의 시간표 · 채점 규칙이 바뀌어도 저절로 다시 셈 (손으로 올리는 걸 빠뜨려 「번개」가 한 번만 보이던 것)
+  const sigOf = C => { if (C._sig) return C._sig; const t = JSON.stringify([C.mechs, C.fireIn, C.win, C.anchor, C.check, C.cmp], (k, v) => typeof v === 'function' || v instanceof RegExp ? String(v) : v) || ''; let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; Object.defineProperty(C, '_sig', { value: h.toString(36) }); return C._sig; };
   const MEM = (() => { try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { return {}; } })();
   const save = () => { try { const ks = Object.keys(MEM); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(k => delete MEM[k]); localStorage.setItem(LS, JSON.stringify(MEM)); } catch (e) {} };
   const ROLE = j => /^(PLD|WAR|DRK|GNB|GLA|MRD)$/.test(j) ? '탱' : /^(WHM|SCH|AST|SGE|CNJ)$/.test(j) ? '힐' : /^(MNK|DRG|NIN|SAM|RPR|VPR|PGL|LNC|ROG)$/.test(j) ? '근딜' : j ? '원딜' : '?';
@@ -119,7 +121,7 @@
     const all = P.R.flatMap((g, ri) => g.list.map((x, k) => Object.assign({}, x, { ri, day: g.day, no: k + 1 })));
     st = { all, k: 0, n: all.length, res: {}, done: 0 }; STATE.set(key, st);
     if (!window.JamLive || !window.JamLive.getSum) { st.done = 1; st.err = 1; return st; }
-    const Q = all.slice(), sg = () => window.JamLive.slotSig ? window.JamLive.slotSig() : '', mk = x => `${x.id}|${C.v}|${CALC_V}|${sg()}`;
+    const Q = all.slice(), sg = () => window.JamLive.slotSig ? window.JamLive.slotSig() : '', mk = x => `${x.id}|${C.v}|${CALC_V}.${sigOf(C)}|${sg()}`;
     const work = async () => { if (window.JamLive.slReady) await window.JamLive.slReady(); for (;;) { const x = Q.shift(); if (!x) return;
       if (MEM[mk(x)]) { st.res[x.id] = MEM[mk(x)]; st.k++; continue; }
       try { const sum = await window.JamLive.getSum(x.id, x.m); if (sum) { const r = one(sum, C); st.res[x.id] = r; MEM[mk(x)] = r; } } catch (e) { console.warn('[deep]', x.id, e && e.message); }
