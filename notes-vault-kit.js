@@ -72,7 +72,7 @@
       put(b.w, 'warn'); put(b.x, 'bad'); put(b.ok, 'safe');
       if (Object.keys(face).length && !b.face) f.face = face;
       // 이 장면이 끝날 때 피해야 할 것
-      const hz = live.filter(([z, s, g]) => s <= n && n <= g && (z.k === 'bad' || z.k === 'warn') && !z.free && !(b.after && z.k === 'bad' && g === n)).map(x => x[0]);
+      const hz = live.filter(([z, s, g]) => s <= n && n <= g && (z.k === 'bad' || z.k === 'warn') && !z.free && !(z.k === 'bad' && z.til && z.til <= 0.5 && g === n) && !(b.after && z.k === 'bad' && g === n)).map(x => x[0]);
       const body = units.filter(o => o.b && (o.sq || 0) <= n && !(o.gq && o.gq < n) && !o.pass).map(o => [at[o.b] || o.xy, (o.r || 8)]);
       const lead = hz.filter(z => z.on).map(z => z.on), order = RN.filter(r => lead.includes(r)).concat(RN.filter(r => !lead.includes(r))), done = [], mv = {}, nx = Object.assign({}, cur);
       if (!b.still) order.forEach(r => {
@@ -126,7 +126,24 @@
         kp: ['숫자 1 → 5 순서', '예고가 보이면 원 밖으로'], more: sk.map((s, i) => [s, `${nm[i]}: 자기 둘레 원 ${o.mt || m + 'm'}. 밖으로 나가면 맞지 않습니다.`]) }); }
   };
 
+  // 보스 첫 카드: 탱커 강공 → 파티 전체 피해 → (바닥 원) → (산개) · 보물고 보스 거의 모두 같은 짜임
+  // tb = [기술, 'solo' | 'c' | 'l' | 'f', 크기 …] · rw = [기술 …] · fl = [기술, m, 원 자리들] · sp = [기술, m] · more · adds = 같이 나오는 적(유닛)
+  const FLOOR = [[-52, 34], [28, 52], [30, -20]];
+  function basic(o) { const B = o.boss, u = [Object.assign({ b: B, xy: [0, 0], r: o.r || 16, c: o.c }, o.uo)].concat(o.adds || []), b = [{ t: `[${(o.tb || o.rw)[0]} 대비] 자리 잡기: ${o.pre || 'T1이 보스를 북쪽으로 돌리고, 나머지는 옆과 뒤에 섭니다.'}`, s: '보스 돌려 잡기', home: 1 }], h = [], cap = [], kp = [];
+    if (o.tb) { const [n, k, m, w] = o.tb, z = k === 'c' ? S.ON('T1', m, { c: RED }) : k === 'l' ? S.L(null, 0, m, w) : k === 'f' ? S.F(null, 0, m, w) : null, wh = k === 'c' ? `T1 둘레 원 ${m}m` : k === 'l' ? `T1 쪽 직선(너비 ${w}m)` : k === 'f' ? `T1 쪽 ${m}° 부채꼴 ${w}m` : '';
+      h.push(`${n} = T1 강공${wh ? '(' + wh.replace('T1 ', '') + ')' : ''} → 방어 기술${wh ? ' · T1 쪽 비우기' : ''}`); cap.push(`${n}: 어그로가 가장 높은 탱커에게 큰 피해${wh ? ' · ' + wh + '에 다른 사람이 있으면 함께 맞음' : ''}`); kp.push(`${n} = T1 방어 기술`);
+      b.push({ t: `[${n}] 탱커 강공: T1은 방어 기술로 받고, ${wh ? '나머지는 ' + wh + ' 밖에 섭니다.' : 'H1 · H2는 바로 회복합니다.'}`, s: '탱커 강공', cast: n, mk: ['T1'], mkc: RED, aggro: 'T1', ...(z ? { w: [z], x: [k === 'c' ? S.ON('T1', m, { c: RED, dl: 0.6 }) : Object.assign({}, z, { dl: 0.6 })] } : {}) }); }
+    (o.rw || []).slice(0, 1).forEach(n => { const all = o.rw.map(x => x).join(' · '); h.push(`${all} = 파티 전체 피해 → 전체 회복`); cap.push(`${all}: 전원이 맞으니 피해 감소와 전체 회복`); kp.push(`${n} = 전체 회복`);
+      b.push({ t: `[${n}] 파티 전체 피해: 피해 감소를 쓰고, 끝나면 H1 · H2가 전체 회복을 합니다.`, s: '전체 피해', cast: n, tint: { c: '#f66', a: 0.16 }, all: B }); });
+    if (o.fl) { const [n, m, at = FLOOR] = o.fl; h.push(`${n} = 바닥 원 ${m}m → 밖으로`); cap.push(`${n}: 사람 발밑 원 ${m}m → 밖으로`); kp.push('발밑 원은 바로 밖으로');
+      b.push({ t: `[${n}] 발밑 원 예고: 여러 명 발밑에 ${m}m 원이 생깁니다. 원 밖으로 나갑니다.`, s: '원 밖으로', cast: n, w: at.map(p => S.C(p, m, { c: ORNG })) });
+      b.push({ t: `[${n}] 원 터짐: 밖에 있으면 맞지 않습니다. 끝나면 제자리로 돌아갑니다.`, s: '원 터짐', after: 1, home: 1, x: at.map(p => S.C(p, m)), all: B }); }
+    if (o.sp) { const [n, m] = o.sp; h.push(`${n} = 사람마다 원 ${m}m → 산개`); cap.push(`${n}: 여러 사람에게 ${m}m 원 → 서로 겹치지 않게 벌리기`); kp.push(`원 ${m}m → 서로 떨어지기`);
+      b.push({ t: `[${n}] 산개: 사람마다 ${m}m 원이 붙습니다. 서로 원이 겹치지 않게 벌립니다.`, s: '여덟 방향 산개', cast: n, w: [S.ON(RN, m)], go: SPREAD, mk: RN.slice(), mkc: PURP });
+      b.push({ t: `[${n}] 원 터짐: 겹치지 않으면 한 번씩만 맞습니다. 끝나면 다시 모여 회복합니다.`, s: '원 터짐', x: [S.ON(RN, m)], still: 1 }); }
+    return card({ h: o.h || h.join(' · '), cast: (o.tb || o.rw)[0], cap: (o.cap ? o.cap + ' · ' : '') + cap.join(' → '), arena: o.arena, u, start: o.start || ENTRY, walkIn: false, b, kp: (o.kp || kp).slice(0, 3), more: o.more, sw: o.sw }); }
+
   const add = def => { const set = H.add(Object.assign({ RN: RN.slice() }, def)); // 카드에 적은 「같이 나오는 기술」을 이어 줌
     def.PH.forEach((ph, i) => ph.cards.forEach((c, k) => { if (c.more && set.PH[i] && set.PH[i].cards[k]) set.PH[i].cards[k].more = c.more.slice(); })); return set; };
-  window.JamVA = Object.assign({ U, RN, P, R1, HOME, ENTRY, SPREAD, RING, card, add, chain: H.chain, c: { RED, GOLD, PURP, STACK, GREEN, BLUE, ORNG }, FLASH: { c: '#f66', a: 0.16 }, HIT: { c: RED, a: 0.24 } , S }, COMMON);
+  window.JamVA = Object.assign({ U, RN, P, R1, HOME, ENTRY, SPREAD, RING, card, basic, add, chain: H.chain, c: { RED, GOLD, PURP, STACK, GREEN, BLUE, ORNG }, FLASH: { c: '#f66', a: 0.16 }, HIT: { c: RED, a: 0.24 } , S }, COMMON);
 })();
