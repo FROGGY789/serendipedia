@@ -1202,7 +1202,7 @@
       let hold = false, forceT = 0, deadHeld = false, lastPP = null, skipT = -1;
       const deadAt = () => { const x = L.find(li => li.dataset.k === 'dead'); return x ? +x.dataset.bt : Infinity; };
       const rpPP = () => rh.querySelector('.pp'), playing = () => { const pp = rpPP(); return !!pp && pp.textContent.trim() !== '▶'; };
-      const hint = on => { let h = rh.querySelector('.tp-hold'); if (on && !h) { h = document.createElement('button'); h.type = 'button'; h.className = 'tp-hold'; h.innerHTML = '클릭 · <kbd>Space</kbd> · <kbd>→</kbd> 계속 재생 &nbsp;·&nbsp; <kbd>←</kbd> 이전 장'; h.addEventListener('click', e => { e.stopPropagation(); resume(); }); rh.appendChild(h); } if (h) h.classList.toggle('on', !!on); };
+      const hint = on => { let h = rh.querySelector('.tp-hold'); if (on && !h) { h = document.createElement('button'); h.type = 'button'; h.className = 'tp-hold'; h.innerHTML = '클릭 · <kbd>Space</kbd> 계속 재생 &nbsp;·&nbsp; <kbd>←</kbd> <kbd>→</kbd> 이전 · 다음 장'; h.addEventListener('click', e => { e.stopPropagation(); resume(); }); rh.appendChild(h); } if (h) h.classList.toggle('on', !!on); };
       // 멈출 때: 1초 안에 몰린 해설 줄은 한 번에 켬 (거의 같은 순간에 서너 번 멈추지 않게) · 쓰러짐 줄이 끼면 쓰러짐 멈춤으로 셈
       const holdAt = t => { let to = t; L.forEach(li => { const b = +li.dataset.bt; if (!li._held && b <= t + 1000) { li._held = 1; to = Math.max(to, b); if (li.dataset.k === 'dead') deadHeld = true; } }); forceT = Math.max(forceT, to); hold = true; if (playing()) rpPP().click(); hint(true); };
       const onT = (t0, man) => { if (man) forceT = Math.max(forceT, t0); lastT = Math.max(lastT, t0);
@@ -1226,15 +1226,14 @@
           sl.scrollTop = 0; onT(t0); }, 380); };
       // 이어 가기: 멈춘 리플레이를 다시 재생. 쓰러짐·끝으로 영상이 멈춘 뒤면 다음 해설 줄을 하나씩 켬. 남은 게 없으면 false
       // 클릭·스페이스 = 계속 재생 / 멈춤. 쓰러짐·끝에서 영상이 섰으면 남은 해설 줄을 하나씩 켬. 다 봤으면 false(→ 다음 장)
-      const resume = nav => {
-        if (nav && !L.find(li => !li._held)) return false;
+      const resume = () => {
         if (playing()) { rpPP().click(); hold = true; hint(true); return true; }
         const tm = rh.querySelector('.tm'), mm = tm && /(\d+):(\d+)\s*\/\s*(\d+):(\d+)/.exec(tm.textContent), atEnd = !!mm && +mm[1] * 60 + +mm[2] >= +mm[3] * 60 + +mm[4] - 1;
         const nx = L.find(li => !li._held), stuck = atEnd;
         hold = false; hint(false);
         if (stuck) { if (!nx) return false; onT(+nx.dataset.bt, 1); return true; }
         if (rpPP()) rpPP().click(); return true; };
-      ov._resume = nav => cur === i && !!rh.querySelector('.pp') && resume(nav);
+      ov._resume = () => cur === i && !!rh.querySelector('.pp') && resume();
       // ← : 바로 앞 해설 줄로 되감아 다시 보기 (첫 줄이면 false → 이전 장)
       go0(d.rp.t0);
       sl._go0 = go0; /* 다시 들어온 장에서도 지금 상태로 (예전엔 처음 들어왔을 때 상태를 붙잡고 있어 다시 보기 뒤 멈춤이 안 됐음) */
@@ -1255,9 +1254,9 @@
       else if (k === 'Home') { e.preventDefault(); e.stopPropagation(); go(0); } else if (k === 'End') { e.preventDefault(); e.stopPropagation(); go(SL.length - 1); }
       else if ((k === 'f' || k === 'F') && !e.target.closest('input,textarea')) { e.preventDefault(); e.stopPropagation(); fs(); } };
     document.addEventListener('keydown', key, true);
-    // 스페이스 = 이어 보기(없으면 다음 장). 리플레이 자체 스페이스(재생/멈춤)보다 먼저 받아서 막음
+    // → = 언제나 다음 장 · 스페이스 = 이어 보기(없으면 다음 장). 리플레이 자체 스페이스(재생/멈춤)보다 먼저 받아서 막음
     const spc = e => { if (!(e.key === ' ' || e.code === 'Space' || e.key === 'ArrowRight') || !ov.isConnected || document.querySelector('.fbrp') || (e.target.closest && e.target.closest('textarea,input[type=text],input[type=search],input:not([type])'))) return; if (e.target.closest && e.target.closest('.tp-rh select,.tp-rh input,.tp-rh button') && e.target.blur) e.target.blur(); e.preventDefault(); e.stopImmediatePropagation(); if (e.type !== 'keydown' || e.repeat) return;
-      if (!(D[cur].rp && ov._resume && ov._resume(e.key === 'ArrowRight'))) go(cur + 1); };
+      if (e.key === 'ArrowRight' || !(D[cur].rp && ov._resume && ov._resume())) go(cur + 1); };
     window.addEventListener('keydown', spc, true); window.addEventListener('keyup', spc, true);
     if (host.tagName === 'DIALOG') host.addEventListener('cancel', e => { if (ov.isConnected) e.preventDefault(); }, { once: true });
     ov.querySelector('.tp-x').addEventListener('click', close); ov.querySelector('.tp-f').addEventListener('click', fs);
