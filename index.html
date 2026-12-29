@@ -111,13 +111,14 @@ html{scroll-behavior:smooth}
 .kind-tabs{margin-top:10px;padding:4px}.kind-tabs button{padding:7px 14px;font-size:13px}
 .exp-tabs button[disabled]{opacity:.38;cursor:default}
 /* 위쪽 메뉴 「공략일지」 바로 밑: 지금 고른 확장팩 · 분류 알약 → 마우스 올리면 아래로 펼쳐짐 */
-.nav-hov{position:fixed;z-index:69;top:62px;left:var(--selx,50%);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;outline:none;padding:0 0 0;pointer-events:auto}
+.nav-hov{position:fixed;z-index:69;top:62px;left:var(--selx,50%);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);display:flex;flex-direction:column;align-items:center;outline:none;padding:0 0 0;pointer-events:auto}
 .nav-sel{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:5.25px 13px 4.75px;border-radius:999px;font-size:12px;font-weight:700;color:#0b2740;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 10px 22px -16px rgba(10,40,70,.5);transition:background .25s,box-shadow .25s;white-space:nowrap}
 .nav-sel em{font-style:normal;font-size:10px;opacity:.6;transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
 .nav-sel:focus-visible{outline:2px solid var(--accent,#a597e3);outline-offset:2px}
 .nav-drop{display:grid;grid-template-rows:0fr;opacity:0;transform:translateY(-6px) scaleY(.96);transform-origin:top center;transition:grid-template-rows .45s cubic-bezier(.3,.9,.3,1),opacity .3s,transform .45s cubic-bezier(.3,.9,.3,1);pointer-events:none}
 .nav-drop>div{overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:0 30px 30px;margin:0 -30px -30px}
 .nav-drop .exp-tabs{margin:8px auto 0}
+@media(max-width:2240px){.rd-n{position:relative;top:34px}} /* 오른쪽 위 둥근 버튼 줄에 안 깔리게 아래로 */
 .nav-hov:hover .nav-drop,.nav-hov:has(:focus-visible) .nav-drop,.nav-hov.open .nav-drop{grid-template-rows:1fr;opacity:1;transform:none;pointer-events:auto}
 .nav-hov:hover .nav-sel em,.nav-hov:has(:focus-visible) .nav-sel em,.nav-hov.open .nav-sel em{transform:rotate(180deg)}
 .nav-hov:hover .nav-sel,.nav-hov:has(:focus-visible) .nav-sel{background:rgba(255,255,255,.8)}
@@ -195,7 +196,7 @@ html.jh-on.jh-hubview .nav-hov{display:none}
   <div style="display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap;align-items:flex-start">
     <div>
     </div>
-    <div style="max-width:290px">
+    <div class="rd-n" style="max-width:290px">
       <div style="display:flex;align-items:center;gap:8px;margin-top:0;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--sub,#6f6c78)">
         <span style="width:6px;height:6px;border-radius:50%;background:var(--dot,#4fcf9a)"></span>
         <span>{{ totalLabel }}</span>
@@ -553,18 +554,18 @@ class Component extends DCLogic {
     const {view,flip,filter}=this.state;
     const EXPS=window.JAM_EXPS||[];
     // 확장팩별 구역: 신생 → … → 최신, 마지막에 기타. 카드가 있는 구역만
-    // 확장팩 탭: 고른 확장팩 하나만 빨랫줄로. 안에서는 토벌전 → 레이드(일반 → 영웅) → 연합 레이드 → 절 순서
-    const KORD={dun:-1,ex:0,raid:1,ally:3,ult:4,etc:5},kOrd=r=>KORD[r.kind||'ult']??5; // 레이드 안에서는 등록 순서(일반 → 영웅 → 다음 편)
+    // 확장팩 탭: 고른 확장팩 하나만 빨랫줄로. 안에서는 토벌전 → 레이드(일반 → 영웅) → 연합 레이드 → 절 → 보물지도 순서
+    const KORD={dun:-1,ex:0,raid:1,ally:3,ult:4,vault:4.5,etc:5},kOrd=r=>KORD[r.kind||'ult']??5; // 레이드 안에서는 등록 순서(일반 → 영웅 → 다음 편)
     const allG=[...EXPS.map(([k,t,code])=>({k,t,code})),{k:'etc',t:'기타',code:'ETC'}].map(g=>({...g,list:RAIDS.filter(r=>(this.expOf(r)||'etc')===g.k).map((r,i)=>[r,i]).sort((a,b)=>kOrd(a[0])-kOrd(b[0])||a[1]-b[1]).map(x=>x[0])})).filter(g=>g.list.length||g.k!=='etc');
     const selK=(allG.find(g=>g.k===this.state.exp&&g.list.length)||allG.find(g=>g.list.length)||{}).k;
-    // 종류 탭: 토벌전 / 레이드 / 연합 레이드 / 절 (고른 확장팩 안에서 있는 것만)
-    const KT=[['all','전체'],['dun','던전'],['ex','토벌전'],['raid','레이드'],['ally','연합 레이드'],['ult','절']],kOf=r=>r.kind||'ult';
+    // 종류 탭: 토벌전 / 레이드 / 연합 레이드 / 절 / 보물지도 (고른 확장팩 안에서 있는 것만)
+    const KT=[['all','전체'],['dun','던전'],['ex','토벌전'],['raid','레이드'],['ally','연합 레이드'],['ult','절'],['vault','보물지도']],kOf=r=>r.kind||'ult';
     const selG=allG.find(g=>g.k===selK)||{list:[]},kCnt=k=>k==='all'?selG.list.length:selG.list.filter(r=>kOf(r)===k).length;
     const kSel=(this.state.kindF&&kCnt(this.state.kindF))?this.state.kindF:'all';
     const kindNav=KT.filter(([k])=>kCnt(k)).map(([k,t])=>({label:t,cnt:kCnt(k),cur:k===kSel?'true':'false',cls:k===kSel?'on':'',aria:t+' 보기',go:()=>{try{localStorage.setItem('jamkeon.kind',k)}catch(e){}this.swapView({kindF:k,flip:null})}}));
     const groups=allG.filter(g=>g.k===selK).map(g=>({...g,list:kSel==='all'?g.list:g.list.filter(r=>kOf(r)===kSel)}));
     const mkCard=(r,i,NC,fx)=>{const f=fx!=null?fx:(i+.5)/NC,tt=20+80*f*(1-f),top=128+DROPS[i%6]*.7,fl=flip===r.id;
-      return {...r,suffix:suffixOf(r),...diffOf(r),kindLabel:r.kind==='raid'&&/savage/i.test(r.en||'')?'Savage':({ult:'Ultimate',ex:'Extreme',raid:'Raid',ally:'Alliance',dun:'Dungeon',etc:'Duty'})[r.kind||'ult']||'Ultimate',
+      return {...r,suffix:suffixOf(r),...diffOf(r),kindLabel:r.kind==='raid'&&/savage/i.test(r.en||'')?'Savage':({ult:'Ultimate',ex:'Extreme',raid:'Raid',ally:'Alliance',dun:'Dungeon',vault:'Treasure',etc:'Duty'})[r.kind||'ult']||'Ultimate',
         swayStyle:{position:'absolute',left:'clamp(18px,2.4vw,44px)',right:'clamp(18px,2.4vw,44px)',top:tt,transformOrigin:'50% 0',animation:sway?`sway ${5+i*.7}s ease-in-out ${-i*1.3}s infinite`:'none'},
         hangStyle:{transformOrigin:'50% 0',transform:`rotate(${fl?0:ROTS[i%6]}deg)`,transition:'transform .7s cubic-bezier(.2,.9,.25,1.15)'},
         threadStyle:{width:1,margin:'0 auto',background:'var(--sub)',opacity:.55,height:top-tt-10},
@@ -624,7 +625,7 @@ class Component extends DCLogic {
     const chipStyle=a=>({border:'1px solid '+(a?'var(--ink)':'var(--line)'),background:a?'var(--ink)':'transparent',color:a?'var(--bg)':'var(--ink)',borderRadius:999,padding:'0 14px',height:31,lineHeight:'29px',boxSizing:'border-box',whiteSpace:'nowrap',fontSize:13,fontWeight:600,cursor:'pointer'});
     const hasDrop=isU&&this.dropHas(view),chips=isU?[{id:'all',label:'전체'},...U.PH.map(p=>({id:p.id,label:p.name})),...(hasDrop?[{id:'drop',label:'드랍템'}]:[])].map(c=>({...c,style:c.id==='drop'?{...chipStyle(filter==='drop'),border:'1px solid '+(filter==='drop'?'#8a5a00':'#d9a520'),background:filter==='drop'?'linear-gradient(180deg,#c98a12,#a86a00)':'linear-gradient(180deg,#ffe9a8,#f6c945)',color:filter==='drop'?'#fff':'#4a3100',fontWeight:700}:chipStyle(filter===c.id),pick:()=>this.setState({filter:c.id})})):[];
     const tabS=a=>({border:'none',borderRadius:999,padding:'9px 18px',fontSize:13.5,fontWeight:600,cursor:'pointer',background:a?'var(--ink)':'transparent',color:a?'var(--bg)':'var(--ink)',transition:'background .25s, color .25s'});
-    return {...base,raid:{...raid,suffix:suffixOf(raid),...diffOf(raid),tag:tagOf(raid),hasTag:!!tagOf(raid),kindLabel:raid.kind==='raid'&&/savage/i.test(raid.en||'')?'Savage':({ult:'Ultimate',ex:'Extreme',raid:'Raid',ally:'Alliance',dun:'Dungeon',etc:'Duty'})[raid.kind||'ult']||'Ultimate'},minis,feed,chips,hasNotes:isU,hasCover:isU,coverEl:isU?this.coverEl(view,U,raid.name+suffixOf(raid)):null,isEmpty:!isU,tabGimmick:this.state.tab!=='sim',tabSim:this.state.tab==='sim',
+    return {...base,raid:{...raid,suffix:suffixOf(raid),...diffOf(raid),tag:tagOf(raid),hasTag:!!tagOf(raid),kindLabel:raid.kind==='raid'&&/savage/i.test(raid.en||'')?'Savage':({ult:'Ultimate',ex:'Extreme',raid:'Raid',ally:'Alliance',dun:'Dungeon',vault:'Treasure',etc:'Duty'})[raid.kind||'ult']||'Ultimate'},minis,feed,chips,hasNotes:isU,hasCover:isU,coverEl:isU?this.coverEl(view,U,raid.name+suffixOf(raid)):null,isEmpty:!isU,tabGimmick:this.state.tab!=='sim',tabSim:this.state.tab==='sim',
       toGimmick:()=>this.setState({tab:'gimmick'}),toSim:()=>this.setState({tab:'sim'}),tabGStyle:tabS(this.state.tab!=='sim'),tabSStyle:tabS(this.state.tab==='sim'),showOverview:isU&&filter==='all',showDrop:hasDrop&&filter==='drop',dropEl:hasDrop&&filter==='drop'?this.dropEl(view):null,...(()=>{const e=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),A=[],V=[];if(!A.length&&!V.length)return {hasKit:false,kit:null}; /* 출처 목록은 화면에 안 보임(데이터만 보관) */
         const a=l=>l.map(x=>`<a href="${e(x[1])}" target="_blank" rel="noopener" style="color:var(--accent,#6b5bd6);white-space:nowrap">${e(x[0])}</a>${x[2]?` <small style="color:var(--sub,#6f6c78)">${e(x[2])}</small>`:''}`).join(' · ');
         const h=`<details style="margin-top:14px;font-size:13px;line-height:1.8"><summary style="cursor:pointer;color:var(--sub,#6f6c78)">📚 이 공략을 만들 때 대조한 자료 ${A.length}곳${V.length?` · 🎬 영상 ${V.length}개`:''}</summary>${A.length?`<div><b>자료</b> ${a(A)}</div>`:''}${V.length?`<div><b>영상 공략</b> ${a(V)}</div>`:''}${U.audit?`<div style="color:#2e9e55;font-size:12px">✔ ${e(U.audit)}</div>`:''}</details>`;
@@ -746,6 +747,7 @@ return {ovNew:true,ovOld:false,ovPills:this.htmlEl('ovp:'+view,pills),ovA:this.h
 <script src="./models3d-fill-sb.js?v=58393501" type="text/later"></script>
 <script src="./models3d-fill-hw.js?v=8487253b" type="text/later"></script>
 <script src="./models3d-fill-arr.js?v=08d25047" type="text/later"></script>
+<script src="./models3d-vault.js" type="text/later"></script>
 <script src="./replay-shapes.js?v=a317520f" type="text/later"></script>
 <script src="./replay.js?v=849dbc3e" type="text/later"></script>
 <script src="./replay3d.js?v=2e1eb41d" type="text/later"></script>
@@ -977,6 +979,11 @@ return {ovNew:true,ovOld:false,ovPills:this.htmlEl('ovp:'+view,pills),ovA:this.h
 <script src="./notes-dun-mistwake.js?v=c92c9265" type="text/later"></script>
 <script src="./notes-dun-clyteum.js?v=818f63b0" type="text/later"></script>
 <script src="./notes-dun-merchant.js?v=9595f603" type="text/later"></script>
+<script src="./notes-vault-kit.js" type="text/later"></script>
+<script src="./notes-vault-cenote.js" type="text/later"></script>
+<script src="./notes-vault-oneiron.js" type="text/later"></script>
+<script src="./notes-vault-excitatron.js" type="text/later"></script>
+<script src="./notes-vault-lyhe.js" type="text/later"></script>
 <script src="./notes-hw-a1.js?v=358b3b47" type="text/later"></script>
 <script src="./notes-hw-a2.js?v=b060caa6" type="text/later"></script>
 <script src="./notes-hw-a3.js?v=11a15246" type="text/later"></script>

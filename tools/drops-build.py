@@ -346,6 +346,7 @@ for m in DUTY:
         idx.append(m['id']); b = dump(o); size += len(b.encode())
         if not DRY: os.makedirs(OUT, exist_ok=True); open(os.path.join(OUT, m['id'] + '.json'), 'w', encoding='utf8').write(b)
 if not DRY:
+    idx += sorted(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(OUT, 'vault-*.json')))  # 보물고는 tools/vault-drops.py 가 만듦 (지우지 않음)
     open(os.path.join(OUT, 'index.json'), 'w', encoding='utf8').write(dump(idx))
     for f in glob.glob(os.path.join(OUT, '*.json')):
         if os.path.basename(f)[:-5] not in idx + ['index']: os.remove(f)
