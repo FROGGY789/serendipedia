@@ -1076,7 +1076,7 @@
       const bl = add(new T.TorusGeometry(3 * k, 0.25 * k, 4, 12, Math.PI * 0.7), iron(0xd8dce8), hr[0] + 3 * k, hr[1] + 8 * k, hr[2]); bl.scale.y = 0.6; void b; K.bob(0.5 * k, 1.5); return { top: H.top + 1 * k }; }
     if (/거대 드래곤/.test(n)) return wyrm(K, { k: r / 14 * 0.9, m: S(0x3a6a4a), bel: S(0xc8b880), hm: S(0xe0d8c0), wm: mem(0x6a3a2a), eye: 0xffd040 });
     if (/하얀 불꽃|white flame/i.test(n)) { const out = orb(K, { R: r * 0.7, c: 0x7aa8ff, flame: 1 }); return out; }
-    if (/아판다|apanda/i.test(n)) { const k = r / 9, wd = S(0x6a4a2a, { roughness: 0.9 }), lf = S(0x5a9a3a), b = grp(K, 0, 0, 0); cyl(K, 2.6 * k, 1.6 * k, [0, 0, 0], [0, 10 * k, 0], wd, b);
+    if (/아판다|apanda/i.test(n) && n !== '제전 아판다') { const k = r / 9, wd = S(0x6a4a2a, { roughness: 0.9 }), lf = S(0x5a9a3a), b = grp(K, 0, 0, 0); cyl(K, 2.6 * k, 1.6 * k, [0, 0, 0], [0, 10 * k, 0], wd, b);
       add(new T.SphereGeometry(4.4 * k, 12, 9), lf, 0, 12.5 * k, 0, b).scale.set(1, 0.8, 1); for (let i = 0; i < 5; i++) { const a = i * 1.257; add(new T.SphereGeometry(2.2 * k, 10, 8), lf, Math.cos(a) * 3.4 * k, 11.5 * k + (i % 2) * k, Math.sin(a) * 3.4 * k, b); }
       [-1, 1].forEach(sx => { K.noSh(add(new T.SphereGeometry(0.45 * k, 8, 6), glowM(0xffe040, 1), sx * 0.9 * k, 7 * k, 1.7 * k, b)); cyl(K, 0.6 * k, 0.3 * k, [sx * 1.6 * k, 6 * k, 0], [sx * 5 * k, 4 * k, 2 * k], wd, b); }); add(new T.BoxGeometry(1.8 * k, 0.4 * k, 0.4 * k), eyeM(0x1a0a0a), 0, 5.2 * k, 2 * k, b);
       for (let i = 0; i < 5; i++) { const a = i * 1.257 + 0.6; cyl(K, 0.7 * k, 0.3 * k, [0, 0.8 * k, 0], [Math.cos(a) * 4 * k, 0.2 * k, Math.sin(a) * 4 * k], wd, b); } anims.push(t => { b.rotation.z = 0.05 * Math.sin(t * 1.3 + ph); }); return { top: 17 * k }; }
