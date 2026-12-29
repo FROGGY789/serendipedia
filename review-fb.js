@@ -877,7 +877,7 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
     ov.innerHTML = `<div class="box"><div class="hd"><b>리플레이</b><span class="m">불러오는 중…</span><button type="button" class="fbx" title="닫기 (Esc)" aria-label="닫기"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" style="display:block"><path d="M2 2L10 10M10 2L2 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><div class="rh"></div></div>`; // 장면 보기 = 리플레이(판+재생바)만
     host.appendChild(ov); requestAnimationFrame(() => ov.classList.add('on')); document.documentElement.classList.add('fbrp-open');
     let off = null;
-    const close = () => { document.removeEventListener('keydown', key, true); if (off) off(); if (document.querySelectorAll('.fbrp').length <= 1) document.documentElement.classList.remove('fbrp-open'); ov.classList.remove('on'); setTimeout(() => ov.remove(), 300); };
+    const close = ov._bye = () => { document.removeEventListener('keydown', key, true); if (off) off(); if (document.querySelectorAll('.fbrp').length <= 1) document.documentElement.classList.remove('fbrp-open'); ov.classList.remove('on'); setTimeout(() => ov.remove(), 300); };
     const key = e => { const sp = ov.querySelector('.fbstop.on'); if (sp && (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight')) { e.preventDefault(); e.stopPropagation(); sp.click(); return; } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } else if (/^Arrow|^ $|^Enter$|^[fF]$/.test(e.key)) e.stopPropagation(); };
     document.addEventListener('keydown', key, true);
     ov.querySelector('.fbx').addEventListener('click', close);
@@ -1109,7 +1109,7 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
     { const vr = ov.querySelector('.vol input'), vm = ov.querySelector('.vm'); let last = SFX.vol || .6; const sh = () => { vr.value = Math.round(SFX.vol * 100); vm.textContent = SFX.vol > 0 ? (SFX.vol > .5 ? '🔊' : '🔉') : '🔇'; }; sh();
       vr.addEventListener('input', () => { SFX.vol = vr.value / 100; if (SFX.vol > 0) last = SFX.vol; sh(); }); vr.addEventListener('change', () => SFX.stamp());
       vm.addEventListener('click', e => { e.stopPropagation(); SFX.vol = SFX.vol > 0 ? 0 : last; sh(); }); ov.querySelector('.vol').addEventListener('click', e => e.stopPropagation()); }
-    const close = () => { fxT.forEach(clearTimeout); if (stopC) stopC(); document.removeEventListener('keydown', key, true); if (document.fullscreenElement === ov) document.exitFullscreen().catch(() => {}); ov.classList.remove('on'); setTimeout(() => ov.remove(), 350); };
+    const close = ov._bye = () => { fxT.forEach(clearTimeout); if (stopC) stopC(); document.removeEventListener('keydown', key, true); if (document.fullscreenElement === ov) document.exitFullscreen().catch(() => {}); ov.classList.remove('on'); setTimeout(() => ov.remove(), 350); };
     const fs = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (ov.requestFullscreen) ov.requestFullscreen().catch(() => {}); };
     const key = e => { if (!ov.isConnected || document.querySelector('.fbrp, dialog.a3d[open], #jnl-pop')) return; /* 리플레이·3D 공략·공략 창이 떠 있으면 키는 그쪽으로 */ { const dl = e.target && e.target.closest && e.target.closest('dialog'); if (dl && !dl.contains(ov)) return; } const k = e.key;
       if (k === 'Escape') { if (document.fullscreenElement) return; e.preventDefault(); e.stopPropagation(); close(); }

@@ -700,10 +700,13 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
   }
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => setTimeout(boot, 0)); else setTimeout(boot, 0);
 
+  // PPT · 다시보기 창을 켜 둔 채 공격대 창이 닫히면 같이 끔 (안 그러면 창 안에 남아 있다가 다음에 열 때 그대로 튀어나옴)
+  function dropPpt() { if (dlg) dlg.querySelectorAll('.tppt,.fbppt,.jdpp,.fbrp').forEach(o => { try { if (o._bye) o._bye(); } catch (e) {} o.remove(); }); }
   // 입구(hub.js)에서 쓰는 열기·닫기. 페이지처럼 열 때 위쪽 메뉴를 회초리 안으로 옮겨 같이 보이게
   let quietClose = false;
   window.JamReview = {
     open: t => { open(t); dlg.classList.add('pg'); document.querySelectorAll('.jnav,.jnf,.jnf-h').forEach(x => dlg.appendChild(x)); },
+    home: () => { dropPpt(); try { if (!sessionStorage.getItem('jamkeon.dyEd')) localStorage.setItem('jamkeon.live.squadView', '"fights"'); } catch (e) {} window.JamReview.open(firstTab()); }, // 「공격대」를 누르면 마지막에 보던 곳 말고 늘 카드 고르는 화면부터 (쓰던 일지로 돌아올 때만 빼고)
     close: quiet => { quietClose = !!quiet; if (dlg && dlg.open) dlg.close(); else quietClose = false; },
     isOpen: () => !!(dlg && dlg.open),
     compareAct: (zone, pulls, from) => compareAct(zone, pulls, from),
@@ -740,7 +743,7 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
         bd.addEventListener('wheel', e => { if (e.deltaY < -4 && !e.target.closest('.aq-nav.sc')) unhide(); }, { passive: true }); }
       const shut = () => { if (dlg.open) dlg.close(); };
       dlg.querySelector('.x').addEventListener('click', () => { if (history.state && history.state.rv) history.back(); else shut(); });
-      dlg.addEventListener('close', () => { document.documentElement.style.overflow = ''; dlg.querySelectorAll('.jnav,.jnf,.jnf-h').forEach(x => document.body.appendChild(x)); if (history.state && history.state.rv) history.back(); if (!quietClose) { try { dispatchEvent(new CustomEvent('jam:review-close')); } catch (e) {} } quietClose = false; });
+      dlg.addEventListener('close', () => { dropPpt(); document.documentElement.style.overflow = ''; dlg.querySelectorAll('.jnav,.jnf,.jnf-h').forEach(x => document.body.appendChild(x)); if (history.state && history.state.rv) history.back(); if (!quietClose) { try { dispatchEvent(new CustomEvent('jam:review-close')); } catch (e) {} } quietClose = false; });
       addEventListener('popstate', () => { if (dlg.open && !(history.state && history.state.rv)) shut(); });
       dlg.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { if (b.dataset.t !== tab) show(b.dataset.t); }));
       // 위쪽 메뉴는 접어 둠: 「회초리 › 공격대 › …」 한 줄 · 마우스를 올리거나(터치는 누르면) 탭 · 공대 고르기가 펼쳐짐
