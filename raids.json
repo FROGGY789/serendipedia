@@ -3968,5 +3968,17 @@
   "ph": "보물고 리예 기아 지하미궁 사진",
   "n": 4,
   "img": "assets/raids/vault-lyhe.webp"
+ },
+ {
+  "id": "vault-uznair-altar",
+  "kind": "vault",
+  "no": "320",
+  "code": "TM",
+  "name": "보물고 우즈네어 운하 제전",
+  "en": "The Shifting Altars of Uznair",
+  "exp": "sb",
+  "ph": "보물고 우즈네어 운하 제전 사진",
+  "n": 6,
+  "img": "assets/raids/vault-uznair-altar.webp"
  }
 ]

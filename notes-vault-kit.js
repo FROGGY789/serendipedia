@@ -46,7 +46,7 @@
   const RING = (d, order = ['T1', 'T2', 'D2', 'H2', 'D4', 'H1', 'D1', 'D3'], from = 0) => Object.fromEntries(order.map((r, i) => [r, P(from + i * 45, d)])); // 둥글게 여덟 방향
   const last = v => Array.isArray(v) && Array.isArray(v[0]) ? v[v.length - 1] : v;
 
-  const PROP = /^(보물상자|큰 문|보물고 열쇠|전송 마법문양|꿈 오락기|마법 소환판|깨진 보석)/; // 싸우는 적이 아닌 물건
+  const PROP = /^(보물상자|큰 문|보물고 열쇠|전송 마법문양|꿈 오락기|마법 소환판|소환 마법진|깨진 보석)/; // 싸우는 적이 아닌 물건
   function card(c) {
     const ar = c.arena || null, d = ar ? [Object.assign({}, ar)] : [], N = c.b.length;
     const units = (c.u || []).map(o => Object.assign({}, o));
@@ -57,7 +57,7 @@
     let hadFoe = true; const live = []; // [장판, 시작 장면, 끝 장면]
     const seq = c.b.map((b, i) => {
       const n = i + 1, f = {};
-      Object.keys(b).forEach(k => { if (!['t', 'w', 'x', 'ok', 'add', 'out', 'go', 'home', 'after', 'all', 's'].includes(k)) f[k] = b[k]; });
+      Object.keys(b).forEach(k => { if (!['t', 'w', 'x', 'ok', 'add', 'out', 'go', 'home', 'after', 'all', 's', 'look'].includes(k)) f[k] = b[k]; });
       f.s = b.s || String(b.t).replace(/^\s*\[[^\]]*\]\s*/, '').split(':')[0];
       if (b.bm) Object.entries(b.bm).forEach(([k, v]) => { const q = last(v && v.to !== undefined ? v.to : v); if (Array.isArray(q)) at[k] = q.slice(); });
       const by = b.by || (c.u && c.u[0] && c.u[0].b), base = at[by] || [0, 0], face = {};
@@ -70,6 +70,7 @@
         if (!z.k) z.k = k; if (z.on && !z.c) z.c = PURP; z.sq = n; const g = till === 'end' ? 0 : n + (till || 0); if (g) z.gq = Math.min(N, g);
         if (b.after && z.k === 'bad' && z.gq === n && z.til == null) z.til = 0.5; d.push(z); live.push([z, n, g || 99]); });
       put(b.w, 'warn'); put(b.x, 'bad'); put(b.ok, 'safe');
+      Object.entries(b.look || {}).forEach(([k, v]) => { if (face[k] === undefined) face[k] = v; }); // 장판이 없는 장면에서 보는 쪽
       if (Object.keys(face).length && !b.face) f.face = face;
       // 이 장면이 끝날 때 피해야 할 것
       const hz = live.filter(([z, s, g]) => s <= n && n <= g && (z.k === 'bad' || z.k === 'warn') && !z.free && !(z.k === 'bad' && z.til && z.til <= 0.5 && g === n) && !(b.after && z.k === 'bad' && g === n)).map(x => x[0]);
@@ -122,7 +123,7 @@
         { t: '[보물상자] 지도 상자 열기: 지도 주인(예: D1)이 표시된 곳에서 상자를 찾아 엽니다.', s: '지도 상자 열기', go: { D1: [-16, 16] }, mk: ['D1'], mkc: GOLD },
         { t: '[전송 마법문양] 나타남: 지도 적을 모두 잡은 뒤 마법문양이 뜨면 보물고로 갈 수 있습니다.', s: '마법문양 등장', out: ['보물상자'], add: [{ b: '전송 마법문양', xy: [0, -40], r: 12, c: '#70c0ff', pass: 1 }], go: { D1: [-22, 6], T1: [0, 14], T2: [22, 10] } },
         { t: '[전송 마법문양] 들어가기: 모두 마법문양 위에 모여 함께 들어갑니다. 오래 두면 사라지니 바로 들어갑니다.', s: '모두 들어가기', go: { T1: [0, -40], T2: [10, -34], H1: [-10, -26], H2: [10, -24], D1: [-10, -36], D2: [-20, -42], D3: [20, -44], D4: [0, -28] } }],
-      sw: { 0: '문을 고르고 상자를 여는 일은 지도 주인만 할 수 있습니다. 누구 지도인지 알아야 다음 방에서 헤매지 않습니다.' }, kp: ['지도 주인 확인', '마법문양이 뜨면 바로 입장'] }),
+      sw: { 0: o.sw || '문을 고르고 상자를 여는 일은 지도 주인만 할 수 있습니다. 누구 지도인지 알아야 다음 방에서 헤매지 않습니다.' }, kp: ['지도 주인 확인', '마법문양이 뜨면 바로 입장'] }),
     // 문 고르기형 방의 흐름: foe = [방 적 이름, 색] · doors = 문 수(2 | 3) · cap = 뒤에 붙일 말
     rooms: (A, o) => { const [F, fc] = o.foe, n3 = o.doors === 3, dx = n3 ? [-60, 0, 60] : [-44, 44], NM = n3 ? '셋' : '둘', dr = dx.map((x, i) => ({ b: '큰 문' + (i ? '#' + (i + 1) : ''), xy: [x, n3 && !x ? -84 : -72], r: 13, c: '#3a90a0', ...(i ? { nl: 1 } : {}) })), L = dx[0];
       return card({ h: `방의 흐름 = 상자 열기 → 적 처치 → 보물고 열쇠 → 문 ${NM} 가운데 하나 고르기`, cast: '함정 발동', arena: A, walkIn: false, start: ENTRY,
@@ -175,7 +176,68 @@
       b.push({ t: `[${n}] 원 터짐: 겹치지 않으면 한 번씩만 맞습니다. 끝나면 다시 모여 회복합니다.`, s: '원 터짐', x: [S.ON(RN, m)], still: 1 }); }
     return card({ h: o.h || h.join(' · '), cast: (o.tb || o.rw)[0], cap: (o.cap ? o.cap + ' · ' : '') + cap.join(' → '), arena: o.arena, u, start: o.start || ENTRY, walkIn: false, b, kp: (o.kp || kp).slice(0, 3), more: o.more, sw: o.sw }); }
 
+  // ── 보스 한 마리 = 카드 한 장: 기술 목록(mv)만 적으면 장면 · 글 · 제목 · 요점을 만듦 ──
+  // mv 한 칸 = [종류, 기술, 크기 …, {고칠 것}] · 종류: tb 강공(k,크기) · rw 전체 · cone 각도,m · circ m · donut 안,밖 · line m,너비 · cross 팔,너비 · floor m · pud m(남는 원) · gaze (각도,m) · kb m · stack m · sp m · prox m · adds 이름,자리들 · acone/acirc/aline(적이 쓰는 것) 이름,… · raw 장면
+  // 고칠 것 = { t: 글 · s: 짧은 말 · h: 제목 말 · add: 뒤에 붙일 글 · go · dir · at: 바닥 원 자리 · who }
+  // 터지는 순간은 다음 장면 첫머리에 이어서 그림(글에도 「…이 터진 뒤」) · 마지막 장면에서 제자리로 돌아가 처치
+  const jong = s => { const c = s.charCodeAt(s.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28; }, jo = (s, a, b) => s + (jong(s) ? a : b), MM = m => Number.isInteger(m) ? m + 'm' : `약 ${Math.round(m)}m`, FULL = m => m >= 35 ? '방 끝까지' : MM(m);
+  const FL = m => m <= 6 ? FLOOR : m <= 8 ? [[-48, 40], [48, 40]] : [[-44, 40]], NUM = ['', '한', '두', '세', '네', '다섯', '여섯'], CNT = ['', '하나', '둘', '셋', '넷', '다섯'];
+  const pull = (o, n) => (Array.isArray(o) ? o : [o, n]);
+  function foe(o) { const B = o.boss, C0 = [0, 0], b = [], h = [], cap = [], kp = [], more = (o.more || []).slice(), alive = {}, units = [Object.assign({ b: B, xy: C0, r: o.r || 16, c: o.c }, o.uo)].concat(o.u || []); let left = [], lw = '';
+    let turned = false; const ang = p => Math.round(Math.atan2(p[0], -p[1]) * 180 / Math.PI), look = g => ({ [B]: g && g.T1 ? ang(last(g.T1)) : 0 }), pf = q => { if (q.pface) turned = true; else if (turned) { q.pface = { '*': B }; turned = false; } return q; };
+    const beat = (n, head, body, f, z, word) => { const pre = lw ? `${lw} 터진 뒤, ` : '', nw = flat(z || []), fresh = new Set(nw.map(q => q.fc).filter(Boolean)), x = left.map(q => { const c = Object.assign({}, q, { til: 0.4 }); if (fresh.has(c.fc)) delete c.fc; return c; }).concat(f.x || []), w = nw.map(q => left.length ? Object.assign({}, q, { dl: 0.4 }) : q);
+      b.push(pf(Object.assign({ look: look(f.o && f.o.go), t: f.t || `[${n}] ${head}: ${pre}${body}${f.add ? ' ' + f.add : ''}`, s: f.s || head, cast: n, home: 1 }, f.o, x.length || w.length ? { x, w: w.concat(f.w || []) } : {}))); left = z && word ? nw.map(q => { const c = Object.assign({}, q); delete c.c; return c; }) : []; lw = left.length ? word : ''; };
+    const note = (hh, cc, k) => { if (hh) h.push(hh); if (cc) cap.push(cc); if (k) kp.push(k); };
+    o.mv.forEach(m => { const k = m[0], n = m[1], f = (typeof m[m.length - 1] === 'object' && !Array.isArray(m[m.length - 1])) ? m[m.length - 1] : {}, a = m.slice(2).filter(v => v !== f), dir = f.dir || 0, ff = (f0, f1) => Object.assign({}, f, { s: f.s || f0, o: Object.assign({}, f1, f.go ? { go: f.go } : {}, f.force ? { force: 1 } : {}, f.o) }), H = (d, c, kk) => note(f.h === '' ? '' : f.h || `${n} = ${d}`, `${n}: ${f.c || c || d}`, f.kp || kk);
+      const side = f.side || (Math.abs(dir) === 180 ? '뒤' : '앞');
+      if (k === 'tb') { const [q, r, w] = a, z = q === 'c' ? S.ON('T1', r, { c: RED }) : q === 'l' ? S.L(C0, 0, r, w, { aim: 'T1', fc: B }) : q === 'f' ? S.F(C0, 0, r, w, { aim: 'T1', fc: B }) : null, wh = q === 'c' ? `T1 둘레 원 ${MM(r)}` : q === 'l' ? `T1 쪽 직선(너비 ${w}m)` : q === 'f' ? `T1 쪽 ${r}° 부채꼴` : '';
+        H('T1 강공 → 방어 기술', 'T1 강공 → 방어 기술' + (wh ? ' · ' + wh + ' 비우기' : ''), `${n} = T1 방어 기술`);
+        beat(n, '탱커 강공', `T1은 방어 기술로 받고, ${wh ? '나머지는 ' + wh + ' 밖에 섭니다.' : 'H1 · H2는 바로 회복합니다.'}`, ff('탱커 강공', { mk: ['T1'], mkc: RED }), z ? [z] : [], z ? (q === 'c' ? '원이' : q === 'l' ? '직선이' : '부채꼴이') : ''); }
+      else if (k === 'rw') { H('파티 전체 피해 → 전체 회복', '전원이 맞음 → 피해 감소와 전체 회복', `${n} = 전체 회복`); beat(n, '파티 전체 피해', '피해 감소를 쓰고, 끝나면 H1 · H2가 전체 회복을 합니다.', ff('전체 피해', { tint: { c: '#f66', a: 0.16 }, all: B })); }
+      else if (k === 'cone') { const [w, r] = a, half = w === 180, sd = f.sd ? f.sd : side; H(`${sd} ${half ? '절반' : w + '° 부채꼴'} → ${sd === '뒤' ? '옆 · 앞으로' : '옆 · 뒤로'}`, `${sd} ${half ? '절반' : w + '° 부채꼴'}(${FULL(r)}) → 밖으로`, `${n} = ${sd} 비우기`); beat(n, `${sd} ${half ? '절반' : w + '° 부채꼴'} 예고`, `${FULL(r)} 위험합니다. ${side === '앞' ? 'T1도 옆으로 비킵니다.' : '그쪽에 있던 사람이 비킵니다.'}`.replace(/^((?:약 )?\d+m) 위/, '$1 안이 위'), ff(`${sd} 비우기`), [S.F(C0, dir, w, r, Math.abs(dir) > 90 ? {} : { fc: B })], '부채꼴이'); }
+      else if (k === 'circ') { const [r] = a; H(`둘레 원 ${MM(r)} → 밖으로`, '', `${n} = 밖으로`); beat(n, '둘레 원 예고', `보스에게서 ${MM(r)} 밖으로 나갑니다.`, ff('밖으로'), [S.C(C0, r, { c: ORNG })], '원이'); }
+      else if (k === 'donut') { const [r, R] = a; H(`도넛(${MM(r)} 안이 안전) → 보스 곁으로`, '', `${n} = 안으로`); beat(n, '도넛 예고', `${MM(r)} 밖이 위험합니다. 모두 보스 곁으로 붙습니다.`, ff('안으로', { go: RING(Math.min(r * U - 12, 40)) }), [S.D(C0, r, R, { c: ORNG })], '도넛이'); }
+      else if (k === 'line') { const [r, w] = a; H(`${side} 직선(너비 ${w}m) → 옆으로`, `${side} 직선 ${FULL(r)} · 너비 ${w}m → 옆으로`, `${n} = 옆으로`); beat(n, `${side} 직선 예고`, `너비 ${w}m 직선이 ${FULL(r)} 뻗습니다. ${side === '앞' ? 'T1도 ' : ''}옆으로 비킵니다.`, ff('직선 비키기'), [S.L(C0, dir, Math.min(r, 40), w, Math.abs(dir) > 90 ? {} : { fc: B })], '직선이'); }
+      else if (k === 'cross') { const [r, w] = a; H(`십자(너비 ${w}m) → 대각선 칸으로`, '', `${n} = 대각선`); beat(n, '십자 예고', `네 방향으로 너비 ${w}m 직선이 뻗습니다. 대각선 칸으로 갑니다.`, ff('대각선 칸으로', { go: { T1: [-32, -34], T2: [36, -30], D1: [-36, 24], D2: [36, 24], D3: [-58, 40], D4: [58, 40], H1: [-34, 54], H2: [34, 54] } }), [S.X(C0, f.rot || 0, Math.min(r, 40), w)], '십자가'); }
+      else if (k === 'floor' || k === 'pud') { const [r] = a, at = f.at || (k === 'pud' ? [[-56, 48], [56, 48]] : FL(r)), who = f.by || ''; H(`바닥 원 ${MM(r)} → 밖으로${k === 'pud' ? ' · 자리에 장판이 남음' : ''}`, '', k === 'pud' ? '남는 장판은 가장자리에' : '바닥 원은 밖으로'); beat(n, '바닥 원 예고', `바닥 ${NUM[at.length]} 곳에 ${MM(r)} 원이 생깁니다. 원 밖으로 나갑니다.`, ff('원 밖으로', f.go || at !== FLOOR ? {} : { go: { T2: Object.keys(alive).length ? [16, -62] : [68, -42] } }), at.map(p => S.C(p, r, { c: f.zc || ORNG })), '원이'); if (k === 'pud') left = left.map(z => Object.assign(z, { _pud: 1 })); }
+      else if (k === 'gaze') { const [w, r] = a; H(`${w ? `앞 ${w}° ` : ''}시선 → 보스 등지기`, '', `${n} = 등지기`); beat(n, '보스 등지기', '시전이 끝날 때 모두 보스를 등집니다. 보고 있으면 걸립니다.', ff('보스 등지기', Object.assign({ tint: { c: '#a070e0', a: 0.14 }, pface: { '*': 'away:' + B } }, w ? { home: 0, still: 1 } : {})), []); }
+      else if (k === 'kb') { const [r] = a, arc = f.arc || [0, 360], ns = RN.length, an = i => arc[1] - arc[0] === 360 ? i * 45 : arc[0] + (arc[1] - arc[0]) * i / (ns - 1), od = ['T1', 'T2', 'D2', 'H2', 'D4', 'H1', 'D1', 'D3'], d0 = f.d0 || 27, d1 = Math.min(d0 + r * U, 86), Z = (f.zone || []); H(`넉백 ${MM(r)} → 보스 곁에서 밀려나기`, `보스에게서 ${MM(r)} 밀려남 → 가까이 붙어서 준비`, `${n} = 보스 곁에서`);
+        beat(n, '밀려날 준비', f.pre || `곧 바깥으로 ${MM(r)} 밀려납니다. 모두 보스 곁에 붙습니다.`, { s: '보스 곁으로', o: { go: Object.fromEntries(od.map((q, i) => [q, P(an(i), f.d0 && i % 2 ? d0 + 12 : d0)])), force: 1, w: Z } }, Z, '');
+        b.push({ look: { [B]: ang(P(an(0), d1)) }, t: `[${n}] 밀려남: ${f.post || (r * U + d0 > 90 ? '벽 쪽까지 밀려납니다.' : '바깥으로 밀려납니다.')} ${f.postAdd || '밀려난 뒤 H1 · H2가 회복합니다.'}`, s: '밀려남', cast: n, still: 1, w: Z, kb: { from: B, d: d1 - d0, arrow: true }, end: Object.fromEntries(od.map((q, i) => [q, P(an(i), d1)])) }); if (Z.length) { left = Z.map(z => { const c = Object.assign({}, z); delete c.c; return c; }); lw = '원이'; } }
+      else if (k === 'stack') { const [r] = a, q = f.who || 'H1', at = f.xy || [0, 54]; H(`한 사람에게 모여 함께 맞기(원 ${MM(r)})`, '', `${n} = 모이기`); beat(n, '모여서 함께 맞기', `대상이 된 사람(예: ${q}) 둘레 ${MM(r)} 안에 모두 모입니다.`, ff('모이기', { mk: [q], mkc: STACK, go: Object.assign({ [q]: at }, Object.fromEntries(['T1', 'T2', 'D2', 'H2', 'D4', 'D3', 'D1', 'H1'].filter(x => x !== q).map((x, i) => [x, P(i * 360 / 7, Math.max(15, Math.min(21, r * U - 9)), at)]))), force: 1 }), [S.ON(q, r, { c: STACK, free: 1 })], '원이'); }
+      else if (k === 'sp') { const [r] = a, who = f.who || (r <= 6 ? RN.slice() : ['H1', 'D3', 'D4']), all = who.length === 8, go = all ? SPREAD : { H1: [0, 78], D3: [-76, -10], D4: [76, -10], T1: [0, -34], T2: [18, -30], D1: [-18, 20], D2: [18, 20], H2: [4, 28] }; H(`${all ? '사람마다' : '몇 사람에게'} 원 ${MM(r)} → 산개`, '', `${n} = 산개`); beat(n, '산개', all ? `사람마다 ${MM(r)} 원이 붙습니다. 서로 원이 겹치지 않게 벌립니다.` : `대상이 된 사람(예: ${who.join(' · ')})은 ${MM(r)} 원이 다른 사람에게 닿지 않게 떨어집니다.`, ff(all ? '여덟 방향 산개' : '떨어지기', { mk: who.slice(), mkc: PURP, go, force: 1 }), [S.ON(who, r)], '원이'); }
+      else if (k === 'prox') { const [r] = a; H('멀수록 덜 아픔 → 멀리', '가까울수록 큰 피해 → 되도록 멀리', `${n} = 멀리`); beat(n, '멀리 떨어지기', `가까울수록 크게 아픕니다. 모두 ${f.from || '보스'}에게서 되도록 멀리 갑니다.`, ff('멀리 떨어지기', { go: f.go || (Object.keys(alive).length ? { T1: P(-14, 84), T2: P(18, 84), D2: P(104, 84), H2: P(138, 84), D4: P(176, 84), H1: P(224, 84), D1: P(262, 84), D3: P(304, 84) } : RING(84)), force: 1, tint: { c: '#f66', a: 0.12 } }), f.at ? f.at.map(p => S.C(p, 3, { c: RED })) : [S.C(C0, 5, { c: RED })], '충격이'); }
+      else if (k === 'adds') { const [L] = a, nm = n, u = L.map((p, i) => Object.assign({ b: nm + (i ? '#' + (i + 1) : ''), xy: p, r: f.r || 9, c: f.col || (o.BC || {})[nm] || '#8a7a6a' }, i ? { nl: 1 } : {}, f.uo)); alive[nm] = u; if (f.free) u._gone = 1; const ag = { [B]: 'T1' }; if (!f.free) Object.values(alive).filter(x => !x._gone).flat().forEach(x => { ag[x.b] = 'T2'; });
+        const what = f.cast || nm; if (f.h) h.push(f.h); beat(what, `${nm} ${CNT[L.length] || ''} 등장`.replace(/ +/g, ' '), f.free ? f.free : `T2가 맡고, D1 · D3 · D4가 먼저 잡습니다.`, ff(`${nm} 등장`, Object.assign({ add: u, aggro: ag }, f.free ? {} : { go: Object.assign({ T2: f.t2 || [34, -14] }, f.go) }), 1), f.zone || [], f.word || ''); }
+      else if (/^a(cone|circ|line)$/.test(k)) { const nm = a.shift(), U0 = (alive[nm] || units.filter(x => String(x.b).replace(/#.*/, '') === nm)), cc = CNT[U0.length], each = U0.length > 1 ? '마다' : ''; let z, word, hd, bd, d; const dr = (u, i) => f.dirs ? f.dirs[i] : Math.round(Math.atan2(-u.xy[0], u.xy[1]) * 180 / Math.PI);
+        if (k === 'acone') { const [w, r] = a; z = U0.map((u, i) => S.F(u.xy, dr(u, i), w, r, { fc: u.b })); word = '부채꼴이'; hd = `${w}° 부채꼴 예고`; bd = `${nm}${each} 앞 ${w}° ${FULL(r)}${/m$/.test(FULL(r)) ? '가' : ''} 위험합니다. 옆으로 비킵니다.`; d = `${nm} 앞 ${w}° 부채꼴 → 옆으로`; }
+        if (k === 'acirc') { const [r] = a; z = U0.map(u => S.C(u.xy, r, { c: ORNG })); word = '원이'; hd = '둘레 원 예고'; bd = `${nm}${each} 둘레 ${MM(r)}가 위험합니다. 밖으로 나갑니다.`; d = `${nm} 둘레 원 ${MM(r)} → 밖으로`; }
+        if (k === 'aline') { const [r, w] = a; z = U0.map((u, i) => S.L(u.xy, dr(u, i), Math.min(r, 40), w, { fc: u.b })); word = '직선이'; hd = '직선 예고'; bd = `${nm}${each} 앞 직선(너비 ${w}m)이 ${FULL(r)} 뻗습니다. 옆으로 비킵니다.`; d = `${nm} 앞 직선 → 옆으로`; }
+        H(d, '', ''); beat(n, hd, bd, ff(word === '원이' ? '원 밖으로' : '옆으로 비키기', Object.assign({ by: U0[0] && U0[0].b }, k === 'acirc' && !f.go && U0.every(u => u.xy[0] > 0) ? { go: { T2: [-36, -34] } } : {})), z, word); }
+      else if (k === 'raw') { const r = f, z = r.zone || []; note(r.h, r.c, r.kp); const q = Object.assign({}, r); ['zone', 'word', 'h', 'c', 'kp'].forEach(x => delete q[x]); const pre = lw ? `${lw} 터진 뒤, ` : ''; q.t = q.t.replace('~', pre); q.x = left.map(c => Object.assign({}, c, { til: 0.4 })).concat(q.x || []); q.w = z.map(c => left.length ? Object.assign({}, c, { dl: 0.4 }) : c).concat(q.w || []); if (!q.x.length) delete q.x; if (!q.w.length) delete q.w; b.push(pf(Object.assign({ cast: n, look: look(q.go) }, q))); left = r.word ? z.map(c => { const e = Object.assign({}, c); delete e.c; return e; }) : []; lw = left.length ? r.word : ''; [].concat(q.add || []).forEach(u => { if (r.foe) (alive[r.foe] = alive[r.foe] || []).push(u); }); }
+      left.filter(z => z._pud).forEach(z => { delete z._pud; pud.push([b.length, Object.assign({}, z, { c: o.pc || '#7a5ac0' })]); });
+    });
+    // 끝: 마지막 장판이 터지고 제자리로 → 남은 적 처치
+    const rest = Object.entries(alive).filter(([, u]) => !u._gone), ids = rest.flatMap(([, u]) => u.map(x => x.b)), done = Object.values(alive).filter(u => u._gone).flat().map(x => x.b), tail = o.end || (ids.length ? `${rest.map(([n]) => n).join(' · ')}부터 처치하고 보스를 공격합니다.` : '제자리로 돌아가 이어서 공격합니다.');
+    if (left.length || ids.length || o.end) { const ln = (o.mv.filter(m => m[0] !== 'raw' || m[1]).pop() || [])[1]; b.push(pf(Object.assign({ look: look(), t: `[${b[b.length - 1].cast || ln}] ${ids.length ? '남은 적 처치' : '터진 뒤'}: ${lw ? lw + ' 터지고 나면 ' : ''}${tail}`, s: ids.length ? '남은 적 처치' : '제자리로', home: 1, cast: b[b.length - 1].cast }, left.length ? { x: left, after: 1 } : {}, ids.length ? { out: ids, tg: { T1: B, T2: ids[0], D1: ids[0], D2: B, D3: ids[ids.length - 1], D4: ids[ids.length - 1] } } : { all: B }, ids.concat(done).length ? { out: ids.concat(done) } : {}))); }
+    pud.forEach(([i, z]) => { if (b[i]) (b[i].x = b[i].x || []).push(Object.assign({}, z, { dl: 0.4, till: 'end' })); }); pud.length = 0;
+    return card({ h: o.h || h.slice(0, o.hn || 4).join(' · '), cast: o.cast || o.mv.filter(m => m[0] !== 'adds' && m[1])[0][1], arena: o.arena, u: units, start: o.start || ENTRY, walkIn: false, b, cap: (o.cap ? o.cap + ' → ' : '') + cap.join(' · '), kp: [...new Set(o.kp || kp.filter(k => !/T1 방어|전체 회복/.test(k)).concat(kp))].slice(0, 3), more, sw: o.sw }); }
+  const pud = [];
+
+  // 소환판형 흐름: board(A, { ex: [예로 나오는 보스, 색, 등급], fail: [퇴장용 적, 색], rows: [[칸, 뜻] …], cap })
+  COMMON.board = (A, o) => { const M = '소환 마법진', [X, xc, xk] = o.ex, [F, fc] = o.fail, cells = ['하급 소환', '중급 소환', '상급 소환', '소환 실패'], cl = { '하급 소환': '#3f8f6a', '중급 소환': '#4a70b0', '상급 소환': '#8a5ac0', '소환 실패': '#8a3a3a' }, pl = (k, x, id) => ({ plat: 'box', xy: [x, -52], w: 17, d: 4, h: 11, lb: k, c: cl[k], id, in: 'rise' }), xs = [-66, -22, 22, 66];
+    return card({ h: '소환 마법진 = 판이 멈춘 칸의 적이 등장 → 모두 처치 → 보물상자 → 최대 다섯 번', cast: M, arena: A, walkIn: false, start: ENTRY,
+      cap: '방 하나에서 소환 다섯 번 → 하급 · 중급 · 상급 소환 = 그 등급의 적 → 적을 모두 잡고 상자를 열어야 다음 소환 → 소환 실패나 전멸이면 쫓겨남' + (o.cap ? ' → ' + o.cap : ''),
+      u: [{ b: M, xy: [0, 0], r: 13, c: '#a070e0', pass: 1 }],
+      b: [
+        { t: `[${M}] 작동하기: 방 가운데 소환 마법진을 지도 주인(예: D1)이 작동합니다.`, s: '소환 마법진 작동', go: { D1: [24, 10], T1: [-26, 14], T2: [44, 18], D2: [-46, 28], D3: [-14, 44], D4: [14, 44], H1: [-30, 58], H2: [30, 58] }, mk: ['D1'], mkc: GOLD },
+        { t: `[소환판] 칸 돌리기: 하급 · 중급 · 상급 소환과 소환 실패 칸이 차례로 돌아갑니다.`, s: '소환판 회전', add: cells.map((k, i) => pl(k, xs[i], 'bd' + i)), go: { D1: [28, 16], T2: [50, 22] }, mk: [] },
+        { t: `[${xk}] 멈춘 칸의 적 등장: 멈춘 칸(예: ${xk})의 적이 나옵니다. T1이 보스를 잡습니다.`, s: '적 등장', out: ['bd0', 'bd1', 'bd2', 'bd3', M].filter(q => q !== 'bd' + cells.indexOf(xk)), add: [{ b: X, xy: [0, 0], r: 16, c: xc }], go: HOME, all: X },
+        { t: '[보물상자] 보상 받기: 적을 모두 잡으면 상자가 나옵니다. 상자를 열어야 다음 소환을 할 수 있습니다.', s: '보상 받기', out: [X, 'bd' + cells.indexOf(xk)], add: [{ b: '보물상자', xy: [0, 0], r: 9, c: GOLD }], aggro: 'none', tg: '', go: { D1: [22, 10], T1: [-30, 0], T2: [44, -4], D2: [-34, 26] }, mk: ['D1'], mkc: GOLD },
+        { t: `[소환 실패] ${F} 등장: 다음 소환이 실패하면 ${jo(F, '이', '가')} 나와 모두 밖으로 내보냅니다.`, s: '소환 실패 = 끝', out: ['보물상자'], add: [{ b: F, xy: [0, -20], r: 15, c: fc }], aggro: 'none', go: { D1: [-16, 24], T1: [-34, 0], T2: [34, 0], D2: [30, 26] }, mk: [F], mkc: RED }],
+      sw: o.sw, kp: ['상자를 열어야 다음 소환', '소환 실패 · 전멸 = 끝'], more: o.rows }); };
+
   const add = def => { const set = H.add(Object.assign({ RN: RN.slice() }, def)); // 카드에 적은 「같이 나오는 기술」을 이어 줌
     def.PH.forEach((ph, i) => ph.cards.forEach((c, k) => { if (c.more && set.PH[i] && set.PH[i].cards[k]) set.PH[i].cards[k].more = c.more.slice(); })); return set; };
-  window.JamVA = Object.assign({ U, RN, P, R1, HOME, ENTRY, SPREAD, RING, card, basic, add, chain: H.chain, c: { RED, GOLD, PURP, STACK, GREEN, BLUE, ORNG }, FLASH: { c: '#f66', a: 0.16 }, HIT: { c: RED, a: 0.24 } , S }, COMMON);
+  window.JamVA = Object.assign({ U, RN, P, R1, HOME, ENTRY, SPREAD, RING, card, basic, foe, jo, add, chain: H.chain, c: { RED, GOLD, PURP, STACK, GREEN, BLUE, ORNG }, FLASH: { c: '#f66', a: 0.16 }, HIT: { c: RED, a: 0.24 } , S }, COMMON);
 })();
