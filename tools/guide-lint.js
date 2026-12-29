@@ -59,6 +59,12 @@ raw.forEach(def => {
     const start = (S && S.start) || c.start || {};
     // 1) 글
     if (!H.trim()) add('E', id, '카드 제목(h)이 비어 있음');
+    // 1-0) 그림 밑 글 = 점 찍은 짧은 글 (카드의 pt 또는 notes-pt-data.js)
+    { const cp = tx(c.cap).replace(/\s+/g, ' ').trim(), v = win.JAM_PT && win.JAM_PT[ph.id + ':' + ci], a = c.pt && c.pt.length ? c.pt.map(String) : v ? v.split('|').slice(1) : null;
+      if (!a) add('E', id, '그림 밑 짧은 글(pt)이 없음 → 카드에 pt: [점 2~5개]');
+      else { if (!(c.pt && c.pt.length) && +v.split('|')[0] !== cp.length) add('E', id, '긴 글(cap)이 바뀌었는데 notes-pt-data.js 의 점은 옛것 → 점과 맨 앞 글자 수 고치기');
+        if (a.length > 5) add('E', id, `그림 밑 점이 ${a.length}개 (5개까지)`);
+        a.forEach(p => { if (p.length > 30) add('E', id, `그림 밑 점이 너무 김(${p.length}자 · 30자까지): 「${p}」`); if (/(니다|세요|해요|한다|된다)\.?$|\.$/.test(p)) add('E', id, `그림 밑 점이 문장 꼴: 「${p}」`); }); } }
     const allText = [H, tx(c.cap), ...steps].join(' ');
     if (BANNED_SRC.test(allText)) add('E', id, `글 안에 출처·사이트 이름: 「${allText.match(BANNED_SRC)[0]}」 → 출처는 SRC 에만`);
     if (SLANG.test(allText)) add('E', id, `속어·이모티콘: 「${allText.match(SLANG)[0]}」 → 고상한 말로`);
