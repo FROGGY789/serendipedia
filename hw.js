@@ -407,7 +407,7 @@
     return F.hLoad || (F.hLoad = getJ('./data/hw/fc-hist.json?v=' + VER).then(j => {
       if (!j || !Array.isArray(j.wk) || !j.kw || typeof j.kw !== 'object') return null;
       const wk = j.wk.filter(w => Array.isArray(w) && typeof w[1] === 'string' && Array.isArray(w[3])).map(w => ({ th: Array.isArray(w[0]) ? w[0].filter(Number.isInteger) : Number.isInteger(w[0]) ? [w[0]] : [], nm: w[1], d: typeof w[2] === 'string' ? w[2] : '', s: w[3].filter(x => Array.isArray(x) && SL[x[0]] && Number.isInteger(x[1])) }));
-      F.hist = { upd: j.upd || '', wk, kw: j.kw }; return F.hist;
+      F.hist = { upd: j.upd || '', wk, kw: j.kw, gu: j.gu || {} }; return F.hist;
     }).catch(() => null));
   }
   // 그 키워드 · 부위로 예전에 나온 템 (자주 나온 순)
@@ -417,7 +417,10 @@
   function easy(L) { return L.map((id, i) => ({ id, i, r: srcOf(id) })).sort((a, b) => EZ[fam(a.r.k)] - EZ[fam(b.r.k)] || (a.r.k === 'gone') - (b.r.k === 'gone') || (a.r.k === 'shop' ? a.r.gil - b.r.gil : 0) || a.i - b.i).map(x => x.id); }
   function hx(s) {
     let L = hItems(s.k, s.sl).filter(id => !F.list[s.sl] || F.it[id]);
-    if (!L.length) return s;
+    if (!L.length) { // 처음 나온 부위: 정답이 나오기 전까지 예상 템 (같은 키워드의 다른 부위 정답과 같은 세트 · gu: { 테마 번호: { 부위: [템] } })
+      const g = ((F.hist && F.hist.gu[F.wk.th]) || {})[s.sl], G = Array.isArray(g) ? g.filter(id => Number.isInteger(id) && F.it[id]) : [];
+      return G.length ? Object.assign({}, s, { e: G.slice(0, 7), h: G.slice(7, 40), gu: 1 }) : s;
+    }
     if (F.list[s.sl]) L = easy(L);
     return Object.assign({}, s, { e: L.slice(0, 8), h: L.slice(8, 40) });
   }
@@ -557,9 +560,9 @@
   }
   function fslot(s) {
     const mo = !!F.more[s.sl];
-    return `<div class="fsl"><span class="fsn">${SL[s.sl][0]} ${SL[s.sl][1]}</span><b class="fkw">${esc(kwName(s.k))}</b><div class="fis">
+    return `<div class="fsl"><span class="fsn">${SL[s.sl][0]} ${SL[s.sl][1]}</span><b class="fkw">${esc(kwName(s.k))}${s.gu ? '<span class="pl fgu" title="아직 확인된 정답이 아니에요 · 금요일 오후 5시 심사가 시작되면 정답으로 바꿔요">예상</span>' : ''}</b><div class="fis">
       ${s.e.map(id => frow(s, id)).join('')}
-      ${s.h.length ? `<button type="button" class="fmo" data-more="${s.sl}" aria-expanded="${mo}">${mo ? '접기' : `+ 더 보기 · 다른 템 ${s.h.length}개`}</button>${mo ? `<div class="ftr">이 키워드로 점수를 받는 다른 템</div>${s.h.map(id => frow(s, id)).join('')}` : ''}` : ''}
+      ${s.h.length ? `<button type="button" class="fmo" data-more="${s.sl}" aria-expanded="${mo}">${mo ? '접기' : `+ 더 보기 · 다른 템 ${s.h.length}개`}</button>${mo ? `<div class="ftr">${s.gu ? '예상 템 · 영식에서 얻는 세트' : '이 키워드로 점수를 받는 다른 템'}</div>${s.h.map(id => frow(s, id)).join('')}` : ''}` : ''}
       ${!s.e.length ? '<p class="fno">아직 템이 없어요</p>' : ''}</div></div>`;
   }
   function fcB() {
@@ -571,7 +574,7 @@
     for (const s of wS()) {
       for (const id of s.e) {
         const r = srcOf(id), nm = itName(id), col = G[fam(r.k)] ? fam(r.k) : 'mb';
-        G[col].push(`<div class="fcard" data-oid="${id}">${icoH(F.it[id])}<b class="fin">${esc(nm)}</b><span class="fps"><span class="pl fsp">${SL[s.sl][1]}</span>${col === 'mb' || col === 'loot' ? `<span class="pl k-${fam(r.k)}">${KN[r.k][1]}</span>` : ''}</span><small class="fwc" title="${esc(r.all)}">${rich(r.t)}</small>${mpH(id)}</div>`);
+        G[col].push(`<div class="fcard" data-oid="${id}">${icoH(F.it[id])}<b class="fin">${esc(nm)}</b><span class="fps"><span class="pl fsp">${SL[s.sl][1]}</span>${s.gu ? '<span class="pl fgu">예상</span>' : ''}${col === 'mb' || col === 'loot' ? `<span class="pl k-${fam(r.k)}">${KN[r.k][1]}</span>` : ''}</span><small class="fwc" title="${esc(r.all)}">${rich(r.t)}</small>${mpH(id)}</div>`);
       }
     }
     return `<div class="fcc${mpAny() ? '' : ' nmp'}">${COLS.filter(([k]) => G[k].length).map(([k, t]) => `<section class="fcol c-${k}"><h4><span>${t}</span><span class="pl fcn2">${G[k].length}개</span></h4>${G[k].join('')}</section>`).join('')}</div>
@@ -586,7 +589,7 @@
     const rn = F.thM && F.thM.get(F.pRow);
     if (!F.wk || !F.meta) return `<div class="card emp fem"><span class="fe0" aria-hidden="true">👗</span><b>${rn ? `이번 주 테마 「${esc(rn)}」` : '이번 주 패션체크'}</b><p>부위 · 키워드 정답이 아직 안 올라왔어요</p><p>화요일 오후 5시에 테마가 바뀌고, 금요일 오후 5시부터 채점해요</p><p class="floc">${loc}</p></div>${histH()}`;
     const now = Date.now(), j = fcJudge(now);
-    return `<div class="card fch"><span class="fce" aria-hidden="true">👗</span><div class="fcn"><div class="fcr"><b class="fth">「${esc(thName(F.wk.th))}」</b><span class="pl fwk">이번 주</span></div><small>${loc}</small><small>🗓️ 금요일 오후 5시 ~ 화요일 오후 5시 채점</small><small>📚 기록된 정답 · 구하기 쉬운 템부터</small></div>
+    return `<div class="card fch"><span class="fce" aria-hidden="true">👗</span><div class="fcn"><div class="fcr"><b class="fth">「${esc(thName(F.wk.th))}」</b><span class="pl fwk">이번 주</span></div><small>${loc}</small><small>🗓️ 금요일 오후 5시 ~ 화요일 오후 5시 채점</small><small>📚 기록된 정답 · 구하기 쉬운 템부터</small>${wS().some(s => s.gu) ? '<small>🔎 「예상」은 금요일 오후 5시 뒤에 확정</small>' : ''}</div>
       <div class="fcd"><b class="cd" data-fc="1">${left(j.at - now)}</b><span>${j.on ? '채점 끝까지' : '채점 시작까지'}</span></div></div>
       <div class="fbar"><div class="seg fv" role="tablist" aria-label="패션체크 보기"><button type="button" data-fv="b" class="${F.view === 'b' ? 'on' : ''}" role="tab" aria-selected="${F.view === 'b'}"><span>📋</span>착장표</button><button type="button" data-fv="c" class="${F.view === 'c' ? 'on' : ''}" role="tab" aria-selected="${F.view === 'c'}"><span>🛍️</span>얻는 곳별로 보기</button></div>
       <span class="fhint">부위마다 「더 보기」로 다른 템도 볼 수 있어요</span></div>
@@ -763,7 +766,7 @@
 .jhw .fmp{font-size:13px;line-height:18px;text-align:right;white-space:nowrap;color:#9a96aa;font-variant-numeric:tabular-nums}.jhw .nmp .fmp,.jhw .nmp .fih span:last-child{display:none}.jhw .nmp .fih,.jhw .nmp .fir{grid-template-columns:36px minmax(0,.8fr) 64px minmax(0,1.4fr)}.jhw .fmp i{display:none;font-style:normal;font-weight:500;margin-right:5px}.jhw .fmp.on{color:var(--ink);font-weight:600}.jhw .fmp.lo{color:var(--ok);font-weight:700}
 .jhw .fmn{flex-basis:100%;font-size:12.5px;line-height:18px;color:var(--sub);word-break:keep-all}
 .jhw .fsl{padding:6px 6px;border-top:1px solid var(--line)}
-.jhw .fsn,.jhw .fkw{display:flex;align-items:center;min-height:48px;white-space:nowrap;word-break:keep-all}.jhw .fsn{color:#4b4760;font-weight:500}.jhw .fkw{font-weight:650;font-size:15px}
+.jhw .fsn,.jhw .fkw{display:flex;align-items:center;min-height:48px;white-space:nowrap;word-break:keep-all}.jhw .fsn{color:#4b4760;font-weight:500}.jhw .fkw{font-weight:650;font-size:15px;gap:6px}.jhw .pl.fgu{background:var(--dlb);color:var(--dl)}
 .jhw .fir{min-height:48px;padding:2px 0}.jhw .fir+.fir{border-top:1px dashed var(--line)}
 .jhw .fir .ic{width:36px;height:36px;border-radius:8px}
 .jhw .fin{font-size:14.5px;font-weight:600;white-space:nowrap;word-break:keep-all;overflow:hidden;text-overflow:ellipsis;transition:color .3s}
