@@ -256,11 +256,13 @@
   // 탭 이름 옆 개수 배지만 고침 (화면 전체를 다시 그리지 않음)
   const tcnt = n => n ? `<b class="tcnt">${n}</b>` : '';
   const tabLabel = T => esc(T.t) + (T.k === 'track' ? tcnt(rdList(TKEY).length + rdList(FKEY).filter(isRcp).length) : T.k === 'cart' ? tcnt(rdList(CKEY).length) : T.k === 'fav' ? tcnt(rdList(FKEY).length) : '');
+  let segRO = null; // 탭이 늦게 나타나거나(권한 확인 뒤) 폭이 바뀌어도 고른 탭의 색 배경이 따라감
+  function segWatch() { if (segRO) segRO.disconnect(); if (!window.ResizeObserver) return; segRO = new ResizeObserver(segPut); host.querySelectorAll('.seg button').forEach(b => segRO.observe(b)); }
+  function segPut() { const ind = host && host.querySelector('.seg .ind'), on = host && host.querySelector('.seg .on'); if (ind && on && on.offsetWidth) { ind.style.transform = `translateX(${on.offsetLeft}px)`; ind.style.width = on.offsetWidth + 'px'; } }
   function badge() {
     if (!host) return;
     ['track', 'cart', 'fav'].forEach(k => { const b = host.querySelector(`.seg [data-tab="${k}"]`); if (b) b.innerHTML = tabLabel(TABS.find(t => t.k === k)); });
-    const ind = host.querySelector('.seg .ind'), on = host.querySelector('.seg .on');
-    if (ind && on) { ind.style.transform = `translateX(${on.offsetLeft}px)`; ind.style.width = on.offsetWidth + 'px'; }
+    segPut();
   }
 
   /* ---------- 화면 ---------- */
@@ -331,7 +333,7 @@
     const ind = host.querySelector('.seg .ind'), nb = host.querySelector('.seg .on');
     if (ind && nb) { const to = [nb.offsetLeft, nb.offsetWidth], put = a => { ind.style.transform = `translateX(${a[0]}px)`; ind.style.width = a[1] + 'px'; };
       if (from && swapped && !RM) { ind.style.transition = 'none'; put(from); void ind.offsetWidth; ind.style.transition = ''; requestAnimationFrame(() => put(to)); } else put(to); }
-    const seg = host.querySelector('.seg'), on = host.querySelector('.seg .on'); if (seg && on) seg.scrollLeft = Math.max(0, on.offsetLeft - 40);
+    const seg = host.querySelector('.seg'), on = host.querySelector('.seg .on'); if (seg && on) seg.scrollLeft = Math.max(0, on.offsetLeft - 40); segWatch();
     const mod = host.querySelector('.mk-mod');
     if (mod) loadMod(mod.dataset.mod).then(M => { if (mod.isConnected) M.mount(mod, API); }, e => { mod.innerHTML = `<div class="card msg">화면 코드를 못 받았어요.<br><small>${esc(e.message)}</small><br><button type="button" data-retry="1">다시 시도</button></div>`; });
   }
