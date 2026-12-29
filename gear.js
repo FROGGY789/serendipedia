@@ -208,8 +208,9 @@
     return L.filter(s => s && typeof s === 'object').slice(0, MYN).map((s, i) => ({ n: cleanN(s.n) || '내 장비 ' + (i + 1), it: s.it && typeof s.it === 'object' ? s.it : {}, f: +s.f || 0 }));
   }
   function cleanN(n) { return String(n == null ? '' : n).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, MYL); }
+  const mk = (s, o) => window.JamLink ? window.JamLink.mask(s, o) : o || s; // 링크로 와서 잠깐 고른 직업 · 레벨은 저장에 안 남김 (link.js)
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(mk(S))); } catch (e) {}
     if (!sync()) return;
     clearTimeout(saveT); saveT = setTimeout(push, 1500);
   }
@@ -237,7 +238,7 @@
       if (!o || !o.my) { badge(); return; }
       for (const a in o.my) if (K.J[a]) { const L = normMy(o.my[a]); if (L.length) S.my[a] = L; } // 서버에 있는 직업은 서버 것을 씀 (옛 한 벌 모양도 읽음)
       for (const n of o.read || []) if (!S.read.includes(n)) S.read.push(n);
-      try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+      try { localStorage.setItem(KEY, JSON.stringify(mk(S))); } catch (e) {}
       draw(); badge();
       if (K && (Object.keys(S.my).some(a => K.J[a] && S.my[a].some(s => Object.keys(s.it).length) && !normMy(o.my[a]).length) || S.read.some(n => n >= 1 && n <= 10 && !(o.read || []).includes(n)))) { clearTimeout(saveT); saveT = setTimeout(push, 600); } // 이 브라우저에만 있던 것(가입 전에 넣은 것)을 계정에도
     }).catch(() => badge());
@@ -454,7 +455,7 @@
   function guideView(bd) {
     if (window.JamJob) { window.JamJob.mount(bd, jobOpt()); return; }
     bd.innerHTML = '<div class="card emp">직업 가이드를 불러오는 중입니다…</div>';
-    jobP = jobP || new Promise((ok, no) => { const s = document.createElement('script'); s.src = './job.js?v=20270122a'; s.onload = ok; s.onerror = () => { jobP = null; no(); }; document.head.appendChild(s); });
+    jobP = jobP || new Promise((ok, no) => { const s = document.createElement('script'); s.src = './job.js?v=20270122b'; s.onload = ok; s.onerror = () => { jobP = null; no(); }; document.head.appendChild(s); });
     jobP.then(() => { if (S.tab === 'guide' && root) guideView(root.querySelector('.jgr .bd')); }).catch(() => { bd.innerHTML = '<div class="card emp">불러오지 못했어요. 탭을 다시 눌러 주세요.</div>'; });
   }
 
@@ -1771,11 +1772,12 @@ ${TCARD('.jgr')}
   // 통합검색 등에서 바로 올 때 (약속: hub.js 의 JamHub.open)
   // 직업 가이드(guide) 안쪽은 job.js 가 이어서 엶
   function openAt() {
-    const o = window.JamOpenAt; if (!o || o.k !== 'gear' || !root || !root.isConnected || !K) return; const t = o.tab || 'guide';
+    const o = window.JamOpenAt; if (!o || o.k !== 'gear' || !root || !root.isConnected || !K) return; const t = o.tab || 'guide'; if (o.ln && o.job && K.J[o.job]) window.JamLink.hold(S, { job: o.job });
     if (t !== 'guide') window.JamOpenAt = null; else if (S.tab === 'guide' && root.querySelector('.jjb-host')) return; // 이미 가이드면 job.js 가 받음
     S.tab = t; if (o.job && K.J[o.job]) S.job = o.job; if (t === 'lect') lecOpen = 0; save(); draw();
   }
   addEventListener('jam:openat', openAt);
   function unmount() { window.removeEventListener('resize', onResize); window.removeEventListener('hashchange', onHash); clearTimeout(fitT); if (saveT) { clearTimeout(saveT); push(); } clearTimeout(toastT); if (tw) { tw.remove(); const el = tw.querySelector('.toast'); if (el) el.classList.remove('on', 'act'); } undoF = null; dlgId = 0; lecClose(1); host = null; root = null; }
-  window.JamGear = { mount, unmount, open: mount, hide: unmount, calc: () => K };
+  const at = () => !root || !S ? null : [S.tab].concat(S.tab === 'guide' ? window.JamJob && window.JamJob.at && window.JamJob.at() || [] : S.tab === 'bis' && K && S.job ? S.job : []); // 지금 보는 곳 (link.js)
+  window.JamGear = { mount, unmount, at, open: mount, hide: unmount, calc: () => K };
 })();

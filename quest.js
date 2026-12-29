@@ -72,8 +72,9 @@
     if (!VIEWS.some(v => v[0] === o.tview)) o.tview = 'step';
     return o;
   }
+  const mk = (s, o) => window.JamLink ? window.JamLink.mask(s, o) : o || s; // 링크로 와서 잠깐 고른 직업 · 레벨은 저장에 안 남김 (link.js)
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(mk(S))); } catch (e) {}
     if (!sync()) return;
     clearTimeout(saveT); saveT = setTimeout(push, 1200);
   }
@@ -104,7 +105,7 @@
       // 합치기: 단계는 큰 쪽, 재료는 서버 값이 있으면 서버 값
       for (const k in x.r) S.r[k] = Math.max(S.r[k] || 0, x.r[k]);
       for (const k in x.m) S.m[k] = x.m[k];
-      srvT = o.t || 0; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+      srvT = o.t || 0; try { localStorage.setItem(KEY, JSON.stringify(mk(S))); } catch (e) {}
       draw(); badge();
       { const e = enc(), a = s => String(s || '').split(',').filter(Boolean).sort().join(); if (a(e.r) !== a(o.r) || a(e.m) !== a(o.m)) { clearTimeout(saveT); saveT = setTimeout(push, 600); } } // 이 브라우저에만 있던 것(가입 전에 체크한 것)을 계정에도
     }).catch(() => badge());
@@ -927,8 +928,8 @@
   // 고대무기 · 전설도구 · 절 무기만 여기서 끝냄 · 나머지 탭은 그 탭 파일이 이어서 엶
   function openAt() {
     const o = window.JamOpenAt; if (!o || o.k !== 'quest' || o.tab === 'tribe' || !root) return; if (o.tab && o.tab !== S.tab) { S.tab = o.tab; save(); draw(); } if (S.tab !== o.tab) { window.JamOpenAt = null; return; }
-    if (S.tab === 'relic' && D) { window.JamOpenAt = null; if (o.ser && D.series.some(x => x.key === o.ser)) { curSer = S.ser = o.ser; S.view = 'step'; S.job = ''; S.open = {}; save(); } draw(); }
-    if (S.tab === 'tool' && TD) { window.JamOpenAt = null; if (o.ser && TD.series.some(x => x.key === o.ser)) { curTool = o.ser; S.tview = 'step'; S.open = {}; save(); } draw(); }
+    if (S.tab === 'relic' && D) { window.JamOpenAt = null; if (o.ser && D.series.some(x => x.key === o.ser)) { if (o.ln) window.JamLink.hold(S, { ser: o.ser, view: 'step', job: '' }); curSer = S.ser = o.ser; S.view = 'step'; S.job = ''; S.open = {}; save(); } draw(); }
+    if (S.tab === 'tool' && TD) { window.JamOpenAt = null; if (o.ser && TD.series.some(x => x.key === o.ser)) { if (o.ln) window.JamLink.hold(S, { tview: 'step' }); curTool = o.ser; S.tview = 'step'; S.open = {}; save(); } draw(); }
     if (S.tab === 'ult') { window.JamOpenAt = null; if (o.ult) { curUlt = o.ult; ultJob = ''; } draw(); }
   }
   addEventListener('jam:openat', openAt);
@@ -936,5 +937,7 @@
   // 다른 화면에서 우호부족으로 바로 오기: 탭만 열어 주고, 어느 부족인지는 tribe.js 가 읽고 비움
   function atTribe() { const a = window.JamOpenAt; if (!a || a.k !== 'quest' || a.tab !== 'tribe' || !can('quest.tribe') || S.tab === 'tribe') return false; S.tab = 'tribe'; save(); return true; }
   addEventListener('jam:openat', () => { if (root && root.isConnected && atTribe()) draw(); });
-  window.JamQuest = { mount, unmount };
+  // 지금 보는 곳 (link.js 가 주소로 만듦): [탭, 고른 것 …]
+  const at = () => { if (!root) return null; const x = XM[S.tab], M = x && window[x[1]]; return [S.tab].concat(x ? M && M.at && xCur === S.tab && M.at() || [] : S.tab === 'ult' ? curUlt || [] : CD() ? ser().key : []); };
+  window.JamQuest = { mount, unmount, at };
 })();

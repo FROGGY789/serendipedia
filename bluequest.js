@@ -361,5 +361,5 @@
   }
   addEventListener('jam:openat', openAt);
   function unmount() { clearTimeout(qT); if (root) { root.removeEventListener('click', onClick); root.removeEventListener('input', onInput); } root = body = null; }
-  window.JamBlueQuest = { mount, unmount, load, _data: () => D };
+  window.JamBlueQuest = { mount, unmount, at: () => body && S.open ? [S.open] : [], load, _data: () => D };
 })();

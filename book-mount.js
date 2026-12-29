@@ -364,5 +364,5 @@
 @media(prefers-color-scheme:dark){${DP(':root:not([data-theme=light])')}}${DP(':root[data-theme=dark]')}
 `; document.head.appendChild(css);
   }
-  window.JamBookMount = { mount, unmount, refresh, openId: i => { if (root && BY[i]) sheet(+i); } };
+  window.JamBookMount = { mount, unmount, refresh, cur: () => root ? sheetId : 0, openId: i => { if (root && BY[i]) sheet(+i); } };
 })();

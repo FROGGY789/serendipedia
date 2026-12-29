@@ -27,7 +27,8 @@
   let host = null, root = null, SK = null, GD = null, dP = null, onJob = null, S = { j: 'WHM', tab: 'about', lv: '100', sl: '전체', open: {} };
   try { Object.assign(S, JSON.parse(localStorage.getItem(LS) || '{}'), { open: {} }); } catch (e) {}
   if (!JN[S.j]) S.j = 'WHM';
-  const keep = () => { try { localStorage.setItem(LS, JSON.stringify({ j: S.j, tab: S.tab, lv: S.lv, sl: S.sl })); } catch (e) {} };
+  const mk = (s, o) => window.JamLink ? window.JamLink.mask(s, o) : o || s; // 링크로 와서 잠깐 고른 직업 · 레벨은 저장에 안 남김 (link.js)
+  const keep = () => { try { localStorage.setItem(LS, JSON.stringify(mk(S, { j: S.j, tab: S.tab, lv: S.lv, sl: S.sl }))); } catch (e) {} };
 
   function data() {
     const g = f => fetch(`./data/job/${f}.json?v=${V}`).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -152,6 +153,7 @@
   }
   function mount(el, o) {
     o = o || {}; onJob = typeof o.onJob === 'function' ? o.onJob : null;
+    { const q = window.JamOpenAt; if (q && q.ln && q.k === 'gear' && q.job && q.job === o.job) window.JamLink.hold(S, { j: o.job }); }
     if (o.job && JN[o.job] && o.job !== S.j) { S.j = o.job; S.open = {}; keep(); }
     // 직업 페이지(.jgr)의 같은 이름 class 와 섞이지 않게 그림자 영역 안에 그림
     host = el; host.innerHTML = '<div class="jjb-host"></div>';
@@ -162,9 +164,9 @@
   }
   // 통합검색 등에서 바로 올 때 (약속: hub.js 의 JamHub.open)
   function openAt() {
-    const o = window.JamOpenAt; if (!o || o.k !== 'gear' || (o.tab || 'guide') !== 'guide' || !root || !SK) return; window.JamOpenAt = null;
+    const o = window.JamOpenAt; if (!o || o.k !== 'gear' || (o.tab || 'guide') !== 'guide' || !root || !SK) return; window.JamOpenAt = null; if (o.ln && o.job && JN[o.job]) window.JamLink.hold(S, { j: o.job });
     if (o.job && JN[o.job] && o.job !== S.j) { S.j = o.job; S.open = {}; if (onJob) try { onJob(S.j); } catch (e) {} }
-    const id = o.skill ? (o.trait ? 't' : 'a') + o.skill : ''; if (id) { S.tab = 'skill'; S.sl = '전체'; S.open[id] = true; } else S.tab = 'about';
+    const id = o.skill ? (o.trait ? 't' : 'a') + o.skill : ''; if (id) { S.tab = 'skill'; S.sl = '전체'; S.open[id] = true; } else S.tab = TABS.some(t => t[0] === o.sub) ? o.sub : 'about';
     keep(); draw(); if (id) setTimeout(() => { const b = root && root.querySelector(`[data-jo="${id}"]`); if (b) window.JamHub.flash(b.parentNode); }, 80);
   }
   addEventListener('jam:openat', openAt);
@@ -257,5 +259,5 @@
 .jjb .lgd i{width:14px;height:14px;border-radius:4px;background:#5b6cf0}.jjb .lgd i.o{width:11px;height:11px;background:#9a6bf0}.jjb .lgd i.b{background:#ffb84d33;border:1.5px dashed #e39a1f}
 @media(max-width:760px){.jjb .sum1{grid-template-columns:1fr}.jjb .hero{grid-template-columns:1fr;gap:14px}.jjb .ringw{justify-content:center}.jjb .ring{width:140px;height:140px}.jjb .ring>div{width:92px;height:92px}.jjb .pad{padding:16px}.jjb .skd p{padding-left:14px}.jjb .sk .tip{max-width:240px}}
 @media(prefers-reduced-motion:reduce){.jjb *{transition:none!important}}`;
-  window.JamJob = { mount, unmount };
+  window.JamJob = { mount, unmount, at: () => root ? [S.j, S.tab] : [] };
 })();

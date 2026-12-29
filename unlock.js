@@ -429,8 +429,9 @@
   function reveal(sel) { // 고른 역이 보이게 (접힌 줄 펴기 · 그 자리로 넘기기)
     requestAnimationFrame(() => { const el = body && body.querySelector(`.uml ${sel}`); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' }); });
   }
+  let last = ''; // 마지막에 고른 것: 'g' 목표 임무 · 's' 노선도의 역 (주소용)
   function select(sel, show) {
-    S.sel = sel;
+    S.sel = sel; last = 's';
     if (sel && show) {
       const k = sel.x + '.' + sel.g; S.mx = sel.x; S.fold[k] = false; if (!sel.q) S.nq[k] = true; S.view = 'map';
       drawView(); reveal(sel.q ? `[data-ust="${sel.g}.${sel.q}"]` : `[data-ucid="${sel.id}"]`);
@@ -439,7 +440,7 @@
   function selOf(d) { return d[6] && D.Q[d[6]] ? { x: d[8], g: d[2], q: d[6] } : { x: d[8], g: d[2], q: 0, id: d[0] }; }
   function pickGoal(id) {
     const d = byId.get(id); if (!d) return;
-    S.route = id; S.gq = ''; S.gi = 0; S.hl = false; S.at = 0;
+    S.route = id; last = 'g'; S.gq = ''; S.gi = 0; S.hl = false; S.at = 0;
     if (S.sel && window.matchMedia && matchMedia('(max-width:760px)').matches) S.sel = null; // 폰: 아래 시트가 길을 가리지 않게 닫음
     const inp = body.querySelector('[data-ugq]'); if (inp) { inp.value = ''; inp.blur(); }
     const bx = body.querySelector('[data-ugbox]'); if (bx) bx.innerHTML = '';
@@ -665,5 +666,6 @@
     if (root) { root.removeEventListener('click', onClick); root.removeEventListener('pointerdown', onDown); root.removeEventListener('input', onInput); root.removeEventListener('keydown', onKey); root.removeEventListener('focusin', onFocus); }
     root = body = null; if (host) host.innerHTML = ''; host = null;
   }
-  window.JamUnlock = { mount, unmount, load, _data: () => D, _line: (x, g) => line(x, g) };
+  const at = () => { const s = S.sel; if (!body) return []; return last === 's' && s ? [s.q ? 'q' + s.q : s.id] : S.route ? [S.route] : []; };
+  window.JamUnlock = { mount, unmount, at, load, _data: () => D, _line: (x, g) => line(x, g) };
 })();

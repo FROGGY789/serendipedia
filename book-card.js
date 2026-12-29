@@ -498,5 +498,5 @@
 @media(max-width:350px){.jtt .zctl .g button{min-width:31px;padding:1px 3px 0}.jtt .zctl .g>span{width:46px}}
 `; document.head.appendChild(st);
   }
-  window.JamBookCard = { mount, unmount };
+  window.JamBookCard = { mount, unmount, at: () => body && U.t === 'bind' && B.c ? [B.c] : [] };
 })();

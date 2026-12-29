@@ -256,5 +256,5 @@
   addEventListener('jam:openat', openAt);
   function unmount() { clearInterval(tick); tick = 0; }
   addEventListener('jam:gath-sync', () => { if (root && root.isConnected) draw(false); });
-  window.JamGathSS = { mount, unmount, load, _nextWin: (e, t) => nextWin(e, t), _wx: (r, t) => wxAt(r, t), _data: () => D };
+  window.JamGathSS = { mount, unmount, at: () => root && root.isConnected && S.open ? [S.open] : [], load, _nextWin: (e, t) => nextWin(e, t), _wx: (r, t) => wxAt(r, t), _data: () => D };
 })();

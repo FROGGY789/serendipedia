@@ -29,7 +29,8 @@
     const jobs = (Array.isArray(o.jobs) ? o.jobs : []).filter(j => JOB[j]); let a = lv(o.a, 1), b = lv(o.b, 50); if (a > b) [a, b] = [b, a];
     return { jobs: new Set(jobs.length ? jobs : [8]), a, b, self: o.self ? 1 : 0, dn: o.dn && typeof o.dn === 'object' ? o.dn : {} };
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ jobs: [...S.jobs], a: S.a, b: S.b, self: S.self, dn: S.dn })); } catch (e) {} }
+  const mk = (s, o) => window.JamLink ? window.JamLink.mask(s, o) : o || s; // 링크로 와서 잠깐 고른 직업 · 레벨은 저장에 안 남김 (link.js)
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(mk(S, { jobs: [...S.jobs], a: S.a, b: S.b, self: S.self, dn: S.dn }))); } catch (e) {} }
   function data() {
     if (D) return Promise.resolve(D);
     return dP || (dP = fetch(BASE + 'data/quest/dol.json?v=' + VER).then(r => { if (!r.ok) throw new Error('채집·제작 퀘스트 자료를 못 받았어요'); return r.json(); }).then(j => {
@@ -244,11 +245,12 @@
   // 그 퀘스트의 직업 · 레벨만 골라서 낼 물건을 보여 줌 (저장된 레벨 칸은 직접 누를 때까지 안 바꿈)
   function openAt() {
     const o = window.JamOpenAt; if (!o || o.k !== 'quest' || o.tab !== 'dol' || !D || !root || !root.querySelector('.qd-ra')) return; window.JamOpenAt = null;
+    if (o.js) { const js = o.js.filter(x => JOB[x]), lv = v => Math.max(1, Math.min(100, v | 0)), a = lv(o.a), b = Math.max(a, lv(o.b)); if (js.length) { window.JamLink.hold(S, { jobs: js, a, b }); S.jobs = new Set(js); S.a = a; S.b = b; paint(); wantPrices(); } return; } // 링크: 직업 · 레벨 구간 그대로
     const q = o.q && D.Q.find(x => x.id === +o.q), j = o.job && Object.keys(JOB).find(k => JOB[k] === o.job); if (j) S.jobs = new Set([+j]); if (!q) { if (j) { paint(); wantPrices(); } return; }
     const L = G[q.g] || []; if (!L.some(x => S.jobs.has(x)) && L.length) S.jobs = new Set([L[0]]); S.a = S.b = Math.max(1, Math.min(100, q.lv)); paint(); wantPrices();
     const n = (q.need || [])[0], e = n && root.querySelector(`[data-k^="${n.i}"]`); if (e) window.JamHub.flash(e);
   }
   addEventListener('jam:openat', openAt);
   function unmount() { clearTimeout(prT); root = null; cur = null; }
-  window.JamQuestDol = { mount, unmount };
+  window.JamQuestDol = { mount, unmount, at: () => root && D && S ? [[...S.jobs].sort((a, b) => a - b).join('.'), S.a + '-' + S.b] : [] };
 })();

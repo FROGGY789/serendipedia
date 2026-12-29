@@ -30,7 +30,8 @@
     let o = null; try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
     return Object.assign({ job: '', exp: 'all' }, o && typeof o === 'object' ? o : {});
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ job: S.job, exp: S.exp })); } catch (e) {} }
+  const mk = (s, o) => window.JamLink ? window.JamLink.mask(s, o) : o || s; // 링크로 와서 잠깐 고른 직업 · 레벨은 저장에 안 남김 (link.js)
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(mk(S, { job: S.job, exp: S.exp }))); } catch (e) {} }
   function data() {
     if (D) return Promise.resolve(D);
     return dP || (dP = fetch(BASE + 'data/quest/jobgear.json?v=' + VER).then(r => { if (!r.ok) throw new Error('잡룩 자료를 못 받았어요'); return r.json(); })
@@ -257,9 +258,9 @@
   // 통합검색 등에서 바로 올 때 (약속: hub.js 의 JamHub.open)
   function openAt() {
     const o = window.JamOpenAt; if (!o || o.k !== 'quest' || o.tab !== 'jobgear' || !D || !root) return; window.JamOpenAt = null;
-    const j = o.job && D.jobs.find(x => x.ab === o.job || x.ko === o.job); if (j) { S.job = j.ab; S.exp = 'all'; save(); draw(); }
+    const j = o.job && D.jobs.find(x => x.ab === o.job || x.ko === o.job); if (j) { if (o.ln) window.JamLink.hold(S, { job: j.ab, exp: 'all' }); S.job = j.ab; S.exp = 'all'; save(); draw(); }
   }
   addEventListener('jam:openat', openAt);
   function unmount() { if (root) root.removeEventListener('click', onClick); host = root = null; }
-  window.JamJobGear = { mount, unmount };
+  window.JamJobGear = { mount, unmount, at: () => root && D && S && S.job ? [S.job] : [] };
 })();

@@ -992,5 +992,5 @@
     clearInterval(tick); tick = setInterval(tickCd, 1000);
   }
   function unmount() { clearInterval(tick); tick = 0; }
-  window.JamHw = { mount, unmount, open: mount, hide: unmount, pip, panel, panelOn, meter, left: () => { if (!D || !S || !S.p) return 0; mergeC(); return mine().filter(t => !isDone(t)).length; } };
+  window.JamHw = { mount, unmount, at: () => root ? [tab] : null, open: mount, hide: unmount, pip, panel, panelOn, meter, left: () => { if (!D || !S || !S.p) return 0; mergeC(); return mine().filter(t => !isDone(t)).length; } };
 })();
