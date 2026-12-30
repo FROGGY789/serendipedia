@@ -314,6 +314,10 @@ let MT = li.j.token;
       ok((await call('POST', '/api/album/pub', { v: 1 }, T)).s === 403 && (await call('POST', '/api/album/pub', { v: 2 }, OT)).s === 400, '앨범: 공개하기는 주인만'); ok((await call('GET', '/api/album?y=2026', null, OT)).j.pub === 0, '앨범: 주인에게는 아직 숨김이라고 알려 줌');
       ok((await call('POST', '/api/album/pub', { v: 1 }, OT)).j.pub === 1 && (await call('GET', '/api/me', null, T)).j.alb === 1, '앨범: 공개하면 부대원에게 열림'); }
     { const a = await call('GET', '/api/album?y=2026', null, T); ok(a.s === 200 && a.j.sv && a.j.rp && !a.j.can.edit && !a.j.can.ev && (await call('GET', '/api/live', null, T)).j.alb === 'v' && (await call('GET', '/api/album/photo?id=' + ph.j.id, null, T)).s === 200, '앨범: 우연 부대원이면 전부 보기 · 고치기는 안 됨'); }
+    { // 눈송이 개수
+      const N = (n, t) => call('POST', '/api/album/snow', { y: 2026, n }, t), a = await N(40, T), b = await N(65, T); ok(a.j.n === 40 && b.j.n === 105 && (await N(3, OT)).j.n === 3 && (await call('GET', '/api/album?y=2026', null, T)).j.fl === 105, '눈송이: 자기 것에만 더해짐');
+      for (const n of [0, -5, 1.5, 501, '9']) ok((await N(n, T)).s === 400, '눈송이: 이상한 수 거절 ' + n); ok((await N(1)).s === 401 && (await call('GET', '/api/album/snow?y=2026', null, T)).s === 403, '눈송이: 로그인 안 하면 못 셈 · 현황은 주인만');
+      const l = (await call('GET', '/api/album/snow?y=2026', null, OT)).j.l; ok(l.length === 2 && l[0].w === '앨범시험' && l[0].n === 105 && l[0].t > 0 && l[1].t === 0 && (await call('GET', '/api/album/snow?y=2027', null, OT)).j.l.length === 0, '눈송이: 주인은 사람마다 개수 · 100개 된 때'); }
     { // 의견을 받은 사람만 보게
       const P0 = (q, w, c, v, t = OT) => call('POST', '/api/album/pvc', { y: 2026, q, w, c, v }, t), G = async t => (await call('GET', '/api/album?y=2026', null, t)), V = { n: 2, aw: [{ q: '웃긴 사람', r: [{ w: '앨범시험', v: 5, c: ['길고 비밀인 글', '하하'] }, { w: '귤', v: 1, c: ['남의 비밀'] }] }], lk: [] };
       await call('PUT', '/api/album', { y: 2026, k: 'sv', v: V }, OT); ok((await P0('웃긴 사람', '앨범시험', '하하', 1, T)).s === 403 && (await P0('웃긴 사람', '앨범시험', '없는 글', 1)).s === 400 && (await P0('웃긴 사람', '앨범시험', '하하', 2)).s === 400, '비밀 의견: 넣는 사람만 · 없는 글 거절');

@@ -810,7 +810,7 @@ const routes = {
     const { P, u } = await albAuth(env, req, 'album.view'), y = albY(url.searchParams.get('y')), ix = await getSetting(env, 'alb:ix');
     const all = P['album.edit'] === 'w', see = k => P['album.' + k] !== 'h' || all, sv = see('sv') ? await albShow(env, await albGet(env, y, 'sv'), all, u.nick) : null, aw = see('sv') ? await albGet(env, y, 'aw') : null;
     return { y, years: Array.isArray(ix) ? ix : [], ev: await albGet(env, y, 'ev') || [], st: await albGet(env, y, 'st') || [], pb: await albGet(env, y, 'pb') || [], mb: await albGet(env, y, 'mb') || await getSetting(env, 'alb:mb') || [],
-      sv, aw, pub: await albPub(env) ? 1 : 0, rp: see('rp') ? await albGet(env, y, 'rp') : null, zo: 2, tk: 1, pc: 1, // pc = 의견을 받은 사람만 보게 할 수 있음 · tk = 단톡방 대화 앎 · zo = 사진 크기 저장할 수 있음 (2 = 사진마다)
+      sv, aw, pub: await albPub(env) ? 1 : 0, rp: see('rp') ? await albGet(env, y, 'rp') : null, zo: 2, tk: 1, pc: 1, sk: 1, fl: ((await getSetting(env, `alb:sn:${y}:${u.id}`)) || {}).n || 0, // fl = 내가 누른 눈송이 (sk = 셀 수 있음) · pc = 의견을 받은 사람만 보게 할 수 있음 · tk = 단톡방 대화 앎 · zo = 사진 크기 저장할 수 있음 (2 = 사진마다)
       can: { ev: P['album.ev'] === 'w' ? 1 : 0, edit: all ? 1 : 0, sv: see('sv') ? 1 : 0, rp: see('rp') ? 1 : 0 } };
   },
   'PUT /api/album': async (env, req) => {
@@ -821,6 +821,15 @@ const routes = {
     await albPut(env, y, j.k, v); if (j.k === 'mb') await putSetting(env, 'alb:mb', v); // 다음 해는 이 명단으로 시작
     if (j.k === 'pb') { const now2 = new Set(v.map(x => x.p)); await albSweep(env, old.filter(x => !now2.has(x)), y); }
     return { v: j.k === 'sv' ? await albShow(env, v, true, u.nick) : v };
+  },
+  // 눈송이 누른 수: 자기 것에만 더함 · 사람마다 몇 개인지는 넣는 사람만 봄 (t = 처음 100개가 된 때)
+  'POST /api/album/snow': async (env, req) => {
+    const { u } = await albAuth(env, req, 'album.view'), j = await body(req), y = albY(j.y); if (!Number.isInteger(j.n) || j.n < 1 || j.n > 500) albBad();
+    const k = `alb:sn:${y}:${u.id}`, o = await getSetting(env, k) || {}, n = Math.min(1e6, (o.n || 0) + j.n); await putSetting(env, k, { n, t: o.t || (n >= 100 ? Date.now() : 0) }); return { n };
+  },
+  'GET /api/album/snow': async (env, req, url) => {
+    await albAuth(env, req, 'album.edit', 'w'); const p = `alb:sn:${albY(url.searchParams.get('y'))}:`, R = (await env.DB.prepare('SELECT k, v FROM settings WHERE k LIKE ?').bind(p + '%').all()).results || [], U = new Map(((await env.DB.prepare('SELECT id, nick FROM users').all()).results || []).map(x => [String(x.id), x.nick]));
+    return { l: R.map(r => { const v = JSON.parse(r.v); return { w: U.get(r.k.slice(p.length)) || '', n: v.n, t: v.t || 0 }; }).filter(x => x.w).sort((a, b) => b.n - a.n) };
   },
   // 의견 하나를 받은 사람만 보게(v 1) · 그 사람 의견을 다시 모두 보게(v 0)
   'POST /api/album/pvc': async (env, req) => {
