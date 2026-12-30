@@ -64,7 +64,7 @@
       if (all) { const p = (e.c || (e.c = cho(e.m))).indexOf(n); if (p < 0) continue; s = p ? 230 : 420; }
       else {
         const p = e.m.search(R);
-        if (p < 0) { if (T ? !T.every(t => t.test(e.m) || t.test(e.x)) : !(e.x && e.xo && R.test(e.x))) continue; s = T ? 300 : 260; }
+        if (p < 0) { if (T ? !T.every(t => t.test(e.m) || t.test(e.x)) : !(e.x && e.xo && (e.k === 'fate' ? e.d.who.some(w => R.test(w)) : R.test(e.x)))) continue; s = T ? 300 : e.k === 'fate' && e.d.who.some(w => w.endsWith(n)) ? 640 : 260; } // 돌발은 나오는 상대 이름(커얼레기나 등)으로도
         else s = e.m === n ? 1000 : p === 0 ? 700 : wordAt(e.n, p) ? 560 : 380;
       }
       if (!seen(e)) continue;
@@ -190,7 +190,7 @@
     }
     { const a = B.ac, id = undelta(a.i); a.k.split('|').forEach((n, i) => put('ach', 'ach', id[i], n, 0, `업적 · ${a.p[i]}점`, -34, '업적 ' + (a.t && a.t[i] || ''), { p: a.p[i] }, !!(a.t && a.t[i]))); }
     await turn();
-    B.ft.forEach(([z, L, k]) => k.split('|').forEach((n, i) => put('fate', 'etc', L[i][0], n, 0, `돌발 · ${zn(MD[z])} · Lv${L[i][1]}`, -16, '돌발', { z, lv: L[i][1] })));
+    B.ft.forEach(([z, L, k]) => k.split('|').forEach((n, i) => put('fate', 'etc', L[i][0], n, 0, `돌발 · ${zn(MD[z])} · Lv${L[i][1]}${L[i][2] ? ' · ' + L[i][2] : ''}`, -16, '돌발 ' + (L[i][2] || ''), { z, lv: L[i][1], who: (L[i][2] || '').split(' · ').map(norm) }, 1)));
     B.sp.forEach(s => put('spot', 'etc', s[0], s[1], 0, '낚시터 · ' + zn(s[2]), 8, '낚시터', s));
     B.ss.forEach(s => put('ss', 'etc', s[0], s[3], 0, `탐험수첩 ${s[1]}번 · ${zn(s[4])}`, 0, '탐험수첩', s));
     stage = 2; fQ = null;

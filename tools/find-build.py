@@ -275,10 +275,19 @@ hw = L('data/hw/tasks.json'); hc = {c[0]: c[1] for c in hw['C']}
 ss = [[e[0], e[1], e[2], clean(e[3]), e[4]] for e in L('data/gather/sslog.json')['E']]
 ssz = {k: v['ko'] for k, v in L('data/gather/sslog.json')['Z'].items()}
 A = L('data/ach.json')
+# 돌발 설명 마지막 문장의 상대 이름(「역습의 여왕 커얼레기나를 쓰러뜨려라」 → 역습의 여왕 커얼레기나) — 보스 이름으로도 돌발이 찾아지게
+def fate_who(t, name):
+    t = clean(t or '').replace('""', '"'); q = [x for x in re.findall(r"'([^']{2,24})'", t)]
+    m = re.search(r'^(.*)[을를]\s*[^을를]*$', re.split(r'(?<=[다까네요죠자])[.!?]?\s+(?=\S)', t)[-1].strip()); o = ' '.join(re.sub(r"[''\"]", '', m.group(1)).split()[-4:]) if m else ''
+    w = []
+    for x in [o] + q:
+        x = x.strip(' ,.')
+        if len(x) >= 2 and x != name and not any(x in y for y in w): w.append(x)
+    return ' · '.join(w[:3])
 fates = []
 for f in ls('data/mob/fate'):
     if f == 'n.json': continue
-    z = int(f[:-5]); L_ = L('data/mob/fate/' + f)['f']; fates.append([z, [[e[0], e[2]] for e in L_], '|'.join(clean(e[1]) for e in L_)])
+    z = int(f[:-5]); L_ = L('data/mob/fate/' + f)['f']; fates.append([z, [[e[0], e[2], fate_who(e[6] if len(e) > 6 else '', clean(e[1]))] for e in L_], '|'.join(clean(e[1]) for e in L_)])
 
 # ---------- 수집 도감 얻는 법 (book-coll.js 의 이름표와 같은 말) ----------
 def coll_how():
