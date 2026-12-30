@@ -456,7 +456,21 @@ function albEv(e, nick) {
   return { id: albPid(e.id) ? e.id : '', d: e.d, t, x: albS(e.x, 60), k: ALB_TAGS.includes(e.k) ? e.k : '기타', n: albS(e.n, 12), p: [...new Set(p)], pt: Object.fromEntries([...new Set(p)].map(x => [x, albT(e.pt && e.pt[x])]).filter(x => x[1])), s: e.s ? 1 : 0, m: albMb(e.m || []), by: nick }; // s = 소소한 일상 · m = 함께한 멤버
 }
 // 숨긴 문항(h)은 넣는 사람에게만 보냄
-const albShow = (v, all) => !v || all ? v : { n: v.n, aw: (v.aw || []).filter(x => !x.h), lk: (v.lk || []).filter(x => !x.h) };
+// 의견 e.s = 받은 사람만 보는 의견 — 닉네임이 같은 사람에게만 글을 보냄 (넣는 사람에게도 개수 sn 만 · 맞는 계정이 없으면 sx)
+const albNm = x => String(x || '').normalize('NFC').trim().toLowerCase();
+async function albShow(env, v, all, nick) {
+  if (!v) return v;
+  const me = albNm(nick), has = (v.aw || []).some(x => x.r.some(e => e.s)); let N = null;
+  if (all && has) N = new Set(((await env.DB.prepare("SELECT nick FROM users WHERE status = 'active'").all()).results || []).map(x => albNm(x.nick)));
+  const one = ({ s, ...e }) => { if (!s || !s.length) return e; if (albNm(e.w) === me) e.s = s; if (all) { e.sn = s.length; if (!N.has(albNm(e.w))) e.sx = 1; } return e; };
+  return { n: v.n, aw: (v.aw || []).filter(x => all || !x.h).map(x => ({ ...x, r: x.r.map(one) })), lk: (v.lk || []).filter(x => all || !x.h) };
+}
+// 앙케이트를 다시 저장해도 받은 사람만 보는 의견은 그대로 (넣는 사람 화면에는 글이 없으니 저장된 것에서 옮김)
+function albKeep(v, old) {
+  const S = new Map(); for (const x of (old && old.aw) || []) for (const e of x.r) if (e.s && e.s.length) S.set(x.q + '\n' + e.w, e.s);
+  if (S.size) for (const x of v.aw) for (const e of x.r) { const s = S.get(x.q + '\n' + e.w); if (s) { e.s = s; e.c = e.c.filter(t => !s.includes(t)); } }
+  return v;
+}
 // 어워드: 볼 수 있는 사람은 상을 다 받음 · 무엇을 열었는지는 각자 브라우저에만 남음 (남의 화면은 그대로)
 const albGet = async (env, y, k) => await getSetting(env, `alb:${y}:${k}`);
 async function albPut(env, y, k, v) {
@@ -793,19 +807,28 @@ const routes = {
   },
   /* 연말 앨범 — 한 해를 한 번에 읽기 (못 보는 칸은 서버에서 뺌) · 사진은 번호만 (한 장씩 따로 받음) */
   'GET /api/album': async (env, req, url) => {
-    const { P } = await albAuth(env, req, 'album.view'), y = albY(url.searchParams.get('y')), ix = await getSetting(env, 'alb:ix');
-    const all = P['album.edit'] === 'w', see = k => P['album.' + k] !== 'h' || all, sv = see('sv') ? albShow(await albGet(env, y, 'sv'), all) : null, aw = see('sv') ? await albGet(env, y, 'aw') : null;
+    const { P, u } = await albAuth(env, req, 'album.view'), y = albY(url.searchParams.get('y')), ix = await getSetting(env, 'alb:ix');
+    const all = P['album.edit'] === 'w', see = k => P['album.' + k] !== 'h' || all, sv = see('sv') ? await albShow(env, await albGet(env, y, 'sv'), all, u.nick) : null, aw = see('sv') ? await albGet(env, y, 'aw') : null;
     return { y, years: Array.isArray(ix) ? ix : [], ev: await albGet(env, y, 'ev') || [], st: await albGet(env, y, 'st') || [], pb: await albGet(env, y, 'pb') || [], mb: await albGet(env, y, 'mb') || await getSetting(env, 'alb:mb') || [],
-      sv, aw, pub: await albPub(env) ? 1 : 0, rp: see('rp') ? await albGet(env, y, 'rp') : null, zo: 2, tk: 1, // tk = 단톡방 대화 앎 · zo = 사진 크기 저장할 수 있음 (2 = 사진마다)
+      sv, aw, pub: await albPub(env) ? 1 : 0, rp: see('rp') ? await albGet(env, y, 'rp') : null, zo: 2, tk: 1, pc: 1, // pc = 의견을 받은 사람만 보게 할 수 있음 · tk = 단톡방 대화 앎 · zo = 사진 크기 저장할 수 있음 (2 = 사진마다)
       can: { ev: P['album.ev'] === 'w' ? 1 : 0, edit: all ? 1 : 0, sv: see('sv') ? 1 : 0, rp: see('rp') ? 1 : 0 } };
   },
   'PUT /api/album': async (env, req) => {
-    await albAuth(env, req, 'album.edit', 'w');
+    const { u } = await albAuth(env, req, 'album.edit', 'w');
     const j = await body(req), y = albY(j.y); if (!['st', 'sv', 'pb', 'rp', 'mb', 'aw'].includes(j.k)) albBad();
     const v = albClean(j.k, j.v), old = j.k === 'pb' ? (await albGet(env, y, 'pb') || []).map(x => x.p) : [];
+    if (j.k === 'sv') albKeep(v, await albGet(env, y, 'sv'));
     await albPut(env, y, j.k, v); if (j.k === 'mb') await putSetting(env, 'alb:mb', v); // 다음 해는 이 명단으로 시작
     if (j.k === 'pb') { const now2 = new Set(v.map(x => x.p)); await albSweep(env, old.filter(x => !now2.has(x)), y); }
-    return { v };
+    return { v: j.k === 'sv' ? await albShow(env, v, true, u.nick) : v };
+  },
+  // 의견 하나를 받은 사람만 보게(v 1) · 그 사람 의견을 다시 모두 보게(v 0)
+  'POST /api/album/pvc': async (env, req) => {
+    const { u } = await albAuth(env, req, 'album.edit', 'w'), j = await body(req), y = albY(j.y), sv = await albGet(env, y, 'sv');
+    const a = sv && sv.aw.find(x => x.q === j.q), e = a && a.r.find(x => x.w === j.w); if (!e || ![0, 1].includes(j.v)) albBad('없는 의견이에요');
+    if (j.v) { const i = e.c.indexOf(j.c); if (i < 0) albBad('없는 의견이에요'); e.s = [...(e.s || []), ...e.c.splice(i, 1)]; }
+    else { e.c.push(...(e.s || [])); delete e.s; }
+    await albPut(env, y, 'sv', sv); return { v: await albShow(env, sv, true, u.nick) };
   },
   // 앨범을 부대원에게 공개하기 · 다시 숨기기 (주인만)
   'POST /api/album/pub': async (env, req) => {
