@@ -86,6 +86,7 @@ export const PERMS = [
   { k: 'book.sync', p: 'book', t: '수첩 · 우호부족 체크 계정에 저장', d: ['w', 'w', 'w'] },
   { k: 'book.hunt', p: 'book', t: '토벌수첩', d: ['v', 'v', 'v'] },
   { k: 'book.craft', p: 'book', t: '제작수첩', d: ['v', 'v', 'v'] },
+  { k: 'book.gather', p: 'book', t: '채집수첩', d: ['v', 'v', 'v'] },
   { k: 'book.coll', p: 'book', t: '수집 도감', d: ['v', 'v', 'v'] },
   { k: 'book.card', p: 'book', t: '카드첩', d: ['v', 'v', 'v'] },
   // 마물사전 (2027-01 추가) — 저장된 표에 이 키가 없으면 아래 기본값. 보기만 (저장하는 것 없음) · 토벌수첩 체크는 book.sync 로 prefs.gh

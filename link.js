@@ -16,7 +16,7 @@
     field: { dd: 'field.dd', eureka: 'field.eureka', bz: 'field.bz', cr: 'field.cr' },
     gath: { now: 'gath.timed', all: 'gath.timed', fav: 'gath.timed', log: 'gath.fish', crystal: 'gath.crystal', dmc: 'gath.dmc', ocean: 'gath.ocean', intu: 'gath.intu' },
     mob: { find: 'mob.find', ab: 'mob.find', s: 'mob.hunt', fate: 'mob.zone' },
-    book: { sslog: 'book.sslog', hunt: 'book.hunt', craft: 'book.craft', coll: 'book.coll', card: 'book.card' },
+    book: { sslog: 'book.sslog', hunt: 'book.hunt', craft: 'book.craft', gather: 'book.gather', coll: 'book.coll', card: 'book.card' },
     sub: { sea: '', route: 'sub.route', price: '', make: 'sub.make' },
     hw: { mine: '', pick: '', fc: 'hw.fc' },
     etc: { macro: 'etc.macro', dye: 'etc.dye', tmap: 'tmap', wx: 'gath.wx', phr: 'etc.phr' },

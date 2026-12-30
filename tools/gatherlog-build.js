@@ -190,7 +190,7 @@ for (const id of gb.keys()) { const n = node(id); if (n) for (const it of n.item
 const GI = en.GatheringItem, CV = en.GatheringItemLevelConvertTable, IT = en.Item;
 const KORD = { n: 0, h: 1, u: 2, e: 3, l: 4 }; // 일반 · 숨은 품목 · 미지 · 환상 · 전설 (앞일수록 쉬움)
 const stats = { noKo: [], noNode: [], noCoord: 0, perJob: {}, perExp: {}, perKind: {} };
-const items = [], usedNodes = new Set();
+const items = [], usedNodes = new Set(), more = {};
 const expOfLv = lv => lv <= 50 ? 0 : lv <= 60 ? 1 : lv <= 70 ? 2 : lv <= 80 ? 3 : lv <= 90 ? 4 : 5;
 for (const [gi, types] of gis) {
   const g = GI.map.get(String(gi)); if (!g) continue;
@@ -207,7 +207,9 @@ for (const [gi, types] of gis) {
     const kOf = n => n.k === 'n' && (n.hid.has(itemId) || GI.map.get(String(gi))[GI.col.IsHidden] === 'True') ? 'h' : n.k;
     let best = null;
     for (const n of cands) { const k = kOf(n); if (best == null || KORD[k] < KORD[best]) best = k; }
-    const ns = cands.filter(n => kOf(n) === best).sort((a, b) => (a.x == null) - (b.x == null) || a.lv - b.lv || a.id - b.id).slice(0, 6);
+    const ns = cands.filter(n => kOf(n) === best).sort((a, b) => (a.x == null) - (b.x == null) || a.lv - b.lv || a.id - b.id);
+    const mo = ns.splice(6).filter(n => n.x != null); if (mo.length) more[job * 100000 + itemId] = mo.map(n => n.id); // 7번째부터는 more 에 (수첩 「채집수첩」 루트 계산용)
+    mo.forEach(n => usedNodes.add(n.id));
     ns.forEach(n => usedNodes.add(n.id));
     const z0 = ns[0] && zones[ns[0].z];
     const exp = z0 && z0.exp != null ? z0.exp : expOfLv(lv);
@@ -237,7 +239,9 @@ for (const id of [...usedNodes].sort((a, b) => a - b)) {
 }
 const Z = {};
 for (const [id, z] of Object.entries(zones)) { const o = { ko: z.ko || z.en }; if (z.region) o.region = { ko: z.region.ko || z.region.en }; for (const k of ['exp', 'map', 'sf', 'ox', 'oy']) if (z[k] != null) o[k] = z[k]; if (z.ae) o.ae = z.ae.map(a => ({ ko: a.ko || a.en, x: a.x, y: a.y })); Z[id] = o; }
-const out = { v: 1, built: opt.built || new Date().toISOString().slice(0, 10), zones: Z, nodes: N, items };
+// 디아뎀 제도: 제2차 · 제3차 부흥용은 이제 안 나옴 (「특별 주문」과 「환상…」만 남음 · 글로벌 5.41부터) → 수첩에서 뺄 물건 번호
+const dia = Object.keys(Z).find(z => Z[z].ko === '디아뎀 제도'), gone = [...new Set(items.filter(x => /^제[23]차 부흥용 (?!특별 주문|환상)/.test(x[2]) && x[9].every(n => String(N[n][0]) === dia)).map(x => x[1]))];
+const out = { v: 1, built: opt.built || new Date().toISOString().slice(0, 10), zones: Z, nodes: N, items, more, gone };
 fs.mkdirSync(path.dirname(opt.out), { recursive: true });
 fs.writeFileSync(opt.out, JSON.stringify(out));
 console.log('저장: ' + opt.out + ' (' + fs.statSync(opt.out).size + ' bytes), 품목 ' + items.length + '줄, 채집터 ' + usedNodes.size + '곳, 지역 ' + Object.keys(Z).length + '곳');
