@@ -58,10 +58,12 @@
   // 손님(로그인 안 함 · 수락 전): 계정이나 소속이 있어야 하는 것만 숨김 · 이 브라우저에 저장하는 것은 고칠 수 있음 · 모르는 칸은 숨김
   const G_OPEN = SOFT.concat('notes', 'market'), G_ACC = /\.sync$|^(gath\.craftsync|gear\.save|gear\.bis|market\.fc|sub\.fc)$/, G_EDIT = ['market', 'market.favcart', 'market.set', 'gear', 'gear.calc', 'sub', 'sub.make'];
   const guestCan = k => { k = ALIAS[k] || k; return !G_OPEN.includes(groupOf(k)) || G_ACC.test(k) ? 'h' : G_EDIT.includes(k) ? 'w' : 'v'; };
+  const albOn = () => ready() && (!!st.me.user.owner || st.me.alb === 1); // alb = 앨범을 공개했는지 (계정 서버가 알려 줌 · 모르면 숨김)
   function can(k) {
     if (!ready()) return guestCan(k);
     if (k === 'squad.edit') return st.me.user.owner ? 'w' : 'h'; // 공격대에 전투 담기 · 공대 만들기는 주인만
     const P = st.me.perms || {}; k = ALIAS[k] || k;
+    if (groupOf(k) === 'album' && !albOn()) return 'h'; // 연말 앨범: 공개하기 전에는 권한 표가 어떻든 주인만
     if (k in P) return P[k];
     if (k === 'tmap.gath' && 'tmap.spot' in P) return P['tmap.spot']; // 워커를 다시 올리기 전에는 「상자 위치 찾기」 권한을 따라가요
     if (k === 'gath.ocean' && 'gath.crystal' in P) return P['gath.crystal']; // 워커를 다시 올리기 전에는 「크리스탈 루트」 권한을 따라가요
@@ -83,7 +85,7 @@
     if (k === 'hw.fc' && !(k in P)) return 'hw.view' in P && P['hw.view'] === 'h' ? 'h' : 'v'; // 워커를 다시 올리기 전: 패션체크 탭은 숙제 보기를 따라가요
     if (k === 'sub.make') return P['sub.route'] === 'h' ? 'h' : 'w'; // 워커를 다시 올리기 전: 잠수함 제작은 이 브라우저에만 저장
     if (k === 'sub.fc' && !(k in P)) return 'sub.sync' in P ? (P['sub.sync'] === 'h' ? 'h' : 'v') : 'v'; // 워커를 다시 올리기 전: 부대 잠수함은 「보기」로 (계정 서버에 주소가 없으면 화면이 알아서 이 브라우저 저장으로 돌아가요)
-    if (groupOf(k) === 'album' && !Object.keys(P).some(x => groupOf(x) === 'album')) return st.me.user.owner ? 'w' : 'h'; // 연말 앨범: 공개 전까지 주인만 (워커를 올리기 전에도 · 기본값도 전부 숨김)
+    if (groupOf(k) === 'album' && !Object.keys(P).some(x => groupOf(x) === 'album')) return st.me.user.owner ? 'w' : 'h';
     const kids = Object.keys(P).filter(x => groupOf(x) === k);
     if (kids.length) return MAXV(kids.map(x => P[x]));
     // 새로 생긴 묶음(채집 도우미 · 보물지도): 계정 서버가 아직 예전 코드라 칸이 아예 없으면 지금처럼 보이게
@@ -247,7 +249,8 @@
     RULES.forEach(([k, sel, mode, fn]) => within(root, sel).forEach(el => {
       const v = k === 'review' && noSquad() ? 'h' : k === 'gear.bis' && !ready() ? 'v' : can(k); // 손님의 BiS 주소 칸은 보이되 누르면 등록 안내
       // 공대장 · 공대원이 아니면 공격대 아이콘 자체를 숨김
-      if (!ready() && (k === 'review' || k === 'album')) { hideEl(el, false); el.dataset.jauthG = '1'; el.setAttribute('aria-disabled', 'true'); return; } // 손님: 아이콘은 보이되 안 열림 (누르면 안내만)
+      if (k === 'album' && !albOn()) { hideEl(el, true); delete el.dataset.jauthG; return; } // 연말 앨범: 공개 전에는 주인 말고는 아이콘이 있는지도 모르게
+      if (!ready() && k === 'review') { hideEl(el, false); el.dataset.jauthG = '1'; el.setAttribute('aria-disabled', 'true'); return; } // 손님: 아이콘은 보이되 안 열림 (누르면 안내만)
       if (mode === 'w') lockEl(el, v === 'v');
       else (fn ? fn(el) : [el]).forEach(x => hideEl(x, v === 'h'));
     }));

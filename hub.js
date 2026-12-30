@@ -799,7 +799,8 @@ html.jgated body{overflow:hidden}`;
   }
   // 이 게시판에 들어가도 되나 (아이콘을 눌렀을 때 · 주소로 왔을 때 같이 씀 · 안 되면 안내도 여기서)
   function pass(k) {
-    if ((k === 'review' || k === 'board' || k === 'album') && AU() && window.JamAuth.noGo && window.JamAuth.noGo()) return false; // 손님: 안내만
+    if (k === 'album' && xOff(k)) return false; // 연말 앨범: 공개 전에는 말없이 안 열림
+    if ((k === 'review' || k === 'board') && AU() && window.JamAuth.noGo && window.JamAuth.noGo()) return false; // 손님: 안내만
     if (k === 'gath' && gathOff()) return false;
     if (k === 'tmap' && tmapOff()) return false;
     if (k === 'ach' && achOff()) return false;
