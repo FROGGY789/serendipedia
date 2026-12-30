@@ -149,6 +149,7 @@ export const PERMS = [
   { k: 'album.rp', p: 'album', t: '롤링페이퍼 보기', d: ['h', 'h', 'h', 'v'] },
   { k: 'album.ev', p: 'album', t: '연표에 행사 적기 · 사진 붙이기', d: ['h', 'h', 'h'] },
   { k: 'album.edit', p: 'album', t: '숫자 · 앙케이트 · 롤링페이퍼 넣기', d: ['h', 'h', 'h'] },
+  { k: 'album.open', p: 'album', t: '어워드 걷기 (복권 긁기 · 막 올리기)', d: ['h', 'h', 'h'] },
 
   { k: 'admin', g: 1, t: '관리' },
   { k: 'admin.users', p: 'admin', t: '가입 수락 · 권한 표', d: ['h', 'h', 'h'] }
@@ -331,7 +332,10 @@ export function effective(u, M, fc) {
   LEAVES.forEach(k => { o[k] = fc !== true && fcOnly(k) ? 'h' : ov[k] || base[k]; });
   return o;
 }
-const permsOf = async (env, u) => { const [M, fc] = await Promise.all([matrix(env), inFc(env, u)]); return effective(u, M, fc); };
+// 연말 앨범은 주인이 「공개하기」를 누르기 전에는 권한 표가 어떻든 주인만 (alb:pub)
+const permsOf = async (env, u) => { const [M, fc] = await Promise.all([matrix(env), inFc(env, u)]), P = effective(u, M, fc);
+  if (!u.is_owner) { const A = LEAVES.filter(k => k.startsWith('album.') && P[k] !== 'h'); if (A.length && !await albPub(env)) A.forEach(k => { P[k] = 'h'; }); } return P; };
+const albPub = async env => await getSetting(env, 'alb:pub') === 1;
 
 /* ---------- 공대 열쇠 ---------- */
 // 공대마다 다른 AES-256 열쇠 = HMAC-SHA256(SQUAD_SEED, 'jamkeon-squad-v1:' + 공대id). SQUAD_SEED 는 아무에게도 내려가지 않는 비밀값
@@ -414,7 +418,7 @@ const clearHits = (env, k) => env.DB.prepare('DELETE FROM attempts WHERE k = ?')
  * settings 한 줄씩: 'alb:ix' 연도 목록 · 'alb:<연도>:ev|st|sv|pb|rp|mb' 칸마다 한 덩어리 · 'alb:p:<번호>' 사진 한 장(base64)
  * 전화번호처럼 보이는 글은 어디에도 안 받음 (있으면 통째로 거절) */
 const ALB_TAGS = ['행사', '첫 클리어', '새 식구', '잠수함', '집 단장', '기타'];
-const ALB_MAX = { st: 4000, sv: 400000, pb: 60000, rp: 600000, ev: 300000, mb: 2000 };
+const ALB_MAX = { st: 4000, sv: 400000, pb: 60000, rp: 600000, ev: 300000, mb: 2000, aw: 20000 };
 const PHONE = /(?:\+?82[-.\s]?|0)1[016789][-.\s]?\d{3,4}[-.\s]?\d{4}/;
 const albY = y => { const n = +y; if (!Number.isInteger(n) || n < 2013 || n > 2100) throw new HttpError(400, 'bad_input', '연도가 이상해요'); return n; };
 const albPid = x => typeof x === 'string' && /^[0-9a-f]{20}$/.test(x);
@@ -430,6 +434,8 @@ function albClean(k, v) {
   if (k === 'st') return albA(v, 4).map(x => { o(x); return { t: albS(x.t, 14), n: albS(String(x.n == null ? '' : x.n), 8), u: albS(x.u, 4), d: albS(x.d, 40) }; });
   if (k === 'pb') return albA(v, 300).map(x => { o(x); if (!albPid(x.p)) albBad(); return { p: x.p, c: albS(x.c, 40), t: albT(x.t) }; });
   if (k === 'mb') return albMb(v);
+  if (k === 'aw') { o(v); const one = x => { o(x); const e = { i: typeof x.i === 'string' && /^[a-z0-9]{1,12}$/.test(x.i) ? x.i : albBad(), q: albS(x.q, 40), w: albS(x.w, 24), n: albS(x.n, 60), c: albS(x.c, 120) }; if (['1', '2', '3', 'x'].includes(x.k)) e.k = x.k; if (Array.isArray(x.m)) { if (x.m.length !== 3 || !x.m.every(q => Number.isInteger(q) && q >= 0 && q < 1000)) albBad(); e.m = x.m; } return e; };
+    const L = z => { const a = albA(z || [], 30).map(one).filter(x => x.q && x.w); if (new Set(a.map(x => x.i)).size !== a.length) albBad(); return a; }; return { t: L(v.t), r: L(v.r), s: albA(v.s || [], 12).map(x => { o(x); return { t: albS(x.t, 16), v: albS(x.v, 16), u: albS(x.u, 6) }; }).filter(x => x.t && x.v) }; } // s = 공대 전체 기록 (가리지 않음)
   if (k === 'rp') return albA(v, 100).map(x => { o(x); return { to: albS(x.to, 20), m: albA(x.m, 120).map(t => albS(t, 1500, true)).filter(Boolean) }; }).filter(x => x.to && x.m.length);
   if (k === 'sv') { o(v); return {
     n: Number.isInteger(v.n) && v.n >= 0 && v.n < 1000 ? v.n : 0,
@@ -452,6 +458,11 @@ function albEv(e, nick) {
 }
 // 숨긴 문항(h)은 넣는 사람에게만 보냄
 const albShow = (v, all) => !v || all ? v : { n: v.n, aw: (v.aw || []).filter(x => !x.h), lk: (v.lk || []).filter(x => !x.h) };
+// 어워드: 아직 안 걷은 상은 받은 사람 · 표 · 글을 빼고 보냄 (x: 1) — 넣는 사람(album.edit)에게만 다 보냄
+const albKeys = (sv, aw) => [...((sv && sv.aw) || []).map(x => 's:' + x.q), ...((aw && aw.t) || []).map(x => 't:' + x.i), ...((aw && aw.r) || []).map(x => 'r:' + x.i)];
+const albOp = v => Array.isArray(v) ? v.filter(x => typeof x === 'string') : [];
+const albVeilS = (sv, op) => sv && { ...sv, aw: (sv.aw || []).map(x => op.includes('s:' + x.q) ? x : { q: x.q, h: x.h, x: 1, r: [] }) };
+const albVeilA = (aw, op) => { const f = (L, p) => (L || []).map(x => op.includes(p + x.i) ? x : { i: x.i, q: x.q, ...(x.k ? { k: x.k } : {}), x: 1 }); return aw && { t: f(aw.t, 't:'), r: f(aw.r, 'r:'), s: aw.s || [] }; };
 const albGet = async (env, y, k) => await getSetting(env, `alb:${y}:${k}`);
 async function albPut(env, y, k, v) {
   if (JSON.stringify(v).length > ALB_MAX[k]) throw new HttpError(413, 'too_big', '내용이 너무 많아요');
@@ -580,7 +591,7 @@ const routes = {
     if (u.status === 'pending') return { status: 'pending', user: pub(u) };
     const P = await permsOf(env, u), SC = await scopes(env), G = await groupsOf(env), sq = squadsOf(u);
     const squad = P['review.squad'] !== 'h';
-    const out = { status: 'active', user: pub(u), perms: P, scopes: SC, squads: u.is_owner ? {} : sq, squad, prefs: slimPrefs(parseJ(u.prefs, {})), seed_ok: seedOk(env) };
+    const out = { status: 'active', user: pub(u), perms: P, alb: u.is_owner || Object.keys(P).some(k => k.startsWith('album.') && P[k] !== 'h') ? 1 : 0, scopes: SC, squads: u.is_owner ? {} : sq, squad, prefs: slimPrefs(parseJ(u.prefs, {})), seed_ok: seedOk(env) };
     if (u.is_owner) {
       // 주인: 모든 공대 열쇠 + 예전 공용 열쇠(옮기기 · 옮기기 전 읽기용)
       out.groups = G; out.squad_keys = await keysFor(env, G.map(g => g.id));
@@ -788,18 +799,29 @@ const routes = {
   /* 연말 앨범 — 한 해를 한 번에 읽기 (못 보는 칸은 서버에서 뺌) · 사진은 번호만 (한 장씩 따로 받음) */
   'GET /api/album': async (env, req, url) => {
     const { P } = await albAuth(env, req, 'album.view'), y = albY(url.searchParams.get('y')), ix = await getSetting(env, 'alb:ix');
-    const see = k => P['album.' + k] !== 'h' || P['album.edit'] === 'w';
+    const all = P['album.edit'] === 'w', see = k => P['album.' + k] !== 'h' || all, sv = see('sv') ? albShow(await albGet(env, y, 'sv'), all) : null, aw = see('sv') ? await albGet(env, y, 'aw') : null, op0 = albOp(await albGet(env, y, 'op')), ks = albKeys(sv, aw), op = op0.filter(k => ks.includes(k));
     return { y, years: Array.isArray(ix) ? ix : [], ev: await albGet(env, y, 'ev') || [], st: await albGet(env, y, 'st') || [], pb: await albGet(env, y, 'pb') || [], mb: await albGet(env, y, 'mb') || await getSetting(env, 'alb:mb') || [],
-      sv: see('sv') ? albShow(await albGet(env, y, 'sv'), P['album.edit'] === 'w') : null, rp: see('rp') ? await albGet(env, y, 'rp') : null, zo: 2, // zo = 사진 크기 저장할 수 있음 (2 = 사진마다)
-      can: { ev: P['album.ev'] === 'w' ? 1 : 0, edit: P['album.edit'] === 'w' ? 1 : 0, sv: see('sv') ? 1 : 0, rp: see('rp') ? 1 : 0 } };
+      sv: all ? sv : albVeilS(sv, op), aw: all ? aw : albVeilA(aw, op), op, pub: await albPub(env) ? 1 : 0, rp: see('rp') ? await albGet(env, y, 'rp') : null, zo: 2, // zo = 사진 크기 저장할 수 있음 (2 = 사진마다)
+      can: { ev: P['album.ev'] === 'w' ? 1 : 0, edit: all ? 1 : 0, open: P['album.open'] === 'w' ? 1 : 0, sv: see('sv') ? 1 : 0, rp: see('rp') ? 1 : 0 } };
   },
   'PUT /api/album': async (env, req) => {
     await albAuth(env, req, 'album.edit', 'w');
-    const j = await body(req), y = albY(j.y); if (!['st', 'sv', 'pb', 'rp', 'mb'].includes(j.k)) albBad();
+    const j = await body(req), y = albY(j.y); if (!['st', 'sv', 'pb', 'rp', 'mb', 'aw'].includes(j.k)) albBad();
     const v = albClean(j.k, j.v), old = j.k === 'pb' ? (await albGet(env, y, 'pb') || []).map(x => x.p) : [];
     await albPut(env, y, j.k, v); if (j.k === 'mb') await putSetting(env, 'alb:mb', v); // 다음 해는 이 명단으로 시작
     if (j.k === 'pb') { const now2 = new Set(v.map(x => x.p)); await albSweep(env, old.filter(x => !now2.has(x)), y); }
     return { v };
+  },
+  // 어워드 걷기 (관리자만): v 1 = 걷음 · 0 = 다시 덮음 (k 가 '*' 이면 모두 다시 덮음) · 걷은 순서대로 담아 둠
+  'POST /api/album/open': async (env, req) => {
+    const { P } = await albAuth(env, req, 'album.open', 'w'), j = await body(req), y = albY(j.y), sv = await albGet(env, y, 'sv'), aw = await albGet(env, y, 'aw'), ks = albKeys(sv, aw);
+    let op = albOp(await albGet(env, y, 'op')).filter(k => ks.includes(k)); if (j.k === '*' && j.v === 0) op = []; else { if (typeof j.k !== 'string' || !ks.includes(j.k) || (j.v !== 0 && j.v !== 1)) albBad('없는 상이에요'); op = op.filter(k => k !== j.k); if (j.v) op.push(j.k); }
+    await putSetting(env, `alb:${y}:op`, op); const all = P['album.edit'] === 'w'; return { op, sv: all ? sv : albVeilS(albShow(sv, false), op), aw: all ? aw : albVeilA(aw, op) };
+  },
+  // 앨범을 부대원에게 공개하기 · 다시 숨기기 (주인만)
+  'POST /api/album/pub': async (env, req) => {
+    const { u } = await albAuth(env, req, 'album.edit', 'w'), j = await body(req); if (!u.is_owner) throw new HttpError(403, 'forbidden', '주인만 할 수 있어요'); if (j.v !== 0 && j.v !== 1) albBad();
+    await putSetting(env, 'alb:pub', j.v); return { pub: j.v };
   },
   // 행사 한 줄 넣기 · 고치기 (id 가 있으면 고치기 · 해가 바뀌면 그 해로 옮김)
   'POST /api/album/ev': async (env, req) => {
@@ -913,7 +935,7 @@ const routes = {
   },
   /* 실시간 서버(live/)와 화면이 물어보는 곳: 나는 누구 · 우리 부대 · 제작 표 권한 (부대원 별명은 같은 부대이고 권한이 있을 때만) */
   'GET /api/live': async (env, req) => {
-    const u = await auth(env, req), P = await permsOf(env, u), mk = P['sub.make'] || 'h', alb = P['album.ev'] === 'w' || P['album.edit'] === 'w' ? 'w' : P['album.view'] !== 'h' ? 'v' : 'h', me = { id: u.id, nick: u.nick, owner: u.is_owner ? 1 : 0 };
+    const u = await auth(env, req), P = await permsOf(env, u), mk = P['sub.make'] || 'h', alb = P['album.ev'] === 'w' || P['album.edit'] === 'w' || P['album.open'] === 'w' ? 'w' : P['album.view'] !== 'h' ? 'v' : 'h', me = { id: u.id, nick: u.nick, owner: u.is_owner ? 1 : 0 };
     const F = mk === 'h' ? null : (await fcsOf(env)).find(f => f.members.includes(u.id));
     if (!F) return { u: me, make: mk, alb, fc: null };
     const L = F.members.length ? (await env.DB.prepare(`SELECT id, nick FROM users WHERE id IN (${F.members.map(() => '?').join(',')})`).bind(...F.members).all()).results : [];

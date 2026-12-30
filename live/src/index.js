@@ -164,6 +164,9 @@ export class Album extends Room {
     else if (j.t === 'k' && smInt(j.n, 0, 9999) && typeof j.s === 'string' && /^[a-z0-9-]{1,40}$/.test(j.s) && Array.isArray(j.p) && j.p.length > 1 && j.p.length <= 120 && j.p.length % 2 === 0 && j.p.every(v => smInt(v, -300000, 300000))) this.all({ t: 'k', c: at.c, s: j.s, n: j.n, p: j.p }, ws);
     else if (j.t === 'off') this.all({ t: 'off', c: at.c }, ws);
     else if (j.t === 'new' && at.w && smInt(j.y, 2020, 2100)) this.all({ t: 'new', y: j.y, n: at.n }, ws);
+    // 어워드 걷기: op = 방금 걷었으니 새로 받아 가라는 신호 (이름은 안 실음 · 받아 갈 때 계정 서버가 권한 확인) · sc = 복권 긁는 손 (k 카드 · n 획 번호 · p 자리 1/10000 · x 다 긁음)
+    else if (j.t === 'op' && at.w && smInt(j.y, 2020, 2100)) this.all({ t: 'op', y: j.y }, ws);
+    else if (j.t === 'sc' && at.w && typeof j.k === 'string' && /^[a-z0-9]{1,12}$/.test(j.k) && (j.x === 1 || (smInt(j.n, 0, 9999) && Array.isArray(j.p) && j.p.length > 1 && j.p.length <= 120 && j.p.length % 2 === 0 && j.p.every(v => smInt(v, -2000, 12000))))) this.all(j.x === 1 ? { t: 'sc', c: at.c, k: j.k, x: 1 } : { t: 'sc', c: at.c, k: j.k, n: j.n, p: j.p }, ws);
   }
   webSocketClose(ws) { this.all({ t: 'who', who: this.who(ws) }, ws); }
 }
