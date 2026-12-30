@@ -56,6 +56,16 @@
       else { const s = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; bp.type = 'bandpass'; bp.frequency.value = 7600; bp.Q.value = 3.2; g.gain.setValueAtTime(.05 * v, t); g.gain.exponentialRampToValueAtTime(.0004, t + .13); s.connect(bp); bp.connect(g); g.connect(mix); s.start(t); }
     };
   }
+  // 시상대 팡파레 (직접 지은 짧은 금관 가락): 3위 · 2위 · 1위로 갈수록 길고 화려함 → 끝나는 때(초)
+  const FAN = { 3: [[[0, .15, .3], [67, 72, 76], .1], [[.45], [67, 72, 76, 79], 1.1]], 2: [[[0, .15, .3], [67, 72], .1], [[.45], [69, 74, 77], .28], [[.75, .9], [71, 74, 79], .1], [[1.08], [67, 72, 76, 79, 84], 1.4]], 1: [[[0, .14, .28], [67, 72], .1], [[.42], [72, 76, 79], .34], [[.8, .94], [72, 77, 81], .1], [[1.08], [74, 79, 83], .34], [[1.46, 1.6, 1.74], [76, 79, 84], .1], [[1.9], [60, 67, 72, 76, 79, 84, 88], 2.3]] };
+  function fanfare(ac, out, t0, rk) {
+    const N = FAN[rk] || FAN[3], cp = ac.createDynamicsCompressor(), wet = ac.createDelay(.5), fb = ac.createGain(); cp.threshold.value = -16; cp.connect(out); wet.delayTime.value = .11; fb.gain.value = .22; cp.connect(wet); wet.connect(fb); fb.connect(out);
+    const nz = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), nd = nz.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    const horn = (t, n, d, v) => { const f = hz(n), lp = ac.createBiquadFilter(), g = ac.createGain(); lp.type = 'lowpass'; lp.Q.value = 1.2; lp.frequency.setValueAtTime(f * 1.2, t); lp.frequency.linearRampToValueAtTime(Math.min(9000, f * 7), t + .045); lp.frequency.linearRampToValueAtTime(f * 4, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .022); g.gain.linearRampToValueAtTime(v * .72, t + Math.max(.05, d * .5)); g.gain.setTargetAtTime(0, t + d, .07); for (const k of [.997, 1.004]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f * k; if (d > .6) { const lv = ac.createOscillator(), a = ac.createGain(); lv.frequency.value = 5.4; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(f * .006, t + d * .7); lv.connect(a); a.connect(o.frequency); lv.start(t); lv.stop(t + d + .5); } o.connect(lp); o.start(t); o.stop(t + d + .5); } lp.connect(g); g.connect(cp); };
+    const hiss = (t, d, v, hp) => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nz; f.type = 'highpass'; f.frequency.value = hp; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + d); s.connect(f); f.connect(g); g.connect(cp); s.start(t); s.stop(t + d); };
+    const drum = (t, v) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(125, t); o.frequency.exponentialRampToValueAtTime(65, t + .16); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + .55); o.connect(g); g.connect(cp); o.start(t); o.stop(t + .6); };
+    hiss(t0, .16, .5, 900); let end = 0; N.forEach(([a, C, d], i) => a.forEach(b => { C.forEach(n => horn(t0 + b, n, d, .3 / Math.sqrt(C.length))); hiss(t0 + b, .07, .1, 2500); if (i === N.length - 1) { drum(t0 + b, .8); hiss(t0 + b, 1.5, .26, 5200); } else if (rk === 1) drum(t0 + b, .3); end = Math.max(end, b + d); })); return end;
+  }
   const KEY = 'jamkeon.alsnd', read = () => { try { const j = JSON.parse(localStorage.getItem(KEY)) || {}; return { v: j.v >= 0 && j.v <= 1 ? j.v : .4, off: !!j.off }; } catch (e) { return { v: .4, off: false }; } };
   const CSS = `
 .jal .a-snd{position:fixed;right:18px;bottom:var(--sb,18px);z-index:60;display:flex;align-items:center;gap:12px;height:44px;box-sizing:border-box;padding:0 16px 0 8px;background:#ece8dc;color:#2a2c2b;box-shadow:0 2px 9px rgba(0,0,0,.5);transform:rotate(-.6deg);font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:13px;line-height:44px;white-space:nowrap;user-select:none}
@@ -84,8 +94,12 @@
     rg.addEventListener('input', () => { P.v = +rg.value / 100; P.off = !P.v; paint(); if (P.off) level(.05); else start(); }); rg.addEventListener('change', keep);
     el.querySelector('.nx').addEventListener('click', () => { if (P.off) { P.off = false; keep(); } if (!ac) { si = (si + 1) % SONGS.length; return start(); } vol.gain.cancelScheduledValues(ac.currentTime); vol.gain.setTargetAtTime(0, ac.currentTime, .06); setTimeout(() => { if (!dead) { song((si + 1) % SONGS.length); start(); } }, 260); });
     addEventListener('pointerdown', nudge, true); addEventListener('keydown', nudge, true); document.addEventListener('visibilitychange', vis);
-    paint(); start(); el._s = () => ({ state: ac && ac.state, song: si, g: vol && vol.gain.value, i });
-    return () => { dead = true; clearInterval(tm); removeEventListener('pointerdown', nudge, true); removeEventListener('keydown', nudge, true); document.removeEventListener('visibilitychange', vis); el.remove(); if (ac) { const a = ac; try { vol.gain.setTargetAtTime(0, a.currentTime, .08); } catch (e) {} setTimeout(() => a.close().catch(() => {}), 450); } };
+    let dk = 0; const fan = rk => { // 팡파레가 울리는 동안 캐롤은 작게 · 소리를 꺼 두었으면 조용히
+      if (dead || P.off || !P.v) return false; if (!ac) start(); const go = () => { if (dead || P.off) return; const g = ac.createGain(), t = ac.currentTime + .01; g.gain.value = Math.min(.75, P.v * P.v * 1.25); g.connect(ac.destination); const d = fanfare(ac, g, t, rk); vol.gain.cancelScheduledValues(t); vol.gain.setTargetAtTime(P.v * P.v * .3, t, .04); clearTimeout(dk); dk = setTimeout(() => { if (!dead) level(.6); }, d * 1000 + 300); setTimeout(() => g.disconnect(), d * 1000 + 2500); };
+      if (ac.state === 'running') go(); else ac.resume().then(go).catch(() => {}); return true;
+    };
+    window.JamCarol.fan = fan; paint(); start(); el._s = () => ({ state: ac && ac.state, song: si, g: vol && vol.gain.value, i });
+    return () => { dead = true; if (window.JamCarol.fan === fan) window.JamCarol.fan = null; clearInterval(tm); removeEventListener('pointerdown', nudge, true); removeEventListener('keydown', nudge, true); document.removeEventListener('visibilitychange', vis); el.remove(); if (ac) { const a = ac; try { vol.gain.setTargetAtTime(0, a.currentTime, .08); } catch (e) {} setTimeout(() => a.close().catch(() => {}), 450); } };
   }
-  window.JamCarol = { mount, _score: score, _songs: SONGS, _rig: rig };
+  window.JamCarol = { mount, _score: score, _songs: SONGS, _rig: rig, _fan: fanfare };
 })();
