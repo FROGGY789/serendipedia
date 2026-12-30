@@ -98,13 +98,26 @@
       m.querySelector('.jmz-l').style.cssText = sty(o); m.classList.toggle('zd', !same); m._z = o; m._k = m.dataset.k;
     }
     function at(m, cx, cy, k) { const r = m.getBoundingClientRect(), o = zOf(m), px = (cx - r.left) / r.width * 100, py = (cy - r.top) / r.height * 100, [lo, hi] = lim(m), z = cl(o.z * k, lo, hi); set(m, z, px - (px - o.x) * z / o.z, py - (py - o.y) * z / o.z); }
+    // 휠: 목표 배율만 정하고 커서 아래 점을 붙잡은 채 매 프레임 미끄러지듯 따라감 (화면 주사율과 상관없이 같은 빠르기) · 끝나면 지도 칸에 'jmz' 이벤트
+    let GL = null; const RQ = matchMedia('(prefers-reduced-motion:reduce)');
+    const halt = () => { if (GL) { cancelAnimationFrame(GL.r); GL = null; } };
+    function glide(m, cx, cy, k) {
+      const o = zOf(m), [lo, hi] = lim(m), z = cl((GL && GL.m === m ? GL.z : o.z) * k, lo, hi); if (RQ.matches) { at(m, cx, cy, z / o.z); m.dispatchEvent(new CustomEvent('jmz', { bubbles: true })); return; }
+      const r = m.getBoundingClientRect(), px = (cx - r.left) / r.width * 100, py = (cy - r.top) / r.height * 100, old = GL && GL.m === m ? GL : null; if (!old) halt();
+      GL = Object.assign(old || { m, k: m.dataset.k, t: 0, r: 0 }, { z, px, py, u: (px - o.x) / o.z, v: (py - o.y) / o.z }); if (!GL.r) GL.r = requestAnimationFrame(step);
+    }
+    function step(t) {
+      const g = GL; if (!g) return; if (!g.m.isConnected || g.m.dataset.k !== g.k) { GL = null; return; } const dt = g.t ? Math.min(50, t - g.t) : 16; g.t = t;
+      const a = Math.log(zOf(g.m).z), b = Math.log(g.z), end = Math.abs(b - a) < .0025, z = end ? g.z : Math.exp(a + (b - a) * (1 - Math.exp(-dt / 95))); set(g.m, z, g.px - g.u * z, g.py - g.v * z);
+      if (end) { GL = null; g.m.dispatchEvent(new CustomEvent('jmz', { bubbles: true })); } else g.r = requestAnimationFrame(step);
+    }
     function wheel(ev) {
       const m = ev.target.closest && ev.target.closest('.jmz'), t = Date.now(); if (!m || t - mvAt < 220) { mvAt = t; return; }
-      ev.preventDefault(); m.classList.remove('ez'); at(m, ev.clientX, ev.clientY, Math.exp(-(ev.deltaMode === 1 ? ev.deltaY * 33 : ev.deltaY) * (ev.ctrlKey ? .01 : .0016)));
+      ev.preventDefault(); m.classList.remove('ez'); glide(m, ev.clientX, ev.clientY, Math.exp(-(ev.deltaMode === 1 ? ev.deltaY * 33 : ev.deltaY) * (ev.ctrlKey ? .01 : .0016)));
     }
     function down(ev) {
       const m = ev.target.closest('.jmz'); if (!m || ev.button > 0 || ev.target.closest('.jmz-0') || (DG && DG.m !== m)) return;
-      m.classList.remove('ez'); PT.set(ev.pointerId, [ev.clientX, ev.clientY]); DG = { m, mv: !!(DG && DG.mv), o: zOf(m), sx: ev.clientX, sy: ev.clientY, d: 0 };
+      halt(); m.classList.remove('ez'); PT.set(ev.pointerId, [ev.clientX, ev.clientY]); DG = { m, mv: !!(DG && DG.mv), o: zOf(m), sx: ev.clientX, sy: ev.clientY, d: 0 };
       if (PT.size === 2) { const [a, b] = [...PT.values()]; DG.d = Math.hypot(a[0] - b[0], a[1] - b[1]); }
     }
     function move(ev) {
@@ -119,10 +132,10 @@
       if (PT.size) { const [a] = [...PT.values()]; DG = { m: g.m, mv: true, o: zOf(g.m), sx: a[0], sy: a[1], d: 0 }; return; }
       DG = null; g.m.classList.remove('dg'); if (!g.mv) return; const stop = e => { e.stopPropagation(); e.preventDefault(); }; addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => removeEventListener('click', stop, true), 60); // 끌고 난 뒤의 누르기는 무시
     }
-    const click = ev => { const b = ev.target.closest('.jmz-0'); if (!b) return; ev.stopPropagation(); const m = b.closest('.jmz'); m.classList.add('ez'); set(m, 1, 0, 0); };
+    const click = ev => { const b = ev.target.closest('.jmz-0'); if (!b) return; ev.stopPropagation(); const m = b.closest('.jmz'); halt(); m.classList.add('ez'); set(m, 1, 0, 0); };
     return {
       on(root) { css(); if (root._jmz) return; root._jmz = 1; PT.clear(); DG = null; root.addEventListener('wheel', wheel, { passive: false }); root.addEventListener('pointerdown', down); root.addEventListener('pointermove', move); root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up); root.addEventListener('click', click, true); },
-      to(m, px, py, z) { css(); m.classList.add('ez'); void m.offsetWidth; z = Math.max(z || 1, zOf(m).z); set(m, z, 50 - px * z, 54 - py * z); }, // 층 안의 (px%, py%) 자리를 칸 가운데로 부드럽게
+      to(m, px, py, z) { css(); halt(); m.classList.add('ez'); void m.offsetWidth; z = Math.max(z || 1, zOf(m).z); set(m, z, 50 - px * z, 54 - py * z); }, // 층 안의 (px%, py%) 자리를 칸 가운데로 부드럽게
       sty: k => sty(ZM[k] || S0), cls: k => ZM[k] ? ' zd' : ''
     };
   })();

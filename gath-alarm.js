@@ -256,6 +256,11 @@
   function mini() { return window.JamAlarmMini ? Promise.resolve(window.JamAlarmMini) : mnP || (mnP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = './alarm-mini.js?v=' + VER; s.onload = () => ok(window.JamAlarmMini); s.onerror = () => { mnP = null; no(new Error('작은 창 코드를 못 받았어요')); }; document.head.appendChild(s); })); }
   const mnOn = () => !!(window.JamAlarmMini && window.JamAlarmMini.on());
   addEventListener('jam:alarm-mini', emit);
+  /* ---------- 지도 팝업 (alarm-map.js · 보던 화면 그대로 위에 뜸) ---------- */
+  const mapOk = n => n.x != null && n.y != null && !n.av && !['ocean', 'dye', 'sub', 'wx'].includes(n.k); // 버튼 글이 「지도 보기」인 것만
+  let mpP = null;
+  function mapJs() { return window.JamAlarmMap ? Promise.resolve(window.JamAlarmMap) : mpP || (mpP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = './alarm-map.js?v=' + VER; s.onload = () => ok(window.JamAlarmMap); s.onerror = () => { mpP = null; s.remove(); no(new Error('지도를 못 받았어요')); }; document.head.appendChild(s); })); }
+  function popMap(a, t, page) { mapJs().then(M => M.open(a, { s: t.s, e: t.e, more: hid(a.n.f ? 'gath.fish' : a.n.k === 'sslog' ? 'book.sslog' : 'gath.timed') ? null : page, snz: a.n.k === 'sslog' ? null : () => toastAct(t, 'snz'), done: () => toastAct(t, 'done'), doneT: a.n.f ? '잡았어요' : a.n.k === 'sslog' ? '확인' : '캤어요' }), page); }
 
   /* ---------- 데이터 (장터 · 채집 도우미에서만) ---------- */
   let D = null, dP = null, IX = null;
@@ -337,7 +342,8 @@
       <div class="jga-h"><img class="jga-ic" src="${ICO(n.ic)}" alt="" onerror="this.style.visibility='hidden'"><div><div class="jga-n"><b>${esc(n.nm)}</b>${KIND[n.k] ? `<span class="jga-k ${n.k}">${KIND[n.k]}</span>` : ''}</div><small>${esc(n.z)}${n.r || n.x == null ? '' : ` · X ${fmtC(n.x)} Y ${fmtC(n.y)}`}${n.cd ? ' · ' + esc(n.cd) : ''}${test ? ' · 테스트' : ''}</small></div></div>
       <div class="jga-s" data-s></div>
       <div class="jga-b"><button type="button" data-t="snz">5분 미루기</button><button type="button" data-t="done">${n.r || n.av || n.k === 'wx' ? '확인' : n.f ? '잡았어요' : '캤어요'}</button>${hid(n.k === 'dye' ? 'etc.dye' : n.k === 'sub' ? 'sub' : n.av ? 'gath.intu' : n.k === 'wx' ? 'gath.wx' : n.r ? 'gath.ocean' : n.f ? 'gath.fish' : 'gath.timed') ? '' : `<button type="button" class="pri" data-t="map">${n.k === 'dye' ? '염색 보기' : n.k === 'sub' ? '잠수함 보기' : n.av ? '직감 낚시 보기' : n.k === 'wx' ? '날씨 보기' : n.r ? '배 보기' : '지도 보기'}</button>`}</div>`;
-    const t = { id: a.id, s, e, el, test: !!test, fish: n.av ? 'intu' : n.k === 'sslog' ? 'sslog' : n.k === 'sub' ? 'sub' : n.k === 'dye' ? 'dye' : n.k === 'wx' ? 'wx' : n.r ? 'ocean' : !!n.f };
+    if (mapOk(n)) mapJs().then(M => M.warm(), () => {}); // 누르면 바로 뜨게 미리 받아 둠
+    const t = { a, id: a.id, s, e, el, test: !!test, fish: n.av ? 'intu' : n.k === 'sslog' ? 'sslog' : n.k === 'sub' ? 'sub' : n.k === 'dye' ? 'dye' : n.k === 'wx' ? 'wx' : n.r ? 'ocean' : !!n.f };
     el.addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if (b) toastAct(t, b.dataset.t); });
     stk.prepend(el); toasts.unshift(t);
     while (toasts.length > 4) closeToast(toasts[toasts.length - 1], true);
@@ -359,7 +365,7 @@
     if (k === 'snz') { if (a && !t.test) { a.snz = { s: t.s, e: t.e, t: Date.now() + SNZ }; changed(); } closeToast(t); notice(`5분 뒤 ${hm(Date.now() + SNZ)}에 다시 알려 드려요`); return; }
     if (k === 'done' && t.fish === true) { if (a && !t.test) { a.last = Math.max(a.last || 0, t.s); a.ok = t.s; a.snz = null; caught(t.id - FID, true); changed(); } closeToast(t); notice(t.test ? '테스트 알람이라 도감은 그대로예요' : '도감에 잡았다고 표시했어요'); return; }
     if (k === 'done') { if (a && !t.test) { a.last = Math.max(a.last || 0, t.s); a.ok = t.s; a.snz = null; changed(); } closeToast(t); notice(t.fish === 'ocean' || t.fish === 'sslog' || t.fish === 'sub' || t.fish === 'dye' ? '이 알람은 껐어요' : t.fish === 'intu' ? '이번 알람은 껐어요 · 다음에 잡힐 때 또 알려요' : '이번 알람은 껐어요 · 다음에 뜰 때 또 알려요'); return; }
-    if (k === 'map') { closeToast(t); if (t.fish === 'sub') { if (window.JamHub) window.JamHub.go('sub'); return; } go(t.fish === 'intu' ? { tab: 'intu', fish: t.id - IID } : t.fish === 'sslog' ? { tab: 'sslog' } : t.fish === 'ocean' ? { tab: 'ocean' } : t.fish === 'dye' ? { tab: 'dye' } : t.fish === 'wx' ? { tab: 'wx', wx: a && a.n.q } : { id: t.id }); return; }
+    if (k === 'map') { closeToast(t); if (t.a && mapOk(t.a.n)) { popMap(t.a, t, () => go(t.fish === 'sslog' ? { tab: 'sslog' } : { id: t.id })); return; } if (t.fish === 'sub') { if (window.JamHub) window.JamHub.go('sub'); return; } go(t.fish === 'intu' ? { tab: 'intu', fish: t.id - IID } : t.fish === 'sslog' ? { tab: 'sslog' } : t.fish === 'ocean' ? { tab: 'ocean' } : t.fish === 'dye' ? { tab: 'dye' } : t.fish === 'wx' ? { tab: 'wx', wx: a && a.n.q } : { id: t.id }); return; }
     closeToast(t);
   }
   let ntEl = null, ntT = 0;
@@ -396,7 +402,7 @@
     if (!NOTI() || Notification.permission !== 'granted') return;
     try {
       const n = new Notification(`🔔 ${a.n.nm}`, { body: `${stTxt(s, e, now, a.n.av ? 'intu' : a.n.k === 'dye' ? 'dye' : a.n.r ? 'ocean' : a.n.k === 'wx' ? 'wx' : !!a.n.f)}\n${a.n.z}${a.n.r || a.n.x == null ? ' · ' + (a.n.cd || '') : ` · X ${fmtC(a.n.x)} Y ${fmtC(a.n.y)}`}`, icon: ICO(a.n.ic), tag: 'jga-' + a.id });
-      n.onclick = () => { try { window.focus(); } catch (x) {} go(a.n.av ? { tab: 'intu', fish: a.id - IID } : a.n.k === 'sslog' ? { tab: 'sslog' } : a.n.k === 'dye' ? { tab: 'dye' } : a.n.r ? { tab: 'ocean' } : a.n.k === 'wx' ? { tab: 'wx', wx: a.n.q } : { id: a.id }); n.close(); };
+      n.onclick = () => { try { window.focus(); } catch (x) {} n.close(); if (mapOk(a.n)) { const t = toasts.find(t => t.id === a.id && t.s === s); if (t) toastAct(t, 'map'); else popMap(a, { a, id: a.id, s, e, el: document.createElement('i'), fish: a.n.k === 'sslog' ? 'sslog' : !!a.n.f }, () => go(a.n.k === 'sslog' ? { tab: 'sslog' } : { id: a.id })); return; } go(a.n.av ? { tab: 'intu', fish: a.id - IID } : a.n.k === 'sslog' ? { tab: 'sslog' } : a.n.k === 'dye' ? { tab: 'dye' } : a.n.r ? { tab: 'ocean' } : a.n.k === 'wx' ? { tab: 'wx', wx: a.n.q } : { id: a.id }); n.close(); };
     } catch (x) {} // 안드로이드 크롬 등은 이 방식이 막혀 있음 → 조용히 넘어감
   }
   function askNoti(done) {
@@ -494,7 +500,7 @@
 :is(.jgt,.jbp) .gsw{all:unset;position:relative;flex:none;width:42px;height:24px;border-radius:999px;background:#d6d2e3;cursor:pointer;transition:background .2s;box-shadow:inset 0 1px 2px rgba(42,42,106,.18)}
 :is(.jgt,.jbp) .gsw i{position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(42,42,106,.35);transition:transform .22s cubic-bezier(.3,.9,.3,1)}
 :is(.jgt,.jbp) .gsw.on{background:var(--pri)}:is(.jgt,.jbp) .gsw.on i{transform:translateX(18px)}
-:is(.jgt,.jbp) .gao{display:grid;gap:16px}
+:is(.jgt,.jbp) .gao{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 :is(.jgt,.jbp) .gaf>b{display:block;margin:0 0 8px 2px;font-size:12.5px;line-height:18px;font-weight:750;color:var(--sub)}
 :is(.jgt,.jbp) .gaf .chs{width:max-content;max-width:100%}
 :is(.jgt,.jbp) .gah{display:grid;gap:6px}
@@ -512,18 +518,23 @@
 :is(.jgt,.jbp) .gst button{all:unset;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;cursor:pointer;color:var(--ink);box-shadow:0 2px 6px -3px #2a2a6a55}
 :is(.jgt,.jbp) .gst button svg{display:block}:is(.jgt,.jbp) .gst button:disabled{opacity:.4;cursor:default}
 :is(.jgt,.jbp) .gst span{min-width:40px;text-align:center;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
-:is(.jgt,.jbp) .gtm{display:flex;align-items:center;gap:8px;margin:8px 0 0 12px;font-size:12.5px;font-weight:650;color:var(--sub)}
+:is(.jgt,.jbp) .gtm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0 12px;font-size:12.5px;font-weight:650;color:var(--sub)}
 :is(.jgt,.jbp) .gtm input{font:inherit;font-weight:650;color:var(--ink);height:32px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:#fff}
-:is(.jgt,.jbp) .gtm input:disabled{opacity:.5}
+:is(.jgt,.jbp) .gtm input:disabled{opacity:.5}:is(.jgt,.jbp) .gtm span{white-space:nowrap;flex:none}:is(.jgt,.jbp) .gtm input{min-width:0;box-sizing:border-box}
 :is(.jgt,.jbp) .gam{margin:0;font-size:12.5px;line-height:19px;color:var(--sub);font-weight:600}
 :is(.jgt,.jbp) .gtest{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;height:40px;margin-top:16px;padding:0 18px;line-height:40px;border-radius:999px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;cursor:pointer;width:100%;box-shadow:0 8px 18px -10px var(--ink)}
 :is(.jgt,.jbp) .gmini{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:40px;margin:8px 0 14px;padding:0 18px;line-height:40px;border-radius:12px;background:#e6e0fb;color:#46359f;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}:is(.jgt,.jbp) .gmini:hover{background:#dcd4f8}:is(.jgt,.jbp) .gmini:focus-visible{outline:2px solid var(--pri);outline-offset:2px}:is(.jgt,.jbp) .gmini svg{flex:none}
+:is(.jgt,.jbp) .gah2 .gmini{width:auto;height:32px;line-height:32px;margin:0 0 0 auto;padding:0 13px 0 11px;border-radius:99px;font-size:12.5px;gap:6px}
+:is(.jgt,.jbp) .garo{position:relative;padding:0 6px}
+:is(.jgt,.jbp) .garh{all:unset;box-sizing:border-box;position:relative;z-index:2;display:flex;align-items:center;gap:10px;width:calc(100% + 12px);margin:0 -6px;height:52px;padding:0 18px;border-radius:14px;background:#221d3d;color:#fff;cursor:pointer;white-space:nowrap;box-shadow:0 8px 18px -10px #221d3d}:is(.jgt,.jbp) .garh b{font-size:14.5px;line-height:22px;font-weight:750}:is(.jgt,.jbp) .garh small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;line-height:20px;opacity:.78;text-align:right}:is(.jgt,.jbp) .garh i{flex:none;width:9px;height:9px;border:solid currentColor;border-width:0 2.2px 2.2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .35s}:is(.jgt,.jbp) .garo.on .garh i{transform:translateY(2px) rotate(225deg)}:is(.jgt,.jbp) .garh:focus-visible{outline:2px solid var(--pri);outline-offset:3px}
+:is(.jgt,.jbp) .garw{overflow:hidden}:is(.jgt,.jbp) .garp{background:#fffdf7;box-shadow:inset 0 14px 14px -14px #221d3d40,inset 1px 0 #ece4d0,inset -1px 0 #ece4d0}:is(.jgt,.jbp) .garp .gan{margin:0;padding:18px 16px 0}
+:is(.jgt,.jbp) .gart{display:block;position:relative;z-index:1;box-sizing:border-box;height:24px;margin:-2px -5px 4px;border-radius:12px;background:linear-gradient(180deg,#0000 35%,#6b532038 78%,#6b532066),linear-gradient(180deg,#fffef9d9,#fff0 45%),repeating-linear-gradient(180deg,#f7efdb 0 7px,#eee2c4 7px 8px);box-shadow:0 7px 12px -5px #221d3d59,inset 0 0 0 1px #dccfae;transition:height .2s}:is(.jgt,.jbp) .garo.mv .gart{transition:none}:is(.jgt,.jbp) .garo.on .gart{height:11px}:is(.jgt,.jbp) .garh:hover~.gart{height:28px}:is(.jgt,.jbp) .garo.on .garh:hover~.gart{height:11px}
 :is(.jgt,.jbp) .gtest:hover{transform:translateY(-1px)}
 :is(.jgt,.jbp) .gdn{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;line-height:18px;color:var(--sub);font-weight:600}:is(.jgt,.jbp) .gdx{display:flex;align-items:baseline;gap:8px}:is(.jgt,.jbp) .gdx b{color:var(--ink);font-size:14px;font-weight:750;font-variant-numeric:tabular-nums}:is(.jgt,.jbp) .gdx small{font-size:12.5px;font-variant-numeric:tabular-nums}
 @media(max-width:900px){:is(.jgt,.jbp) .gacol{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){:is(.jgt,.jbp) .gai .t2{white-space:normal}:is(.jgt,.jbp) .gai-r{grid-template-columns:minmax(0,1fr) auto;row-gap:8px}:is(.jgt,.jbp) .gai-n{grid-column:1;grid-row:2;display:flex;align-items:baseline;gap:8px}:is(.jgt,.jbp) .gai-a{grid-column:2;grid-row:2}:is(.jgt,.jbp) .gai-e{padding:12px 10px}:is(.jgt,.jbp) .gsub,:is(.jgt,.jbp) .gtm{margin-left:4px}:is(.jgt,.jbp) .gvol input{width:100px}}
 @media(prefers-reduced-motion:reduce){:is(.jgt,.jbp) .gsw,:is(.jgt,.jbp) .gsw i{transition:none}}
-@media(prefers-color-scheme:dark){:is(.jgt,.jbp) .gmini{background:#352f55;color:#dcd5ff}:is(.jgt,.jbp) .gmini:hover{background:#403968}:is(.jgt,.jbp) .gib,:is(.jgt,.jbp) .gtm input{background:#15141b;border-color:#34313f;color:var(--ink)}:is(.jgt,.jbp) .gsw{background:#3a3650}:is(.jgt,.jbp) .gar,:is(.jgt,.jbp) .gai-e{background:#262330}:is(.jgt,.jbp) .gai-e .gar{background:#1f1d28}:is(.jgt,.jbp) .gst{background:#2a2734}:is(.jgt,.jbp) .gst button{background:#3a3650;color:#fff}:is(.jgt,.jbp) .gpl{background:#2e2950;color:#cfc6ff}:is(.jgt,.jbp) .gtest{color:#16151a}}
+@media(prefers-color-scheme:dark){:is(.jgt,.jbp) .garh{background:#3a3363}:is(.jgt,.jbp) .garp{background:#25222b;box-shadow:inset 0 14px 14px -14px #0009,inset 1px 0 #3b3644,inset -1px 0 #3b3644}:is(.jgt,.jbp) .gart{background:linear-gradient(180deg,#0000 35%,#0005 78%,#0008),linear-gradient(180deg,#ffffff1f,#fff0 45%),repeating-linear-gradient(180deg,#3b3644 0 7px,#322d3b 7px 8px);box-shadow:0 7px 12px -5px #000a,inset 0 0 0 1px #4b4556}:is(.jgt,.jbp) .gmini{background:#352f55;color:#dcd5ff}:is(.jgt,.jbp) .gmini:hover{background:#403968}:is(.jgt,.jbp) .gib,:is(.jgt,.jbp) .gtm input{background:#15141b;border-color:#34313f;color:var(--ink)}:is(.jgt,.jbp) .gsw{background:#3a3650}:is(.jgt,.jbp) .gar,:is(.jgt,.jbp) .gai-e{background:#262330}:is(.jgt,.jbp) .gai-e .gar{background:#1f1d28}:is(.jgt,.jbp) .gst{background:#2a2734}:is(.jgt,.jbp) .gst button{background:#3a3650;color:#fff}:is(.jgt,.jbp) .gpl{background:#2e2950;color:#cfc6ff}:is(.jgt,.jbp) .gtest{color:#16151a}}
 `;
   const BELL = (w, cls) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}"${cls ? ` class="${cls}"` : ''} aria-hidden="true"><path fill="currentColor" d="M12 2.5a1.6 1.6 0 0 1 1.6 1.6v.6a6.2 6.2 0 0 1 4.6 6v3.9l1.7 2.3c.5.7 0 1.6-.8 1.6H4.9c-.8 0-1.3-.9-.8-1.6l1.7-2.3v-3.9a6.2 6.2 0 0 1 4.6-6v-.6A1.6 1.6 0 0 1 12 2.5zM9.6 19.6h4.8a2.4 2.4 0 0 1-4.8 0z"/></svg>`;
   const MINI = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M20.500 10V6.500a2 2 0 0 0-2-2h-13a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="12.500" y="12.500" width="9" height="7.500" rx="1.600" fill="currentColor"/></svg>';
@@ -582,13 +593,22 @@
         <div class="gai-a">${sw(a.on, a.id + '-on', 'data-ga="on"', `${n.nm} 알람 켜기`)}<button type="button" class="gib" data-ga="edit" aria-expanded="${op}" data-fk="${a.id}-edit">설정</button><button type="button" class="gib del" data-ga="del" aria-label="${esc(n.nm)} 알람 지우기" data-jtip="알람 지우기" data-fk="${a.id}-del">${TRASH}</button></div></div>
       ${op ? `<div class="gai-e">${edHtml(a.id)}</div>` : ''}</div>`;
   }
+  // 알람 설정 = 말아 둔 종이: 누르면 아래로 풀리고 다시 누르면 말림 (풀리는 동안은 render 가 안 건드림)
+  let roOn = false;
+  const fold = () => { roOn = false; };
+  function roll(box) {
+    const w = box.querySelector('.garw'), pp = box.querySelector('.garp'), ro = box.querySelector('.gart'), sc = box.closest('.jbp'); roOn = !roOn; box.classList.toggle('on', roOn); box.querySelector('.garh').setAttribute('aria-expanded', roOn); pp.inert = !roOn;
+    const full = pp.offsetHeight, h0 = w.offsetHeight, h1 = roOn ? full : 0, T = RM ? 0 : roOn ? 720 : 480, t0 = performance.now(), y0 = sc ? sc.scrollTop : 0; cancelAnimationFrame(box._r); box.classList.add('mv');
+    const at = t => { const k = T ? Math.min(1, t / T) : 1, e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, h = h0 + (h1 - h0) * e, d = 24 - 13 * (full ? h / full : 0); w.style.height = h + 'px'; ro.style.height = d + 'px'; ro.style.backgroundPositionY = (h * .9).toFixed(1) + 'px';
+      if (sc && roOn) { const b = ro.getBoundingClientRect().bottom + 16 - sc.getBoundingClientRect().bottom, tp = box.getBoundingClientRect().top - sc.getBoundingClientRect().top - 12; if (b > 0) sc.scrollTop += Math.min(b, Math.max(0, tp)); }
+      if (k < 1) box._r = requestAnimationFrame(n => at(Math.max(0, n - t0))); else { w.style.height = roOn ? '' : '0'; ro.style.cssText = ''; box.classList.remove('mv'); } };
+    at(0);
+  }
   function tabHtml() {
     const now = Date.now(), L = sorted(now);
     mini().catch(() => {});
-    return `<div class="card gan">${BELL(16)}<span>사이트를 <b>열어 둔 동안</b>만 울려요. 어느 화면에 있어도 괜찮아요.</span></div>
-      <button type="button" class="gmini${mnOn() ? ' on' : ''}" data-ga="mini" data-fk="g-mini" aria-pressed="${mnOn()}">${MINI}<span>${mnOn() ? '작은 창 닫기' : '작은 창으로 띄우기'}</span></button>
-      <div class="gacol"><div><h2>내 알람 <span class="pl">${L.length}</span></h2>${L.length ? `<div class="card lst">${L.map(a => itemHtml(a, now)).join('')}</div>` : '<div class="card emp"><b>아직 알람이 없어요</b>목록에서 🔔 를 누르면 여기에 모여요</div>'}</div>
-      <div><h2>기본 알람</h2><div class="card gas">${edHtml('g')}<button type="button" class="gtest" data-ga="test" data-fk="g-test">${BELL(16)}<span>테스트 알람 울려 보기</span></button></div></div></div>`;
+    return `<div class="gacol"><div><h2 class="gah2"><span class="hm">내 알람</span><span class="pl">${L.length}개</span><button type="button" class="gmini${mnOn() ? ' on' : ''}" data-ga="mini" data-fk="g-mini" aria-pressed="${mnOn()}">${MINI}<span>${mnOn() ? '작은 창 닫기' : '작은 창으로 띄우기'}</span></button></h2>${L.length ? `<div class="card lst">${L.map(a => itemHtml(a, now)).join('')}</div>` : '<div class="card emp"><b>아직 알람이 없어요</b>목록에서 🔔 를 누르면 여기에 모여요</div>'}</div>
+      <div class="garo${roOn ? ' on' : ''}"><button type="button" class="garh" data-ga="roll" data-fk="g-roll" aria-expanded="${roOn}"><b>알람 설정</b><small>${esc(leadTxt(S.set.lead))} · ${esc(howTxt(S.set))}</small><i aria-hidden="true"></i></button><div class="garw"${roOn ? '' : ' style="height:0"'}><div class="garp"${roOn ? '' : ' inert'}><div class="gan">${BELL(16)}<span>사이트를 <b>열어 둔 동안</b>만 울려요. 어느 화면에 있어도 괜찮아요.</span></div><div class="gas">${edHtml('g')}<button type="button" class="gtest" data-ga="test" data-fk="g-test">${BELL(16)}<span>테스트 알람 울려 보기</span></button></div></div></div><span class="gart" aria-hidden="true"></span></div></div>`;
   }
   // 상세 창 아래: 다음 알람 + 이 채집터 설정
   function slotHtml(id) {
@@ -598,7 +618,7 @@
   }
   // 다시 그려도 누르던 버튼에 포커스가 남게
   function render(el, html) {
-    if (!el) return;
+    if (!el || el.querySelector('.garo.mv')) return;
     const ae = document.activeElement, fk = ae && el.contains(ae) && ae.dataset ? ae.dataset.fk : null;
     el.innerHTML = html;
     if (fk) { const f = el.querySelector(`[data-fk="${fk}"]`); if (f) try { f.focus({ preventScroll: true }); } catch (e) {} }
@@ -615,6 +635,7 @@
     if (pm) { const H = window.JamHub; if (H && H.bellClose) H.bellClose(); if (pm.dataset.gass) { if (H) H.go('book'); } else if (pm.dataset.gasub) { if (H) H.go('sub'); } else if (pm.dataset.gadye) go({ tab: 'dye' }); else if (pm.dataset.gawx) go({ tab: 'wx', wx: pm.dataset.gawx }); else if (pm.dataset.gaocean) go({ tab: 'ocean' }); else if (pm.dataset.gaintu) go({ tab: 'intu', fish: +pm.dataset.gaintu }); else if (pm.dataset.gaopen) go({ id: +pm.dataset.gaopen }); return; } // 🔔 공용 알람 창에서 누름
     const b = e.target.closest && e.target.closest('[data-ga]'); if (!b || b.tagName === 'INPUT') return;
     const k = b.dataset.ga, wrap = b.closest('[data-gactx]'), cx = wrap ? wrap.dataset.gactx : 'g', v = b.dataset.v;
+    if (k === 'roll') { roll(b.closest('.garo')); return; }
     if (k === 'test') { ctx(); test(); return; }
     if (k === 'mini') { ctx(); mini().then(m => m.open(), er => notice(er.message)); return; }
     if (k === 'play') { const a = cx === 'g' ? null : get(cx); const o = a ? eff(a) : S.set; play(o.snd, S.set.vol); return; }
@@ -647,7 +668,7 @@
   // 토벌수첩 체크 (수첩 페이지 · 권한 book.sync 면 계정에 · 아니면 이 브라우저에만)
   const huntMap = () => lsJ(HKEY, {});
   function huntSet(k, n) { const m = huntMap(); n = Math.max(0, Math.min(99, n | 0)); if (n) m[k] = n; else delete m[k]; lsW(HKEY, m); gsTouched(); return n; }
-  window.JamGathAlarm = { FID, IID, setQ, caught, caughtMap, ssMap, ssSet, huntMap, huntSet, syncTouched: gsTouched, syncShow: gsShow, syncPull: gsPull, syncHtml: gsHtml, wxAt, wxVal, fishWins, calcWins, sameF, refreshFish, leadOf: id => { const a = get(id); return a ? eff(a).lead : S.set.lead; }, stored: () => !full, WP, has, get, list: () => S.list, count: () => S.list.length, add, addMany, remove, toggle, setOn, next, data, setData, index, notice, go, take, tabHtml, slotHtml, render, test, feed, act, see, css: addCss, BELL, tick };
+  window.JamGathAlarm = { FID, IID, setQ, caught, caughtMap, ssMap, ssSet, huntMap, huntSet, syncTouched: gsTouched, syncShow: gsShow, syncPull: gsPull, syncHtml: gsHtml, wxAt, wxVal, fishWins, calcWins, sameF, refreshFish, leadOf: id => { const a = get(id); return a ? eff(a).lead : S.set.lead; }, stored: () => !full, WP, has, get, list: () => S.list, count: () => S.list.length, add, addMany, remove, toggle, setOn, next, data, setData, index, notice, go, take, tabHtml, slotHtml, render, fold, test, feed, act, see, css: addCss, BELL, tick };
   addCss();
   run();
 })();

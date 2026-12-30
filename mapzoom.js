@@ -80,15 +80,16 @@
   function smoothZoom(f, mul, cx, cy) {
     const s = st(f), T = f._pzT, base = T ? T.k : s.k, k2 = clamp(base * mul, MIN, MAX);
     if (RMQ.matches) { zoomAt(f, k2, cx, cy); return; }
-    f._pzT = { k: k2 < 1.01 ? 1 : k2, u: (cx + s.ox) / s.k, v: (cy + s.oy) / s.k, cx, cy };
-    if (!f._pzR) f._pzR = requestAnimationFrame(() => step(f));
+    f._pzT = { t: T ? T.t : 0, k: k2 < 1.01 ? 1 : k2, u: (cx + s.ox) / s.k, v: (cy + s.oy) / s.k, cx, cy };
+    if (!f._pzR) f._pzR = requestAnimationFrame(t => step(f, t));
   }
-  function step(f) {
-    f._pzR = 0; const T = f._pzT; if (!T) return;
-    const s = st(f), lk = Math.log(s.k), lt = Math.log(T.k), nk = Math.abs(lt - lk) < 0.004 ? T.k : Math.exp(lk + (lt - lk) * 0.22);
+  // 화면 주사율(60 · 144Hz …)과 상관없이 같은 빠르기로
+  function step(f, t) {
+    f._pzR = 0; const T = f._pzT; if (!T) return; const dt = T.t ? Math.min(50, t - T.t) : 16;
+    const s = st(f), lk = Math.log(s.k), lt = Math.log(T.k), nk = Math.abs(lt - lk) < 0.0025 ? T.k : Math.exp(lk + (lt - lk) * (1 - Math.exp(-dt / 95))); T.t = t;
     apply(f, nk, T.u * nk - T.cx, T.v * nk - T.cy);
     if (nk === T.k) { f._pzT = null; return; }
-    f._pzR = requestAnimationFrame(() => step(f));
+    f._pzR = requestAnimationFrame(n => step(f, n));
   }
   const stopSmooth = f => { if (f && f._pzT) { f._pzT = null; cancelAnimationFrame(f._pzR); f._pzR = 0; } };
 
