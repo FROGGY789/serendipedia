@@ -324,7 +324,10 @@
 .jmb .fw.op .fdt{grid-template-rows:1fr;opacity:1}
 .jmb .fdr b{display:block;font-size:11.5px;font-weight:800;color:var(--sub);white-space:nowrap;margin-bottom:3px}
 .jmb .fdr p{margin:0;font-size:12.5px;line-height:19px;word-break:keep-all}
-.jmb .fchn{margin:0;padding-left:20px;font-size:12.5px;line-height:22px;word-break:keep-all}
+.jmb .flg .flk{display:contents}.jmb .flg .fln i{width:26px;height:0;border-radius:0;background:none;border-top:4px solid #0a86c9}.jmb .flg .fln.dt i{border-top-style:dotted}
+.jmb .fchn{margin:0;padding:0;list-style:none;font-size:12.5px;line-height:22px;word-break:keep-all}
+.jmb .fchn li{position:relative;padding:2px 0 2px 28px}.jmb .fchn li+li::before{content:'';position:absolute;left:9px;top:-7px;height:10px;width:2px;background:var(--lk)}
+.jmb .fchn i{position:absolute;left:0;top:3px;width:20px;height:20px;border-radius:50%;background:var(--lk);color:#fff;font-size:11px;font-weight:800;line-height:20px;padding-top:1.5px;box-sizing:border-box;font-style:normal;text-align:center}
 .jmb .fchn em{font-style:normal;color:var(--sub);font-size:11.5px;margin:0 6px}
 .jmb .fcl{all:unset;cursor:pointer;color:var(--pri);font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .jmb .fcl:focus-visible{outline:2px solid var(--pri)}
@@ -440,9 +443,9 @@
     return cols.map((c, i) => { const a0 = -Math.PI / 2 + i * 2 * Math.PI / k, a1 = a0 + 2 * Math.PI / k; return `<path d="M0 0 L${P(a0)} A${r} ${r} 0 0 1 ${P(a1)}Z" fill="${c}"/>`; }).join('');
   }
   function mapHTML(z, o, key) {
-    const marks = (o.marks || []).map(m => { const R = m.big ? 2.9 : 2.35; return `<g transform="translate(${pct(m.x, z).toFixed(2)} ${pct(m.y, z).toFixed(2)})"${m.dm ? ' class="dm"' : ''}${m.at || ''}><g class="ps">${m.pu ? `<circle class="pu" r="2.6" fill="none" stroke="${m.cols[0]}" stroke-width="2.4" vector-effect="non-scaling-stroke"/>` : ''}<circle r="${R + .55}" fill="${m.gold ? '#f2b705' : '#fff'}"/>${pie(R, m.cols)}<text y="-.02" font-size="${m.n > 9 ? (m.big ? 2.6 : 2.3) : (m.big ? 3 : 2.6)}" text-anchor="middle" dominant-baseline="central" fill="#fff">${m.n}</text></g></g>`; }).join('');
+    const marks = (o.marks || []).map(m => { const R = m.big ? 2.9 : 2.35; return `<g transform="translate(${pct(m.x, z).toFixed(2)} ${pct(m.y, z).toFixed(2)})"${m.dm ? ' class="dm"' : ''}${m.at || ''}><g class="ps">${m.dx ? `<g transform="translate(${m.dx} 0)">` : ''}${m.pu ? `<circle class="pu" r="2.6" fill="none" stroke="${m.cols[0]}" stroke-width="2.4" vector-effect="non-scaling-stroke"/>` : ''}${m.ring ? `<circle r="${R + 1.25}" fill="#fff"/><circle r="${R + .95}" fill="${m.ring}"/>` : ''}<circle r="${R + (m.ring ? .3 : .55)}" fill="${m.gold ? '#f2b705' : '#fff'}"/>${pie(R, m.cols)}<text y="-.02" font-size="${m.n > 9 ? (m.big ? 2.6 : 2.3) : (m.big ? 3 : 2.6)}" text-anchor="middle" dominant-baseline="central" fill="#fff">${m.n}</text>${m.dx ? '</g>' : ''}</g></g>`; }).join('');
     const pins = (o.pins || []).map(p => `<g transform="translate(${pct(p.x, z).toFixed(2)} ${pct(p.y, z).toFixed(2)})"><g class="ps">${p.pu ? `<circle class="pu" r="2.2" fill="none" stroke="${p.c}" stroke-width="2" vector-effect="non-scaling-stroke"/>` : ''}<circle r="${p.r}" fill="${p.c}" fill-opacity=".38" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/><circle r=".8" fill="${p.c}" stroke="#fff" stroke-width="1" vector-effect="non-scaling-stroke"/></g></g>`).join('');
-    return `<div class="map ld" data-mk="${key}" data-pz="mob:${key}"><div class="mi2" data-pz-layer><img alt="${esc(z.ko)} 지도" src="${MAPURL(z.map)}"><svg viewBox="0 0 100 100" aria-hidden="true">${pins}${marks}</svg></div>
+    return `<div class="map ld" data-mk="${key}" data-pz="mob:${key}"><div class="mi2" data-pz-layer><img alt="${esc(z.ko)} 지도" src="${MAPURL(z.map)}"><svg viewBox="0 0 100 100" aria-hidden="true">${o.under || ''}${pins}${marks}</svg></div>
       <span class="mmsg">지도 불러오는 중…</span>${o.note ? `<span class="mnote">${esc(o.note)}</span>` : ''}<span class="mlb">${esc(o.lb || z.ko)}</span></div>`;
   }
   function wireMaps(el) {
@@ -794,7 +797,7 @@
       if (bodyTab !== 'fate' || st.fz !== zid || !el.isConnected) return;
       const used = [...new Set(L.map(f => f[3]))];
       el.innerHTML = `<div class="zh"><h2>${esc(zz.ko)}</h2><small>${esc(exName(zz.ex))} · 돌발 ${L.length}개</small><span class="fevw" data-fev></span></div>
-        <div class="zg fg"><div class="card fl" data-fl></div><div class="zm"><div data-fmap></div><div class="flg">${used.map(t => `<span style="--fc:${FT[t][1]}"><i></i>${FT[t][0]}</span>`).join('')}</div></div></div>`;
+        <div class="zg fg"><div class="card fl" data-fl></div><div class="zm"><div data-fmap></div><div class="flg">${used.map(t => `<span style="--fc:${FT[t][1]}"><i></i>${FT[t][0]}</span>`).join('')}<span class="flk" data-flk></span></div></div></div>`;
       fList();
     }, e => { if (st.fz === zid) el.innerHTML = `<div class="emp"><b>돌발 정보를 못 불러왔어요</b>${esc(e.message)}<br><button type="button" data-retry>다시 시도</button></div>`; });
   }
@@ -833,7 +836,7 @@
     const id = f[0], L = FF[st.fz] || [], out = [];
     const it = c => c === id ? `<span class="fcur">${esc(fName(c))}</span>` : L.some(q => q[0] === c) ? `<button type="button" class="fcl" data-fsel="${c}">${esc(fName(c))}</button>` : `<span class="fcx">${esc(fName(c))}</span>`;
     if (m.c) out.push(`<div class="fdr"><b>소환 조건</b><p>${esc(m.c)}</p></div>`);
-    if (m.ch) out.push(`<div class="fdr"><b>연결 순서</b><ol class="fchn">${m.ch.map(x => `<li>${(Array.isArray(x) ? x : [x]).map(it).join('<em>또는</em>')}</li>`).join('')}</ol></div>`);
+    if (m.ch) out.push(`<div class="fdr"><b>연결 순서</b><ol class="fchn" style="--lk:${(chainOf(fChains(), id) || { c: '#6d4fe0' }).c}">${m.ch.map((x, i) => `<li><i>${i + 1}</i>${(Array.isArray(x) ? x : [x]).map(it).join('<em>또는</em>')}</li>`).join('')}</ol></div>`);
     if (m.n) out.push(`<div class="fdr"><b>보상 · 알림</b><p>${esc(m.n)}</p></div>`);
     if (m.r) out.push(`<div class="fdr"><b>고대무기</b><p>조디악 웨폰 「${esc(m.r)}」 과제 돌발</p></div>`);
     if (m.a) { const an = (FM && FM.an[m.a]) || '돌발 업적', on = achSet().has(m.a); out.push(`<div class="fdr"><b>업적</b>${achOk() ? `<div class="fac"><button type="button" class="fck" data-fach="${m.a}" aria-pressed="${on}">${on ? '✓ 달성' : '달성 표시'}</button><span class="fan">「${esc(an)}」</span></div><small class="fsv">${achSv()}</small>` : `<p>「${esc(an)}」</p>`}</div>`); }
@@ -871,12 +874,44 @@
     fl.innerHTML = S.length ? S.map(([f, n]) => fRowHTML(f, n)).join('') : `<div class="ph">${st.ftags.size ? '고른 종류의 돌발이 이 지역에는 없어요 · 다른 지역을 눌러 보세요' : '이 지역에는 돌발이 없어요'}</div>`;
     fMap(); fZoneCounts(true);
   }
+  // 연속 돌발 묶음: 이 지역에서 이어지는 돌발끼리 [{c 색, id 열쇠, n 단계 수, s: [[단계, [돌발…]]…]}]
+  const LKC = ['#e0247f', '#0a86c9', '#0e8f55', '#e2650a', '#7a45e6', '#b08900', '#c2362b'];
+  function fChains() {
+    const L = FF[st.fz] || [], by = new Map(L.map(f => [f[0], f])), seen = {}, out = [];
+    L.forEach(f => {
+      const ch = fMeta(f).ch; if (!ch) return; const id = JSON.stringify(ch); if (seen[id]) return; seen[id] = 1;
+      const s = ch.map((x, i) => [i + 1, (Array.isArray(x) ? x : [x]).map(q => by.get(q)).filter(Boolean)]).filter(x => x[1].length);
+      if (s.reduce((a, x) => a + x[1].length, 0) > 1) out.push({ id, n: ch.length, s, c: LKC[out.length % LKC.length] });
+    });
+    return out;
+  }
+  const chainOf = (C, id) => C.find(c => c.s.some(x => x[1].some(f => f[0] === id)));
   function fMap() {
     const el = body && body.querySelector('[data-fmap]'), zid = st.fz, L = FF[zid], z = ZM[zid]; if (!el || !L || !z) return;
-    const S = fShown(), sel = L.find(f => f[0] === st.fsel);
-    const marks = S.map(([f, n]) => ({ x: f[4], y: f[5], n, gold: fMeta(f).s, cols: [(FT[f[3]] || ['', '#888'])[1]], dm: !!(sel && sel !== f), pu: sel === f, big: sel === f, at: ` data-fsel="${f[0]}" data-fx="${f[4]}" data-fy="${f[5]}"` }));
-    if (sel) { const k = marks.findIndex(m => m.big); if (k >= 0) marks.push(marks.splice(k, 1)[0]); } // 고른 점을 맨 위에
-    el.innerHTML = mapHTML(z, { marks, lb: sel ? `${sel[1]} · X ${fmtC(sel[4])} Y ${fmtC(sel[5])}` : `${z.ko} · 돌발 ${S.length}개` }, 'fz' + zid);
+    const S = fShown(), sel = L.find(f => f[0] === st.fsel), C = fChains(), sc = sel && chainOf(C, sel[0]), W = 7.4;
+    const marks = S.map(([f, n]) => ({ f, x: f[4], y: f[5], n, gold: fMeta(f).s, cols: [(FT[f[3]] || ['', '#888'])[1]] }));
+    if (sc) sc.s.forEach(x => x[1].forEach(f => { if (!marks.some(m => m.f === f)) marks.push({ f, x: f[4], y: f[5], n: L.indexOf(f) + 1, gold: fMeta(f).s, cols: [(FT[f[3]] || ['', '#888'])[1]] }); })); // 고른 묶음은 거르기에 걸려도 끝까지 보임
+    const at = new Map(marks.map(m => [m.f[0], m])), P = m => [pct(m.x, z), pct(m.y, z)], far = (a, b) => Math.hypot(P(a)[0] - P(b)[0], P(a)[1] - P(b)[1]);
+    marks.forEach(m => { const on = sel === m.f; m.pu = m.big = on; m.dm = !!(sel && !on && !(sc && sc.s.some(x => x[1].includes(m.f)))); m.at = ` data-fsel="${m.f[0]}" data-fx="${m.x}" data-fy="${m.y}"`; });
+    let under = '';
+    C.forEach(c => {
+      const q = c === sc, dm = sel && !q, st2 = c.s.map(([k, fs]) => fs.map(f => at.get(f[0])).filter(Boolean).map(m => (m.ring = c.c, q && (m.n = k), m))).filter(x => x.length);
+      // 같은 자리에서 이어지는 것은 겹치지 않게 옆으로 나란히
+      const all = st2.flat(), used = new Set(), ln = [], lk = [];
+      all.forEach(m => { if (used.has(m)) return; const g = all.filter(k => !used.has(k) && far(m, k) < 3); g.forEach(k => used.add(k)); if (g.length < 2) return;
+        const cx = g.reduce((s, k) => s + k.x, 0) / g.length, cy = g.reduce((s, k) => s + k.y, 0) / g.length, h = (g.length - 1) / 2 * W, px = pct(cx, z), sh = Math.max(0, h + 4 - px) - Math.max(0, px + h + 4 - 100);
+        g.forEach((k, i) => { k.x = cx; k.y = cy; k.grp = g; k.dx = +((i - (g.length - 1) / 2) * W + sh).toFixed(2) || .001; });
+        lk.push(`<g transform="translate(${px.toFixed(2)} ${pct(cy, z).toFixed(2)})"><g class="ps"><path d="M${(sh - h).toFixed(2)} 0H${(sh + h).toFixed(2)}" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M${(sh - h).toFixed(2)} 0H${(sh + h).toFixed(2)}" stroke="${c.c}" stroke-width="2" stroke-linecap="round"/></g></g>`); });
+      for (let i = 1; i < st2.length; i++) st2[i - 1].forEach(a => st2[i].forEach(b => { if (a.grp && a.grp === b.grp) return; ln.push([P(a), P(b), st2[i].length > 1 || st2[i - 1].length > 1]); }));
+      const w = q ? 5 : 3.5, d = ([a, b]) => `M${a[0].toFixed(2)} ${a[1].toFixed(2)}L${b[0].toFixed(2)} ${b[1].toFixed(2)}`, D = ln.filter(x => !x[2]).map(d).join(''), E = ln.filter(x => x[2]).map(d).join('');
+      const ar = ln.map(([a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 10 ? '' : `<g transform="translate(${((a[0] + b[0]) / 2).toFixed(2)} ${((a[1] + b[1]) / 2).toFixed(2)})"><g class="ps"><path transform="rotate(${(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI).toFixed(1)})" d="M-1.3 -1.9L1.9 0L-1.3 1.9Z" fill="${c.c}" stroke="#fff" stroke-width=".7" stroke-linejoin="round" paint-order="stroke"/></g></g>`).join('');
+      const h = `<g class="lk${dm ? ' dm' : ''}" fill="none">${[[D, ''], [E, ' stroke-dasharray="1 9"']].map(([t, ds]) => t ? `<path d="${t}" stroke="#fff" stroke-width="${w + 3}" stroke-linecap="round" vector-effect="non-scaling-stroke"${ds}/><path d="${t}" stroke="${c.c}" stroke-width="${w}" stroke-linecap="round" vector-effect="non-scaling-stroke"${ds}/>` : '').join('')}${ar}${lk.join('')}</g>`;
+      under = q ? under + h : h + under;
+    });
+    if (sel) marks.sort((a, b) => (a.big ? 2 : a.dm ? 0 : 1) - (b.big ? 2 : b.dm ? 0 : 1)); // 고른 점을 맨 위에
+    const k = sc && sc.s.find(x => x[1].includes(sel))[0];
+    el.innerHTML = mapHTML(z, { marks, under, lb: sel ? `${sc ? `연속 ${k}/${sc.n} · ` : ''}${sel[1]} · X ${fmtC(sel[4])} Y ${fmtC(sel[5])}` : `${z.ko} · 돌발 ${S.length}개` }, 'fz' + zid);
+    const lg = body.querySelector('[data-flk]'); if (lg) lg.innerHTML = C.length ? `<span class="fln"><i></i>이어지는 돌발</span>${C.some(c => c.s.some(x => x[1].length > 1)) ? '<span class="fln dt"><i></i>이 중 한 곳에서 나옴</span>' : ''}` : '';
     wireMaps(el);
   }
   function fSel(fromMap) {
