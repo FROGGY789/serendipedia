@@ -428,7 +428,7 @@ h1,h2,h3,h4,p,figure{margin:0;font-weight:400}
     const { a, k, i } = x, c = ck(k), o = isOp(k), w = o && winH(x), sv = k[0] === 's';
     return `<div class="w-s${a.h ? ' hid' : ''}${o ? ' op' : ''}${foil ? ' ing' : ''}" data-aw="${c}"${o && sv && !foil ? ` role="button" tabindex="0" aria-label="${esc(a.q)} 자세히"` : ''} style="--p:${CP[(i + p) % 4]};--r:${CR[(i + p) % 4]}deg"><p class="no"><span>우연 복권</span>${sv ? eye('aw', i, a.h) : ''}<span>${S.y}-${pad2((p ? cards('s').length : 0) + i + 1)}</span></p><p class="q"><span>${esc(a.q)}</span></p><div class="f"${!o && canOp() ? ' data-sc="1"' : ''}>${w ? bgH(c) + w.nm : ''}${o && !foil ? '' : foilH(c)}</div><div class="ft">${w ? w.ft : `<p class="c x">${o ? '' : '아직 안 긁음'}</p>`}</div></div>`;
   }
-  const HT = { s: '은박을 문질러서 긁기', t: '상을 보내고, 이름을 누르면 열림', r: '가려진 이름을 누르면 열림' };
+  const HT = { s: '은박을 문질러서 긁기', t: '버튼을 누르고, 흐린 이름을 누르면 열림', r: '가려진 이름을 누르면 열림' };
   const admH = p => canOp() && cards(p).length ? `<span class="w-ad"><small>${HT[p]}</small>${p === 's' ? '' : `<button type="button" class="a-eb" data-a="covp" data-p="${p}"${opL().some(k => k[0] === p || (p === 't' && k[0] === 'u')) ? '' : ' hidden'}>다시 다 덮기</button>`}</span>` : '';
   const chapH = (n, t, d, p) => `<div class="w-ch"><em>${n}</em><h3>${t}</h3><p>${d}</p>${p ? admH(p) : ''}</div>`;
   /* 3부: 공대 전체 기록 → 무대 → 순서 */
@@ -474,7 +474,7 @@ h1,h2,h3,h4,p,figure{margin:0;font-weight:400}
   const CUP = '<i class="tr"><svg viewBox="0 0 24 24" fill="none" stroke="#3c1e1e" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3v2a4 4 0 0 0 4 4M17 5h4v2a4 4 0 0 1-4 4M12 14v4M8 21h8"/></svg></i>';
   function awH(x) { const o = isOp(x.k) && x.a.w, sub = o ? [x.a.n, x.a.c].filter(Boolean) : [canOp() ? '누르면 이름이 나와요' : '누가 받았을까요?']; return `<div class="nt0${o ? ' op' : ''}"${!o && canOp() ? ` data-pk="${esc(x.k)}" role="button" tabindex="0" aria-label="${esc(x.a.q)} 이름 열기"` : ''}>${CUP}<div><h4>${esc(x.a.q)}</h4>${sub.map(t => `<p>${esc(t)}</p>`).join('')}</div>${o ? `<b>${esc(x.a.w)}</b>` : '<b class="bl" aria-label="아직 안 열림">우연이</b>'}</div>`; }
   const dayH = x => x.a.d && x.a.d.g ? `<span class="dt">${esc(x.a.d.g)}</span>` : '', itH = x => `<div class="it" data-it="${esc(x.k)}">${dayH(x)}${x.a.d ? x.a.d.l.map((_, j) => lineH(x, j)).join('') : ''}${awH(x)}</div>`;
-  function barT() { const n = cards('t').filter(x => !sent(x)).length, last = cards('t').some(x => !isOp(x.k)); return n ? `<span>남은 상 ${n}개</span>${canOp() ? '<button type="button" data-a="tnx">다음 상 보내기</button>' : ''}` : `<span>${last ? '아직 안 열린 이름이 있어요' : '상이 모두 나왔어요'}</span>`; }
+  function barT() { const n = cards('t').filter(x => !sent(x)).length, last = cards('t').some(x => !isOp(x.k)); return n ? `<span>남은 상 ${n}개</span>${canOp() ? '<button type="button" data-a="tnx">수상자 확인하기</button>' : ''}` : `<span>${last ? '아직 안 열린 이름이 있어요' : '상이 모두 나왔어요'}</span>`; }
   const roomH = () => { const L = cards('t').filter(sent); return `<div class="w-rm"><header>우연 단톡방</header><div class="in0">${L.length ? L.map(itH).join('') : '<p class="no0">아직 조용한 방이에요</p>'}</div><div class="inp">${barT()}</div></div>`; };
   const itEl = k => root && [...root.querySelectorAll('.w-rm .it')].find(e => e.dataset.it === 't' + k.slice(1)), rmEl = () => root && root.querySelector('.w-rm');
   const showEnd = (e, f) => { const q = e && e.getBoundingClientRect(); if (q && (f || q.bottom > host.clientHeight - 90)) host.scrollBy({ top: q.bottom - host.clientHeight + 130, behavior: calm() ? 'auto' : 'smooth' }); };
