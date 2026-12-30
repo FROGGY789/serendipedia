@@ -327,7 +327,7 @@
 .jmb .flg .flk{display:contents}.jmb .flg .fln i{width:26px;height:0;border-radius:0;background:none;border-top:4px solid #0a86c9}.jmb .flg .fln.dt i{border-top-style:dotted}
 .jmb .fchn{margin:0;padding:0;list-style:none;font-size:12.5px;line-height:22px;word-break:keep-all}
 .jmb .fchn li{position:relative;padding:2px 0 2px 28px}.jmb .fchn li+li::before{content:'';position:absolute;left:9px;top:-7px;height:10px;width:2px;background:var(--lk)}
-.jmb .fchn i{position:absolute;left:0;top:3px;width:20px;height:20px;border-radius:50%;background:var(--lk);color:#fff;font-size:11px;font-weight:800;line-height:20px;padding-top:1.5px;box-sizing:border-box;font-style:normal;text-align:center}
+.jmb .fchn i{position:absolute;left:0;top:3px;width:20px;height:20px;border-radius:50%;background:var(--lk);color:#fff;font-size:11px;font-weight:800;line-height:20px;padding-top:1px;box-sizing:border-box;font-style:normal;text-align:center}
 .jmb .fchn em{font-style:normal;color:var(--sub);font-size:11.5px;margin:0 6px}
 .jmb .fcl{all:unset;cursor:pointer;color:var(--pri);font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .jmb .fcl:focus-visible{outline:2px solid var(--pri)}
