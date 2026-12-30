@@ -184,7 +184,7 @@
    * 화면은 안 기다림. 진행 상황은 .dy-aws 에 */
   const sigOf = z => z.ids.map(x => x.id).join(',');
   let awRun = null; const awSt = { k: null, a: 0, b: 0 };
-  function needAw(AU) { const out = []; AU.forEach((Z, k) => { const E = book.days[k] || {}; Z.filter(z => z.n >= 2).forEach(z => { const o = (E.aw || []).find(a => a.z === z.z); if (!o || o.s !== sigOf(z) || o.v !== 2) out.push([k, z]); }); }); return out.sort((a, b) => b[0].localeCompare(a[0])); }
+  function needAw(AU) { const out = []; AU.forEach((Z, k) => { const E = book.days[k] || {}; Z.filter(z => z.n >= 2).forEach(z => { const o = (E.aw || []).find(a => a.z === z.z); if (!o || o.s !== sigOf(z) || o.v !== 3) out.push([k, z]); }); }); return out.sort((a, b) => b[0].localeCompare(a[0])); }
   function fillAw(el) {
     if (!adm() || awRun || !window.JamFB || !window.JamFB.awardsFor || (!AU() && (!V() || !V().has()))) return;
     const todo = needAw(autoOf()); if (!todo.length) return;
@@ -196,7 +196,7 @@
         awSt.k = k; awSt.a = 0; awSt.b = z.n; stat();
         const L = await window.JamFB.awardsFor(z.ids, (a, b) => { awSt.a = a; awSt.b = b; stat(); });
         const E = book.days[k] || (book.days[k] = { txt: '', ph: [], aw: [], at: Date.now() });
-        E.aw = (E.aw || []).filter(a => a.z !== z.z).concat([{ z: z.z, s: sigOf(z), L, v: 2 }]); ch++; // v2: 🏅 메달(금·은·동·감초상)도 같이
+        E.aw = (E.aw || []).filter(a => a.z !== z.z).concat([{ z: z.z, s: sigOf(z), L, v: 3 }]); ch++; // v3: 🏅 메달을 평균 점수 순서로
         if (cur === k || cur == null) redrawIf(el, k);
       }
       awSt.k = null; stat();
