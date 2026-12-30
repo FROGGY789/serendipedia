@@ -823,13 +823,18 @@ const routes = {
     return { v: j.k === 'sv' ? await albShow(env, v, true, u.nick) : v };
   },
   // 눈송이 누른 수: 자기 것에만 더함 · 사람마다 몇 개인지는 넣는 사람만 봄 (t = 처음 100개가 된 때)
+  // 상자는 가장 먼저 100개를 채운 한 명에게만 (alb:sw = 그 사람 · 해와 상관없이 하나 · 넣는 사람은 자리를 차지하지 않음) → win 1 | 0
   'POST /api/album/snow': async (env, req) => {
-    const { u } = await albAuth(env, req, 'album.view'), j = await body(req), y = albY(j.y); if (!Number.isInteger(j.n) || j.n < 1 || j.n > 500) albBad();
-    const k = `alb:sn:${y}:${u.id}`, o = await getSetting(env, k) || {}, n = Math.min(1e6, (o.n || 0) + j.n); await putSetting(env, k, { n, t: o.t || (n >= 100 ? Date.now() : 0) }); return { n };
+    const { u, P } = await albAuth(env, req, 'album.view'), j = await body(req), y = albY(j.y); if (!Number.isInteger(j.n) || j.n < 1 || j.n > 500) albBad();
+    const k = `alb:sn:${y}:${u.id}`, o = await getSetting(env, k) || {}, n = Math.min(1e6, (o.n || 0) + j.n); await putSetting(env, k, { n, t: o.t || (n >= 100 ? Date.now() : 0) });
+    if (n < 100 || P['album.edit'] === 'w') return { n };
+    await env.DB.prepare('INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT(k) DO NOTHING').bind('alb:sw', JSON.stringify({ id: u.id, y, at: Date.now() })).run();
+    return { n, win: (await getSetting(env, 'alb:sw')).id === u.id ? 1 : 0 };
   },
   'GET /api/album/snow': async (env, req, url) => {
     await albAuth(env, req, 'album.edit', 'w'); const p = `alb:sn:${albY(url.searchParams.get('y'))}:`, R = (await env.DB.prepare('SELECT k, v FROM settings WHERE k LIKE ?').bind(p + '%').all()).results || [], U = new Map(((await env.DB.prepare('SELECT id, nick FROM users').all()).results || []).map(x => [String(x.id), x.nick]));
-    return { l: R.map(r => { const v = JSON.parse(r.v); return { w: U.get(r.k.slice(p.length)) || '', n: v.n, t: v.t || 0 }; }).filter(x => x.w).sort((a, b) => b.n - a.n) };
+    const W = await getSetting(env, 'alb:sw') || {};
+    return { l: R.map(r => { const v = JSON.parse(r.v), id = r.k.slice(p.length); return { w: U.get(id) || '', n: v.n, t: v.t || 0, f: String(W.id) === id ? 1 : 0 }; }).filter(x => x.w).sort((a, b) => b.n - a.n) };
   },
   // 의견 하나를 받은 사람만 보게(v 1) · 그 사람 의견을 다시 모두 보게(v 0)
   'POST /api/album/pvc': async (env, req) => {

@@ -885,20 +885,20 @@ let x = 0, z = 0; P.forEach(([el, b], k) => { if (k) a += bend; const r = a * Ma
     host.querySelectorAll('.a-nav [data-sec]').forEach(b => b.classList.toggle('on', b.dataset.sec === on)); if (host._sec !== on) { host._sec = on; dispatchEvent(new Event('jam:where')); } } // 접속 중인 사람 표시도 보는 칸으로 (live.js)
 
   /* ---------- 눈: 화면 전체에 내리고, 누르면 퐁 ---------- */
-  /* 이스터 에그: 누른 눈송이 수를 세서 100개마다 상자가 나옴 (album-egg.js) · 개수는 모아서 서버로 — 주인만 사람마다 몇 개인지 봄 */
+  /* 이스터 에그: 누른 눈송이 100개를 가장 먼저 채운 한 명에게만 상자가 나옴 (album-egg.js) · 누가 처음인지는 서버가 정함 · 주인은 확인용으로 100개마다 나오고 자리는 차지하지 않음 */
   let sq = 0, sqT = 0, snT = 0; const snKey = () => 'jamkeon.alsn.' + (S.demo ? 'demo' : opKey().slice(13)), snGet = () => { let v = []; try { v = (localStorage.getItem(snKey()) || '').split(',').map(Number); } catch (e) {} const n = Math.max(v[0] || 0, (!S.demo && S.D && S.D.fl) || 0); return [n, v.length > 1 ? v[1] || 0 : Math.floor(n / 100)]; }, snSet = (n, h) => { try { localStorage.setItem(snKey(), n + ',' + h); } catch (e) {} };
   const eggJs = () => window.JamEgg ? Promise.resolve() : new Promise(ok => { const q = document.createElement('script'); q.src = './album-egg.js?v=' + VER; q.onload = q.onerror = ok; document.head.appendChild(q); });
   function snAdd() {
-    if (!S || !S.D) return; const [m, h] = snGet(), n = m + 1, hit = Math.floor(n / 100) > h; snSet(n, hit ? Math.floor(n / 100) : h); if (!S.demo) { S.D.fl = n; if (S.D.sk) { sq++; if (!sqT) sqT = setTimeout(snSend, 2500); } }
-    if (n % 100 === 80) eggJs().then(() => window.JamEgg && window.JamEgg.preload()); if (hit) { snSend(); eggGo(n); }
+    if (!S || !S.D || S.demo || !S.D.sk) return; const own = can('edit'), [m, h] = snGet(), n = m + 1, hit = own && Math.floor(n / 100) > h; snSet(n, hit ? Math.floor(n / 100) : h); S.D.fl = n; sq++; if (!sqT) sqT = setTimeout(snSend, 2500);
+    if (own ? n % 100 === 80 : n === 80) eggJs().then(() => window.JamEgg && window.JamEgg.preload()); if (hit) { snSend(); eggGo(n); } else if (!own && !h && n >= 100) snSend();
   }
-  function snSend() { clearTimeout(sqT); sqT = 0; if (!sq || !S || S.demo) return; const n = Math.min(500, sq), my = S, y = S.y; sq = 0; call('POST', '/api/album/snow', { y, n }).then(r => { if (my === S && S.y === y && S.D && !S.demo) S.D.fl = Math.max(S.D.fl || 0, r.n + sq); }).catch(e => { if (!e.status && my === S) sq += n; }); }
+  function snSend() { clearTimeout(sqT); sqT = 0; if (!sq || !S || S.demo) return; const n = Math.min(500, sq), my = S, y = S.y; sq = 0; call('POST', '/api/album/snow', { y, n }).then(r => { if (my === S && S.y === y && S.D && !S.demo) S.D.fl = Math.max(S.D.fl || 0, r.n + sq); if (my === S && !S.demo && r.win !== undefined) { const [c, h] = snGet(); if (!h) { snSet(c, 1); if (r.win) eggGo(100); } } }).catch(e => { if (!e.status && my === S) sq += n; }); }
   function eggGo(n, k) { const h0 = host; eggJs().then(() => { if (host !== h0 || !window.JamEgg) return; const u = window.JamAuth && window.JamAuth.user, C = window.JamCarol || {}; window.JamEgg.open({ box: host, n, k, who: S.demo ? '' : (u && u.nick) || '', party, fan: r => C.fan && C.fan(r), beat: v => C.beat && C.beat(v) }); }); }
   // 눈송이 현황 (주인만 · 맨 오른쪽 위)
   const snH = () => can('edit') && S.D.sk ? '<div class="a-sl"><button type="button" data-a="snl" aria-expanded="false">눈송이 현황</button><div class="sl" hidden></div></div>' : '';
   async function snList(first) {
     const b = root && root.querySelector('.a-sl .sl'); clearTimeout(snT); if (!b || b.hidden) return; if (first) b.innerHTML = '<p>불러오는 중</p>'; if (sq) { snSend(); await new Promise(r => setTimeout(r, 350)); }
-    try { const L = (await call('GET', '/api/album/snow?y=' + S.y)).l, t = x => { const d = new Date(x + 9 * 3600e3); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`; }; b.innerHTML = L.length ? L.map(x => `<div${x.t ? ' class="ok"' : ''}><b>${esc(x.w)}</b><span>${x.n.toLocaleString()}개</span>${x.t ? `<em>100개 달성 ${t(x.t)}</em>` : ''}</div>`).join('') : '<p>아직 누른 사람이 없어요</p>'; } catch (e) { if (first) b.innerHTML = `<p>${esc(e.message)}</p>`; }
+    try { const L = (await call('GET', '/api/album/snow?y=' + S.y)).l, t = x => { const d = new Date(x + 9 * 3600e3); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`; }; b.innerHTML = L.length ? L.map(x => `<div${x.t ? ' class="ok"' : ''}><b>${esc(x.w)}</b><span>${x.n.toLocaleString()}개</span>${x.t ? `<em>${x.f ? '<b>1등</b> ' : ''}100개 달성 ${t(x.t)}</em>` : ''}</div>`).join('') : '<p>아직 누른 사람이 없어요</p>'; } catch (e) { if (first) b.innerHTML = `<p>${esc(e.message)}</p>`; }
     snT = setTimeout(() => { if (root && !document.hidden) snList(); }, 5000);
   }
   function snow(cv) {
