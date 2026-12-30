@@ -310,7 +310,7 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
     { k: 'field', no: '12', t: '특수필드', d: '딥던전 · 에우레카 · 보즈야 · 초승달 — 지도 · 마물 · 날씨', to: '#f6f5f8' },
     { k: 'hw', no: '13', t: '숙제', d: '내 일일·주간 숙제만 골라 체크 · 초기화까지 남은 시간.', to: '#f6f5f8' },
     { k: 'etc', no: '14', t: '기타', d: '직업별 매크로 · 초코보 염색 · 보물지도 · 날씨.', to: '#f6f5f8' },
-    { k: 'album', no: '15', t: '연말 앨범', d: '해마다 한 권. 올해 돌아보기 · 앙케이트 · 롤링페이퍼.', to: '#101d3d' }
+    { k: 'album', no: '15', t: '연말 앨범', d: '해마다 한 권. 어워드 · 롤링페이퍼 · 사진첩.', to: '#101d3d' }
   ];
   // 장터 코드는 처음 누를 때만 받음 (입구·공략 화면은 그대로 가볍게)
   const VER = ((document.currentScript && document.currentScript.src || '').match(/[?&]v=([0-9a-z]+)/) || [])[1] || String(Date.now());
