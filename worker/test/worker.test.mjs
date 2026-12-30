@@ -322,7 +322,13 @@ let MT = li.j.token;
       const op = (k, v, t = OT) => call('POST', '/api/album/open', { y: 2026, k, v }, t); ok((await op('t:laugh', 1, T)).s === 403, '어워드: 보통 사람은 못 걷음'); ok((await op('t:none', 1)).s === 400 && (await op('t:laugh', 5)).s === 400, '어워드: 없는 상 거절');
       await op('t:laugh', 1); await op('s:웃긴 사람', 1); const b = await g(T); ok(b.op.join() === 't:laugh,s:웃긴 사람' && b.aw.t[0].w === '비밀하나' && b.sv.aw[0].r[0].w === '귤' && !/비밀둘|비밀셋/.test(JSON.stringify(b)), '어워드: 걷은 것만 나감 · 걷은 순서');
       await op('t:laugh', 0); ok(!/비밀/.test(JSON.stringify(await g(T))), '어워드: 다시 덮기'); await call('PUT', '/api/admin/overrides', { id: u.id, overrides: { 'album.open': 'w' } }, OT); const c = await op('r:wall', 1, T); ok(c.s === 200 && c.j.aw.r[0].w === '비밀둘' && !/비밀셋|비밀하나/.test(JSON.stringify(c.j)) && (await call('GET', '/api/live', null, T)).j.alb === 'w', '어워드: 걷기 권한만 받은 사람은 걷은 것만 봄'); await op('*', 0); ok((await g(OT)).op.length === 0, '어워드: 모두 다시 덮기');
-      await call('PUT', '/api/admin/overrides', { id: u.id, overrides: {} }, OT); }
+      { // 단톡방 대화: 보내기(u:) → 대화만 · 이름 열기(t:) → 전부
+        const A2 = { ...AW, t: [{ ...AW.t[0], d: { g: '3월 1일', l: [['두부', '첫째 말', '오후 1:02'], ['*', '둘째 말', '오후 1:03']] } }] }, q = await call('PUT', '/api/album', { y: 2026, k: 'aw', v: A2 }, OT); ok(q.s === 200 && JSON.stringify(q.j.v) === JSON.stringify(A2), '단톡방: 대화 넣기');
+        for (const d of [{ l: [] }, { l: [['', 'a', '']] }, [], { l: [['a', { x: 1 }, '']] }]) ok((await call('PUT', '/api/album', { y: 2026, k: 'aw', v: { ...AW, t: [{ ...AW.t[0], d }] } }, OT)).s === 400, '단톡방: 이상한 대화 거절 ' + JSON.stringify(d));
+        const v = await call('GET', '/api/album?y=2026', null, null); ok(v.s === 401 || v.s === 403, '단톡방: 로그인 안 하면 못 봄'); }
+      await call('PUT', '/api/admin/overrides', { id: u.id, overrides: {} }, OT);
+      { const a = JSON.stringify((await g(T)).aw); ok(!/두부|첫째|비밀/.test(a) && (await g(T)).tk === 1, '단톡방: 보내기 전에는 대화도 안 나감'); await op('u:laugh', 1); const b = (await g(T)).aw.t[0]; ok(b.x === 1 && b.d.l.length === 2 && b.d.l[1][0] === '*' && !/비밀|빵 터/.test(JSON.stringify(b)), '단톡방: 보내면 대화만 · 받은 사람은 안 나감');
+        await op('t:laugh', 1); ok((await g(T)).aw.t[0].w === '비밀하나', '단톡방: 이름 열기'); await op('r:wall', 1); await op('t*', 0); ok((await g(T)).op.join() === 'r:wall' && !/두부|비밀하나/.test(JSON.stringify((await g(T)).aw)), '단톡방: 이 부만 다시 덮기'); ok((await op('t*', 1)).s === 400 && (await op('z*', 0)).s === 400, '단톡방: 이상한 묶음 거절'); await op('*', 0); } }
     await call('PUT', '/api/admin/overrides', { id: u.id, overrides: { 'album.sv': 'h', 'album.rp': 'h' } }, OT); const g = await call('GET', '/api/album?y=2026', null, T);
     ok(g.s === 200 && g.j.ev.length === 1 && g.j.sv === null && g.j.rp === null && !g.j.can.edit && !g.j.can.ev, '앨범: 보기만 풀면 연표만 · 앙케이트와 쪽지는 안 보냄');
     ok((await call('PUT', '/api/album', { y: 2026, k: 'st', v: [] }, T)).s === 403, '앨범: 보통 사람은 못 고침');
