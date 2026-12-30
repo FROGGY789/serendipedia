@@ -96,7 +96,6 @@
 .jmb .pill{display:inline-flex;align-items:center;justify-content:center;height:22px;box-sizing:border-box;padding:0px 8px 0;line-height:22px;font-size:11.5px;font-weight:700;border-radius:999px;white-space:nowrap;word-break:keep-all;background:#f0eef7;color:#4b4760;flex:none}
 .jmb .pill.blue{background:#e6f0ff;color:#1f5fb8}.jmb .pill.ok{background:var(--okb);color:#0f7a4f}.jmb .pill.org{background:#fff0dc;color:#a35a00}.jmb .pill.pur{background:#efe9ff;color:#5a3fc8}.jmb .pill.gray{background:#f0eef7;color:#6b6585}
 .jmb .pill.ft{color:#fff;background:var(--fc)}
-.jmb .vf{display:inline-flex;align-items:center;justify-content:center;height:20px;box-sizing:border-box;padding:.5px 7px 0;line-height:20px;font-size:10.5px;font-weight:750;border-radius:6px;background:#fff4d6;color:#8a5a00;border:1px solid #f3dfb0;white-space:nowrap;flex:none}
 .jmb .rk{display:inline-flex;align-items:center;justify-content:center;width:26px;height:22px;box-sizing:border-box;padding-top:1.5px;line-height:22px;border-radius:7px;font-size:12px;font-weight:850;color:#fff;flex:none;padding-bottom:0}@media(min-resolution:1.9dppx){.jmb .rk{padding-top:.5px}}
 .jmb .rk.S{background:${RC.S}}.jmb .rk.A{background:${RC.A}}.jmb .rk.B{background:${RC.B}}.jmb .rk.SS{width:32px;background:linear-gradient(135deg,#6d4fe0,#c2399b)}
 .jmb .card{background:var(--row);border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -353,7 +352,6 @@
 .jmb .search{background:#1d1b26;border-color:#3a3650}
 .jmb .chip{background:#1f1d28b0;color:#c9c5d8}.jmb .chip.on{background:#eceaf3;border-color:#eceaf3;color:#15141b}
 .jmb .pill{background:#2a2734;color:#c9c5d8}.jmb .pill.blue{background:#1b2c48;color:#8fbaff}.jmb .pill.ok{color:#6fd6a3}.jmb .pill.org{background:#3a2a14;color:#ffb860}.jmb .pill.pur{background:#2a2148;color:#b9a6ff}.jmb .pill.ft{color:#fff;background:var(--fc)}
-.jmb .vf{background:#3a2e10;color:#ffd27a;border-color:#5a4718}
 .jmb .rows .r:hover,.jmb .fl .fr:hover{background:#24212f}
 .jmb .zn,.jmb .lv,.jmb .lgm .ns,.jmb .cd ol,.jmb .cd ul,.jmb .fxy,.jmb .agd ul{color:#c9c5d8}
 .jmb .more,.jmb .sw,.jmb .clr,.jmb .ck{background:#1d1b26;color:var(--ink)}.jmb .sw i{background:#3a3650}.jmb .sw b{background:#2a2734;color:#c9c5d8}
@@ -801,7 +799,7 @@
       fList();
     }, e => { if (st.fz === zid) el.innerHTML = `<div class="emp"><b>돌발 정보를 못 불러왔어요</b>${esc(e.message)}<br><button type="button" data-retry>다시 시도</button></div>`; });
   }
-  /* 돌발 덧붙임: data/mob/fate-meta.json (tools/mob-fate-meta-build.js) { f: {번호: {t 태그, s 별, c 소환 조건, ch 연결 순서, a 업적, r 고대무기, n 보상·알림, u 확인 중}}, nm: 목록에 없는 연결 단계 이름, an: 업적 이름 }
+  /* 돌발 덧붙임: data/mob/fate-meta.json (tools/mob-fate-meta-build.js) { f: {번호: {t 태그, s 별, c 소환 조건, ch 연결 순서, a 업적, r 고대무기, n 보상·알림, al 모두 끝내야 하는 묶음 차례}}, nm: 목록에 없는 연결 단계 이름, an: 업적 이름 }
    * 예전 시험용 칸 f[7] {tags, star, cond, chain, ach} 도 같이 받음 */
   const fExt = f => (Array.isArray(f) && f[7] && typeof f[7] === 'object' ? f[7] : {});
   function fMeta(f) {
@@ -811,7 +809,7 @@
     const bk = /황도 12문서: [^」]+/.exec(m.r || ''), r = bk ? bk[0].replace('황도 12문서', '황도십이문서') : '';
     const t = t0.filter(x => x !== '고대무기'); if (bk) t.push('황도십이문서');
     [['꼬마 친구', /꼬마 친구/], ['탈것', /탈것/], ['칭호', /칭호/], ['카드', /카드 「/], ['오케스트리온', /오케스트리온/], ['초코보 갑주', /초코보 갑주/]].forEach(([k, re]) => { if (re.test(nt) && !t.includes(k)) t.push(k); });
-    return { t, s: !!(m.s || e.star), c: m.c || e.cond || '', ch: m.ch || (Array.isArray(e.chain) && e.chain.length ? e.chain : null), a: m.a || e.ach || 0, r, n: m.n || '', u: !!m.u };
+    return { t, s: !!(m.s || e.star), c: m.c || e.cond || '', ch: m.ch || (Array.isArray(e.chain) && e.chain.length ? e.chain : null), al: m.al, a: m.a || e.ach || 0, r, n: m.n || '' };
   }
   const FTOP = [['특돌', '특돌'], ['업적', '업적'], ['칭호', '칭호'], ['탈것', '탈것'], ['꼬마 친구', '꼬친'], ['카드', '카드'], ['연결', '연결'], ['황도십이문서', '황도']];
   const fTagChips = () => FTOP.map(([k, l]) => { const on = st.ftags.has(k); return `<button type="button" class="chip ftc${on ? ' on' : ''}" data-ftag="${k}" aria-pressed="${on}" title="${esc(k)}">${l}</button>`; }).join('') + (st.ftags.size ? '<button type="button" class="chip fx" data-ftag="" aria-label="거르기 지우기">✕</button>' : '');
@@ -836,7 +834,7 @@
     const id = f[0], L = FF[st.fz] || [], out = [];
     const it = c => c === id ? `<span class="fcur">${esc(fName(c))}</span>` : L.some(q => q[0] === c) ? `<button type="button" class="fcl" data-fsel="${c}">${esc(fName(c))}</button>` : `<span class="fcx">${esc(fName(c))}</span>`;
     if (m.c) out.push(`<div class="fdr"><b>소환 조건</b><p>${esc(m.c)}</p></div>`);
-    if (m.ch) out.push(`<div class="fdr"><b>연결 순서</b><ol class="fchn" style="--lk:${(chainOf(fChains(), id) || { c: '#6d4fe0' }).c}">${m.ch.map((x, i) => `<li><i>${i + 1}</i>${(Array.isArray(x) ? x : [x]).map(it).join('<em>또는</em>')}</li>`).join('')}</ol></div>`);
+    if (m.ch) out.push(`<div class="fdr"><b>연결 순서</b><ol class="fchn" style="--lk:${(chainOf(fChains(), id) || { c: '#6d4fe0' }).c}">${m.ch.map((x, i) => `<li><i>${i + 1}</i>${(Array.isArray(x) ? x : [x]).map(it).join(`<em>${(m.al || []).includes(i) ? '그리고' : '또는'}</em>`)}</li>`).join('')}</ol></div>`);
     if (m.n) out.push(`<div class="fdr"><b>보상 · 알림</b><p>${esc(m.n)}</p></div>`);
     if (m.r) out.push(`<div class="fdr"><b>고대무기</b><p>조디악 웨폰 「${esc(m.r)}」 과제 돌발</p></div>`);
     if (m.a) { const an = (FM && FM.an[m.a]) || '돌발 업적', on = achSet().has(m.a); out.push(`<div class="fdr"><b>업적</b>${achOk() ? `<div class="fac"><button type="button" class="fck" data-fach="${m.a}" aria-pressed="${on}">${on ? '✓ 달성' : '달성 표시'}</button><span class="fan">「${esc(an)}」</span></div><small class="fsv">${achSv()}</small>` : `<p>「${esc(an)}」</p>`}</div>`); }
@@ -845,7 +843,7 @@
   }
   function fRowHTML(f, n) {
     const [id, ko, lv, t, x, y, d] = f, T = FT[t] || ['돌발', '#888'], m = fMeta(f), op = st.fsel === id;
-    const tg = m.t.map(g => `<span class="pill ${TGC[g] || 'gray'}">${esc(g)}</span>`).join('') + (m.u ? '<span class="vf">확인 중</span>' : '');
+    const tg = m.t.map(g => `<span class="pill ${TGC[g] || 'gray'}">${esc(g)}</span>`).join('');
     return `<div class="fw${op ? ' op' : ''}"><button type="button" class="fr${op ? ' sel' : ''}" data-fsel="${id}" style="--fc:${T[1]}" aria-pressed="${op}" aria-expanded="${op}"><span class="fno">${n}</span><span class="fmn"><span class="nm" title="${esc(ko)}">${m.s ? '<span class="fst" aria-label="특별 돌발">★</span>' : ''}${esc(ko)}</span>
       <span class="fmt"><span class="fno">${n}</span><span class="pill gray">Lv${lv}</span><span class="pill ft">${T[0]}</span>${tg}<span class="fxy">X ${fmtC(x)} · Y ${fmtC(y)}</span></span>${d ? `<span class="fds">${esc(d)}</span>` : ''}</span></button>${m.a && achOk() ? `<button type="button" class="fcc" data-fach="${m.a}" aria-pressed="${achSet().has(m.a)}" aria-label="업적 「${esc((FM && FM.an[m.a]) || '돌발 업적')}」 달성"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 12.5l3.5 3.5 6.9-7.2"/></svg></button>` : ''}${fDetail(f, m)}</div>`;
   }
@@ -879,8 +877,8 @@
   function fChains() {
     const L = FF[st.fz] || [], by = new Map(L.map(f => [f[0], f])), seen = {}, out = [];
     L.forEach(f => {
-      const ch = fMeta(f).ch; if (!ch) return; const id = JSON.stringify(ch); if (seen[id]) return; seen[id] = 1;
-      const s = ch.map((x, i) => [i + 1, (Array.isArray(x) ? x : [x]).map(q => by.get(q)).filter(Boolean)]).filter(x => x[1].length);
+      const { ch, al } = fMeta(f); if (!ch) return; const id = JSON.stringify(ch); if (seen[id]) return; seen[id] = 1;
+      const s = ch.map((x, i) => [i + 1, (Array.isArray(x) ? x : [x]).map(q => by.get(q)).filter(Boolean), !!al && al.includes(i)]).filter(x => x[1].length);
       if (s.reduce((a, x) => a + x[1].length, 0) > 1) out.push({ id, n: ch.length, s, c: LKC[out.length % LKC.length] });
     });
     return out;
@@ -895,14 +893,14 @@
     marks.forEach(m => { const on = sel === m.f; m.pu = m.big = on; m.dm = !!(sel && !on && !(sc && sc.s.some(x => x[1].includes(m.f)))); m.at = ` data-fsel="${m.f[0]}" data-fx="${m.x}" data-fy="${m.y}"`; });
     let under = '';
     C.forEach(c => {
-      const q = c === sc, dm = sel && !q, st2 = c.s.map(([k, fs]) => fs.map(f => at.get(f[0])).filter(Boolean).map(m => (m.ring = c.c, q && (m.n = k), m))).filter(x => x.length);
+      const q = c === sc, dm = sel && !q, st2 = c.s.map(([k, fs, al]) => { const g = fs.map((f, i) => { const m = at.get(f[0]); if (m) { m.ring = c.c; m.br = i; if (q) m.n = k; } return m; }).filter(Boolean); g.al = al; return g; }).filter(x => x.length);
       // 같은 자리에서 이어지는 것은 겹치지 않게 옆으로 나란히
       const all = st2.flat(), used = new Set(), ln = [], lk = [];
       all.forEach(m => { if (used.has(m)) return; const g = all.filter(k => !used.has(k) && far(m, k) < 3); g.forEach(k => used.add(k)); if (g.length < 2) return;
         const cx = g.reduce((s, k) => s + k.x, 0) / g.length, cy = g.reduce((s, k) => s + k.y, 0) / g.length, h = (g.length - 1) / 2 * W, px = pct(cx, z), sh = Math.max(0, h + 4 - px) - Math.max(0, px + h + 4 - 100);
         g.forEach((k, i) => { k.x = cx; k.y = cy; k.grp = g; k.dx = +((i - (g.length - 1) / 2) * W + sh).toFixed(2) || .001; });
         lk.push(`<g transform="translate(${px.toFixed(2)} ${pct(cy, z).toFixed(2)})"><g class="ps"><path d="M${(sh - h).toFixed(2)} 0H${(sh + h).toFixed(2)}" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M${(sh - h).toFixed(2)} 0H${(sh + h).toFixed(2)}" stroke="${c.c}" stroke-width="2" stroke-linecap="round"/></g></g>`); });
-      for (let i = 1; i < st2.length; i++) st2[i - 1].forEach(a => st2[i].forEach(b => { if (a.grp && a.grp === b.grp) return; ln.push([P(a), P(b), st2[i].length > 1 || st2[i - 1].length > 1]); }));
+      for (let i = 1; i < st2.length; i++) st2[i - 1].forEach(a => st2[i].forEach(b => { const A = st2[i - 1], B = st2[i]; if (a.grp && a.grp === b.grp || A.al && B.al && a.br !== b.br) return; ln.push([P(a), P(b), !B.al && B.length > 1 || !A.al && A.length > 1]); }));
       const w = q ? 5 : 3.5, d = ([a, b]) => `M${a[0].toFixed(2)} ${a[1].toFixed(2)}L${b[0].toFixed(2)} ${b[1].toFixed(2)}`, D = ln.filter(x => !x[2]).map(d).join(''), E = ln.filter(x => x[2]).map(d).join('');
       const ar = ln.map(([a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 10 ? '' : `<g transform="translate(${((a[0] + b[0]) / 2).toFixed(2)} ${((a[1] + b[1]) / 2).toFixed(2)})"><g class="ps"><path transform="rotate(${(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI).toFixed(1)})" d="M-1.3 -1.9L1.9 0L-1.3 1.9Z" fill="${c.c}" stroke="#fff" stroke-width=".7" stroke-linejoin="round" paint-order="stroke"/></g></g>`).join('');
       const h = `<g class="lk${dm ? ' dm' : ''}" fill="none">${[[D, ''], [E, ' stroke-dasharray="1 9"']].map(([t, ds]) => t ? `<path d="${t}" stroke="#fff" stroke-width="${w + 3}" stroke-linecap="round" vector-effect="non-scaling-stroke"${ds}/><path d="${t}" stroke="${c.c}" stroke-width="${w}" stroke-linecap="round" vector-effect="non-scaling-stroke"${ds}/>` : '').join('')}${ar}${lk.join('')}</g>`;
@@ -911,7 +909,7 @@
     if (sel) marks.sort((a, b) => (a.big ? 2 : a.dm ? 0 : 1) - (b.big ? 2 : b.dm ? 0 : 1)); // 고른 점을 맨 위에
     const k = sc && sc.s.find(x => x[1].includes(sel))[0];
     el.innerHTML = mapHTML(z, { marks, under, lb: sel ? `${sc ? `연속 ${k}/${sc.n} · ` : ''}${sel[1]} · X ${fmtC(sel[4])} Y ${fmtC(sel[5])}` : `${z.ko} · 돌발 ${S.length}개` }, 'fz' + zid);
-    const lg = body.querySelector('[data-flk]'); if (lg) lg.innerHTML = C.length ? `<span class="fln"><i></i>이어지는 돌발</span>${C.some(c => c.s.some(x => x[1].length > 1)) ? '<span class="fln dt"><i></i>이 중 한 곳에서 나옴</span>' : ''}` : '';
+    const lg = body.querySelector('[data-flk]'); if (lg) lg.innerHTML = C.length ? `<span class="fln"><i></i>이어지는 돌발</span>${C.some(c => c.s.some(x => x[1].length > 1 && !x[2])) ? '<span class="fln dt"><i></i>이 중 한 곳에서 나옴</span>' : ''}` : '';
     wireMaps(el);
   }
   function fSel(fromMap) {
