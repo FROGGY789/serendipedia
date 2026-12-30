@@ -155,7 +155,7 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
 .jbp h2{display:flex;align-items:center;gap:6px;margin:0 2px 8px;font-size:14px;font-weight:800;white-space:nowrap}
 .jbp .gan{margin:0 0 12px!important}
 .jbp .gai-r{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"m m" "n a";row-gap:8px!important;column-gap:10px!important}
-.jbp .gai-m{grid-area:m}.jbp .gai-n{grid-area:n;display:flex;align-items:baseline;gap:8px}.jbp .gai-n b,.jbp .gai-n small{display:inline!important;white-space:nowrap}.jbp .gai-a{grid-area:a}
+.jbp .gai-r .gai-m{grid-area:m;width:100%;box-sizing:border-box}.jbp .gah2 .hm{display:none}.jbp .gacol>.garo{margin-top:18px}.jbp .gai-n{grid-area:n;display:flex;align-items:baseline;gap:8px}.jbp .gai-n b,.jbp .gai-n small{display:inline!important;white-space:nowrap}.jbp .gai-a{grid-area:a}
 .jbp .ic{flex:none;width:40px;height:40px;border-radius:9px;background:#2a2740;box-shadow:0 2px 6px rgba(20,20,60,.25);object-fit:cover}
 .jbp .ice{display:inline-flex;align-items:center;justify-content:center;font-size:21px;background:#e8e4fb;box-shadow:none}
 .jbp .nm{min-width:0;flex:1}
@@ -417,7 +417,7 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
       document.body.appendChild(bpEl);
     }
     bpEl.hidden = false; bellEl.setAttribute('aria-expanded', 'true'); bellPlace();
-    loadGathAlarm().then(G => { if (G.css) G.css(); bpDraw(); }, e => { const bd = bpEl.querySelector('.jbp-b'); bd.innerHTML = `<div class="card emp"><b>알람 코드를 못 불러왔어요</b>${esc(e.message)}</div>`; });
+    loadGathAlarm().then(G => { if (G.css) G.css(); if (G.fold) G.fold(); bpDraw(); }, e => { const bd = bpEl.querySelector('.jbp-b'); bd.innerHTML = `<div class="card emp"><b>알람 코드를 못 불러왔어요</b>${esc(e.message)}</div>`; });
     clearInterval(bpT); bpT = setInterval(() => { if (bpEl.hidden) return clearInterval(bpT); if (bpEl.querySelector('button:active')) return; /* 누르는 중에는 안 바꿈 */ if (!bpEl.contains(document.activeElement) || !/INPUT|SELECT/.test(document.activeElement.tagName)) bpDraw(); }, 1000);
   }
   function bellClose() { if (!bpEl || bpEl.hidden) return; bpEl.hidden = true; clearInterval(bpT); if (bellEl) bellEl.setAttribute('aria-expanded', 'false'); }

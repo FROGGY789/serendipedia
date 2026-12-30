@@ -216,7 +216,7 @@ ${secs}<div class="gdk"${S.rg.length ? '' : ' hidden'}><span class="gt0">캘 것
   }
   function mount(el, ctx) {
     C = Object.assign({}, ctx || {}); addCss(); host = el; host.innerHTML = '<div class="jbg"><div class="gbd"></div></div>'; root = host.firstChild; body = root.firstChild;
-    root.addEventListener('click', onClick); root.addEventListener('keydown', onKey); root.addEventListener('wheel', onZ, { passive: true }); root.addEventListener('pointermove', onZ, { passive: true }); addEventListener('jam:gath-logdone', onSync); addEventListener('jam:gath-alarm', onAl);
+    root.addEventListener('click', onClick); root.addEventListener('keydown', onKey); root.addEventListener('jmz', onZ); root.addEventListener('pointermove', onZ, { passive: true }); addEventListener('jam:gath-logdone', onSync); addEventListener('jam:gath-alarm', onAl);
     RO = window.ResizeObserver ? new ResizeObserver(lab) : null; clearInterval(tick); tick = setInterval(() => { if (!root || !S || !S.go || document.hidden) return; body.querySelectorAll('[data-tw]').forEach(e => { const w = wOf(+e.dataset.tw), x = twS(w); if (e.textContent !== x) e.textContent = x; if (e.classList.contains('tag')) { e.classList.toggle('ok', w.open); e.classList.toggle('t', !w.open); } }); const n = body.querySelector('.gnt'); if (n) { const h = noteH(); if (n._h !== h) { n._h = h; n.innerHTML = h; } } }, 5000);
     boot();
   }
