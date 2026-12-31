@@ -256,7 +256,7 @@
     if (ARC.has(key)) return ARC.get(key);
     let out = null;
     try { const r = L.raidOf(zone), set = r && N.forRaid(r);
-      if (set) { const arOf = c => (c && Array.isArray(c.d) ? (c.d.find(o => o && o.arena === 'rect') || 'c') : null), sig = a => (a === 'c' ? 'c' : a.w + 'x' + a.h);
+      if (set) { const arOf = c => (c && Array.isArray(c.d) ? (c.d.find(o => o && (o.arena === 'rect' || (o.arena === 'none' && o.wall && !(+o.sq > 0)))) || 'c') : null), sig = a => (a === 'c' ? 'c' : a.w + 'x' + a.h);
         const tally = list => { const m = new Map(); let n = 0; list.forEach(a => { if (!a) return; n++; const s = sig(a), o = m.get(s); if (o) o.n++; else m.set(s, { a, n: 1 }); }); return n ? [...m.values()].sort((x, y) => y.n - x.n)[0].a : null; };
         const seen = new Set(), hit = []; nm.forEach(n => { const f = L.cardOf(r, n); if (f && f.card && !seen.has(f.card)) { seen.add(f.card); hit.push(arOf(f.card)); } });
         let a = hit.filter(Boolean).length >= 2 ? tally(hit) : null;

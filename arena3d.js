@@ -1206,8 +1206,8 @@ li[data-why].has-why::marker{content:counter(list-item) ".* ";color:#d49a00;font
     }
 
     /* --- 필드 --- */
-    // 전장: {arena:'rect', w, h, rot} · {arena:'poly', pts:[[x,y],…]}(볼록한 모양: 마름모 · 세모 …) · {arena:'none'}(바닥 없이 발판만) · 없으면 둥근 판(반지름 100)
-    // 장면 중간에 바꾸기: 전장 항목을 하나 더 적고 sq:N 을 줌 → N번째 장면부터 그 모양 (이때는 {arena:'circle', r} 도 됨). 새 모양 밖의 옛 바닥은 조각나 무너져 떨어지고(old:'sink' = 가라앉음 · 'gone' = 바로 사라짐), 새로 생기는 자리는 솟아올라 붙음 · dl:때(0~1)
+    // 전장: {arena:'rect', w, h, rot} · {arena:'poly', pts:[[x,y],…]}(볼록한 모양: 마름모 · 세모 …) · {arena:'none'}(바닥 없이 발판만 · sea:-110 = 아래 바다를 그 높이로 내려 떨어지는 칸이 보이게 · wall:1 = 넉백이 w · h 네모 안에서 멈춤) · 없으면 둥근 판(반지름 100)
+    // 장면 중간에 바꾸기: 전장 항목을 하나 더 적고 sq:N 을 줌 → N번째 장면부터 그 모양 (이때는 {arena:'circle', r} 도 됨). 새 모양 밖의 옛 바닥은 조각나 무너져 떨어지고(old:'sink' = 가라앉음 · 'gone' = 바로 사라짐), 새로 생기는 자리는 솟아올라 붙음 · dl:때(0~1) · all:1 = 같은 장면에 새 발판이 들어와도 옛 바닥은 남김없이 무너짐
     //   장판 clip · 넉백 가장자리 · 카드 이어 걷기도 그 장면의 전장 모양을 씀 · lay:'rect:100x100' = 다음 카드와 같은 전장으로 치고 이어 걷게 함
     const ring0 = (r, n) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return [Math.cos(a) * r, Math.sin(a) * r]; });
     const normA = o => { if (!o || (o.arena === 'rect' && !o.rot)) return o; const a = (o.rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), w0 = o.w || (o.arena === 'none' ? 100 : 64), h0 = o.h || (o.arena === 'none' ? 100 : 96), rd = /^(circle|round)$/.test(o.arena);
@@ -1320,7 +1320,7 @@ li[data-why].has-why::marker{content:counter(list-item) ".* ";color:#d49a00;font
     };
     // 여러 각 · 돌린 네모 · 둥근(때를 준 것) 전장 · 바닥 없는 전장
     const deckPoly = (A, sea0) => {
-      if (sea0 && A.sea !== 0) { const sea = new T.Mesh(track(new T.PlaneGeometry(900, 900)), track(new T.MeshStandardMaterial({ color: dark ? 0x173a5c : 0x8fc3e8, roughness: 0.6 }))); sea.rotation.x = -Math.PI / 2; sea.position.y = -8; sea.receiveShadow = true; FG.add(sea); }
+      if (sea0 && A.sea !== 0) { const sea = new T.Mesh(track(new T.PlaneGeometry(900, 900)), track(new T.MeshStandardMaterial({ color: dark ? 0x173a5c : 0x8fc3e8, roughness: 0.6 }))); sea.rotation.x = -Math.PI / 2; sea.position.y = A.sea < 0 ? +A.sea : -8; sea.userData.sea = 1; sea.receiveShadow = true; FG.add(sea); }
       const rm = track(new T.MeshStandardMaterial({ color: pal.rim.hex, roughness: 0.9 })); let deck = null;
       if (A.pts) { const mk = (k, dep, y, m) => { const s = new T.Shape(); A.pts.forEach(([x, z], j) => { const L = Math.hypot(x, z) || 1, q = (L + k) / L; j ? s.lineTo(x * q, -z * q) : s.moveTo(x * q, -z * q); }); const g = new T.ExtrudeGeometry(s, { depth: dep, bevelEnabled: false }); g.rotateX(-Math.PI / 2); g.translate(0, y - dep, 0); const M = new T.Mesh(track(g), m); M.receiveShadow = true; M.userData.body = 1; FG.add(M); return M; };
         deck = mk(0, 4, 0, track(new T.MeshStandardMaterial({ color: A.c ? resolveColor(A.c).hex : pal.floor.hex, roughness: 0.95 }))); mk(1.2, 10, -4, rm);
@@ -1332,11 +1332,11 @@ li[data-why].has-why::marker{content:counter(list-item) ".* ";color:#d49a00;font
     // 전장 바뀜: 모양마다 바닥 한 벌 + 옛 바닥 조각(새 모양 밖 = 무너짐 · 새로 생기는 곳 = 솟음)
     const ARSW = [], FLOORS = []; let floorDisc = null;
     if (!ARS.length) floorDisc = deckOf(AR, true);
-    else { [AR, ...ARS].forEach((A, k) => { FG = new T.Group(); G.floor.add(FG); FLOORS.push(FG); const d = deckOf(A, !!AR); if (!k) floorDisc = d; FG.children.forEach(c => { if (!c.isSprite && !(c.geometry && c.geometry.type === 'PlaneGeometry' && c.position.y === -8)) c.userData.body = 1; }); }); FG = G.floor;
+    else { [AR, ...ARS].forEach((A, k) => { FG = new T.Group(); G.floor.add(FG); FLOORS.push(FG); const d = deckOf(A, !!AR); if (!k) floorDisc = d; FG.children.forEach(c => { if (!c.isSprite && !(c.geometry && c.geometry.type === 'PlaneGeometry' && c.position.y === -8) && !c.userData.sea) c.userData.body = 1; }); }); FG = G.floor;
       const at0 = (A, n) => { const P0 = A && A.none ? null : arPts(A), on = PLATS.filter(p => p.o.plat !== 'pit' && !(+p.o.sq > n) && !(p.o.gq != null && p.o.gq !== false && +p.o.gq < n)); return (x, z) => (P0 && inPoly(x, z, P0)) || on.some(p => onPlat(p, x, z)); };
       ARS.forEach((B, k) => { const A = k ? ARS[k - 1] : AR, n = +B.sq, a = at0(A, n - 1), b = at0(B, n), C = 12.5, ex = Math.max(100, ...[A, B].map(v => v ? Math.max(v.w || 0, v.h || 0) : 100)), cells = [];
         const pa = A && A.none ? () => false : (q => (x, z) => inPoly(x, z, q))(arPts(A));
-        for (let x = -ex + C / 2; x < ex; x += C) for (let z = -ex + C / 2; z < ex; z += C) { const ia = a(x, z), ib = b(x, z); if (!ia && !ib) continue; if (ia && !pa(x, z)) continue; const h = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1; cells.push({ x, z, m: ia && ib ? 0 : ia ? 1 : 2, h }); }
+        for (let x = -ex + C / 2; x < ex; x += C) for (let z = -ex + C / 2; z < ex; z += C) { const ia = a(x, z), ib = !B.all && b(x, z); if (!ia && !ib) continue; if (ia && !pa(x, z)) continue; const h = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1; cells.push({ x, z, m: ia && ib ? 0 : ia ? 1 : 2, h }); }
         const im = new T.InstancedMesh(track(new T.BoxGeometry(C - 0.3, 4, C - 0.3)), track(new T.MeshStandardMaterial({ color: B.c ? resolveColor(B.c).hex : pal.floor.hex, roughness: 0.95 })), Math.max(1, cells.length)); im.frustumCulled = false; im.visible = false; G.floor.add(im);
         ARSW.push({ sq: n, k, im, cells, old: B.old || 'fall', dl: B.dl != null ? clamp01(+B.dl) : 0.05, none0: !!(A && A.none), fall: cells.some(c => c.m === 1), rise: cells.some(c => c.m === 2) && !B.none }); }); }
     const FM4 = new T.Matrix4(), FQ = new T.Quaternion(), FE = new T.Euler(), FP = new T.Vector3(), FS = new T.Vector3();
@@ -1353,13 +1353,24 @@ li[data-why].has-why::marker{content:counter(list-item) ".* ";color:#d49a00;font
     // sq + gq 발판: gq 장면에서 사라짐. topple:각도(0 = 북 · 90 = 동)면 그쪽으로 쓰러짐, 없으면 바닥으로 가라앉음
     //   in:'rise' = 바닥 밑에서 솟아오름 · in:'slide'(+ dir:오는 쪽 나침반 각도 · dist:거리, 기본 160) = 옆에서 밀려와 붙음 · in:'grow' = 통로(path)는 from → to 로 뻗고 나머지는 가운데에서 펼쳐짐
     //   out:'fall' = 흔들리다 기울며 아래로 떨어짐 · out:'lift' = 뽑혀 위로 들려 올라감 · out:'slide'(+ dir) = 옆으로 밀려 나감 · out:'fade' = 작아지며 사라짐 · sq 없이 gq 만 주면 처음부터 있다가 그 장면에 사라짐
-    //   c = 윗면 색(옆면은 같은 색을 어둡게)
+    //   c = 윗면 색(옆면은 같은 색을 어둡게) · th = 두께
+    //   칸으로 나뉜 바닥(box · 고른 공략에만): tile:0|1 = 바둑판 전장(tiles)과 같은 색 · 칸 홈, 테두리 선 없음 · skin:'극장' = 모형 파일의 바닥 그림(JamFloorSkin)을 전장 자리에 맞춰 입힘
+    //   crack:n(0 = 처음부터) 또는 [n, m] = n번째 장면에 금이 가고(cdl:그 장면 안의 때) m번째 장면에 아묾 · gdl = gq 장면 안에서 사라지기 시작하는 때(0~1) · sdl = sq 장면 안에서 나타나기 시작하는 때
+    let CRKT = null; const TMAT = {}, crackTex = () => { if (CRKT) return CRKT; const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); let sd = 11; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      x.fillStyle = 'rgba(150,84,40,.34)'; x.fillRect(0, 0, 256, 256); const Q = []; for (let i = 0; i < 9; i++) { let a = i / 9 * 6.283 + R() * 0.4, u = 124, v = 132; const q = [[u, v]]; for (let j = 0; j < 7; j++) { a += (R() - 0.5) * 0.9; u += Math.cos(a) * 24; v += Math.sin(a) * 24; q.push([u, v]); if (j > 1 && R() > 0.6) { const b = a + (R() > 0.5 ? 0.9 : -0.9); Q.push([[u, v], [u + Math.cos(b) * 20, v + Math.sin(b) * 20], [u + Math.cos(b + 0.3) * 40, v + Math.sin(b + 0.3) * 40]]); } } Q.push(q); } // 가운데에서 뻗는 금
+      [[2.5, 'rgba(255,236,206,.55)', 1.6], [0, 'rgba(38,20,12,.95)', 5]].forEach(([d, col, w]) => { x.strokeStyle = col; x.lineJoin = 'round'; Q.forEach((q, i) => { x.lineWidth = q.length > 3 ? w : w * 0.6; x.beginPath(); q.forEach((p, j) => j ? x.lineTo(p[0] + d, p[1] + d) : x.moveTo(p[0] + d, p[1] + d)); x.stroke(); }); });
+      CRKT = track(new T.CanvasTexture(c)); CRKT.colorSpace = T.SRGBColorSpace; return CRKT; };
+    const dressPlat = (p, PG, D0, H) => { const o = p.o, face = (w, d, mat, y) => { const m = new T.Mesh(track(new T.PlaneGeometry(w, d)), mat); m.rotation.x = -Math.PI / 2; m.position.set(p.x, y, p.z); m.receiveShadow = true; PG.add(m); return m; };
+      const K = o.skin && (window.JamFloorSkin || {})[o.skin];
+      if (K) { const mt = TMAT[o.skin] || (TMAT[o.skin] = track(new T.MeshStandardMaterial({ map: track(K.map(T)), roughness: 0.95 }))), m = face(p.w, p.d, mt, H + 0.04), a = m.geometry.attributes, q = a.position, u = a.uv; for (let i = 0; i < q.count; i++) u.setXY(i, (p.x + q.getX(i)) / K.w + 0.5, 0.5 - (p.z - q.getY(i)) / K.h); }
+      else if (o.tile != null) face(p.w - 1.6, p.d - 1.6, TMAT['t' + o.tile] || (TMAT['t' + o.tile] = track(new T.MeshStandardMaterial({ color: +o.tile ? new T.Color(pal.floor.hex).lerp(new T.Color(pal.rim.hex), 0.28) : pal.floor.hex, roughness: 0.9 }))), H + 0.06);
+      if (o.crack != null) { const v = [].concat(o.crack), m = face(p.w - 1.2, p.d - 1.2, track(new T.MeshBasicMaterial({ map: crackTex(), transparent: true, depthWrite: false })), H + 0.12); m.rotation.z = (Math.abs(Math.round(p.x * 7 + p.z * 3)) % 4) * Math.PI / 2; D0.crk = { m, sq: +v[0] || 0, gq: v[1] != null ? +v[1] : null }; } };
     const PDROP = [], shadeC = (c, k) => new T.Color(c).lerp(new T.Color('#000000'), k);
     PLATS.forEach(p => { if (p.o.plat === 'pit') return;
-      const TM = p.o.sq || (p.o.gq != null && p.o.gq !== false), PG = TM ? new T.Group() : G.floor, D0 = TM && { g: PG, p, sq: p.o.sq || 0, gq: p.o.gq, tp: p.o.topple, h: Math.max(0.6, p.h), x: p.x, z: p.z, r: p.r || 8 }; if (TM) { G.floor.add(PG); PDROP.push(D0); }
+      const TM = p.o.sq || (p.o.gq != null && p.o.gq !== false) || p.o.crack != null, PG = TM ? new T.Group() : G.floor, D0 = TM && { g: PG, p, sq: p.o.sq || 0, gq: p.o.gq, tp: p.o.topple, h: Math.max(0.6, p.h), x: p.x, z: p.z, r: p.r || 8 }; if (TM) { G.floor.add(PG); PDROP.push(D0); }
       const pc = p.o.c ? resolveColor(p.o.c).hex : null, top = track(new T.MeshStandardMaterial({ color: pc || new T.Color(pal.floor.hex).lerp(new T.Color('#ffffff'), 0.12), roughness: 0.9 }));
       const side = track(new T.MeshStandardMaterial({ color: pc ? shadeC(pc, 0.3) : pal.rim.hex, roughness: 0.8 }));
-      const H = Math.max(0.6, p.h), dep = H + 6; let geo;
+      const H = Math.max(0.6, p.h), dep = p.o.th || H + 6; let geo;
       if (p.o.plat === 'box') geo = new T.BoxGeometry(p.w, dep, p.d);
       else if (p.o.plat === 'path') geo = new T.BoxGeometry(p.w, dep, p.len);
       else if (p.o.plat === 'poly') { const s = new T.Shape(); p.pts.forEach(([x, z], j) => j ? s.lineTo(x - p.x, -(z - p.z)) : s.moveTo(x - p.x, -(z - p.z))); geo = new T.ExtrudeGeometry(s, { depth: dep, bevelEnabled: false }); geo.rotateX(-Math.PI / 2); geo.translate(0, -dep / 2, 0); }
@@ -1371,6 +1382,7 @@ li[data-why].has-why::marker{content:counter(list-item) ".* ";color:#d49a00;font
       m.castShadow = true; m.receiveShadow = true; PG.add(m);
       const eg = new T.LineSegments(track(new T.EdgesGeometry(geo, 30)), track(new T.LineBasicMaterial({ color: pal.rim.hex })));
       eg.position.copy(m.position); eg.rotation.copy(m.rotation); PG.add(eg); if (TM) { D0.m = m; D0.eg = eg; }
+      if (p.o.plat === 'box' && (p.o.tile != null || p.o.skin || p.o.crack != null)) { if (p.o.tile != null || p.o.skin) { eg.visible = false; if (!pc) top.color.set(pal.floor.hex); } dressPlat(p, PG, D0, H); }
       if (p.o.lb) { const lb = label(p.o.lb, { color: pal.sub.hex, halo: pal.card.hex, size: 7 }); lb.position.set(p.x, H + 3, p.z - p.r * 0.75); PG.add(lb); }
     });
 
@@ -1657,7 +1669,7 @@ li[data-why].has-why::marker{content:counter(list-item) ".* ";color:#d49a00;font
     // 넉백 가장자리: s 에서 (ux,uy) 쪽으로 경기장 끝(말 반지름만큼 안쪽)까지 갈 수 있는 거리. lim = 멈출 반경(원형)
     let KBN = 0; // 지금 읽는 장면 번호(전장이 중간에 바뀌는 카드의 넉백 가장자리)
     const edgeRun = (s, ux, uy, lim) => { const A = ARX && lim == null ? arAt(KBN) : null;
-      if (A && A.none) return 1e6; if (A && A.rd) lim = (A.r || 100) - 5;
+      if (A && A.none && !A.wall) return 1e6; if (A && A.rd) lim = (A.r || 100) - 5;
       else if (A && A.pts) { let t = Infinity; A.pts.forEach((a, i) => { const b = A.pts[(i + 1) % A.pts.length], ex = b[0] - a[0], ez = b[1] - a[1], L = Math.hypot(ex, ez) || 1, sg = Math.sign(ex * -a[1] + ez * a[0]) || 1, nx = -ez / L * sg, nz = ex / L * sg, d = (s[0] - a[0]) * nx + (s[1] - a[1]) * nz - 5, v = ux * nx + uy * nz; if (v < -1e-6) t = Math.min(t, d / -v); }); return Math.max(0, t); }
       const AK = A || (ARX ? null : AR); if (AK && lim == null) { const Wd = (AK.w || 64) - 5, Hd = (AK.h || 96) - 5; let t = Infinity; if (Math.abs(ux) > 1e-6) t = Math.min(t, ((ux > 0 ? Wd : -Wd) - s[0]) / ux); if (Math.abs(uy) > 1e-6) t = Math.min(t, ((uy > 0 ? Hd : -Hd) - s[1]) / uy); return Math.max(0, t); }
       const R = lim != null ? lim : 95, b = s[0] * ux + s[1] * uy, c = s[0] * s[0] + s[1] * s[1] - R * R, dd = b * b - c; return dd < 0 ? 0 : Math.max(0, -b + Math.sqrt(dd)); };
@@ -2015,7 +2027,7 @@ li[data-why].has-why::marker{content:counter(list-item) ".* ";color:#d49a00;font
     ENT.forEach(e => { if (e.pass) e.pass.forEach(p => { p.at = Math.min(LAST, p.sq + 1); }); }); // 줄 넘겨받기 단계(sq 와 같은 셈)
     ENT.forEach(e => { const o = items[e.idx]; if (o && o.step) { e.at = Math.min(LAST, Math.max(0, o.step - 1)); e.delay = 0; e.span = e.kind === 'zone' ? 0.6 : 1; } });
     ARSW.forEach(d => { d.at = Math.min(LAST, d.sq + 1); });
-    PDROP.forEach(d => { d.at = d.sq ? Math.min(LAST, d.sq + 1) : -1; if (d.gq != null && d.gq !== false && +d.gq >= d.sq) d.goneAt = +d.gq + 1; }); // 떨어지는 발판도 sq → 단계 번호(장판 단계 빼기 · 강조 끼우기 때 같이 옮김)
+    PDROP.forEach(d => { d.at = d.sq ? Math.min(LAST, d.sq + 1) : -1; if (d.gq != null && d.gq !== false && +d.gq >= d.sq) d.goneAt = +d.gq + 1; if (d.crk) { d.crk.at = d.crk.sq ? Math.min(LAST, d.crk.sq + 1) : -1; if (d.crk.gq != null) d.crk.goneAt = d.crk.gq + 1; } }); // 떨어지는 발판도 sq → 단계 번호(장판 단계 빼기 · 강조 끼우기 때 같이 옮김)
     // 지형(env:1): 물·돌기둥처럼 처음부터 그대로 있음. 등장 애니메이션 없음, 연속 재생 때도 안 사라짐
     ENT.forEach(e => { const o = items[e.idx]; if (o && o.dl != null && !o.env) { e.delay = Math.min(0.9, +o.dl); e.span = Math.max(0.1, Math.min(e.span, 1 - e.delay)); } }); // 개별 등장 지연
     // 장면(seq)이 있는 카드에서 때(sq · gq …)를 안 적은 장판은 처음부터 끝까지 있는 바닥(가장자리 벽 · 지형 무늬 · 앞 카드에서 남은 장판) → 배치부터 보임(빈 「장판」 단계가 안 생김)
@@ -2036,14 +2048,14 @@ li[data-why].has-why::marker{content:counter(list-item) ".* ";color:#d49a00;font
         unitsE.forEach(e => { e.upos.splice(idx, 0, e.upos[idx - 1]); if (e.upaths) e.upaths.splice(idx, 0, undefined); });
         ENT.forEach(e => { if (e.at >= idx) e.at++; if (e.goneAt != null && e.goneAt >= idx) e.goneAt++; if (e.pass) e.pass.forEach(p => { if (p.at >= idx) p.at++; }); });
         ARSW.forEach(d => { if (d.at >= idx) d.at++; });
-        PDROP.forEach(d => { if (d.at >= idx) d.at++; if (d.goneAt != null && d.goneAt >= idx) d.goneAt++; });
+        PDROP.forEach(d => [d, d.crk].forEach(d => { if (!d) return; if (d.at >= idx) d.at++; if (d.goneAt != null && d.goneAt >= idx) d.goneAt++; }));
       } else {
         STEPS.splice(idx, 1);
         pawnsE.forEach(e => { e.pos.splice(idx, 1); e.paths.splice(idx, 1); });
         unitsE.forEach(e => { e.upos.splice(idx, 1); if (e.upaths) e.upaths.splice(idx, 1); });
         ENT.forEach(e => { if (e.at > idx) e.at--; if (e.goneAt != null && e.goneAt >= idx) e.goneAt = e.gq0 && e.goneAt === idx ? idx - 1 : Math.max(idx, e.goneAt - 1); if (e.pass) e.pass.forEach(p => { if (p.at > idx) p.at--; }); });
         ARSW.forEach(d => { if (d.at > idx) d.at--; });
-        PDROP.forEach(d => { if (d.at > idx) d.at--; if (d.goneAt != null && d.goneAt > idx) d.goneAt--; });
+        PDROP.forEach(d => [d, d.crk].forEach(d => { if (!d) return; if (d.at > idx) d.at--; if (d.goneAt != null && d.goneAt > idx) d.goneAt--; }));
       }
     };
     // 직접 짠 동선(seq)에서 '장판' 단계에 나오는 게 없으면 그 단계를 빼서 동작이 끊기지 않게
@@ -2507,7 +2519,8 @@ li[data-why].has-why::marker{content:counter(list-item) ".* ";color:#d49a00;font
     }
     function renderStep(i, u) {
       if (ARSW.length) floorStep(i, u);
-      PDROP.forEach(d => { const at = d.at, q = i > at ? 1 : i === at ? clamp01((u == null ? 1 : u) / 0.5) : 0, PI = d.p.o.in, P0 = d.p.o;
+      PDROP.forEach(d => { const at = d.at, q = i > at ? 1 : i === at ? (d.p.o.sdl != null ? clamp01(((u == null ? 1 : u) - d.p.o.sdl) / Math.min(0.5, 1 - d.p.o.sdl)) : clamp01((u == null ? 1 : u) / 0.5)) : 0, PI = d.p.o.in, P0 = d.p.o;
+        if (d.crk) { const C = d.crk, cu = u == null ? 1 : u, t0 = P0.cdl || 0, on = i > C.at ? 1 : i === C.at ? clamp01((cu - t0) / 0.1) : 0, off = C.goneAt == null ? 0 : i > C.goneAt ? 1 : i === C.goneAt ? clamp01(cu / 0.5) : 0; C.m.material.opacity = on * (1 - off); C.m.visible = C.m.material.opacity > 0.01; }
         d.g.visible = q > 0;
         if (PI === 'rise') d.g.position.y = -(d.h + 7) * (1 - easeO(q));
         else if (PI === 'slide') { const a = (P0.dir || 0) * Math.PI / 180, s = (P0.dist != null ? +P0.dist : 160) * (1 - easeIO(q)); d.sx = Math.sin(a) * s; d.sz = -Math.cos(a) * s; d.g.position.set(d.sx, 0, d.sz); }
@@ -2516,7 +2529,7 @@ li[data-why].has-why::marker{content:counter(list-item) ".* ";color:#d49a00;font
         if (at === at) d.p.now = PI === 'rise' ? (q > 0 ? d.p.h + d.g.position.y : -1) : q >= (PI ? 0.96 : 1) ? d.p.h : -1; // 지금 높이(아직 안 왔으면 없는 셈)
         if (i === at && q >= 1 && !d.hit) { d.hit = 1; if (!PI) boom(d.x, d.z, Math.max(14, d.r * 2.4), false); else if (PI !== 'grow') thud(d.x, d.z, 1); } if (i < at || (i === at && q < 1)) d.hit = 0;
         if (d.goneAt == null) return;
-        const f = i > d.goneAt ? 1 : i === d.goneAt && i > at ? clamp01(((u == null ? 1 : u) - 0.05) / 0.5) : 0, g = d.g; g.position.x = g.position.z = 0; g.quaternion.identity();
+        const f = i > d.goneAt ? 1 : i === d.goneAt && i > at ? (P0.gdl != null ? clamp01(((u == null ? 1 : u) - P0.gdl) / Math.min(0.5, 1 - P0.gdl)) : clamp01(((u == null ? 1 : u) - 0.05) / 0.5)) : 0, g = d.g; g.position.x = g.position.z = 0; g.quaternion.identity();
         if (!f && P0.out === 'fade' && PI !== 'grow') [d.m, d.eg].forEach(m => { m.scale.x = m.scale.z = 1; });
         if (!f) return; if (i > d.goneAt) { g.visible = false; d.p.now = -1; return; }
         if (f > 0.25) d.p.now = -1;
