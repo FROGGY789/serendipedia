@@ -97,6 +97,7 @@ H.add({
 | 글자 | `{ t: '글', xy }` |
 | 발판 · 기둥 | `{ plat: 'round' 등, xy, r, h, lb }` (`sq` 가 있으면 하늘에서 떨어짐) · `plat` = `'round'` · `'hex'` · `'box'`(w, d, `rot`: 시계 방향 각도) · `'path'`(from, to, w) · `'poly'`(`pts: [[x,y],…]` 볼록한 모양) · `c` = 윗면 색 |
 | 발판 나타남 · 사라짐 | `in: 'rise'`(솟아오름) · `'slide'` + `dir`(오는 쪽 각도) + `dist` · `'grow'`(통로는 from → to 로 뻗음) / `out: 'fall'`(무너져 떨어짐) · `'lift'`(뽑혀 들려 올라감) · `'slide'` · `'fade'` · `gq` 만 주면 처음부터 있다가 사라짐 |
+| 칸이 무너지는 바닥 | `{ arena: 'none', w, h, lay: 'rect:100x100', sea: -110, wall: 1 }` + 칸마다 `plat: 'box'`(`tile: 0/1` = 바둑판 색 · `skin: '극장'` = 모형 파일의 `JamFloorSkin` 그림) · `crack: 장면`(또는 `[금 감, 아묾]` · `cdl`) · `gdl` / `sdl` = `gq` / `sq` 장면 안에서 시작하는 때. 보기: `notes-dt-m1.js` 의 `TF` · `notes-dt-m12.js` 의 `FD`. 떨어지는 칸 위 장판은 `til` 로 함께 걷고, 걷는 길은 남은 칸 위로. 새 발판으로 옮기기는 `notes-shb-e12.js` 의 `NEXT` |
 
 `k` = `'bad'`(빨강 위험) · `'warn'`(예고, 점선) · `'safe'`(초록) · `'buf'` · `'shade'`(지형).
 
