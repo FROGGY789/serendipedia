@@ -804,6 +804,7 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
     b.querySelector('.cmpall').addEventListener('click', () => { open(null, true); openCompare(raid.name, raid.name, list.slice().sort((a, c) => a.at - c.at)); });
   }
   addEventListener('jam:view', e => trySide(e.detail && e.detail.id));
+  addEventListener('jam:later', () => { if (window.JAM_VIEW) trySide(window.JAM_VIEW); }); // 이 파일보다 공략이 먼저 열렸을 때
   function setErr(m) { const e = bd && bd.querySelector('.err'); if (e) e.textContent = m; }
   let pulledOnce = false;
   function show(t) {

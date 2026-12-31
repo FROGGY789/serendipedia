@@ -14,7 +14,7 @@
   const norm = s => { s = String(s || '').toLowerCase(); const sv = /[(（]\s*(영웅|savage)\s*[)）]/.test(s); s = s.replace(/[(（]\s*(영웅|savage)\s*[)）]/g, ''); return norm0(s) + (sv ? '#영웅' : ''); }; // 「오메가(영웅): 델타편 1」 = 「오메가: 델타편(영웅) 1」
   const norm0 = s => String(s || '').toLowerCase().replace(/[(（]\s*(\d+)\s*[)）]/g, '$1').replace(/：/g, ':').replace(/\s+/g, '').replace(/(토벌전|파괴작전|섬멸전|수렵전|웨폰|\(극\)|\(extreme\)|the|\(어려움\)|\(hard\))/g, '');
   const abN = s => String(s || '').replace(/\s+/g, '').replace(/[「」'"]/g, '');
-  const RO = new Map(), RN = new Map();
+  const RO = new Map(), RN = new Map(); addEventListener('jam:later', () => { RO.clear(); RN.clear(); }); // 공략이 다 들어오면 다시 찾음
   function raidOf(zone) {
     const z = norm(zone); if (!z) return null;
     const R = window.JAM_RAIDS || []; let hit = null; if (RO.has(z)) return RO.get(z); if (R.length && RN.get(z) === R.length) return null; // 「없음」은 레이드 목록이 그대로일 때만 믿음 (목록이 늦게 다 들어오면 다시 찾음)

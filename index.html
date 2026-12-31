@@ -21,28 +21,33 @@
 <script src="./track.js?v=20270121k"></script>
 <script>
 /* 입구에 필요한 것만 먼저 받고, 공략 · 공격대에 쓰는 나머지(type="text/later" 로 적힌 것)는 입구가 뜬 뒤 한가할 때 순서대로 받음.
- * JamLater.need() → 다 받으면 풀리는 약속 (부르면 바로 받기 시작) · JamLater.root() → 공략 「목록」이 그려지면 풀림 (맨 앞 FIRST 개만 있으면 됨 · 공략 내용은 need) */
+ * 순서: ① 공략 목록을 그리는 것(맨 앞 FIRST 개) → ② 공략 틀(JAM_NEED.c) → ③ 3D(JAM_NEED.d) → ④ 나머지. 공략을 열면 그 공략 파일(JAM_NEED.m)이 새치기함.
+ * JAM_NEED = notes-need 파일 (tools/need-build.js 가 만듦 · 배포할 때 자동). 공략 정리는 받을 때마다 JamMit.refresh 가 그 공략만.
+ * JamLater.root() 목록이 그려지면 · one(공략 id) 그 공략을 열 수 있으면 · td() 3D 까지 · need() 전부 다 받으면 풀리는 약속 · has(id) 지금 바로 열 수 있나 */
 (function(){
-  var J=window.JamLater={done:false},p=null,q=null,f=null,FIRST=3;
+  var J=window.JamLater={done:false},p=null,q=null,FIRST=4,R={},ONE={},HAS={},U={},NM=null;
   var add=function(u,cb){var n=document.createElement('script');n.async=false;n.src=u;n.onload=function(){cb(true)};n.onerror=function(){cb(false)};document.head.appendChild(n)};
-  var all=function(){return [].slice.call(document.querySelectorAll('script[type="text/later"]'))};
-  var first=function(){ if(!f) [['https://unpkg.com/react@18.3.1/umd/react.production.min.js','sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z'],['https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js','sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1']].forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='script';l.crossOrigin='anonymous';l.integrity=u[1];l.href=u[0];document.head.appendChild(l)}); /* support.js 가 쓰는 것 미리 */
-    return f||(f=Promise.all(all().slice(0,FIRST).map(function(s){var u=s.getAttribute('src');return new Promise(function(ok){add(u,function(g){g?ok():add(u,ok)})})}))) }; /* 못 받으면 한 번 더 */
-  J.need=function(){ return p||(p=new Promise(function(ok){
-    first();
-    var L=all().slice(FIRST),left=L.length,bad=[];
-    var end=function(){ if(bad.length){var u=bad.shift();add(u,function(){end()});return;} J.done=true;ok();try{dispatchEvent(new CustomEvent('jam:later'))}catch(e){} };
-    if(!left) return first().then(end);
-    var fin=end; end=function(){ if(bad.length) return fin(); first().then(fin); };
-    L.forEach(function(s){var u=s.getAttribute('src');add(u,function(g){if(!g)bad.push(u);if(!--left)end()})});
+  var names=function(){return NM||(NM=[].slice.call(document.querySelectorAll('script[type="text/later"]')).map(function(s){var u=s.getAttribute('src'),k=u.replace(/^\.\/|\.js.*$/g,'');U[k]=u;return k}))};
+  J.ord=function(){var c=document.currentScript,m=c&&/([\w-]+)\.js/.exec(c.src);return m?names().indexOf(m[1])+1:0}; /* 지금 읽는 파일이 원래 몇 번째인지 (notes-hw 의 add) */
+  var get=function(k){return R[k]||(R[k]=new Promise(function(ok){if(!U[k])return ok();add(U[k],function(g){g?ok():add(U[k],ok)})}))}; /* 못 받으면 한 번 더 */
+  var getAll=function(L){return Promise.all(L.map(get))};
+  /* 한꺼번에 60개까지만 걸어 둠: 그 사이에 연 공략이 새치기할 수 있게 */
+  var fill=function(L){return new Promise(function(ok){var i=0,live=0,left=L.length;if(!left)return ok();var go=function(){while(live<60&&i<L.length){live++;get(L[i++]).then(function(){live--;if(!--left)ok();else go()})}};go()})};
+  var first=function(){ if(!f0){[['https://unpkg.com/react@18.3.1/umd/react.production.min.js','sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z'],['https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js','sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1']].forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='script';l.crossOrigin='anonymous';l.integrity=u[1];l.href=u[0];document.head.appendChild(l)});}
+    f0=1;return getAll(names().slice(0,FIRST)); },f0=0;
+  var N=function(){return window.JAM_NEED||{c:[],d:[],m:{}}},tidy=function(k){try{if(window.JamMit&&JamMit.refresh)JamMit.refresh(k)}catch(e){console.error(e)}};
+  J.need=function(){ return p||(p=first().then(function(){
     var c=document.createElement('link');c.rel='stylesheet';c.href='https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap';document.head.appendChild(c);
-  }))};
+    var A=N().c.concat(N().d);return fill(A.concat(names().filter(function(k){return A.indexOf(k)<0})))}).then(function(){tidy();J.done=true;try{dispatchEvent(new CustomEvent('jam:later'))}catch(e){}}))};
+  J.one=function(id){ return ONE[id]||(ONE[id]=first().then(function(){var m=N().m[id];if(!m)return J.need();return getAll(N().c.concat(m[1].split(' '))).then(function(){tidy([m[0]]);HAS[id]=1;J.need()})}))};
+  J.has=function(id){return J.done||!!HAS[id]};
+  J.td=function(){return first().then(function(){J.need();return getAll(N().c.concat(N().d))})};
   var stub=window.JamOpenRaid=function(id,drop){return J.root().then(function(){if(window.JamOpenRaid!==stub)window.JamOpenRaid(id,drop)})};
   J.root=function(){ return q||(q=first().then(function(){return new Promise(function(ok){var t0=Date.now(),t=setInterval(function(){var w=Date.now()-t0;if(window.JamOpenRaid!==stub&&(window.JAM_RAIDS_IN||w>6000)||w>20000){clearInterval(t);ok()}},30)})}))};
   J.rootOn=function(){return window.JamOpenRaid!==stub};
   var hot=(location.hash&&!/^#(survey$|eu=|radar$|(find|market|gath|craft|ach|book|mob|sub|quest|gear|field|hw|etc|album)(\/|$))/.test(location.hash))||/[?&](code|a3ddebug)\b/.test(location.search);
   var ph=window.matchMedia&&matchMedia('(pointer:coarse)').matches,sv=navigator.connection&&navigator.connection.saveData;
-  var go=function(){ if(hot&&/^#notes\/?$/.test(location.hash)) return J.root().then(J.need); if(hot) return J.need(); /* 목록만 볼 때는 목록부터 띄우고 나머지 */ if(sv) return; setTimeout(function(){window.requestIdleCallback?requestIdleCallback(J.need,{timeout:2000}):J.need()},ph?2500:700)};
+  var go=function(){ var h=/^#notes(?:\/([\w-]+))?\/?$/.exec(location.hash); if(hot&&h) return h[1]?J.one(h[1]):J.root().then(J.need); if(hot) return J.need(); /* 목록 · 공략 하나는 그것부터 띄우고 나머지 */ if(sv) return; setTimeout(function(){window.requestIdleCallback?requestIdleCallback(J.need,{timeout:2000}):J.need()},ph?2500:700)};
   if(document.readyState==='complete') go(); else if(hot) document.addEventListener('DOMContentLoaded',go); else addEventListener('load',go);
   ['pointerover','touchstart'].forEach(function(e){document.addEventListener(e,function(x){if(!p&&x.target.closest&&x.target.closest('[data-go="notes"],[data-go="review"],[data-go="board"]'))J.need()},{passive:true,capture:true})});
 })();
@@ -460,7 +465,7 @@ class Component extends DCLogic {
   componentDidMount(){
     this._pv=this.state.view;
     try{const g=localStorage.getItem('jml-learned-v1');if(g)this.setState({learned:JSON.parse(g)})}catch(e){}
-    window.JamOpenRaid=(id,drop,n)=>{n=n|0;if(this.wait(()=>window.JamOpenRaid(id,drop)))return;if(RAIDS.some(r=>r.id===id)){this.open(id);if(drop)this.openDrop(id,drop)}else if(n<100)setTimeout(()=>window.JamOpenRaid(id,drop,n+1),100)}; // 목록을 아직 받는 중이면 기다렸다가 엶 // 다른 화면에서 공략으로 바로 가기 (drop: 「드랍템」 칸까지 · 아이템 번호면 그 템까지)
+    window.JamOpenRaid=(id,drop,n)=>{n=n|0;if(this.wait(id,()=>window.JamOpenRaid(id,drop)))return;if(RAIDS.some(r=>r.id===id)){this.open(id);if(drop)this.openDrop(id,drop)}else if(n<100)setTimeout(()=>window.JamOpenRaid(id,drop,n+1),100)}; // 목록을 아직 받는 중이면 기다렸다가 엶 // 다른 화면에서 공략으로 바로 가기 (drop: 「드랍템」 칸까지 · 아이템 번호면 그 템까지)
     this.applyTheme();
     if(!window.UWU)this._t=setInterval(()=>{if(window.UWU){clearInterval(this._t);this.forceUpdate()}},120);
     this._onRaids=()=>this.forceUpdate();addEventListener('jam-raids',this._onRaids);addEventListener('jam:later',this._onRaids);
@@ -543,8 +548,10 @@ class Component extends DCLogic {
     s.setProperty('--bad','rgba(226,64,52,.30)');s.setProperty('--badS','rgba(200,40,30,.8)');s.setProperty('--safe','rgba(40,170,90,.25)');s.setProperty('--safeS','rgba(30,140,70,.9)');s.setProperty('--buf','rgba(60,170,220,.25)');s.setProperty('--bufS','rgba(40,130,190,.9)')}
   save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   // 공략 내용을 아직 받는 중이면 「여는 중」을 띄우고 다 받은 뒤 이어서 (목록이 내용보다 먼저 뜸)
-  wait(f){const L=window.JamLater;if(!L||L.done)return false;if(window.JamHub&&JamHub.later)JamHub.later('notes',f,L.need());else L.need().then(f);return true}
-  open(id){if(this.wait(()=>this.open(id)))return;this.setState({view:id,flip:null,filter:'all',tab:'gimmick'});window.JAM_VIEW=id;setTimeout(()=>{try{dispatchEvent(new CustomEvent('jam:view',{detail:{id}}))}catch(e){}if(innerWidth<=760){const m=document.querySelector('.jk-dm[data-on="1"]');if(m)m.parentElement.scrollLeft=m.offsetLeft-m.parentElement.offsetLeft-18}},0)}
+  wait(id,f){const L=window.JamLater;if(!L||L.has(id))return false;if(window.JamHub&&JamHub.later)JamHub.later('notes',f,L.one(id));else L.one(id).then(f);return true}
+  // 3D 는 공략 글보다 조금 늦게 들어옴: 아직이면 다 받은 뒤에
+  td(f){if(window.Arena3D)f(window.Arena3D);else if(window.JamLater)JamLater.td().then(()=>window.Arena3D&&f(window.Arena3D))}
+  open(id){if(this.wait(id,()=>this.open(id)))return;this.setState({view:id,flip:null,filter:'all',tab:'gimmick'});window.JAM_VIEW=id;setTimeout(()=>{try{dispatchEvent(new CustomEvent('jam:view',{detail:{id}}))}catch(e){}if(innerWidth<=760){const m=document.querySelector('.jk-dm[data-on="1"]');if(m)m.parentElement.scrollLeft=m.offsetLeft-m.parentElement.offsetLeft-18}},0)}
   // 드랍템(페이즈 알약 맨 끝): 자료가 있는 공략 목록은 공략을 처음 열 때, drops.js 는 알약을 처음 누를 때만 받음
   dropHas(id){if(!this._dropP)this._dropP=fetch('./data/drops/index.json?v=20270121k').then(r=>r.ok?r.json():[]).then(l=>{this._drops=new Set(l);this.forceUpdate()}).catch(()=>{this._dropP=null});return !!(this._drops&&this._drops.has(id))}
   openDrop(id,item){this.dropHas(id);const t0=Date.now(),go=()=>{if(this.state.view!==id||Date.now()-t0>12000)return;const w=()=>setTimeout(go,120);if(!this.dropHas(id))return w();if(this.state.filter!=='drop'){this.setState({filter:'drop'});return w()}const h=this._dropH,L=h&&h.querySelector('.jdr-hd');if(!L)return w();const e=item>1&&(h.querySelector('.jdr-it[data-i="'+item+'"]')||h.querySelector('[data-i="'+item+'"]'));if(e&&window.JamHub&&JamHub.flash){JamHub.flash(e);setTimeout(()=>{const r=e.getBoundingClientRect();if(e.isConnected&&(r.top<0||r.bottom>innerHeight))JamHub.flash(e)},1100)}else h.scrollIntoView({block:'start',behavior:'smooth'})};setTimeout(go,60)}
@@ -622,7 +629,7 @@ class Component extends DCLogic {
       ph.cards.forEach((c,ci)=>{total++;if(this.state.learned[ph.id+'-'+ci])learnedN++});
       if(filter!=='all'&&filter!==ph.id)return;
       const mitH=window.JamMit?window.JamMit.phaseHtml(ph.id,jobsNow):'';
-      feed.push({isPhase:true,isPost:false,name:ph.name,wake:ph.wake,hasMit:!!mitH,mit:mitH?this.htmlEl('mit:'+ph.id+':'+jobsKey,mitH):null,playPhase:()=>window.Arena3D&&window.Arena3D.playPhase&&window.Arena3D.playPhase(ph.id),playStyle:{border:'none',borderRadius:999,padding:'7px 14px',fontSize:13,fontWeight:700,cursor:'pointer',background:ph.color,color:'#fff',boxShadow:'0 4px 14px -6px '+ph.color},count:`${String(n).padStart(2,'0')} gimmicks`,barStyle:{width:4,borderRadius:4,background:ph.color,flex:'none'}});
+      feed.push({isPhase:true,isPost:false,name:ph.name,wake:ph.wake,hasMit:!!mitH,mit:mitH?this.htmlEl('mit:'+ph.id+':'+jobsKey,mitH):null,playPhase:()=>this.td(A=>A.playPhase&&A.playPhase(ph.id)),playStyle:{border:'none',borderRadius:999,padding:'7px 14px',fontSize:13,fontWeight:700,cursor:'pointer',background:ph.color,color:'#fff',boxShadow:'0 4px 14px -6px '+ph.color},count:`${String(n).padStart(2,'0')} gimmicks`,barStyle:{width:4,borderRadius:4,background:ph.color,flex:'none'}});
       ph.cards.forEach((c,ci)=>{const k=ph.id+'-'+ci,lr=!!this.state.learned[k],op=!!this.state.open[k],R=(U.RL[ph.id]||[])[ci];
         feed.push({isPhase:false,isPost:true,phase:ph.name,initial:`${pi+1}-${ci+1}`,meta:`기믹 ${String(ci+1).padStart(2,'0')} / ${String(n).padStart(2,'0')}`,
           avatarStyle:{width:36,height:36,borderRadius:'50%',background:ph.color,color:'#fff',display:'grid',placeItems:'center',fontSize:`${pi+1}-${ci+1}`.length>3?11:13,fontWeight:700,letterSpacing:'-.03em',lineHeight:1,paddingTop:1.25,boxSizing:'border-box',flex:'none'},
@@ -640,7 +647,7 @@ class Component extends DCLogic {
         const a=l=>l.map(x=>`<a href="${e(x[1])}" target="_blank" rel="noopener" style="color:var(--accent,#6b5bd6);white-space:nowrap">${e(x[0])}</a>${x[2]?` <small style="color:var(--sub,#6f6c78)">${e(x[2])}</small>`:''}`).join(' · ');
         const h=`<details style="margin-top:14px;font-size:13px;line-height:1.8"><summary style="cursor:pointer;color:var(--sub,#6f6c78)">📚 이 공략을 만들 때 대조한 자료 ${A.length}곳${V.length?` · 🎬 영상 ${V.length}개`:''}</summary>${A.length?`<div><b>자료</b> ${a(A)}</div>`:''}${V.length?`<div><b>영상 공략</b> ${a(V)}</div>`:''}${U.audit?`<div style="color:#2e9e55;font-size:12px">✔ ${e(U.audit)}</div>`:''}</details>`;
         return {hasKit:true,kit:this.htmlEl('src:'+view,h)}})(),
-      ovTitle:isU&&U.ov?String(U.ov.title).replace(/^한눈에 보는\s*/,'')+' 3줄요약':'',playAll:()=>{const p=isU&&U.PH&&U.PH[0];if(p&&window.Arena3D&&window.Arena3D.playAll)window.Arena3D.playAll(p.id)},playAllStyle:{border:'none',borderRadius:999,padding:'7px 14px',fontSize:13,fontWeight:700,cursor:'pointer',background:'var(--ink,#16151a)',color:'#fff',boxShadow:'0 4px 14px -6px rgba(0,0,0,.4)'},ovText:isU&&U.ov?U.ov.text:'',...(()=>{const O=isU&&U.ov;if(!O||!Array.isArray(O.lines)||!O.lines.length)return {ovNew:false,ovOld:true};const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"})[c]);const M=x=>E(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/!!(.+?)!!/g,'<b class="w">$1</b>');
+      ovTitle:isU&&U.ov?String(U.ov.title).replace(/^한눈에 보는\s*/,'')+' 3줄요약':'',playAll:()=>{const p=isU&&U.PH&&U.PH[0];if(p)this.td(A=>A.playAll&&A.playAll(p.id))},playAllStyle:{border:'none',borderRadius:999,padding:'7px 14px',fontSize:13,fontWeight:700,cursor:'pointer',background:'var(--ink,#16151a)',color:'#fff',boxShadow:'0 4px 14px -6px rgba(0,0,0,.4)'},ovText:isU&&U.ov?U.ov.text:'',...(()=>{const O=isU&&U.ov;if(!O||!Array.isArray(O.lines)||!O.lines.length)return {ovNew:false,ovOld:true};const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"})[c]);const M=x=>E(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/!!(.+?)!!/g,'<b class="w">$1</b>');
 const pills='<div class="jk-ovp">'+(O.enrage?'<span>⏱ '+E(O.enrage)+'</span>':'')+(O.wipe?'<span class="w">☠ '+E(O.wipe)+'</span>':'')+'</div>';
 const h=(O.one?'<p class="jk-ov1">'+M(O.one)+'</p>':'')+'<ol class="jk-ovl">'+O.lines.map((l,i)=>'<li'+(/!!/.test(l)?' class="w"':'')+'><span class="n"><em>'+(i+1)+'</em></span><span class="t">'+M(l)+'</span></li>').join('')+'</ol>'+(O.text?'<details class="jk-ovd"><summary>기믹 순서 자세히 보기</summary><p>'+E(O.text)+'</p></details>':'');
 return {ovNew:true,ovOld:false,ovPills:this.htmlEl('ovp:'+view,pills),ovA:this.htmlEl('ova:'+view,h)}})(),flow:(isU&&U.ov?U.ov.flow||[]:FLOW).map((f,i)=>({n:f[0],s:f[1],lp:f[2],style:{background:(c=>{const m=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c);if(!m)return c;const h=m[1].length===3?m[1].replace(/./g,x=>x+x):m[1],L=.299*parseInt(h.slice(0,2),16)+.587*parseInt(h.slice(2,4),16)+.114*parseInt(h.slice(4,6),16);return L>150?'color-mix(in srgb,'+c+' 55%,#1b1420)':c})(/^(#|rgb|hsl)/.test(String(f[3]))?f[3]:((isU&&U.BC&&U.BC[f[3]])||(isU&&U.PH&&U.PH[i]&&U.PH[i].color)||['#2f7d5b','#d2552b','#a07228','#6b4bb0','#14868c'][i%5])),color:'#fff',borderRadius:14,padding:12}})),
@@ -688,10 +695,11 @@ return {ovNew:true,ovOld:false,ovPills:this.htmlEl('ovp:'+view,pills),ovA:this.h
 })();
 </script>
 <!-- 뒤에 받는 것들: 순서대로 (위의 JamLater) -->
-<!-- 앞의 세 개 = 공략 목록을 그리는 데 필요한 것 (JamLater 의 FIRST) · 순서 바꾸지 말 것 -->
+<!-- 앞의 네 개 = 공략 목록을 그리는 데 필요한 것 (JamLater 의 FIRST) · 순서 바꾸지 말 것 -->
 <script src="./raids.js?v=5434a484" type="text/later"></script>
 <script src="./support.js?v=2e38395c" type="text/later"></script>
 <script src="./image-slot.js?v=55eb6ae7" type="text/later"></script>
+<script src="./notes-need.js?v=0" type="text/later"></script>
 <script src="./review.js?v=bdb84acf" type="text/later"></script>
 <script src="./gcd-ids.js?v=e3a14200" type="text/later"></script>
 <script src="./mit-ids.js?v=666bf691" type="text/later"></script>

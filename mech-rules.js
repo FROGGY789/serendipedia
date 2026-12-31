@@ -522,7 +522,7 @@ window.JAM_MECH_DB = {"대미궁바하무트:침공편(4)":{"흉조의 강하":[
     uwu: { "깃털비": ["sky"], "진홍 회오리": ["charge","이프리트",1], "대지 붕괴": ["leap"], "충격": ["sky","rock"] }
   };
   // 로그 지역 이름 → 공략 묶음 키 (공략 3D는 묶음 키를 그대로 넘김)
-  const SKZ = new Map();
+  const SKZ = new Map(); addEventListener('jam:later', () => SKZ.clear()); // 공략이 다 들어오면 다시 찾음
   const zN = x => String(x || '').toLowerCase().replace(/[(（]\s*(\d+)\s*[)）]/g, '$1').replace(/：/g, ':').replace(/\s+/g, '').replace(/토벌전|정벌전|섬멸전|파괴작전|수렵전|결전|\(극\)|\(extreme\)|\(어려움\)|\(hard\)|^극|^the/g, '');
   const setKeyOf = z => { z = String(z || ''); if (!z) return ''; if (FALLK[z]) return z; if (SKZ.has(z)) return SKZ.get(z);
     const N = window.JamNotes, L = window.JamNoteLink; if (!N) return '';

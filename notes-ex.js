@@ -1000,9 +1000,9 @@
     },
     all() {
       const u = uwu();
-      if (merged && merged._u === u) return merged;
+      if (merged && merged._u === u && merged._v === SETS._v) return merged; // _v: 공략이 새로 들어오면 바뀜 (notes-hw.js)
       const list = [u, ...SETS].filter((x, i, a) => x && a.indexOf(x) === i), base = u || {};
-      merged = { _u: u, PH: list.flatMap(s => s.PH), RL: Object.assign({}, ...list.map(s => s.RL || {})), RW: Object.assign({}, ...list.map(s => s.RW || {})), SW: Object.assign({}, ...list.map(s => s.SW || {})),
+      merged = { _u: u, _v: SETS._v, PH: list.flatMap(s => s.PH), RL: Object.assign({}, ...list.map(s => s.RL || {})), RW: Object.assign({}, ...list.map(s => s.RW || {})), SW: Object.assign({}, ...list.map(s => s.SW || {})),
         GL: list.flatMap(s => s.GL || []), BC: Object.assign({}, ...list.map(s => s.BC || {})), RN: base.RN || ['T1', 'T2', 'H1', 'H2', 'D1', 'D2', 'D3', 'D4'], RC: base.RC || { T: '#2f6fe4', H: '#2e9e55', D: '#d24545' }, draw: base.draw, raid: base.raid };
       return merged;
     }
