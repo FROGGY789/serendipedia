@@ -12,7 +12,7 @@
   const boss = n => [{ b: n, xy: C0, r: 16, c: BC[n] }], basic = o => V.basic(Object.assign({ c: BC[o.boss] }, o));
   const EAST = { T1: [22, -34], T2: [40, -28], D1: [24, 4], D2: [38, 14], D3: [24, 30], D4: [54, 24], H1: [28, 52], H2: [44, 46] }, WEST = Object.fromEntries(Object.entries(EAST).map(([k, [x, y]]) => [k, [-x, y]]));
   const half = d => S.F(null, d, 180, 20);
-  const SRC = [['게임 데이터 · 한글 (보물고 · 적 이름 · 기술 · 안내 문구)', 'https://github.com/Ra-Workspace/ffxiv-datamining-ko'], ['게임 데이터 · 영문', 'https://github.com/xivapi/ffxiv-datamining'], ['공개 위키 · 보물고 문서', 'https://ffxiv.consolegameswiki.com/wiki/The_Excitatron_6000'], ['오버레이 트리거', 'https://github.com/OverlayPlugin/cactbot/blob/main/ui/raidboss/data/06-ew/map/the_excitatron_6000.ts'], ['전투 분석 코드', 'https://github.com/FFXIV-CombatReborn/BossmodReborn']];
+  const SRC = [['게임 데이터 · 한글 (보물고 · 적 이름 · 기술 · 안내 문구)', 'https://github.com/Ra-Workspace/ffxiv-datamining-ko'], ['게임 데이터 · 영문', 'https://github.com/xivapi/ffxiv-datamining'], ['공개 위키 · 보물고 문서', 'https://ffxiv.consolegameswiki.com/wiki/The_Excitatron_6000'], ['오버레이 트리거', 'https://github.com/OverlayPlugin/cactbot/blob/main/ui/raidboss/data/06-ew/map/the_excitatron_6000.ts'], ['전투 분석 코드', 'https://github.com/FFXIV-CombatReborn/BossmodReborn'], ['일본어 공략 글 · 추가 보상 적의 보상', 'https://ff14.playguide2.net/19578/']];
 
   V.add({
     key: 'vault-excitatron', raid: '보물고 익사이트론', names: ['보물고 익사이트론'], en: ['the excitatron 6000'], lv: 90, BC,
@@ -74,7 +74,7 @@
 
       { id: 'vex4', name: '추가 보상 적 · 과욕의 함정', color: '#c08a20', wake: '방의 적과 함께 가끔 보상을 더 주는 적이 섞여 나옵니다. 오래 두면 사라지니 먼저 잡습니다.', cards: [
         card({ h: '무지개 골렘 · 황금 도우미 = 추가 보상 적 → 다른 적보다 먼저 처치', cast: '함정 발동', start: ENTRY, walkIn: false,
-          cap: '방의 적과 함께 가끔 섞여 나옴 → 먼저 처치 → 쓰는 기술과 보상 내용은 정보 없음 (바닥 예고가 보이면 밖으로)',
+          cap: '방의 적과 함께 가끔 섞여 나옴 → 먼저 처치 → 무지개 골렘 = 마테리아 · 황금 도우미 = 길과 클러스터(방마다 양이 다름)라고 알려져 있음 → 쓰는 기술은 정보 없음 (바닥 예고가 보이면 밖으로)',
           b: [
             { t: `[${SU}] 추가 보상 적 등장: ${GO}이나 ${SU}가 보이면 먼저 잡습니다. T1이 ${GO}을 맡습니다.`, s: '추가 보상 적 등장', add: [{ b: GO, xy: [20, -30], r: 11, c: BC[GO] }, { b: SU, xy: [-46, -16], r: 9, c: GOLD }], go: { T1: [14, -4], T2: [-32, 4], D1: [-62, 4], D2: [44, -18], D3: [-26, 36], D4: [30, 34], H1: [-10, 52], H2: [12, 52] }, mk: [GO, SU], mkc: GOLD, aggro: { [GO]: 'T1' } },
             { t: `[${SU}] ${SU} 처치: T2 · D1 · D3 · D4가 먼저 잡습니다.`, s: '도우미 처치', out: [SU], tg: { T2: SU, D1: SU, D3: SU, D4: SU, T1: GO, D2: GO } },
@@ -82,6 +82,6 @@
           kp: ['추가 보상 적 먼저'] }),
         V.mandra(null, ['양파', '가지', '마늘', '토마토', '여왕'].map(k => N + k), 6.84, { mt: '약 7m' }),
         V.greed(null)] }]),
-    SRC, audit: '조사 자료(tools/data/vault/excitatron.json)로 씀. 이름 · 기술 모양 · 시전 시간 · 드랍템 번호 = 한섭 · 영문 게임 데이터. 영상은 보지 않음. 근거가 한 곳뿐인 것: 마지막 방 반지름 19.5m · 상자 보상 숫자 · 바닥 화살표. 행운의 스핑크스는 전투 분석 코드가 없어 오버레이 트리거 메모와 게임 데이터 모양으로 정리(폭발열 · 뇌격류 · 낙뢰 · 빙결 찌르기 · 황금 번개 · 화상 파동은 이름과 번호대로 짝지은 추정). 확인 못 함: 1~4방의 적 조합 · 기술 · 방 크기, 무지개 골렘 · 황금 도우미의 기술과 보상, 황금 번개의 가운데 크기, 드랍템이 나오는 방.'
+    SRC, audit: '조사 자료(tools/data/vault/excitatron.json)로 씀. 이름 · 기술 모양 · 시전 시간 · 드랍템 번호 = 한섭 · 영문 게임 데이터. 영상은 보지 않음. 근거가 한 곳뿐인 것: 마지막 방 반지름 19.5m · 상자 보상 숫자 · 바닥 화살표. 행운의 스핑크스는 전투 분석 코드가 없어 오버레이 트리거 메모와 게임 데이터 모양으로 정리(폭발열 · 뇌격류 · 낙뢰 · 빙결 찌르기 · 황금 번개 · 화상 파동은 이름과 번호대로 짝지은 추정). 확인 못 함: 1~4방의 적 조합 · 기술 · 방 크기, 무지개 골렘 · 황금 도우미의 기술(보상은 일본어 글 한 곳), 황금 번개의 가운데 크기, 드랍템이 나오는 방.'
   });
 })();
