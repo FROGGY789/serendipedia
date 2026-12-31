@@ -173,7 +173,7 @@ color:var(--ink);max-width:1632px;margin:0 auto;padding:72px 36px 110px;font:500
       try {
         const r = await fetch(`${UNI}/${encodeURIComponent(sc.key)}/${part.join(',')}?listings=20&entries=20`, { signal: ac.signal }), j = r.status === 404 ? {} : r.ok ? await r.json() : Promise.reject(new Error(r.status)), items = part.length === 1 ? { [part[0]]: await j } : ((await j).items || {});
         if (j.worldName) svN[sc.key] = j.worldName;
-        part.forEach(id => { const x = items[id] || {}; PC.set(sc.key + '|' + id, { t: Date.now(), v: avgOf(x.recentHistory || []) ?? avgOf(x.listings || []) }); });
+        part.forEach(id => { const x = items[id] || {}; PC.set(sc.key + '|' + id, { t: Date.now(), v: window.JamFair(avgOf(x.recentHistory || []), x.listings) ?? avgOf(x.listings || []) }); });
       } catch (e) { bad = e; } finally { clearTimeout(to); }
     }
     if (bad) throw bad;

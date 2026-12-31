@@ -78,7 +78,7 @@
   const avg = L => { const p = (L || []).map(l => l.pricePerUnit).filter(v => v > 0).sort((a, b) => a - b); if (!p.length) return null; const k = p.filter(v => v <= p[p.length >> 1] * 3); return Math.round(k.reduce((a, v) => a + v, 0) / k.length); };
   async function prices() {
     const sc = scope(); if (!can('market.price') || prK === sc && prS) return; prK = sc; prS = 'ld'; const ac = new AbortController(), to = setTimeout(() => ac.abort(), 20000);
-    try { const r = await fetch(`https://universalis.app/api/v2/${encodeURIComponent(sc)}/${F.map(f => f[1]).join(',')}?listings=20&entries=20`, { signal: ac.signal }); if (!r.ok) throw 0; const I = (await r.json()).items || {}; F.forEach(f => { const x = I[f[1]] || {}, h = avg(x.recentHistory); PR[f[1]] = h == null ? avg(x.listings) : h; }); prS = 'ok'; } catch (e) { prS = 'er'; } finally { clearTimeout(to); }
+    try { const r = await fetch(`https://universalis.app/api/v2/${encodeURIComponent(sc)}/${F.map(f => f[1]).join(',')}?listings=20&entries=20`, { signal: ac.signal }); if (!r.ok) throw 0; const I = (await r.json()).items || {}; F.forEach(f => { const x = I[f[1]] || {}, h = window.JamFair(avg(x.recentHistory), x.listings); PR[f[1]] = h == null ? avg(x.listings) : h; }); prS = 'ok'; } catch (e) { prS = 'er'; } finally { clearTimeout(to); }
     if (root) price();
   }
   const num = v => v.toLocaleString('ko-KR');

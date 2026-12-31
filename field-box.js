@@ -41,7 +41,7 @@
           const r = await fetch(`https://universalis.app/api/v2/${encodeURIComponent(sc)}/${L.join(',')}?listings=20&entries=20`, { signal: ac.signal });
           const j = r.status === 404 ? {} : r.ok ? await r.json() : Promise.reject(new Error(r.status)), I = L.length === 1 ? { [L[0]]: j } : j.items || {};
           if (j.worldName) prName = j.worldName;
-          L.forEach(i => { const x = I[i] || {}, h = avg(x.recentHistory); PC.set(sc + '|' + i, { t: Date.now(), v: h == null ? avg(x.listings) : h }); });
+          L.forEach(i => { const x = I[i] || {}, h = window.JamFair(avg(x.recentHistory), x.listings); PC.set(sc + '|' + i, { t: Date.now(), v: h == null ? avg(x.listings) : h }); });
         } finally { clearTimeout(to); }
       }));
     } catch (e) { prBad = b.k; }
