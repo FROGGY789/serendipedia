@@ -79,15 +79,14 @@
     R.length = 0; clean(list).forEach(r => R.push(r)); fire();
   }
 
+  // 파일은 화면이 준비되기 전에 미리 받아 둠 · JAM_RAIDS_IN = 목록이 들어왔음 (index.html 의 JamLater.root 가 기다림)
+  const pre = A().on && A().get ? null : fetch(FILE, { cache: 'no-cache' }).then(r => r.ok ? r.text() : null).catch(() => null);
   async function load() {
     let txt = null;
-    try {
-      if (A().on && A().get) txt = await A().get(FILE);
-      else { const r = await fetch(FILE, { cache: 'no-cache' }); if (r.ok) txt = await r.text(); }
-    } catch (e) {}
-    if (!txt) return;
-    try { apply(JSON.parse(txt)); } catch (e) {}
+    try { txt = A().on && A().get ? await A().get(FILE) : await pre || await fetch(FILE, { cache: 'no-cache' }).then(r => r.ok ? r.text() : null); } catch (e) {}
+    try { if (txt) apply(JSON.parse(txt)); } catch (e) {}
+    window.JAM_RAIDS_IN = 1;
   }
-  (function wait(n) { if (window.JAM_RAIDS) load(); else if (n < 150) setTimeout(() => wait(n + 1), 100); })(0);
+  (function wait(n) { if (window.JAM_RAIDS) load(); else if (n < 600) setTimeout(() => wait(n + 1), 25); })(0);
 
 })();
