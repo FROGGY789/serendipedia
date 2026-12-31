@@ -199,6 +199,8 @@
     });
     const nt = e && e.d.nt; if (nt && !m.size) { const d = F.dests(e).find(x => x[0] !== 'find' && x[0] !== 'market.price' && F.can(x[0])); add('얻는 곳', d ? `<button type="button" class="jwk-a" data-d="1">${esc(nt)}</button>` : esc(nt)); }
     if (F.B && !m.size) (F.B.db[id] || []).forEach(i => { const r = F.A.ra[i]; add(F.RK[r[2]], toKey('raid:' + r[0], r[1])); });
+    // 수집품(탈것 · 꼬마 친구 · 악보)을 주는 물건: 수집 도감의 「얻는 법」과 같은 말
+    if (F.B && !m.size) for (const [k, j] of [['m', F.A.m], ['c', F.A.c], ['o', F.B.o]]) { const n = j.t.indexOf(id); if (n >= 0) (F.B.how[k][n] || []).forEach(t => add('얻는 곳', esc(F.B.how.T[t].replace(/^(유료|행사|특전|PC방) · /, '')))); }
     return [...m];
   }
 
