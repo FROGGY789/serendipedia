@@ -413,7 +413,14 @@
     a.innerHTML = asideHtml(); a.classList.toggle('uop', !!S.sel); a.parentNode.classList.toggle('uop', !!S.sel);
     body.querySelectorAll('.ust.sel,.uchp.sel').forEach(e => { e.classList.remove('sel'); const b = e.matches('button') ? e : e.querySelector('.usb'); if (b) b.setAttribute('aria-pressed', 'false'); });
     if (S.sel) body.querySelectorAll(S.sel.q ? `.uml [data-ust="${S.sel.g}.${S.sel.q}"]` : `.uml [data-ucid="${S.sel.id}"]`).forEach(b => { (b.closest('.ust') || b).classList.add('sel'); b.setAttribute('aria-pressed', 'true'); const sc = b.closest('.usc'); if (sc) { const r = b.getBoundingClientRect(), c = sc.getBoundingClientRect(); if (r.right > c.right - 8) sc.scrollLeft += r.right - c.right + 24; else if (r.left < c.left) sc.scrollLeft -= c.left - r.left + 24; } });
-    over();
+    over(); if (S.sel) clearSheet(body.querySelector('.uml .ust.sel') || body.querySelector('.uml .uchp.sel'));
+  }
+  // 폰: 아래에서 올라온 창이 고른 역을 덮으면 그만큼만 지도를 위로 밀어 창 바로 위에 보이게 (mid = 창 위 빈 자리의 가운데로)
+  function clearSheet(el, mid) {
+    const a = body && body.querySelector('[data-uas]'); if (!el || !a || getComputedStyle(a).position !== 'fixed') return false;
+    let sc = body; while (sc && !(sc.scrollHeight > sc.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement; if (!sc) return false;
+    const top = a.getBoundingClientRect().top, r = el.getBoundingClientRect(), d = mid ? (r.top + r.bottom) / 2 - (top + 60) / 2 : r.bottom - (top - 20);
+    if (mid ? Math.abs(d) > 2 : d > 0) sc.scrollBy({ top: d, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); return true;
   }
   function draw() {
     if (!body) return;
@@ -427,7 +434,7 @@
     drawView();
   }
   function reveal(sel) { // 고른 역이 보이게 (접힌 줄 펴기 · 그 자리로 넘기기)
-    requestAnimationFrame(() => { const el = body && body.querySelector(`.uml ${sel}`); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' }); });
+    requestAnimationFrame(() => { const el = body && body.querySelector(`.uml ${sel}`); if (el && clearSheet(el, 1)) { const h = el.closest('.usc'); if (h) { const r = el.getBoundingClientRect(), c = h.getBoundingClientRect(); h.scrollLeft += (r.left + r.right - c.left - c.right) / 2; } } else if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' }); });
   }
   let last = ''; // 마지막에 고른 것: 'g' 목표 임무 · 's' 노선도의 역 (주소용)
   function select(sel, show) {
@@ -623,7 +630,7 @@
 @media(max-width:1100px){.jul .umap.uop{grid-template-columns:minmax(0,1fr) 300px}}
 @media(max-width:760px){.jul .urh{flex-wrap:wrap;padding:16px 16px 12px}.jul .urt{font-size:21px;line-height:29px}.jul .urs{margin-left:0}.jul .urx{margin-left:auto}.jul .umc{width:30px}.jul .ura,.jul .ura.one{grid-template-columns:minmax(0,1fr);gap:18px;padding:0 16px 18px}.jul .unb{padding:16px 16px 18px}.jul .unb h3{font-size:21px;line-height:29px}.jul .urq{margin:0 16px 16px}.jul .ukp{flex-wrap:wrap;align-items:flex-start;gap:0 12px}.jul .ugb{flex:1 1 calc(100% - 60px)}.jul .ukr{flex:0 1 100%;box-sizing:border-box;max-width:none;text-align:left;padding-left:46px}.jul .urw{grid-template-columns:26px 28px minmax(0,1fr);gap:6px 10px}.jul .urw .ulv{grid-column:3;justify-content:flex-start}.jul .ur .udt{padding:2px 12px 12px 12px}.jul .ufl .uq{max-width:none}.jul .ufl[role=group]{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.jul .ufl[role=group]::-webkit-scrollbar{display:none}.jul .ufp{flex:none}
 .jul .ugf{min-width:0;max-width:none;flex:1 1 100%;order:3}.jul .ugx{min-width:0}.jul .ugi span{display:none}
-.jul .umap,.jul .umap.uop{display:block}.jul .ulgh{margin-left:0}
+.jul .umap,.jul .umap.uop{display:block}.jul .umap.uop{padding-bottom:60vh}.jul .ulgh{margin-left:0}
 .jul .ugd{grid-template-columns:repeat(var(--tk),22px) minmax(max-content,1fr);grid-auto-rows:40px;grid-auto-columns:auto;width:auto;min-width:max-content}
 .jul .ust{grid-row:var(--mr);grid-column:var(--mt)/-1;min-width:0}
 .jul .usb,.jul .br>.usb{display:flex;align-items:center;gap:6px;height:40px;padding:0 10px 0 0}
