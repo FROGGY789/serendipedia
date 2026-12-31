@@ -61,7 +61,11 @@
     const all = isCho(n), R = all ? null : rx(n), tk = q.trim().split(/\s+/).map(norm).filter(Boolean), T = tk.length > 1 ? tk.map(rx) : null, out = [];
     for (const e of E) {
       let s = 0;
-      if (all) { const p = (e.c || (e.c = cho(e.m))).indexOf(n); if (p < 0) continue; s = p ? 230 : 420; }
+      if (all) {
+        const p = (e.c || (e.c = cho(e.m))).indexOf(n);
+        if (p < 0) { if (e.k !== 'fate') continue; const w = (e.wc || (e.wc = e.d.who.map(cho))).find(w => w.includes(n)); if (!w) continue; s = w === n ? 415 : w.startsWith(n) ? 228 : 200; } // 돌발은 상대 이름의 초성으로도
+        else s = p ? 230 : 420;
+      }
       else {
         const p = e.m.search(R);
         if (p < 0) { if (T ? !T.every(t => t.test(e.m) || t.test(e.x)) : !(e.x && e.xo && (e.k === 'fate' ? e.d.who.some(w => R.test(w)) : R.test(e.x)))) continue; s = T ? 300 : e.k === 'fate' && e.d.who.some(w => w.endsWith(n)) ? 640 : 260; } // 돌발은 나오는 상대 이름(커얼레기나 등)으로도

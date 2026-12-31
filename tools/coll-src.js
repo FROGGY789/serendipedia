@@ -134,7 +134,7 @@ const rng = (n, f) => Array.from({ length: n }, (_, i) => f(i));
   const sR = SS.c('Item{Receive}[0][0]'), sR2 = SS.c('Item{Receive}[0][1]'), sC = rng(3, j => SS.c(`Item{Cost}[0][${j}]`)), sK = rng(3, j => SS.c(`Count{Cost}[0][${j}]`)), sAch = SS.c('AchievementUnlock[0]');
   const achShop = {}; // 업적을 달성하면 그냥 받는 상점(달성 보상 수취)
   for (const r of SS.rows) {
-    const nmS = r[SS.c('Name')]; if (/테스트/.test(nmS)) continue; const ty = r[SS.c('UseCurrencyType')];
+    const nmS = r[SS.c('Name')]; if (/테스트/.test(nmS)) continue; const ty = /화폐/.test(nmS) ? '16' : r[SS.c('UseCurrencyType')]; // 이름이 「…화폐」인데 종류 칸이 석판으로 적힌 상점이 있음 (craftall-build.js 의 curTy)
     for (let i = 0; i < 60; i++) for (const base of [sR, sR2]) {
       const it = r[base + i]; if (!isU.has(it)) continue;
       const cs = []; let bad = false; for (let j = 0; j < 3; j++) { const c = r[sC[j] + i], n = +r[sK[j] + i]; if (!c || c === '0') continue; const u = curOf(c, ty); if (!u) { bad = true; break; } cs.push([u, n]); }
