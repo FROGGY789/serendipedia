@@ -68,12 +68,12 @@
   }
   const KEY = 'jamkeon.alsnd', read = () => { try { const j = JSON.parse(localStorage.getItem(KEY)) || {}; return { v: j.v >= 0 && j.v <= 1 ? j.v : .4, off: !!j.off }; } catch (e) { return { v: .4, off: false }; } };
   const CSS = `
-.jal .a-snd{position:fixed;right:18px;bottom:var(--sb,18px);z-index:60;display:flex;align-items:center;gap:12px;height:44px;box-sizing:border-box;padding:0 16px 0 8px;background:#ece8dc;color:#2a2c2b;box-shadow:0 2px 9px rgba(0,0,0,.5);transform:rotate(-.6deg);font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:13px;line-height:44px;white-space:nowrap;user-select:none}
+.jal .a-snd{position:fixed;right:8px;bottom:var(--sb,10px);z-index:60;display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 12px 0 6px;background:#ece8dc;color:#2a2c2b;box-shadow:0 2px 9px rgba(0,0,0,.5);transform:rotate(-.6deg);font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:13px;line-height:44px;white-space:nowrap;user-select:none}
 .jal .a-snd button{display:inline-flex;align-items:center;justify-content:center;height:30px;border:0;background:none;color:inherit;cursor:pointer;padding:0;font:inherit;line-height:30px}
 .jal .a-snd .pl{width:30px}.jal .a-snd .pl svg{width:21px;height:21px}.jal .a-snd button:hover{color:#22508a}.jal .a-snd button:focus-visible,.jal .a-snd input:focus-visible{outline:2px dashed #22508a;outline-offset:2px}
-.jal .a-snd input{-webkit-appearance:none;appearance:none;width:92px;height:22px;margin:0;background:linear-gradient(#a33b32,#a33b32) 0 50%/var(--p,40%) 3px no-repeat,linear-gradient(#b9b5a7,#b9b5a7) 0 50%/100% 2px no-repeat;cursor:pointer}
+.jal .a-snd input{-webkit-appearance:none;appearance:none;width:64px;height:22px;margin:0;background:linear-gradient(#a33b32,#a33b32) 0 50%/var(--p,40%) 3px no-repeat,linear-gradient(#b9b5a7,#b9b5a7) 0 50%/100% 2px no-repeat;cursor:pointer}
 .jal .a-snd input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#a33b32;border:0}.jal .a-snd input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#a33b32;border:0}
-@media(max-width:760px){.jal .a-snd{right:12px;padding-right:12px}.jal .a-snd .nx{display:none}.jal .a-snd input{width:78px}}`;
+@media(max-width:760px){.jal .a-snd{right:6px;padding-right:12px;height:38px}.jal .a-snd .nx{display:none}.jal .a-snd input{width:56px}}`;
   const ICON = off => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.6l4.9 4V5.5l-4.9 4z"/>${off ? '<path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>' : '<path d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.6a7.6 7.6 0 0 1 0 10.8"/>'}</svg>`;
   function mount(host) {
     if (!document.getElementById('jal-snd-css')) { const c = document.createElement('style'); c.id = 'jal-snd-css'; c.textContent = CSS; document.head.appendChild(c); }
