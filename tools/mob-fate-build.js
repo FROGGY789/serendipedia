@@ -67,6 +67,12 @@ const bool = v => v === 'True' || v === '1';
 // 이름 넣기 칸(BNpcName 10400 「키」 · 11143 「N-6205」)이 풀리지 않아 앞이 빠진 이름 → 바른 이름 · 일본어 자리 채움 이름(쓰지 않는 돌발)은 뺌
 const NAME_FIX = { 1843: '키의 기억: 통신기 확장', 1844: '키의 기억: N-6205 방어', 1855: '키의 기억: 침략 병기 파괴' };
 const HIDE = new Set([173]);
+// 배치 파일에 자리가 없는 돌발(앞 돌발에 이어 나옴) → 공략 자료의 좌표: 번호: [지역, x, y]
+const ADD_POS = {
+  162: [56, 23, 16], 238: [30, 16, 9], 644: [46, 26, 22], 645: [46, 26, 22], 646: [46, 26, 22], 1292: [2408, 13.1, 17.5], 1298: [2408, 7.6, 9.5],
+  1320: [2411, 11.3, 17], 1792: [3710, 11.4, 11.2], 1870: [4508, 20.9, 8.5], 1915: [4510, 8.3, 34], 1921: [4510, 35.8, 34.2],
+};
+for (const [id, [z, x, y]] of Object.entries(ADD_POS)) if (!POSJ[id] || !POSJ[id].position) POSJ[id] = { position: { zoneid: z, map: null, x, y } };
 const out = {}, skip = { noName: 0, type: 0, event: 0, zone: 0, map: 0, coord: 0 };
 for (const id of Object.keys(POSJ)) {
   const p = POSJ[id] && POSJ[id].position, row = F.m[id];
@@ -76,7 +82,7 @@ for (const id of Object.keys(POSJ)) {
   const z = ZM[p.zoneid]; if (!z || !huntZ(z)) { skip.zone++; continue; } // 도시(축제 돌발만 있음) · 던전 등은 뺌
   if (bool(row[fc.moon]) || bool(row[fc.adv])) { skip.event++; continue; }
   const t = TYPE[+row[fc.icon]]; if (!t) { skip.type++; continue; }
-  const mp = M.m[String(p.map)]; if (!mp || mp[mId] !== z.map) { skip.map++; continue; }
+  const mp = M.m[String(p.map)]; if (p.map !== null && (!mp || mp[mId] !== z.map)) { skip.map++; continue; }
   const x = +p.x, y = +p.y; if (!(x >= 1 && x <= 42 && y >= 1 && y <= 42)) { skip.coord++; continue; }
   let d = clean(row[fc.desc]); if (d.length > 120) d = d.slice(0, 118) + '…';
   (out[z.id] || (out[z.id] = [])).push([+id, ko, +row[fc.lv] || 0, t, r1(x), r1(y), d]);
