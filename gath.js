@@ -130,7 +130,7 @@
 .jgt .gi .bar{height:8px;margin-top:9px}
 .jgt .ckb.on{background:#1fae6e;border-color:#1fae6e;color:#fff}.jgt .ckb svg{width:15px;height:15px}
 .jgt .lh{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:12px 8px 10px;border-bottom:1px solid var(--line)}
-.jgt .lha{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 10px 0 0;line-height:1;font-size:12.5px;font-weight:700;color:#5d5a78;cursor:pointer;white-space:nowrap}
+.jgt .lha{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:30px;padding:0.5px 10px 0 0;line-height:1;font-size:12.5px;font-weight:700;color:#5d5a78;cursor:pointer;white-space:nowrap}
 .jgt .lha span{padding-top:1px}.jgt .lha:hover{color:var(--ink)}.jgt .lha:focus-visible{outline:2px solid var(--pri);outline-offset:2px;border-radius:6px}
 .jgt .lso{display:flex;align-items:center;gap:8px;margin-left:auto;min-width:0}
 .jgt .lso>span{font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap}

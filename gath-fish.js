@@ -703,7 +703,7 @@
 .jgt .fz-b+.fz-b{margin-left:14px}.jgt .fz-mu{color:#8a87a3}
 .jgt .fz-sc{display:inline-flex;align-items:center;gap:4px;height:22px;padding:1px 8px 0 4px;border-radius:999px;background:#f3f1fa;font-size:12px;line-height:1;font-weight:700;vertical-align:top;box-sizing:border-box;white-space:nowrap}
 .jgt .fz-sc .ic.s{width:16px;height:16px;border-radius:4px;margin-top:-1px}
-.jgt .fz-sl{display:inline-flex;align-items:center;height:20px;padding:1.5px 8px 0;border-radius:999px;background:#fff1d6;color:#a35f00;font-size:12px;line-height:1;font-weight:800;vertical-align:1px;box-sizing:border-box}
+.jgt .fz-sl{display:inline-flex;align-items:center;height:20px;padding:0 8px 0;border-radius:999px;background:#fff1d6;color:#a35f00;font-size:12px;line-height:1;font-weight:800;vertical-align:1px;box-sizing:border-box}
 .jgt .fz-tlh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 0 6px}.jgt .fz-tlh b{font-size:13px}.jgt .fz-tlh small{font-size:11.5px;color:#8a87a3}
 .jgt .fz-tlw{--nw:150px;--pw:60px}
 .jgt .fz-zl,.jgt .fz-ax{position:relative;height:16px;margin:0 var(--pw) 2px var(--nw);font-size:10.5px;line-height:16px;font-weight:700;color:#9a97b3}
