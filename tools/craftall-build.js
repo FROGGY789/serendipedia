@@ -162,9 +162,11 @@ const plc = p => { const r = [p.n, useZ(p.m), p.x, p.y]; if (p.c) r.push(p.c); r
 /* ---------- 화폐로 교환 ---------- */
 const SS = sheet('SpecialShop'), TI = sheet('TomestonesItem'), tomb = {}; TI.rows.forEach(r => { if (r[TI.c('Tomestones')] !== '0') tomb[r[TI.c('Tomestones')]] = r[TI.c('Item')]; });
 const SCR = { 1: 28, 2: 33913, 4: 33914, 6: 41784, 7: 41785 }; // UseCurrencyType 16 의 작은 번호 → 화폐 (coll-src.js 와 같은 표)
+// 이름이 「제작자용 화폐」 · 「채집가용 화폐」인 상점 넷(1770310 · 1770311 · 1770637 · 1770638)은 종류 칸이 석판(4)으로 적혀 있지만 작은 번호가 화폐 번호 → 이름으로 가림
+const curTy = r => /화폐/.test(r[SS.c('Name')]) ? '16' : r[SS.c('UseCurrencyType')];
 const curOf = (id, ty) => { id = +id; if (!id) return null; if ((ty === '2' || ty === '4') && id < 10) return tomb[id] ? +tomb[id] : null; if (ty === '16' && id < 10) return SCR[id] || null; return nm(id) ? id : null; };
 const trade = {}, K = {}; { const sR = SS.c('Item{Receive}[0][0]'), sR2 = SS.c('Item{Receive}[0][1]'), nR = SS.c('Count{Receive}[0][0]'), nR2 = SS.c('Count{Receive}[0][1]'), sC = rng(3, j => SS.c(`Item{Cost}[0][${j}]`)), sK = rng(3, j => SS.c(`Count{Cost}[0][${j}]`)), sQ = SS.c('Quest{Item}[0]'), sU = SS.c('Quest{Unlock}');
-  for (const r of SS.rows) { if (/테스트|기간 한정/.test(r[SS.c('Name')])) continue; const ty = r[SS.c('UseCurrencyType')];
+  for (const r of SS.rows) { if (/테스트|기간 한정/.test(r[SS.c('Name')])) continue; const ty = curTy(r);
     for (let i = 0; i < 60; i++) for (const [b, nb] of [[sR, nR], [sR2, nR2]]) { const it = +r[b + i]; if (!KGIL.has(it)) continue; const cs = []; let bad = false;
       for (let j = 0; j < 3; j++) { const c = r[sC[j] + i]; if (!c || c === '0') continue; const u = curOf(c, ty); if (!u || u === it) { bad = true; break; } cs.push([u, +r[sK[j] + i]]); }
       if (bad || !cs.length || (cs.length !== 1 && !WIKI) || !cs[0][1]) continue; const n = +r[nb + i] || 1, k = cs.map(c => c.join('x')).join('+') + 'x' + n, o = trade[it] = trade[it] || {}, q = qN(r[sQ + i]) || qN(r[sU]); (o[k] = o[k] || { c: cs[0][0], a: cs[0][1], n, s: new Map(), z: cs.slice(1) }).s.set(r[0], q ? `퀘스트 「${q}」 뒤` : 0); } }
@@ -284,7 +286,7 @@ if (WIKI) { // 「검색」 화면만: 다른 얻는 곳(분해 · 집사 · 퀘
   if (BARE.has(37488)) { gadd(37488, ['d', '보물고 익사이트론', '']); gadd(37488, ['d', '보물고 엘피스 김나시온 제전', '']); gadd(37488, ['o', '보물지도', [36611, 39591].map(nm).join(' · ')]); } // 공개 자료 번호(-729)가 임무 표에 없어 빠졌던 것 · 공개 위키의 보물고 · 지도 보상표
 }
 // 비전서: 두 가지를 같이 내야 하는 교환 (「데미마테리아」 7권 = SpecialShop 1769503 · 탈랜)
-const bookX = it => { for (const r of SS.rows) for (let i = 0; i < 60; i++) { if (+r[SS.c('Item{Receive}[0][0]') + i] !== it) continue; const cs = rng(3, j => [+curOf(r[SS.c(`Item{Cost}[0][${j}]`) + i], r[SS.c('UseCurrencyType')]), +r[SS.c(`Count{Cost}[0][${j}]`) + i]]).filter(c => c[0] && c[1]); if (cs.length < 2) continue; const q = qN(r[SS.c('Quest{Item}[0]') + i]) || qN(r[SS.c('Quest{Unlock}')]), p = pickPlaces(places([[r[0], q ? `퀘스트 「${q}」 뒤` : 0]]), 1)[0]; if (!p) continue; cs.forEach(c => { K[c[0]] = [nm(c[0]), icon(c[0])]; }); return [[...cs[0], +r[SS.c('Count{Receive}[0][0]') + i] || 1, p.n, useZ(p.m), p.x, p.y, p.c || 0, cs.slice(1)]]; } return []; };
+const bookX = it => { for (const r of SS.rows) for (let i = 0; i < 60; i++) { if (+r[SS.c('Item{Receive}[0][0]') + i] !== it) continue; const cs = rng(3, j => [+curOf(r[SS.c(`Item{Cost}[0][${j}]`) + i], curTy(r)), +r[SS.c(`Count{Cost}[0][${j}]`) + i]]).filter(c => c[0] && c[1]); if (cs.length < 2) continue; const q = qN(r[SS.c('Quest{Item}[0]') + i]) || qN(r[SS.c('Quest{Unlock}')]), p = pickPlaces(places([[r[0], q ? `퀘스트 「${q}」 뒤` : 0]]), 1)[0]; if (!p) continue; cs.forEach(c => { K[c[0]] = [nm(c[0]), icon(c[0])]; }); return [[...cs[0], +r[SS.c('Count{Receive}[0][0]') + i] || 1, p.n, useZ(p.m), p.x, p.y, p.c || 0, cs.slice(1)]]; } return []; };
 
 const ORD = { g: 0, b: 1.5, f: 1, m: 2, d: 3, o: 4 }, OO = ['정제', '돌발 임무', '퀘스트', '보물지도', '상자', '집사', '텃밭', '교배', '집 상인', '우주 임무', '분해', '탐사'];
 for (const it in G) G[it] = G[it].filter((e, i) => e[0] !== 'o' || i === G[it].findIndex(q => q[0] === 'o' && q[1] === e[1])).sort((a, b) => ORD[a[0]] - ORD[b[0]] || (a[0] === 'g' ? !!a[11] - !!b[11] || !!a[8] - !!b[8] : 0) || (a[0] === 'o' ? OO.indexOf(a[1]) - OO.indexOf(b[1]) : 0)).slice(0, WIKI ? 99 : 7);

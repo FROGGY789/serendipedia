@@ -793,6 +793,7 @@ ul.ja-pts{margin:6px 0 0;padding-left:18px;color:#3d3760;line-height:1.7;font-si
       ['게임 란부', 'https://gameranbu.jp/', '일본 서버 공략 · 처리법'],
       ['Game8', 'https://game8.jp/ff14', '일본 서버 공략'],
       ['인벤 파이널판타지14', 'https://ff14.inven.co.kr/', '한국 서버 공략 · 용어 · 난이도 이야기'],
+      ['네이버 블로그', 'https://section.blog.naver.com/', '한국 서버 토벌전 공략 글 · 산개 · 징 자리 · 매크로'],
       ['나무위키', 'https://namu.wiki/', '한국어 용어 · 이름 확인']]],
     ['📊 전투 기록 · 다시보기', [
       ['FF Logs', 'https://www.fflogs.com/', '전투 기록 · 점수 기준'],

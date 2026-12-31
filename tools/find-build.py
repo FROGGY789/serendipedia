@@ -140,6 +140,12 @@ for f in ls('data/hw'):
         for i, v in j['c'].items(): add(i, v[0], v[1])
         for v in j['i']: add(v[0], v[1], v[2])
 
+# 초코보 깃털 염색 과일 7종: 이름 · 번호는 화면(etc-dye.js 의 F)에서, 아이콘은 한섭 Item 표
+DYE_IC = {8157: 25308, 8158: 25311, 8159: 25313, 8160: 25310, 8161: 25309, 8162: 25303, 8163: 25305}
+dye = re.findall(r"\['([^']+)', (\d{4}), ", re.search(r'const F = \[(.*?)\];', open(os.path.join(R, 'etc-dye.js'), encoding='utf-8').read()).group(1))
+if sorted(int(i) for n, i in dye) != sorted(DYE_IC): raise SystemExit('초코보 염색 과일 7종이 etc-dye.js 와 다름')
+for n, i in dye: add(i, n, DYE_IC[int(i)])
+
 # 제작 도우미 자료 (제작수첩에 없는 비전서 · 단골 거래 · 부대 제작 등): 이름 · 아이콘 · 직업 · 레벨만, 재료는 고를 때 그 조각에서
 hrec = {}; cps = []
 if has('data/craftall/index.json'):
@@ -348,7 +354,7 @@ b = {'v': 1, 'cp': cps, 'it': pack(rest), 'nt': [NT, delta([i for i in sorted(no
      'ss': [[s[0], s[1], s[2], s[3], zx(ssz.get(str(s[4]), ''))] for s in ss],
      'sh': {str(i): [v[0], v[1], zx(v[2]), v[3], v[4]] for i, v in shop.items()}, 'pr': price,
      'fi': {str(i): [[x[0], zx(x[1]), x[2], x[3], x[4]] for x in l] for i, l in fi.items()},
-     'db': {str(i): [rix[r] for r in l[:6] if r in rix] for i, l in dropby.items()}, 'nq': need,
+     'db': {str(i): [rix[r] for r in l if r in rix][:6] for i, l in dropby.items() if any(r in rix for r in l)}, 'nq': need,
      'ph': [delta(sorted(int(f[:-5]) for f in ls('assets/mob/h') if re.fullmatch(r'\d+\.webp', f))), delta(sorted(int(f[:-4]) for f in ls('assets/mob/s') if re.fullmatch(r'\d+\.jpg', f)))]}
 
 if __name__ == '__main__':

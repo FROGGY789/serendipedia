@@ -41,7 +41,7 @@ exports.write = () => {
   { const D = J('sub-drops.json'), M = {}, n = new Map(A.su.map(s => [s[0], s[1]])); for (const p in D.pts) D.pts[p].forEach(x => (M[x[0]] = M[x[0]] || []).push([x[1], +p])); for (const i in M) { if (i < 20) continue; const l = M[i].sort((a, b) => b[0] - a[0]); add(i, 'sub.route', 'sub', { tab: 'sea', pt: l[0][1] }, '잠수함 해역', (n.get(l[0][1]) || '') + (l.length > 1 ? ` 외 ${l.length - 1}곳` : '')); } }
   { const D = J('sub-make.json'); new Set([...D.P.flatMap(p => [p[0], ...Object.keys(p[5]).map(Number)]), ...Object.keys(D.I).map(Number)]).forEach(i => { if (i > 19) add(i, 'sub', 'sub', { tab: 'make' }, '잠수함 제작', ''); }); }
   { const D = J('tmap/extra.json').rw, g = gm(); A.tm.forEach(t => add(t[0], 'tmap', 'etc', { tab: 'tmap', map: t[0] }, '보물지도', '')); A.tm.forEach(t => D[t[0]] && (D[t[0]].r || []).forEach(i => g.at(i, [t[0], t[1]]))); group(g.m, 'tmap', 'etc', v => ({ tab: 'tmap', map: v[0] }), '보물지도', '가지'); }
-  // 초코보 과일(8157~8163)은 아직 검색 목차에 없어서 안 넣음 (find-build 에 들어가면 etc.dye 로 이을 것)
+  for (let i = 8157; i <= 8163; i++) add(i, 'etc.dye', 'etc', { tab: 'dye' }, '초코보 염색', ''); // 깃털 색 과일 7종
   for (const i in I) if (!NM.has(+i)) delete I[i];
   const t = JSON.stringify({ v: 1, L, i: I }); fs.writeFileSync(path.join(DATA, 'wiki', 'pg.json'), t); console.log('이어지는 화면이 있는 아이템', Object.keys(I).length, '· 갈 곳', L.length, '· 크기', Buffer.byteLength(t));
 };
