@@ -4,7 +4,7 @@
  */
 (() => {
   const VER = ((document.currentScript && document.currentScript.src || '').match(/[?&]v=([0-9a-z]+)/) || [])[1] || String(Date.now());
-  const TABS = [['macro', '🧾', '매크로', '제작 · 직업별 · 전장 매크로를 골라 내 책에 넣어요'], ['dye', '🐤', '초코보 염색', '원하는 색을 고르면 먹일 과일과 순서를 알려 드려요'], ['tmap', '🗺️', '보물지도', '손에 든 지도를 고르면 상자가 묻힌 자리를 보여 드려요'], ['wx', '🌦️', '날씨', '물고기 · S급 · 지역 날씨가 언제 뜨는지 찾아요'], ['phr', '💬', '상용구 사전', '게임에 진짜 있는 웃긴 상용구를 모았어요'], ['spot', '📸', '포토 스팟', '확장팩과 분위기로 사진 찍기 좋은 곳을 골라 보세요']];
+  const TABS = [['macro', '🧾', '매크로', '제작 · 직업별 · 전장 매크로를 골라 내 책에 넣어요'], ['dye', '🐤', '초코보 염색', '원하는 색을 고르면 먹일 과일과 순서를 알려 드려요'], ['tmap', '🗺️', '보물지도', '손에 든 지도를 고르면 상자가 묻힌 자리를 보여 드려요'], ['wx', '🌦️', '날씨/시간', '물고기 · S급 · 지역 날씨가 언제 뜨는지 찾아요'], ['phr', '💬', '상용구 사전', '게임에 진짜 있는 웃긴 상용구를 모았어요'], ['spot', '📸', '포토 스팟', '확장팩과 분위기로 사진 찍기 좋은 곳을 골라 보세요']];
   const XM = { macro: ['book-macro.js', 'JamBookMacro'], dye: ['etc-dye.js', 'JamEtcDye'], tmap: ['tmap.js', 'JamTmap', (M, e) => M.mount(e, { emb: 1 })], wx: ['gath-wx.js', 'JamGathWx', wxOn], phr: ['etc-phr.js', 'JamEtcPhr'], spot: ['etc-spot.js', 'JamEtcSpot'] }, PK = { tmap: 'tmap', wx: 'gath.wx' };
   // 날씨: 시각 계산은 알람 엔진(gath-alarm.js) 것을 씀 → 엔진이 오면 다시 붙임
   function wxOn(M, e) {
