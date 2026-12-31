@@ -134,6 +134,7 @@ export const PERMS = [
   { k: 'etc.macro', p: 'etc', t: '매크로', d: ['v', 'v', 'v'] },
   { k: 'etc.dye', p: 'etc', t: '초코보 염색 도우미', d: ['v', 'v', 'v'] },
   { k: 'etc.phr', p: 'etc', t: '상용구 사전', d: ['v', 'v', 'v'] },
+  { k: 'etc.spot', p: 'etc', t: '포토 스팟', d: ['v', 'v', 'v'] },
   { k: 'etc.sync', p: 'etc', t: '초코보 염색 · 내 상용구 계정에 저장', d: ['w', 'w', 'w'] },
   // 숙제 (2027-01 추가) — 저장된 표에 이 키가 없으면 아래 기본값. 고른 숙제·체크는 prefs.hp · prefs.hd (본인 것만 · /api/me 에는 안 실음)
   { k: 'hw', g: 1, t: '숙제' },
