@@ -313,7 +313,7 @@
 
   const CSS = `
 @media(max-width:520px){.jfd .zbar.bzz.bzz{grid-template-columns:repeat(3,auto)}}
-.jfd .lvn.bzr,.jfd .lvn.bzc,.jfd .lvn.bzf{color:#fff}.jfd .bzc{background:#c0392b!important}.jfd .bzc.du{background:#6d3fc4!important}.jfd .bzf{background:#d9822b!important}.jfd .lvn.bzr{font-size:13px}.jfd .lvn.lvn.bzc,.jfd .lvn.lvn.bzf{padding-top:1px}
+.jfd .lvn.bzr,.jfd .lvn.bzc,.jfd .lvn.bzf{color:#fff}.jfd .bzc{background:#c0392b!important}.jfd .bzc.du{background:#6d3fc4!important}.jfd .bzf{background:#d9822b!important}.jfd .lvn.bzr{font-size:13px}.jfd .lvn.lvn.bzc,.jfd .lvn.lvn.bzf{padding-top:1.5px}
 .jfd .mk.nm.bzm{width:20px;height:20px;font-size:11px;z-index:1;border-width:1.5px;padding-top:0}.jfd .mk.nm.bzm.sel{width:26px;height:26px;z-index:3}.jfd .mk.nm.bzc{z-index:3;border-radius:8px}
 .jfd .mk.bzml{width:20px;height:20px;border-radius:6px;background:rgba(40,44,60,.82);color:#dfe6f5;font-size:13px;pointer-events:none}.jfd .mk.bzml.dim{opacity:.35}.jfd .mk.bzml.on{outline:3px solid var(--ac);outline-offset:1px;z-index:2}
 .jfd .mk.bzbig{width:26px;height:26px;border-radius:50%;background:#1d1a2b;color:#ffd76a;font-size:15px;border:2px solid #ffd76a;pointer-events:none}

@@ -54,7 +54,7 @@
   background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:0 14px 30px -18px rgba(10,40,70,.45),inset 0 1px 0 rgba(255,255,255,.9);font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;color:#0f2a47;transition:width .34s cubic-bezier(.3,1.2,.4,1),height .22s,top .22s}
 .jnav.jnav button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .jnav.jnav button:focus-visible{outline:2px solid #6d4fe0;outline-offset:3px;border-radius:12px}
-.jnav.jnav .cur{position:absolute;left:0;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px 0 6px;transition:opacity .16s .12s}
+.jnav.jnav .cur{position:absolute;left:0;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:7px;height:38px;padding:0.5px 13px 0 6px;transition:opacity .16s .12s}
 .jnav .ci{display:block;width:28px;height:28px;flex:none}.jnav .ci svg,.jnav .ic svg{display:block;width:100%;height:100%;overflow:visible}
 .jnav .cn{display:inline-flex;align-items:center;height:38px;box-sizing:border-box;padding-top:1px;line-height:38px;font-size:13px;font-weight:700;white-space:nowrap;word-break:keep-all}
 .jnav .cv{width:11px;height:11px;flex:none;opacity:.55;transition:transform .2s}

@@ -85,7 +85,7 @@
 .jtm .price small{display:block;font-size:12px;line-height:17px;color:var(--sub);font-weight:600}
 .jtm .price b{display:block;font-size:21px;line-height:28px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
 .jtm .price b.na{font-size:15px;color:#9a95b2}
-.jtm .mk{all:unset;cursor:pointer;font-size:12px;line-height:17px;font-weight:700;color:var(--pri)}
+.jtm .mk{all:unset;cursor:pointer;font-size:12px;line-height:17px;font-weight:700;color:var(--pri);padding-top:1.75px}@media(min-resolution:1.9dppx){.jtm .mk{padding-top:0}}
 .jtm .mk:hover{text-decoration:underline;text-underline-offset:3px}.jtm .mk:focus-visible{outline:2px solid var(--pri)}
 .jtm .zs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .jtm .zc{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:1.5px 14px 0;line-height:1;border-radius:999px;background:#f3f1f9;font-size:13.5px;font-weight:650;color:var(--ink);cursor:pointer;white-space:nowrap;transition:background .15s}

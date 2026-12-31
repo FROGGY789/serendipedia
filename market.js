@@ -41,7 +41,7 @@
 @keyframes jmkP{50%{box-shadow:0 0 0 7px #1f9d5500}}
 .jmk .seg{display:flex;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none;gap:3px;padding:4px;border-radius:999px;background:#ffffff80;border:1px solid #fff;box-shadow:0 10px 30px -22px #2a2a6a;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);margin:0 0 16px}
 .jmk .seg::-webkit-scrollbar{display:none}
-.jmk .seg button{all:unset;display:inline-flex;align-items:center;justify-content:center;gap:5px;line-height:1.2;border-radius:999px;padding:8.25px 15px 7.75px;font-size:13.5px;font-weight:600;color:#4b4760;cursor:pointer;white-space:nowrap}
+.jmk .seg button{all:unset;display:inline-flex;align-items:center;justify-content:center;gap:5px;line-height:1.2;border-radius:999px;padding:8.62px 15px 7.38px;font-size:13.5px;font-weight:600;color:#4b4760;cursor:pointer;white-space:nowrap}
 .jmk .seg button:focus-visible{outline:2px solid #4b3bd6;outline-offset:1px}
 .jmk .seg button.on{background:var(--ac);color:#fff;box-shadow:0 8px 18px -10px var(--ac)}
 .jmk .seg{position:relative}.jmk .seg .ind{position:absolute;left:0;top:4px;bottom:4px;border-radius:999px;background:var(--ac);box-shadow:0 8px 18px -10px var(--ac);transition:transform .32s cubic-bezier(.3,.9,.3,1),width .32s cubic-bezier(.3,.9,.3,1);pointer-events:none}
@@ -109,7 +109,7 @@
 .jmk .seg .tcnt{background:#2e2950;color:#cfc6ff}.jmk .seg button.on .tcnt{background:#16151a33;color:#16151a}
 .jmk .tabq{color:#cfc6ff}.jmk .tabq:hover{background:#2e2950}}
 /* 글씨 가운데: 줄 높이 = 알약 높이. padding-top 은 배율 80·90·100·125% 에서 픽셀로 재어 고름 (기본 1.5px · 잰 결과 짝수 높이 작은 글씨는 0 이 맞음) */
-.jmk .seg .tcnt.tcnt{line-height:18px;padding-top:1.5px;padding-bottom:0;transform:none}@media(min-resolution:1.9dppx){.jmk .seg .tcnt.tcnt{padding-top:.25px}}
+.jmk .seg .tcnt.tcnt{line-height:18px;padding-top:1px;padding-bottom:0;transform:none}@media(min-resolution:1.9dppx){.jmk .seg .tcnt.tcnt{padding-top:.25px}}
 .jmk .jobs-all.jobs-all button{line-height:25px;padding-top:2px;padding-bottom:0}@media(min-resolution:1.9dppx){.jmk .jobs-all.jobs-all button{padding-top:.75px}}
 `;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;

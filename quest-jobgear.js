@@ -205,7 +205,7 @@
 .qjg .qjuh{font-size:13.5px;line-height:20px;font-weight:800;color:#6d3fd0}
 .qjg .qjup p{margin:5px 0 0}.qjg .qjup b{font-weight:800}.qjg .qjat{font-weight:700;color:#6d3fd0}
 .qjg .qjol{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}.qjg .qjol li{display:flex;gap:8px;align-items:flex-start}.qjg .qjol li>span{min-width:0}
-.qjg .qjol i{flex:none;box-sizing:border-box;padding-top:1px;margin-top:0;width:20px;height:20px;border-radius:50%;background:#6d3fd0;color:#fff;font:800 11px/20px ${F};text-align:center}
+.qjg .qjol i{flex:none;box-sizing:border-box;padding-top:0;margin-top:0;width:20px;height:20px;border-radius:50%;background:#6d3fd0;color:#fff;font:800 11.5px/20px ${F};text-align:center}
 .qjg .qj2 li>span{display:flex;flex:1;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
 .qjg .qjpl.qjdy{background:#efe6ff;color:#6d3fd0}
 .qjg .qjbx{font-weight:750;color:var(--tx)}
@@ -223,7 +223,7 @@
 .qjg .qjsum:empty{display:none}
 .qjg .qjsum{display:flex;flex-direction:column;gap:6px;padding:9px 11px;border-radius:12px;background:var(--in);border:1px solid var(--ln)}
 .qjg .qjs{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:19px}
-.qjg .qjp{height:22px;line-height:22px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:1.5px 8px 0;border-radius:999px;font-family:${F};font-size:11px;font-weight:800;white-space:nowrap;flex:none;margin-top:-1.5px}
+.qjg .qjp{height:22px;line-height:22px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 8px;border-radius:999px;font-family:${F};font-size:11.5px;font-weight:800;white-space:nowrap;flex:none;margin-top:-1.5px}
 .qjg .qt-quest{background:#efe6ff;color:#6d3fd0}.qjg .qt-free{background:#e6f6ea;color:#2b7a3b}.qjg .qt-gil{background:#fff4d6;color:#9a6c00}.qjg .qt-up{background:#e7edff;color:#3b5bdb}.qjg .qt-shop{background:#ffe9dc;color:#b4501d}.qjg .qt-craft{background:#e2f4f4;color:#1b6f75}
 .qjg .qjw{display:flex;flex-direction:column;min-width:0;word-break:keep-all}
 .qjg .qjh{color:var(--tx);font-weight:650}.qjg .qjw small{color:var(--sub);font-size:11.5px;line-height:17px}
