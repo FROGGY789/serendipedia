@@ -432,8 +432,8 @@ button.ja-chip{cursor:pointer}button.ja-chip:hover{background:#e2dbff}
 dialog.jauth-d{border:0;padding:0;background:transparent;max-width:calc(100vw - 24px);overflow:visible}
 dialog.jauth-d::backdrop{background:rgba(20,16,50,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 /* 계정 알약 (입구) */
-.ja-me{position:absolute;top:14px;right:14px;z-index:5}
-.ja-me>button{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 14px 0 6px;border-radius:999px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);box-shadow:0 10px 22px -16px rgba(10,40,70,.5);font:inherit;font-size:13px;font-weight:700;line-height:1;color:#0b2740;cursor:pointer;max-width:min(240px,calc(100vw - 28px))}
+.ja-me{position:absolute;top:14px;right:14px;z-index:5;display:flex;align-items:center;height:calc(38px)}
+.ja-me>button{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:calc(38px);padding:0 14px 0 6px;border-radius:999px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);box-shadow:0 10px 22px -16px rgba(10,40,70,.5);font:inherit;font-size:13px;font-weight:700;line-height:1;color:#0b2740;cursor:pointer;max-width:min(240px,calc(100vw - 28px))}
 .ja-me>button i{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding-top:1px;border-radius:50%;background:#0b2740;color:#fff;font-style:normal;font-size:12px;line-height:26px;flex:none}
 .ja-me>button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ja-menu{position:absolute;right:0;top:44px;min-width:180px;padding:6px;border-radius:16px;background:rgba(255,255,255,.86);border:1px solid #fff;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 18px 40px -20px rgba(10,40,70,.5)}
