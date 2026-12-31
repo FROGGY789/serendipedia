@@ -480,6 +480,40 @@
   "all/ride": [
    "같이타기"
   ],
+  "all/gearhud": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/510749",
+    "2017-07-15"
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4486/45668",
+    "2020-11-08"
+   ],
+   [
+    "https://aether-way.com/macros/5",
+    "2026-11-10"
+   ]
+  ],
+  "all/drawer": [
+   [
+    "https://www.inven.co.kr/board/ff14/4338/4315",
+    "2017-10-06"
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4338/4315",
+    "2017-10-06"
+   ]
+  ],
+  "all/island": [
+   [
+    "https://aether-way.com/macros/6",
+    "2026-11-10"
+   ],
+   [
+    "https://aether-way.com/macros/111",
+    ""
+   ]
+  ],
   "tank/shirk": [
    [
     "https://aether-way.com/macros/11",
@@ -740,6 +774,122 @@
    [
     "https://www.inven.co.kr/board/ff14/4336/1139172",
     "2023-09-30"
+   ]
+  ],
+  "BLU/raise": [
+   [
+    "https://aether-way.com/macros/69",
+    ""
+   ]
+  ],
+  "BLU/raisecd": [
+   [
+    "https://aether-way.com/macros/69",
+    ""
+   ]
+  ],
+  "BLU/lava": [
+   [
+    "https://aether-way.com/macros/69",
+    ""
+   ]
+  ],
+  "BLU/cactg": [
+   [
+    "https://aether-way.com/macros/69",
+    ""
+   ]
+  ],
+  "MIN/eyes": [
+   [
+    "https://www.inven.co.kr/board/ff14/4486/50401",
+    "2022-06-08"
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4486/50401",
+    "2022-06-07"
+   ]
+  ],
+  "MIN/alarms": [
+   [
+    "https://www.inven.co.kr/board/ff14/4467/13509",
+    "2022-05-22"
+   ]
+  ],
+  "BTN/eyes": [
+   [
+    "https://www.inven.co.kr/board/ff14/4486/50401",
+    "2022-06-08"
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4486/50401",
+    "2022-06-07"
+   ]
+  ],
+  "BTN/alarms": [
+   [
+    "https://www.inven.co.kr/board/ff14/4467/13509",
+    "2022-05-22"
+   ]
+  ],
+  "FSH/mooch": [
+   [
+    "https://www.inven.co.kr/board/ff14/4338/529",
+    "2015-08-23"
+   ]
+  ],
+  "FSH/timer": [
+   [
+    "https://aether-way.com/macros/23",
+    ""
+   ]
+  ],
+  "CRP/barcopy": [
+   [
+    "https://aether-way.com/macros/94",
+    "2026-09-27"
+   ]
+  ],
+  "BSM/barcopy": [
+   [
+    "https://aether-way.com/macros/94",
+    "2026-09-27"
+   ]
+  ],
+  "ARM/barcopy": [
+   [
+    "https://aether-way.com/macros/94",
+    "2026-09-27"
+   ]
+  ],
+  "GSM/barcopy": [
+   [
+    "https://aether-way.com/macros/94",
+    "2026-09-27"
+   ]
+  ],
+  "LTW/barcopy": [
+   [
+    "https://aether-way.com/macros/94",
+    "2026-09-27"
+   ]
+  ],
+  "WVR/barcopy": [
+   [
+    "https://aether-way.com/macros/94",
+    "2026-09-27"
+   ]
+  ],
+  "ALC/barcopy": [
+   [
+    "https://aether-way.com/macros/94",
+    "2026-09-27"
+   ]
+  ],
+  "CUL/barcopy": [
+   [
+    "https://aether-way.com/macros/94",
+    "2026-09-27"
    ]
   ]
  }
