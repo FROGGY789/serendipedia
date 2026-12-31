@@ -150,7 +150,7 @@
     let mp = '';
     if (z && z[2] && q[9]) {
       const px = ((q[9] - 1) * z[3] / 100 / 41 * 100).toFixed(2), py = ((q[10] - 1) * z[3] / 100 / 41 * 100).toFixed(2);
-      mp = `<div class="bmp"><img src="${MAPURL(z[2])}" alt="${esc(z[0])} 지도" loading="lazy" onerror="this.parentNode.classList.add('bmpx')"><i style="left:${px}%;top:${py}%"></i></div>`;
+      mp = `<div class="bmp" data-pz="bq:${id}"><div data-pz-layer><img src="${MAPURL(z[2])}" alt="${esc(z[0])} 지도" decoding="async" draggable="false" onerror="this.closest('.bmp').classList.add('bmpx')"><i style="left:${px}%;top:${py}%"></i></div></div>`;
     }
     let flow;
     if (!P) flow = `<div class="bmt">${pErr ? '전제 퀘스트를 못 불러왔어요. 다시 열어 주세요.' : '전제 퀘스트 불러오는 중…'}</div>`;
@@ -164,10 +164,10 @@
         <div class="bfa" aria-hidden="true">→</div><section class="bfc bfm"><h5>이 퀘스트</h5><div class="bnd bme">${kindTag(q[18] ? 4 : 'b')}<b>${esc(q[1])}</b></div></section>
         <div class="bfa" aria-hidden="true">→</div><section class="bfc"><h5>깨면 열리는 다음 퀘스트</h5>${next}</section></div>`;
     }
-    return `<div class="bdt"><div class="bdg">
-      <div class="bdx"><h5>받는 곳</h5><p class="bpl"><b>${esc(q[7] || '-')}</b>${z ? `<span>${esc(z[1] ? z[1] + ' · ' : '')}${esc(z[0])}${q[9] ? ` ( ${q[9].toFixed(1)} , ${q[10].toFixed(1)} )` : ''}</span>` : ''}</p>${mp}</div>
+    return `<div class="bdt"><div class="bdg${mp ? ' hm' : ''}">
+      <div class="bdx"><h5>받는 곳</h5><p class="bpl"><b>${esc(q[7] || '-')}</b>${z ? `<span>${esc(z[1] ? z[1] + ' · ' : '')}${esc(z[0])}${q[9] ? ` ( ${q[9].toFixed(1)} , ${q[10].toFixed(1)} )` : ''}</span>` : ''}</p>${mp}</div>${mp ? '<div class="brt">' : ''}
       <div class="bdx"><h5>조건</h5><dl>${need.join('')}</dl></div>
-      <div class="bdx"><h5>열리는 것</h5>${unl}${visH}</div></div>${flow}</div>`;
+      <div class="bdx"><h5>열리는 것</h5>${unl}${visH}</div>${mp ? flow + '</div></div>' : '</div>' + flow}</div>`;
   }
   function counts() {
     const ex = EXS.map(() => 0); let all = 0;
@@ -296,16 +296,17 @@
 .jbq .kms{background:#fff4d9;color:#9a6a00}.jbq .kbq{background:var(--pri2);color:var(--pri)}.jbq .ktr{background:#fbeaf4;color:#a8387a}.jbq .kjb{background:#ecebff;color:#5446c9}.jbq .ksd{background:#f1f2f5;color:#5d6578}.jbq .kcl{background:#f3efe6;color:#7a5f2a}.jbq .kgc{background:#eef3ea;color:#4e6b33}.jbq .kfe{background:#ffe9e0;color:#b04a1d}
 .jbq .bdt{padding:4px 14px 14px;animation:jbqIn .2s ease}@keyframes jbqIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 .jbq .bdg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1fr);gap:14px;margin-bottom:12px}
+.jbq .bdg.hm{grid-template-columns:minmax(0,580px) minmax(0,1fr);align-items:start;margin-bottom:0}.jbq .brt{display:grid;gap:10px;min-width:0}.jbq .brt .bmq{margin:0}.jbq .brt .bfl{grid-template-columns:minmax(0,1fr)}.jbq .brt .bfa{transform:rotate(90deg);height:16px}
 .jbq h5{margin:0 0 6px;font-size:12.5px;color:var(--sub);font-weight:800;white-space:nowrap}.jbq h5 small{font-weight:600;margin-left:6px;font-size:11px}
 .jbq .bdx{background:var(--bg2);border-radius:10px;padding:10px 12px;min-width:0}
 .jbq .bpl{margin:0 0 8px;display:flex;flex-direction:column;gap:2px}.jbq .bpl b{white-space:nowrap;word-break:keep-all}.jbq .bpl span{font-size:12.5px;color:var(--sub)}
-.jbq .bmp{position:relative;width:100%;max-width:220px;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#dfe5ef}.jbq .bmp img{width:100%;height:100%;display:block;object-fit:cover}.jbq .bmp i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--pri);border:2px solid #fff;box-shadow:0 0 0 3px rgba(47,111,228,.35)}.jbq .bmp.bmpx{display:none}
+.jbq .bmp{position:relative;width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#dfe5ef}.jbq .bmp img{width:100%;height:100%;display:block;object-fit:cover}.jbq .bmp i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--pri);border:2px solid #fff;box-shadow:0 0 0 3px rgba(47,111,228,.35)}.jbq .bmp.bmpx{display:none}
 .jbq dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0;font-size:13px}.jbq dt{color:var(--sub);white-space:nowrap}.jbq dd{margin:0;min-width:0}
 .jbq .bul{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:5px}.jbq .bul li{display:flex;align-items:center;gap:6px;font-size:13px;min-width:0}.jbq .bul li>span:last-child{min-width:0}
 .jbq .bmt{margin:0;font-size:12.5px;color:var(--sub)}
 .jbq .bmq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#fffaf0;border:1px solid #f3e3bd;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px}.jbq .bmq>b{font-size:12.5px;color:#8a5f00;margin-right:4px;white-space:nowrap}.jbq .bmqn{font-weight:700;white-space:nowrap;word-break:keep-all}.jbq .bor{font-size:11.5px;color:var(--sub)}
 .jbq .bfl{display:grid;grid-template-columns:minmax(0,1.3fr) 22px minmax(0,.8fr) 22px minmax(0,1fr);gap:8px;align-items:start}
-.jbq .bfa{align-self:center;text-align:center;color:var(--pri);font-weight:900;font-size:16px}
+.jbq .bfa{align-self:center;justify-self:center;text-align:center;color:var(--pri);font-weight:900;font-size:16px}
 .jbq .bfc{background:var(--bg2);border-radius:10px;padding:10px 12px;min-width:0}.jbq .bfm{background:var(--pri2)}
 .jbq .btr,.jbq .bch{list-style:none;margin:0;padding:0}.jbq .bch{margin-left:11px;padding-left:12px;border-left:1.5px dashed #c6d0e2}
 .jbq .bnd{display:flex;align-items:center;gap:6px;min-height:30px;min-width:0}.jbq .bnd.bndn .bjl,.jbq .bnd.bndn .bcn{color:var(--ok)}
@@ -318,8 +319,8 @@
 .jbq .bmo{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:36px;line-height:36px;padding-top:1.5px;margin-top:4px;border-radius:12px;border:1px dashed var(--line);background:var(--bg);color:var(--pri);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .jbq .bem{padding:30px;text-align:center;color:var(--sub)}
 @media(max-width:1100px){.jbq .bfl{grid-template-columns:minmax(0,1fr)}.jbq .bfa{transform:rotate(90deg);height:16px}}
-@media(max-width:900px){.jbq .bdg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.jbq .bdg .bdx:last-child{grid-column:1/3}}
-@media(max-width:760px){.jbq .bxs,.jbq .bcs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-2px;padding:2px;max-width:100%}.jbq .bxs::-webkit-scrollbar,.jbq .bcs::-webkit-scrollbar{display:none}.jbq .bex,.jbq .bcp{flex:none}.jbq .brw{grid-template-columns:34px minmax(0,1fr) 14px;gap:6px 8px}.jbq .btg{grid-column:2/4;grid-row:2;justify-content:flex-start}.jbq .bcv{grid-column:4;grid-row:1}.jbq .bdg{grid-template-columns:minmax(0,1fr)}.jbq .bdg .bdx:last-child{grid-column:auto}.jbq .bq{max-width:none;min-width:0;flex-basis:100%}.jbq .bex{height:33px;line-height:33px;padding:.5px 11px 0;font-size:13px}.jbq .bcs{padding-bottom:3px}.jbq .bsv{order:3}}
+@media(max-width:900px){.jbq .bdg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.jbq .bdg:not(.hm) .bdx:last-child{grid-column:1/3}}
+@media(max-width:760px){.jbq .bxs,.jbq .bcs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-2px;padding:2px;max-width:100%}.jbq .bxs::-webkit-scrollbar,.jbq .bcs::-webkit-scrollbar{display:none}.jbq .bex,.jbq .bcp{flex:none}.jbq .brw{grid-template-columns:34px minmax(0,1fr) 14px;gap:6px 8px}.jbq .btg{grid-column:2/4;grid-row:2;justify-content:flex-start}.jbq .bcv{grid-column:4;grid-row:1}.jbq .bdg,.jbq .bdg.hm{grid-template-columns:minmax(0,1fr)}.jbq .bdg:not(.hm) .bdx:last-child{grid-column:auto}.jbq .bq{max-width:none;min-width:0;flex-basis:100%}.jbq .bex{height:33px;line-height:33px;padding:.5px 11px 0;font-size:13px}.jbq .bcs{padding-bottom:3px}.jbq .bsv{order:3}}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .jbq{--bg:#22232e;--bg2:#2a2c39;--ink:#e8eaf2;--sub:#a3a9bb;--line:#383b4c;--pri:#7fa8ff;--pri2:#26314d;--prib:#3b4f80;--okb:#1b3229;--sh:0 4px 14px rgba(0,0,0,.35)}
 :root:not([data-theme=light]) 
 :root:not([data-theme=light]) .jbq .cdn{background:#1d3a2b;color:#7fdcaa}:root:not([data-theme=light]) .jbq .ctr{background:#3d2226;color:#f39aa1}:root:not([data-theme=light]) .jbq .crd{background:#30264a;color:#c4aaf7}:root:not([data-theme=light]) .jbq .cdd{background:#243149;color:#9fbcf0}:root:not([data-theme=light]) .jbq .cpv{background:#3a2c18;color:#f0c27a}:root:not([data-theme=light]) .jbq .cot{background:#2c303c;color:#b6bfd2}

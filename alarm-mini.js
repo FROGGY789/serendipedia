@@ -70,7 +70,7 @@
 .am .em{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px;text-align:center;color:var(--sub);font-size:12.5px}.am .em b{color:var(--ink);font-size:14.5px;font-weight:750;line-height:20px}
 .am .ft{flex:none;display:flex;justify-content:space-between;height:32px;padding:0 6px;border-top:1px solid var(--ln)}.am .ft button{display:flex;align-items:center;height:31px;padding:2.5px 8px 0;line-height:31px;font-size:12px;font-weight:650;color:var(--sub);white-space:nowrap}.am .ft button:hover{color:var(--ink)}
 /* 지도 */
-.am .mp{flex:1;min-height:0;position:relative;overflow:hidden;background:#cfc79a}.am .mp img{position:absolute;max-width:none}.am .mp svg{position:absolute;inset:0;width:100%;height:100%}
+.am .mp{flex:1;min-height:0;position:relative;overflow:hidden;background:#cfc79a}.am .mp img{position:absolute;max-width:none}.am .mp{touch-action:none;cursor:grab}.am .mp .ov{position:absolute;inset:0;overflow:hidden}.am .mp svg{position:absolute;inset:0;width:100%;height:100%}
 .am .mp span{position:absolute;height:22px;padding:.5px 8px 0;line-height:22px;border-radius:7px;background:#fff;box-shadow:0 2px 8px rgba(20,10,50,.3);font-size:12px;font-weight:750;white-space:nowrap;color:#b01c33}.am .mp span.n{padding-top:0;line-height:20.5px}.am .mp span.a{color:#1d4f9f}
 .am .mp p{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-weight:650;color:#4a4322}
 /* 한 줄 */
@@ -146,6 +146,18 @@
     if (!FZ) FZ = fetch('./data/gather/fish.json?v=' + VER).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => new Map(Object.values(d.zones).map(z => [z.ko, z]))).catch(() => { FZ = null; return new Map(); });
     return (await FZ).get(nm);
   }
+  let MV = { id: 0, k: 1, x: 0, y: 0 }, MG = null, MR = 0; // 손으로 확대 · 이동한 만큼 (k: 배율 · x, y: 지도 0–1 로 옮긴 거리)
+  function paintMap() { if (!MR && MG) { MR = 1; (PW || window).requestAnimationFrame(() => { MR = 0; if (MG && MG.el.isConnected) MG.draw(); }); } }
+  function mapWheel(e) {
+    const el = e.target.closest && e.target.closest('.mp'); if (!el || !MG || MG.el !== el) return; e.preventDefault();
+    const G = MG, r = el.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, u = (mx + G.ox) / G.S, v = (my + G.oy) / G.S, d = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+    MV.k = Math.max(G.lo, Math.min(G.hi, MV.k * Math.exp(-Math.max(-300, Math.min(300, d)) * .0022))); const S = G.S0 * MV.k; MV.x = u - (mx - G.W / 2) / S - G.cx; MV.y = v - (my - G.H / 2) / S - G.cy; paintMap();
+  }
+  function mapDrag(e) {
+    const el = e.target.closest && e.target.closest('.mp'); if (!el || !MG || MG.el !== el || e.button > 0) return; const G = MG, x0 = e.clientX, y0 = e.clientY, a = MV.x, b = MV.y; try { el.setPointerCapture(e.pointerId); } catch (x) {}
+    const mv = m => { MV.x = a - (m.clientX - x0) / G.S; MV.y = b - (m.clientY - y0) / G.S; paintMap(); }, up = () => { el.removeEventListener('pointermove', mv); };
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up, { once: true }); el.addEventListener('pointercancel', up, { once: true });
+  }
   async function drawMap(x) {
     const n = x.a.n, id = x.a.id; let z = null; try { z = await zone(n.z); } catch (e) {}
     const el = RT && RT.querySelector(`[data-map="${id}"]`); if (!el || !map) return;
@@ -154,12 +166,17 @@
     if (!ae) A.forEach(a => { const d = Math.hypot(a.x - n.x, a.y - n.y); if (!ae || d < ae.d) ae = Object.assign({ d }, a); });
     const f = v => (v - 1) * (z.sf || 100) / 4100, b = el.getBoundingClientRect(), W = b.width, H = b.height;
     const p = [f(n.x), f(n.y)], q = ae ? [f(ae.x), f(ae.y)] : p, dx = Math.abs(p[0] - q[0]), dy = Math.abs(p[1] - q[1]);
-    const S = Math.max(W, H, Math.min(1300, (W - 110) / Math.max(dx, .001), (H - 84) / Math.max(dy, .001)));
-    const cl = (v, w) => Math.max(0, Math.min(S - w, v)), ox = cl((p[0] + q[0]) / 2 * S - W / 2, W), oy = cl((p[1] + q[1]) / 2 * S - H / 2 + 6, H);
+    const S0 = Math.max(W, H, Math.min(1300, (W - 110) / Math.max(dx, .001), (H - 84) / Math.max(dy, .001)));
+    if (MV.id !== id) MV = { id, k: 1, x: 0, y: 0 }; const G = MG = { el, W, H, S0, lo: Math.min(W, H) / S0, hi: Math.max(1, 2600 / S0), cx: (p[0] + q[0]) / 2, cy: (p[1] + q[1]) / 2 + 6 / S0 };
+    el.innerHTML = `<img src="${MAP(z.map)}" alt="${esc(n.z)} 지도" draggable="false"><div class="ov"></div>`; const im = el.firstChild, ov = el.lastChild;
+    const cl = (v, w, S) => S < w ? (S - w) / 2 : Math.max(0, Math.min(S - w, v)); // 지도가 창보다 작으면 가운데
+    G.draw = () => {
+    const S = S0 * MV.k, ox = cl((G.cx + MV.x) * S - W / 2, W, S), oy = cl((G.cy + MV.y) * S - H / 2, H, S); Object.assign(G, { S, ox, oy }); MV.x = (ox + W / 2) / S - G.cx; MV.y = (oy + H / 2) / S - G.cy;
     const P = [p[0] * S - ox, p[1] * S - oy], Q = [q[0] * S - ox, q[1] * S - oy], c = v => v.toFixed(1), LN = `M${c(Q[0])} ${c(Q[1])}L${c(P[0])} ${c(P[1])}`;
-    el.innerHTML = `<img src="${MAP(z.map)}" alt="${esc(n.z)} 지도" width="${c(S)}" height="${c(S)}" style="left:${c(-ox)}px;top:${c(-oy)}px"><svg aria-hidden="true">${ae ? `<path d="${LN}" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="${LN}" stroke="#5a45b8" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/><circle cx="${c(Q[0])}" cy="${c(Q[1])}" r="9" fill="#2f6fd0" stroke="#fff" stroke-width="3"/>` : ''}<circle cx="${c(P[0])}" cy="${c(P[1])}" r="11" fill="#d3273f" stroke="#fff" stroke-width="3"/><circle cx="${c(P[0])}" cy="${c(P[1])}" r="3.400" fill="#fff"/></svg>${ae ? `<span class="a" data-y>텔레포 ${esc(ae.ko)}</span>` : ''}<span class="n" data-y>${F1(n.x)}, ${F1(n.y)}</span>`;
+    im.style.cssText = `width:${c(S)}px;height:${c(S)}px;left:${c(-ox)}px;top:${c(-oy)}px`; ov.innerHTML = `<svg aria-hidden="true">${ae ? `<path d="${LN}" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="${LN}" stroke="#5a45b8" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/><circle cx="${c(Q[0])}" cy="${c(Q[1])}" r="9" fill="#2f6fd0" stroke="#fff" stroke-width="3"/>` : ''}<circle cx="${c(P[0])}" cy="${c(P[1])}" r="11" fill="#d3273f" stroke="#fff" stroke-width="3"/><circle cx="${c(P[0])}" cy="${c(P[1])}" r="3.400" fill="#fff"/></svg>${ae ? `<span class="a" data-y>텔레포 ${esc(ae.ko)}</span>` : ''}<span class="n" data-y>${F1(n.x)}, ${F1(n.y)}</span>`;
     // 이름표: 두 점 중 위에 있는 것은 위로, 아래 것은 아래로 · 창 밖으로 안 나가게
     const up = Q[1] <= P[1]; [...el.querySelectorAll('[data-y]')].reverse().forEach((s, i) => { const o = i ? Q : P, top = i ? up : !up, w = s.offsetWidth, r = i ? 12 : 14; let y = top ? o[1] - r - 25 : o[1] + r + 3; if (y < 4) y = o[1] + r + 3; if (y > H - 26) y = o[1] - r - 25; s.style.left = Math.round(Math.max(6, Math.min(W - w - 6, o[0] - w / 2))) + 'px'; s.style.top = Math.round(y) + 'px'; });
+    }; G.draw();
   }
 
   /* ---------- 누르기 ---------- */
@@ -192,7 +209,7 @@
     FL = document.createElement('div'); FL.className = 'jam-mini'; FL.setAttribute('role', 'dialog'); FL.setAttribute('aria-label', '알람 작은 창');
     FL.style.cssText = `position:fixed;right:12px;bottom:12px;z-index:2147482000;width:min(${W0}px,calc(100vw - 24px));height:min(${H0 + 32}px,calc(100dvh - 24px))`;
     const sh = FL.attachShadow({ mode: 'open' }); sh.innerHTML = `<style>${CSS}</style><div class="fw"><div class="tb"><span>내 알람</span><button type="button" aria-label="작은 창 닫기">${XX}</button></div><div class="am"></div></div>`;
-    RT = sh.querySelector('.am'); RT.addEventListener('click', click); const tb = sh.querySelector('.tb'); tb.querySelector('button').addEventListener('click', close);
+    RT = sh.querySelector('.am'); RT.addEventListener('click', click); RT.addEventListener('wheel', mapWheel, { passive: false }); RT.addEventListener('pointerdown', mapDrag); const tb = sh.querySelector('.tb'); tb.querySelector('button').addEventListener('click', close);
     tb.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; const r = FL.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; tb.setPointerCapture(e.pointerId);
       const mv = m => { FL.style.right = FL.style.bottom = 'auto'; FL.style.left = Math.max(4, Math.min(innerWidth - r.width - 4, m.clientX - dx)) + 'px'; FL.style.top = Math.max(4, Math.min(innerHeight - 40, m.clientY - dy)) + 'px'; }, up = () => { tb.removeEventListener('pointermove', mv); };
       tb.addEventListener('pointermove', mv); tb.addEventListener('pointerup', up, { once: true }); tb.addEventListener('pointercancel', up, { once: true }); });
@@ -205,7 +222,7 @@
     let w; try { w = await documentPictureInPicture.requestWindow({ width: W0, height: H0 }); } catch (e) { float(); return; }
     const d = w.document; d.documentElement.lang = 'ko'; d.title = '내 알람';
     const st = d.createElement('style'); st.textContent = [...document.styleSheets].map(s => { try { return [...s.cssRules].filter(r => r.type === 5 && /Pretendard/.test(r.cssText)).map(r => r.cssText).join(''); } catch (e) { return ''; } }).join('') + CSS + 'html,body{margin:0;height:100%;overflow:hidden}';
-    d.head.appendChild(st); RT = d.createElement('div'); RT.className = 'am'; d.body.appendChild(RT); RT.addEventListener('click', click);
+    d.head.appendChild(st); RT = d.createElement('div'); RT.className = 'am'; d.body.appendChild(RT); RT.addEventListener('click', click); RT.addEventListener('wheel', mapWheel, { passive: false }); RT.addEventListener('pointerdown', mapDrag);
     PW = w; w.addEventListener('pagehide', () => { if (PW === w) stop(); }); w.addEventListener('resize', () => { if (PW === w) { if (w.innerHeight >= 200) bigH = w.innerHeight; redraw(); } }); start(w);
   }
   addEventListener('jam:gath-alarm', () => { if (on()) draw(); });

@@ -332,7 +332,7 @@
   function routeEx(r, hi) {
     const its = [];
     r.ids.forEach(id => dropsOf(id).slice(0, 3).forEach(e => its.push([id, e])));
-    return `<div class="rex"><div class="mini">${chart(r, hi)}</div><div>${legsHtml(r, hi)}${its.length ? `<div class="dch" style="margin-top:8px">${its.map(([id, e]) => dchip(e, PT[id].c)).join('')}</div>` : ''}</div></div>`;
+    return `<div class="rex"><div class="mini" data-pz><div data-pz-layer>${chart(r, hi)}</div></div><div>${legsHtml(r, hi)}${its.length ? `<div class="dch" style="margin-top:8px">${its.map(([id, e]) => dchip(e, PT[id].c)).join('')}</div>` : ''}</div></div>`;
   }
 
   /* ---------- 화면 ---------- */

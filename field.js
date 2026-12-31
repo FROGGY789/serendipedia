@@ -311,7 +311,7 @@
       <div class="aes">${(z.aetherytes || []).map(a => `<span class="ae1"><i class="sw-ae"></i><b class="nw">${esc(a.ko)}</b>${xy(a.x, a.y)}${a.unlockLv ? pill('', '엘리멘탈레벨 ' + a.unlockLv) : ''}</span>`).join('')}</div>`;
   }
   // 가는 길: 순서 + 지도 그림 (assets/eumap)
-  const goHtml = (g, to) => `<div class="fgw"><ol class="ol">${g.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><img src="./assets/eumap/${g.img}.webp" width="360" height="450" loading="lazy" alt="지열 연구실에서 ${esc(to)}까지 가는 길"></div>`;
+  const goHtml = (g, to) => `<div class="fgw"><ol class="ol">${g.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><div class="gfg" data-pz><div data-pz-layer><img src="./assets/eumap/${g.img}.webp" loading="lazy" draggable="false" alt="지열 연구실에서 ${esc(to)}까지 가는 길"></div></div></div>`;
   function stepsHtml(z) {
     const steps = z.steps.slice(), out = [];
     z.level.forEach((b, i) => {
@@ -709,7 +709,7 @@
 .jfd .step .dot{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--ac);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:800 10.5px/1 ${F};padding-top:1.5px;box-sizing:border-box}
 .jfd .step .dot.s{background:var(--wt)}
 .jfd .step h4{margin:0;font-size:14.5px;display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;min-height:24px}
-.jfd .fgw{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start;margin-top:6px}.jfd .fgw .ol{flex:1 1 210px;min-width:0;margin:0}.jfd .fgw img{flex:0 1 270px;width:270px;max-width:100%;height:auto;border-radius:12px;display:block}
+.jfd .fgw{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start;margin-top:6px}.jfd .fgw .ol{flex:1 1 210px;min-width:0;margin:0}.jfd .fgw .gfg{flex:0 1 340px;width:340px;max-width:100%;aspect-ratio:4/5;position:relative;overflow:hidden;border-radius:12px}.fgw img{width:100%;height:100%;display:block}
 .jfd .step p{margin:3px 0 0;font-size:13px;color:var(--sub)}.jfd .step p.un{color:var(--okt);font-weight:600}
 .jfd .step h5,.jfd .bd h5{margin:10px 0 4px;font-size:13px}
 .jfd .mobs{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
