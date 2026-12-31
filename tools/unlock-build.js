@@ -133,7 +133,8 @@ const must = (cond, msg) => { if (!cond) throw new Error('칸 확인 실패: ' +
   const isMsq = id => { const r = qn(id), g = r && JG.rows.get(+r[Qc.genre]), c = g && JC.rows.get(+g[2]); return !!c && (+c[4] === 0 || +c[4] === 1); };
   // 여러 퀘스트가 같은 임무를 가리키면: 다른 후보의 뒤에 오는 것은 빼고, 남은 것 중 메인 퀘스트 먼저(이야기에서 그 임무로 들여보내는 퀘스트) → 레벨 낮고 번호 작은 것
   function pick(set) {
-    const L = [...set].filter(qn); if (!L.length) return 0;
+    let L = [...set].filter(qn); if (!L.length) return 0;
+    const nr = L.filter(q => !/^JobRel/.test(qn(q)[2])); if (nr.length) L = nr; // 고대 무기 퀘스트(대본 이름 JobRel…)는 이미 열린 임무를 다시 돌게 할 뿐이라, 다른 후보가 있으면 뺌
     const keep = L.filter(a => !L.some(b => b !== a && ancestors(a).has(b)));
     (keep.length ? keep : L).sort((a, b) => (isMsq(b) ? 1 : 0) - (isMsq(a) ? 1 : 0) || (+qn(a)[Qc.lvl]) - (+qn(b)[Qc.lvl]) || a - b);
     return (keep.length ? keep : L)[0];
@@ -156,6 +157,7 @@ const must = (cond, msg) => { if (!cond) throw new Error('칸 확인 실패: ' +
     const ct = +r[F.ct], link = +r[F.link], content = +r[F.content];
     let q = +r[F.uq] && qn(r[F.uq]) ? +r[F.uq] : 0;
     if (q) viaField++;
+    if (!q && WAY.F[id]) { q = WAY.F[id]; must(qn(q) && icRefs.get(content).has(q), 'unlock-way F ' + id); viaScript++; }
     if (!q && link === 1 && icUnlock.has(content)) { q = pick(icUnlock.get(content)); if (q) viaUnlock++; }
     if (!q && link === 1 && icRefs.has(content)) { q = pick(icRefs.get(content)); if (q) viaScript++; }
     if (!q && wayQ.has(+id)) { q = wayQ.get(+id); viaWay++; }
