@@ -85,10 +85,12 @@
   const link = (id, t, n) => itm(id) ? `<button type="button" class="jwk-a" data-i="${id}"${n ? ` data-n="${n}"` : ''}>${esc(t || nm(id))}</button>` : '';
   const toKey = (k, t) => F.shown(k) ? `<button type="button" class="jwk-a" data-e="${esc(k)}">${esc(t)}</button>` : `<span>${esc(t)}</span>`;
   const btn = (a, t, c) => `<button type="button" class="jwk-bt${c ? ' ' + c : ''}" ${a}>${t}</button>`;
+  // 먼바다 낚시(b): 지도 자리가 없어서 배에서 들르는 곳 이름과 시간대를 글로 [_, 낚시터, 근해 · 원양, 시간대(1 낮 · 2 해질녘 · 4 밤), 환상 해류]
+  const seaT = g => { const t = ['낮', '해질녘', '밤'].filter((_, k) => g[3] & 1 << k); return [g[4] ? '환상 해류' : '', t.length ? t.join(' · ') + '에만' : ''].filter(Boolean).join(' · '); };
   const HOURS = g => g[0] === 'g' && g[8] ? g[8] : null;
   const whenT = g => HOURS(g) ? `${g[8].join('시 · ')}시` : g[0] === 'f' && g[7] >= 0 ? `${g[7]}시 ~ ${g[8]}시` : '';
-  const gJob = g => g[0] === 'g' ? (g[11] ? '정제' : `${g[6] ? '원예가' : '광부'} ${g[4]}`) : g[0] === 'f' ? `어부 ${g[4]}` : g[5];
-  const isP = g => g[0] === 'g' || g[0] === 'f' || g[0] === 'm' || g[0] === 'q';
+  const gJob = g => g[0] === 'g' ? (g[11] ? '정제' : `${g[6] ? '원예가' : '광부'} ${g[4]}`) : g[0] === 'f' ? `어부 ${g[4]}` : g[0] === 'b' ? '먼바다 낚시' : g[5];
+  const isP = g => g[0] === 'g' || g[0] === 'f' || g[0] === 'b' || g[0] === 'm' || g[0] === 'q';
 
   /* ---------- 지도 (확대 · 끌기는 공용 지도 확대) ---------- */
   let mzP = null; const loadMZ = () => mzP || (mzP = window.JamMapZoom ? Promise.resolve() : new Promise(ok => { const s = document.createElement('script'); s.src = './book.js?v=' + VER; s.onload = s.onerror = ok; document.head.appendChild(s); })).then(() => { if (root && window.JamMapZoom) window.JamMapZoom.on(root); });
@@ -117,9 +119,9 @@
   const LS = {}; let PK = {}, ALL = {};
   function spots(k, L) {
     LS[k] = L; const on = Math.min(PK[k] || 0, L.length - 1), six = ALL[k] || L.length <= 5 ? L.length : 4;
-    return goH(L[on]) + mapH(L, on) + (L.length > 1 || L[0].r || L[0].s ? `<ul class="jwk-sp" data-g="${k}">${L.slice(0, six).map((p, i) => `<li><button type="button" data-sp="${i}" class="${L.length > 1 && i === on ? 'on' : ''}" aria-pressed="${i === on}"><b title="${esc(p.t)}">${esc(p.t)}</b><span class="r">${p.r || ''}</span><small title="${esc(zone(p.z)[0])}">${esc(zone(p.z)[0])}${p.x ? ` <i>${xy(p.x, p.y)}</i>` : ''}</small><small class="r" title="${esc(p.s || '')}">${esc(p.s || '')}</small></button></li>`).join('')}</ul>${six < L.length ? `<div class="jwk-al">${btn(`data-all="${k}"`, `${L.length}곳 모두 보기`, 'o')}</div>` : ''}` : '');
+    return goH(L[on]) + mapH(L, on) + (L.length > 1 || L[0].r || L[0].s ? `<ul class="jwk-sp" data-g="${k}">${L.slice(0, six).map((p, i) => `<li><button type="button" data-sp="${i}" class="${L.length > 1 && i === on ? 'on' : ''}" aria-pressed="${i === on}"><b title="${esc(p.t)}">${esc(p.t)}</b><span class="r">${p.r || ''}</span><small title="${esc(p.zn || zone(p.z)[0])}">${esc(p.zn || zone(p.z)[0])}${p.x ? ` <i>${xy(p.x, p.y)}</i>` : ''}</small><small class="r" title="${esc(p.s || '')}">${esc(p.s || '')}</small></button></li>`).join('')}</ul>${six < L.length ? `<div class="jwk-al">${btn(`data-all="${k}"`, `${L.length}곳 모두 보기`, 'o')}</div>` : ''}` : '');
   }
-  const spotS = L => L.length === 1 ? `${esc(zone(L[0].z)[0])}${L[0].x ? ' ' + xy(L[0].x, L[0].y) : ''}` : `${L.length}곳`;
+  const spotS = L => L.length === 1 ? `${esc(L[0].zn ? L[0].t : zone(L[0].z)[0])}${L[0].x ? ' ' + xy(L[0].x, L[0].y) : ''}` : `${L.length}곳`;
   function pickSpot(b) {
     const ul = b.closest('.jwk-sp'), k = ul.dataset.g, i = +b.dataset.sp, L = LS[k], sec = ul.closest('section'); let m = sec.querySelector('.jwk-mp'); if (!L || !L[i]) return; PK[k] = i;
     ul.querySelectorAll('[data-sp]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
@@ -164,7 +166,8 @@
         w: jobT(r) + (r.y > 1 ? ` · 한 번에 ${r.y}개` : ''), c: need.length ? need.map(x => x.replace(/<[^>]*>/g, '')).join(' · ') : c.L.map(m => `${esc(nm(m[0]))} ${num(m[1])}`).join(' · '), v: c.ld || c.x ? null : c.v / c.b / (r.y || 1) * n, wt: c.ld, b: can('gath.craft') ? btn('data-add="1"', '제작 리스트에 추가', 'p') : btn('data-to="make"', '재료 보기') });
     }
     const g = (R.g || []).filter(isP); if (g.length) {
-      const a = g[0], k = a[0], tm = F.nextOf(id), w = zone(a[1])[0];
+      const a = g[0], k = a[0], tm = F.nextOf(id), w = k === 'b' ? a[1] : zone(a[1])[0];
+      if (k === 'b') o.push({ k: 'get', t: '직접 낚기', big: '<span class="tx">먼바다 낚시</span>', n: '0' + G, w: `${w}${g.length > 1 ? ` 외 ${g.length - 1}곳` : ''}`, c: seaT(a) || (a[6] ? `미끼 ${a[6]}` : '없음'), b: btn('data-to="get"', '낚는 법 보기') }); else
       o.push({ k: 'get', t: k === 'g' ? '직접 캐기' : k === 'f' ? '직접 낚기' : k === 'q' ? '찾아 얻기' : '직접 잡기', big: `<span class="tx">${esc(gJob(a))}</span>`, n: '0' + G, w: `${w}${g.length > 1 ? ` 외 ${g.length - 1}곳` : ` ${a[2]}, ${a[3]}`}`, c: whenT(a) ? `에오르제아 ${whenT(a)}` : k === 'f' && (a[6] || a[10]) ? (a[10] ? '작살 낚시' : `미끼 ${a[6]}`) : (k === 'm' || k === 'q') && a[4] ? `레벨 ${a[4]}` : '없음', b: tm && F.alOk(id) ? alB(id, 'jwk-bt') : btn('data-to="get"', '지도에서 보기') });
     }
     const V = o.filter(w => w.v != null), wait = o.some(w => w.big === ld || w.wt); if (V.length > 1 && !wait) V.reduce((a, b) => b.v < a.v ? b : a).on = 1; return o;
@@ -224,8 +227,9 @@
         : `<div class="jwk-bc"><p>미끼${tg ? `<span>${tg}</span>` : ''}</p><ol>${B.filter(b => b.length === 1).map((b, k) => it(b[0], k ? '이걸로도 낚여요' : '')).join('')}</ol></div>`; };
     const g = (R.g || []).filter(isP), KS = new Set(g.map(x => x[0]));
     if (g.length) S.get = () => {
-      const L = g.map(a => ({ t: a[0] === 'f' && a[5] ? a[5] : gJob(a), z: a[1], x: a[2], y: a[3], r: a[0] === 'f' ? gJob(a) : a[0] === 'm' || a[0] === 'q' ? (a[4] ? `레벨 ${a[4]}` : '') : '', s: a[0] === 'f' ? [a[10] && '작살 낚시', a[6] && `미끼 ${a[6]}${a[13] && a[13][0] && a[13][0].length > 1 ? '부터 이어 낚기' : ''}`, whenT(a)].filter(Boolean).join(' · ') : whenT(a) || (a[0] === 'g' && a[10] ? a[10] : '') })), T = F.hoursOf(id), x = F.nextOf(id);
-      return `<div class="hh jwk-hj"><h2>${KS.size > 1 ? '얻는 자리' : KS.has('g') ? '캐는 자리' : KS.has('f') ? '낚는 자리' : KS.has('q') ? '얻는 자리' : '잡는 자리'}</h2>${x && F.alOk(id) ? alB(id, 'jwk-bt s') : `<small>${spotS(L)}</small>`}</div>${x && T.length ? clock(T, F.nodes(id)[0].up / 60, x) : ''}` + (g[0][12] ? `<p class="nd wr">${esc(g[0][12])}</p>` : '') + baitH(g.find(a => a[0] === 'f' && a[13] && a[13].length)) + spots('get', L);
+      const sea = a => ({ t: a[1], z: 0, zn: `먼바다 낚시 · ${a[2]}`, r: seaT(a), s: a[6] ? `미끼 ${a[6]}${a[13][0].length > 1 ? '부터 이어 낚기' : ''}` : '' });
+      const L = g.map(a => a[0] === 'b' ? sea(a) : ({ t: a[0] === 'f' && a[5] ? a[5] : gJob(a), z: a[1], x: a[2], y: a[3], r: a[0] === 'f' ? gJob(a) : a[0] === 'm' || a[0] === 'q' ? (a[4] ? `레벨 ${a[4]}` : '') : '', s: a[0] === 'f' ? [a[10] && '작살 낚시', a[6] && `미끼 ${a[6]}${a[13] && a[13][0] && a[13][0].length > 1 ? '부터 이어 낚기' : ''}`, whenT(a)].filter(Boolean).join(' · ') : whenT(a) || (a[0] === 'g' && a[10] ? a[10] : '') })), T = F.hoursOf(id), x = F.nextOf(id);
+      return `<div class="hh jwk-hj"><h2>${KS.size > 1 ? '얻는 자리' : KS.has('g') ? '캐는 자리' : KS.has('f') || KS.has('b') ? '낚는 자리' : KS.has('q') ? '얻는 자리' : '잡는 자리'}</h2>${x && F.alOk(id) ? alB(id, 'jwk-bt s') : `<small>${spotS(L)}</small>`}</div>${x && T.length ? clock(T, F.nodes(id)[0].up / 60, x) : ''}` + (g[0][12] ? `<p class="nd wr">${esc(g[0][12])}</p>` : '') + (KS.has('b') ? '<p class="nd wr">배를 타고 나가는 먼바다 낚시에서만 낚여요</p>' : '') + baitH(g.find(a => (a[0] === 'f' || a[0] === 'b') && a[13] && a[13].length)) + spots('get', L);
     };
     if (!R.t && can('market.price')) S.sv = () => {
       const c = pOf(id); if (!c || c.ld) return hh('서버별 최저가') + `<div class="jwk-svw"><div class="jwk-sv">${Object.values(WORLD).map(w => `<div><span>${w}</span><b><span class="jwk-ld"></span></b></div>`).join('')}</div></div>`; if (c.er) return hh('서버별 최저가') + `<div class="jwk-sv er"><div><b>값을 못 받았어요</b></div>${btn('data-re="1"', '다시 받기', 'o s')}</div>`;
@@ -239,7 +243,7 @@
   }
   // 재료 줄 아래 한마디: 직접 캐는 곳 → 상점 → 만들기 → 그 밖
   function from(i) {
-    const r = rec(i); if (!r) return '&nbsp;'; const g = i >= 20 && (r.g || []).find(x => x[0] === 'g' || x[0] === 'f'); if (g) return esc(`${gJob(g)} · ${zone(g[1])[0]} ${g[2]}, ${g[3]}`);
+    const r = rec(i); if (!r) return '&nbsp;'; const g = i >= 20 && (r.g || []).find(x => x[0] === 'g' || x[0] === 'f'); if (g) return esc(`${gJob(g)} · ${zone(g[1])[0]} ${g[2]}, ${g[3]}`); { const b = (r.g || []).find(x => x[0] === 'b'); if (b) return esc(`먼바다 낚시 · ${b[1]}`); }
     if (r.s) { const p = X.P[r.s[0][0]]; return esc(`${p[0]} · ${zone(p[1])[0]}`); } if (r.r) return jobT(r.r[0]); const m = i >= 20 && (r.g || []).find(x => x[0] === 'm'); if (m) return esc(`${m[5]} · ${zone(m[1])[0]}`);
     if (i < 20) return '채집'; if (r.x) return esc(`${nm(r.x[0][0])} 교환`); const o = (r.g || [])[0]; return o ? esc(o[0] === 'd' ? o[1] : o[1]) : '&nbsp;';
   }
@@ -307,7 +311,7 @@
     const R = rec(e.id); if (R === undefined) return f('&nbsp;', '&nbsp;'); if (!R) return f('아이템', esc(e.s || '')); let h = '', n = 0; const add = (a, b) => { h += f(a, b); n++; };
     if (R.r) add('만들기', jobT(R.r[0])); if (R.s) add('상점', num(R.p) + '길');
     if (!R.t && can('market.price')) { want([e.id], 450); const m = mkt(e.id, 1); add('장터', m === undefined ? '<span class="jwk-ld"></span>' : m ? num(m.one) + '길' : pOf(e.id).er ? '못 받음' : '매물 없음'); }
-    if (n < 3) { const g = (R.g || []).find(isP); if (g) add(g[0] === 'g' ? '채집' : g[0] === 'f' ? '낚시' : '사냥', esc(gJob(g))); } if (n < 3 && R.x) add('교환', esc(`${nm(R.x[0][0])} ${num(R.x[0][1])}개`)); if (!n) { const x = etc(e.id, R)[0]; add(x ? x[0] : '분류', x ? x[1][0].replace(/<[^>]*>/g, '') : esc(X.K[R.c])); } return h;
+    if (n < 3) { const g = (R.g || []).find(isP); if (g) add(g[0] === 'g' ? '채집' : g[0] === 'f' || g[0] === 'b' ? '낚시' : '사냥', esc(gJob(g))); } if (n < 3 && R.x) add('교환', esc(`${nm(R.x[0][0])} ${num(R.x[0][1])}개`)); if (!n) { const x = etc(e.id, R)[0]; add(x ? x[0] : '분류', x ? x[1][0].replace(/<[^>]*>/g, '') : esc(X.K[R.c])); } return h;
   }
 
   const ORD = ['make', 'shop', 'sv', 'x', 'get', 'etc', 'qst'];
