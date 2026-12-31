@@ -39,7 +39,7 @@
   const CUT = PH => {
     const pts = v => !v || v === 'home' ? [] : Array.isArray(v) ? (Array.isArray(v[0]) || (v[0] && v[0].at) ? v.map(x => pts(x)[0]) : [v.pol ? P(v[0], v[1]) : v]) : v.to !== undefined ? pts(v.to) : v.at ? [P(v.at[0], v.at[1])] : v.xy ? [v.xy] : [];
     const end = v => { const q = pts(v); return q[q.length - 1] || null; }, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-    PH.forEach(ph => ph.cards.forEach(c => { const d = c.d || [], A = d.find(o => o && o.arena === 'rect'), cur = {}, AT = [];
+    PH.forEach(ph => ph.cards.forEach(c => { const d = c.d || [], A = d.find(o => o && (o.arena === 'rect' || o.arena === 'none')), cur = {}, AT = [];
       const out = p => A ? Math.max(Math.abs(p[0]) - (A.w || 64), Math.abs(p[1]) - (A.h || 96)) : Math.hypot(p[0], p[1]) - 100;
       const U = d.filter(o => o && o.b && !/바닥/.test(o.b) && (o.r || 11) >= 7 && !o.on && end(o)).map(o => ({ n: String(o.b), p: end(o), r: o.r || 11, sq: o.sq || 0, gq: o.gq == null ? 99 : o.gq }));
       const unit = k => U.find(u => u.n === k);
@@ -78,10 +78,23 @@
   const MKS = [{ m: 'A', xy: [0, -26] }, { m: 'B', xy: [26, 0] }, { m: 'C', xy: [0, 26] }, { m: 'D', xy: [-26, 0] }, { m: '4', xy: [-76, -48] }, { m: '1', xy: [76, -48] }, { m: '3', xy: [-76, 48] }, { m: '2', xy: [76, 48] }];
   const FLU = (md = '전체') => ({ b: FL, xy: C0, r: 20, c: '#a89c86', md, nl: 1 });
   const D0 = (o = {}, fl) => [SQ, Object.assign({ b: LB, xy: BN, r: 14, c: LBC }, o), FLU(fl), ...MKS];
+  // 무너지는 무대(고른 카드에만): 남는 칸 무늬대로 잘라 조각마다 발판 하나. FD(처음 무늬, [[장면, 다음 무늬, 그 장면 안의 때], …], 보스) · 없어지는 조각은 떨어지고 되살아나는 조각은 솟아오름
+  const FLK = { 전체: [[-100, -75, 100, 75]], 갑: [[-100, 0, -50, 75], [-50, -75, 0, 0], [0, 0, 50, 75], [50, -75, 100, 0]], 십자: [[-25, -75, 25, -25], [-25, 25, 25, 75], [-100, -25, -50, 25], [50, -25, 100, 25]], 엑스: [[-100, -75, -50, -25], [50, -75, 100, -25], [-100, 25, -50, 75], [50, 25, 100, 75]] };
+  FLK.갑복구 = [...FLK.갑, [-100, -25, 100, 25]]; FLK.엑스복구 = [...FLK.엑스, [-50, -75, -25, 75], [25, -75, 50, 75], [-25, -25, 25, 25]];
+  const FD = (init, ev = [], o = {}) => { const all = [init, ...ev.map(e => e[1])], g = all.some(k => /^갑/.test(k)), X = g ? [-100, -50, 0, 50, 100] : [-100, -50, -25, 25, 50, 100], Y = g ? [-75, -25, 0, 25, 75] : [-75, -25, 25, 75], out = [];
+    X.slice(1).forEach((x1, i) => Y.slice(1).forEach((y1, j) => { const x0 = X[i], y0 = Y[j], cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, on = k => FLK[k].some(q => cx > q[0] && cx < q[2] && cy > q[1] && cy < q[3]);
+      const mk = (sq, dl) => { const p = Object.assign({ plat: 'box', xy: [cx, cy], w: x1 - x0 + 0.4, d: y1 - y0 + 0.4, h: 0.6, skin: '극장', c: '#8a7e6c' }, sq ? { sq, in: 'rise' } : {}, dl != null ? { sdl: dl } : {}); out.push(p); return p; };
+      let cur = on(init) ? mk(0) : null; ev.forEach(([n, k, dl]) => { const w = on(k); if (cur && !w) { Object.assign(cur, { gq: n, out: 'fall' }, dl != null ? { gdl: dl } : {}); cur = null; } else if (!cur && w) cur = mk(n, dl); }); }));
+    return [{ arena: 'none', w: 100, h: 75, lay: 'rect:100x75', sea: -110, wall: 1 }, ...out, ...D0(o).filter(q => q !== SQ && q.b !== FL)]; };
+  const FELL = L => L.map(z => Object.assign(z, { til: 0.34 })); // 바닥과 함께 걷히는 장판(빈 구멍 위에 남지 않게)
+  // 되살아난 길로만 걷기: 엑스 무대 = 세로 두 줄(x ±7.5m)과 한가운데 · 엇갈린 네 칸(갑) = 가운데 가로 길
+  const WX = (from, to) => { const ln = r => [-7, -2.5, 2.5, 7, -7, -2.5, 2.5, 7][R8.indexOf(r)], F = q => q.map(p => p.map(r1)); return Object.fromEntries(Object.entries(to).map(([r, b]) => { const a = from[r], sa = a[0] < 0 ? -1 : 1, sb = b[0] < 0 ? -1 : 1, u = sa * 37.5 + ln(r), v = sb * 37.5 + ln(r), m = 2 * ln(r), out = [];
+    if (Math.abs(a[0]) > 25) out.push([u, a[1]]); if (sa !== sb || Math.abs(b[0]) < 25 || Math.abs(a[0]) < 25) out.push([u, m]); if (Math.abs(b[0]) > 25) { if (sa !== sb) out.push([v, m]); out.push([v, b[1]]); } return [r, F([...out, b])]; })); };
+  const WG = (from, to) => Object.fromEntries(Object.entries(to).map(([r, b]) => { const a = from[r]; return [r, Math.abs(a[1]) > 25 ? [[a[0], Math.sign(a[1]) * 17], b] : b]; }));
   // 후반 징: A~D 바깥(14m) · 1~4 안쪽(8m) 북 · 동 · 남 · 서
   const MKR = [{ m: 'A', xy: [0, -69] }, { m: 'B', xy: [69, 0] }, { m: 'C', xy: [0, 69] }, { m: 'D', xy: [-69, 0] }, { m: '1', xy: [0, -41] }, { m: '2', xy: [41, 0] }, { m: '3', xy: [0, 41] }, { m: '4', xy: [-41, 0] }];
   const DR = (o = {}, fl) => [RD, Object.assign({ b: LB, xy: C0, r: 12, c: LBC, md: '사람' }, o), { b: FR, xy: C0, r: 20, c: '#8a6844', md: fl || undefined, nl: 1 }, ...MKR];
-  const FM = f => ({ [LB]: f }), FLR = f => ({ [FL]: f });
+  const FM = f => ({ [LB]: f });
 
   /* ---- 그림 도우미 ---- */
   const UN = (n, i, p, r, c, md, sq, gq, o = {}) => Object.assign({ b: NM(n, i), xy: p, r, c, nl: i ? 1 : 0 }, md ? { md } : {}, sq ? { sq } : {}, gq ? { gq, out: 'fade' } : {}, o);
@@ -265,7 +278,7 @@
             kp: ['대폭발 → 산개'] },
 
           { h: '유혈의 허물 → 야성적인 분열: 원이 뜬 칸이 무너짐', en: 'Splattershed · Feral Fission · Bring Down the House', cast: '야성적인 분열',
-            d: [...D0(), ...CIR(HOL, 10, 2, 'warn'), ...CIR(HOL, 10, 3), ...TBQ(3, 'warn'), ...TBQ(4)],
+            d: [...FD('전체', [[4, '갑', 0.3]]), ...CIR(HOL, 10, 2, 'warn'), ...CIR(HOL, 10, 3), ...TBQ(3, 'warn'), ...FELL(TBQ(4))],
             cap: '유혈의 허물 = 전체 피해, 두 팔이 모두 자라남 · 화려한 등장 = 뱀이 드나드는 반지름 2m 원 · 장내를 흔드는 갈채 = 원이 뜬 칸(10 × 15m)이 무너짐 → 네 칸만 남고 뛰어오를 수 없게 됨 · 어느 네 칸인지는 두 가지(예시)',
             start: 0,
             steps: [
@@ -278,13 +291,13 @@
               { s: '전체 피해', cast: '유혈의 허물', by: LB, form: FM('양머리'), mv: HOME, face: 180, tint: FLASH, mk: [] },
               { s: '작은 원', cast: '야성적인 분열', by: LB, face: 180 },
               { s: '빈 칸으로', cast: '화려한 등장', by: LB, mv: TL4, face: 180 },
-              { s: '무너짐', cast: '장내를 흔드는 갈채', by: LB, form: FLR('갑'), face: 180 }
+              { s: '무너짐', cast: '장내를 흔드는 갈채', by: LB, face: 180 }
             ],
             roles: RL(), sw: { 3: '무너진 자리로 떨어지면 사망하고 뛰어서 건널 수도 없음 → 가운데 길이 이어질 때까지 기다림.' },
             kp: ['원이 없는 칸'] },
 
           { h: '분열된 재앙 = 두 줄 → 재앙 투하: 저마다 산개', en: 'Split Scourge · Venomous Scourge', cast: '분열된 재앙',
-            d: [...D0({ md: '양머리' }, '갑'), UN(HE, 0, [-75, 86], 9, '#a02a28', '팔', 2, 3), UN(HE, 1, [25, 86], 9, '#a02a28', '팔', 2, 3), COLB(-75, 2, 'warn'), COLB(25, 2, 'warn'), COLB(-75, 3), COLB(25, 3), ...SPZ(VSP, 25, 4, ORA)],
+            d: [...FD('갑', [[1, '갑복구']], { md: '양머리' }), UN(HE, 0, [-75, 86], 9, '#a02a28', '팔', 2, 3), UN(HE, 1, [25, 86], 9, '#a02a28', '팔', 2, 3), COLB(-75, 2, 'warn'), COLB(25, 2, 'warn'), COLB(-75, 3), COLB(25, 3), ...SPZ(VSP, 25, 4, ORA)],
             cap: '무대 가운데 가로 길(폭 10m)이 되살아남 → 분열된 재앙 = 머리 둘이 저마다 앞으로 폭 10m 직선 · 재앙 투하 = 저마다 반지름 5m · 머리가 나오는 줄은 예시',
             start: 0,
             steps: [
@@ -294,7 +307,7 @@
               '[재앙 투하] 저마다 반지름 5m로 터짐: 네 칸과 가운데 길에 고루 흩어짐.'
             ],
             seq: [
-              { s: '길이 이어짐', cast: '장내를 흔드는 갈채', by: LB, form: FLR('갑복구'), face: 180, uface: { [HE]: 0, [HE + '#2']: 0 }, mk: [] },
+              { s: '길이 이어짐', cast: '장내를 흔드는 갈채', by: LB, face: 180, uface: { [HE]: 0, [HE + '#2']: 0 }, mk: [] },
               { s: '머리 없는 줄', cast: '분열된 재앙', by: HE, form: FM(''), mv: TLB, face: 180 },
               { s: '두 줄', cast: '분열된 재앙', by: HE, face: 180 },
               { s: '산개', cast: '재앙 투하', by: LB, form: FM('양머리'), mv: VSP, face: 180, mk: R8, mkc: ORA }
@@ -303,7 +316,7 @@
             kp: ['머리 없는 줄', '산개 5m'] },
 
           { h: '세포 부착 → 앞뒤로 15m 밀리는 충격파 → 머리 뒤 쉐어', en: 'Grotesquerie · Shockwave · Fourth-Wall Fusion', cast: '세포 부착',
-            d: [...D0({ md: '양머리' }, '갑복구'), AW([4, -18], [-66, -18], 2), AW([4, 20], [-66, 20], 2), HEAD(-1, 3, 4), RR(-1, 3, 'warn'), RR(-1, 4), ON('D1', [-83, 12.7], 30, 3, 'warn', 3, { c: GRN }), ON('D1', [-83, 12.7], 30, 4, 'buf', 4, { c: GRN })],
+            d: [...FD('갑복구', [], { md: '양머리' }), AW([4, -18], [-66, -18], 2), AW([4, 20], [-66, 20], 2), HEAD(-1, 3, 4), RR(-1, 3, 'warn'), RR(-1, 4), ON('D1', [-83, 12.7], 30, 3, 'warn', 3, { c: GRN }), ON('D1', [-83, 12.7], 30, 4, 'buf', 4, { c: GRN })],
             cap: '세포 부착 = 저마다 앞 또는 뒤로 밀리는 살점(7초) · 한 명에게 기폭세포: 중폭(쉐어) · 모두에게 기폭세포: 지향 · 충격파 = 보는 방향 기준 앞이나 뒤로 15m · 견고한 마법 같은 넉백 방지로 막을 수 있음 · 머리 방향은 예시',
             start: 0,
             steps: [
@@ -313,7 +326,7 @@
               '[세포 겹폭발] 부채꼴과 함께 쉐어가 터짐: 여덟 명이 머리 뒤에서 나눠 맞음.'
             ],
             seq: [
-              { s: '화살표 확인', cast: '세포 부착', by: LB, form: FLR('갑복구'), mv: SC([-2, 11], 0.85), uface: { [HE]: 90 }, face: 180, mk: [] },
+              { s: '화살표 확인', cast: '세포 부착', by: LB, mv: WG(VSP, SC([-2, 11], 0.85)), uface: { [HE]: 90 }, face: 180, mk: [] },
               { s: '몸을 돌림', cast: '충격파', by: LB, face: 180 },
               { s: '밀려남 → 머리 뒤', cast: '충격파', by: LB, face: 180, kb: { dir: 270, d: 75, arrow: true } },
               { s: '쉐어', cast: '세포 겹폭발', by: LB, face: 180, hits: { n: 1 }, mk: ['D1'], mkc: GRN }
@@ -322,7 +335,7 @@
             kp: ['화살표 = 바닥 쪽', '머리 뒤 쉐어'] },
 
           { h: '대폭발 → 방향성 충격파 = 저마다 바깥으로', en: 'Burst · Hemorrhagic Projection', cast: '방향성 충격파',
-            d: [...D0({ md: '양머리' }, '갑복구'), ...FLESH(FA, 1, 2), ...BURST(FA, 1, 2), ...FACE(FW8, FWD, 30, 3, 'warn'), ...FACE(FW8, FWD, 30, 4)],
+            d: [...FD('갑복구', [[1, '전체']], { md: '양머리' }), ...FLESH(FA, 1, 2), ...BURST(FA, 1, 2), ...FACE(FW8, FWD, 30, 3, 'warn'), ...FACE(FW8, FWD, 30, 4)],
             cap: '무대가 원래대로 돌아옴 → 대폭발 → 방향성 충격파 = 저마다 앞 · 뒤 · 왼쪽 · 오른쪽 가운데 정해진 쪽으로 30도 부채꼴(60m) · 살점 자리는 예시',
             start: 0,
             steps: [
@@ -332,7 +345,7 @@
               '[방향성 충격파] 저마다 부채꼴이 나감: 아무도 겹치지 않음.'
             ],
             seq: [
-              { s: '빈 모서리', cast: '대폭발', by: LB, form: S(FLR('전체'), FM('')), mv: NW8, face: 180, mk: [] },
+              { s: '빈 모서리', cast: '대폭발', by: LB, form: FM(''), mv: NW8, face: 180, mk: [] },
               { s: '터짐', cast: '대폭발', by: LB, face: 180 },
               { s: '밖을 향해', cast: '방향성 충격파', by: LB, mv: FW8, face: 180 },
               { s: '부채꼴', cast: '방향성 충격파', by: LB, face: 180 }
@@ -710,7 +723,7 @@
         wake: '3분 26초쯤부터 · 바닥이 무너져 십자 또는 엑스 모양 다섯 칸 가운데 네 칸만 남음.',
         cards: [
           { h: '세포 부착: 후기 → 11시 모서리에 원이 없으면 엑스자', en: 'Grotesquerie: Act 3 · Feral Fission · Metamitosis', cast: '세포 부착: 후기',
-            d: [...D0({ md: '양머리' }), ...CIR(HX, 10, 2, 'warn'), ...CIR(HX, 10, 3), ...BKX(3, 'warn'), ...BKX(4), AW(AX3.H1, [AX3.T1[0] - 6, AX3.T1[1]], 4), AW(AX3.T1, [AX3.T2[0], AX3.T2[1] - 6], 4), ...CELL(AX3, 5)],
+            d: [...FD('전체', [[4, '엑스', 0.3]], { md: '양머리' }), ...CIR(HX, 10, 2, 'warn'), ...CIR(HX, 10, 3), ...BKX(3, 'warn'), ...FELL(BKX(4)), AW(AX3.H1, [AX3.T1[0] - 6, AX3.T1[1]], 4), AW(AX3.T1, [AX3.T2[0], AX3.T2[1] - 6], 4), ...CELL(AX3, 5)],
             cap: '저마다 정해진 쪽(동서남북)에 세포가 붙음 → 야성적인 분열의 작은 원으로 무너질 칸이 정해짐 → 세포 쪽으로 일정한 거리에 반지름 9m 폭발(세포 폭발)과 1인 탑(세포 살포) · 동서는 30m, 남북은 20m 떨어진 맞은편 칸의 같은 자리',
             start: 0,
             steps: [
@@ -724,7 +737,7 @@
               { s: '십자로', cast: '세포 부착: 후기', by: LB, mv: CR0, face: 180, mk: [] },
               { s: '11시 확인', cast: '야성적인 분열', by: LB, face: 180 },
               { s: '숫자 징으로', cast: '화려한 등장', by: LB, mv: AXN, face: 180 },
-              { s: '무너짐', cast: '장내를 흔드는 갈채', by: LB, form: FLR('엑스'), mv: AX3, face: 180 },
+              { s: '무너짐', cast: '장내를 흔드는 갈채', by: LB, mv: AX3, face: 180 },
               { s: '폭발 · 탑', cast: '세포 폭발', by: LB, face: 180, mk: R8, mkc: ORA }
             ],
             roles: [['북동 칸 왼쪽 위', ''], ['남동 칸 왼쪽 위', ''], ['북서 칸 왼쪽 위', '광역 치유'], ['남서 칸 왼쪽 위', '광역 치유'], ['북동 칸 오른쪽 아래', ''], ['남동 칸 오른쪽 아래', ''], ['북서 칸 오른쪽 아래', ''], ['남서 칸 오른쪽 아래', '']],
@@ -732,7 +745,7 @@
             kp: ['11시 원 없음 = 엑스', '모서리 둘'] },
 
           { h: '11시 모서리에 원이 있으면 십자 = 그대로 바깥으로', en: 'Grotesquerie: Act 3 (cardinals safe)', cast: '세포 부착: 후기',
-            d: [...D0({ md: '양머리' }), ...CIR(HC, 10, 1, 'warn'), ...CIR(HC, 10, 2), ...BKC(2, 'warn'), ...BKC(3), ...CELL(AC3, 4)],
+            d: [...FD('전체', [[3, '십자', 0.3]], { md: '양머리' }), ...CIR(HC, 10, 1, 'warn'), ...CIR(HC, 10, 2), ...BKC(2, 'warn'), ...FELL(BKC(3)), ...CELL(AC3, 4)],
             cap: '다른 무늬(둘 가운데 하나만 나옴) · 북쪽과 남쪽 칸 = 탱커 힐러 왼쪽 위 · 딜러 오른쪽 아래 / 동쪽과 서쪽 칸 = 탱커 힐러 왼쪽 아래 · 딜러 오른쪽 위',
             start: CR0,
             steps: [
@@ -744,16 +757,16 @@
             seq: [
               { s: '11시에 원', cast: '야성적인 분열', by: LB, face: 180, mk: [] },
               { s: '그대로 바깥', cast: '화려한 등장', by: LB, mv: S(TWO(P4.N, [0, -48]), TWOV(P4.E, [75, 0]), TWO(P4.S, [0, 48]), TWOV(P4.W, [-75, 0])), face: 180 },
-              { s: '무너짐', cast: '장내를 흔드는 갈채', by: LB, form: FLR('십자'), mv: AC3, face: 180 },
+              { s: '무너짐', cast: '장내를 흔드는 갈채', by: LB, mv: AC3, face: 180 },
               { s: '폭발 · 탑', cast: '세포 폭발', by: LB, face: 180, mk: R8, mkc: ORA }
             ],
             roles: [['북쪽 칸 왼쪽 위', ''], ['동쪽 칸 왼쪽 아래', ''], ['서쪽 칸 왼쪽 아래', '광역 치유'], ['남쪽 칸 왼쪽 위', '광역 치유'], ['북쪽 칸 오른쪽 아래', ''], ['동쪽 칸 오른쪽 위', ''], ['서쪽 칸 오른쪽 위', ''], ['남쪽 칸 오른쪽 아래', '']],
             kp: ['11시 원 = 십자', '동서 칸은 뒤집힘'] },
 
           { h: '분열된 재앙 = 탱커 직선 → 재앙 투하 = 여섯 명 산개', en: 'Split Scourge · Venomous Scourge', cast: '분열된 재앙',
-            d: [...D0({}, '엑스복구'), UN(HE, 0, [-72, 2], 9, '#a02a28', '팔', 1, 2), UN(HE, 1, [72, 2], 9, '#a02a28', '팔', 1, 2), RAY([-72, 2], SPT.T1, 50, 1, 'warn', 1), RAY([72, 2], SPT.T2, 50, 1, 'warn', 1), RAY([-72, 2], SPT.T1, 50, 2, 'bad', 2, { ok: ['T1'], c: TBC }), RAY([72, 2], SPT.T2, 50, 2, 'bad', 2, { ok: ['T2'], c: TBC }), ...['T1', 'T2', 'D1', 'D2', 'D3', 'D4'].map(r => ON(r, VEN[r], 25, 3, 'bad', 3, { ok: [r], c: ORA }))],
+            d: [...FD('엑스', [[1, '엑스복구']]), UN(HE, 0, [-72, 2], 9, '#a02a28', '팔', 1, 2), UN(HE, 1, [72, 2], 9, '#a02a28', '팔', 1, 2), RAY([-72, 2], SPT.T1, 50, 1, 'warn', 1), RAY([72, 2], SPT.T2, 50, 1, 'warn', 1), RAY([-72, 2], SPT.T1, 50, 2, 'bad', 2, { ok: ['T1'], c: TBC }), RAY([72, 2], SPT.T2, 50, 2, 'bad', 2, { ok: ['T2'], c: TBC }), ...['T1', 'T2', 'D1', 'D2', 'D3', 'D4'].map(r => ON(r, VEN[r], 25, 3, 'bad', 3, { ok: [r], c: ORA }))],
             cap: '가운데가 조금 되살아남 → 분열된 재앙 = 양옆 머리가 가장 가까운 사람에게 폭 10m 직선(탱커 버스터) · 2초 뒤 재앙 투하 = 머리마다 먼 세 명에게 반지름 5m · 그림은 엑스자 무대(십자 무대도 같은 방법)',
-            start: 0,
+            start: AX3, walkIn: false,
             steps: [
               '[분열된 재앙] 무대 양옆에 머리가 하나씩: T1은 서쪽, T2는 동쪽 머리 앞에서 북쪽을 봄.',
               '[분열된 재앙] 두 직선이 북쪽으로 나감: 탱커는 무적이나 큰 방어 기술로 혼자 받음.',
@@ -761,16 +774,16 @@
               '[아르카디아의 배후자] 왼쪽 위 칸 옆에 모임: 큰 전체 피해에 경감과 회복.'
             ],
             seq: [
-              { s: '북쪽으로 유도', cast: '분열된 재앙', by: HE, form: FLR('엑스복구'), mv: SPT, uface: { [HE]: 21, [HE + '#2']: 339 }, face: 180, mk: ['T1', 'T2'], mkc: TBC },
+              { s: '북쪽으로 유도', cast: '분열된 재앙', by: HE, mv: WX(AX3, SPT), uface: { [HE]: 21, [HE + '#2']: 339 }, face: 180, mk: ['T1', 'T2'], mkc: TBC },
               { s: '두 직선', cast: '분열된 재앙', by: HE, face: 180, hits: { n: 1 } },
               { s: '여섯 산개', cast: '재앙 투하', by: LB, mv: VEN, face: 180, mk: ['T1', 'T2', ...DP], mkc: ORA },
-              { s: '전체 피해', cast: '아르카디아의 배후자', by: LB, mv: SC([-37, -58], 0.5), face: 180, tint: FLASH, mk: [] }
+              { s: '전체 피해', cast: '아르카디아의 배후자', by: LB, mv: WX(VEN, SC([-37, -58], 0.5)), face: 180, tint: FLASH, mk: [] }
             ],
             roles: [['서쪽 머리', '무적 · 방어 기술'], ['동쪽 머리', '무적 · 방어 기술'], ['한가운데', '탱커 치유'], ['한가운데', '탱커 치유'], ['서쪽 안', ''], ['동쪽 안', ''], ['서쪽 아래', ''], ['동쪽 아래', '']],
             kp: ['탱커 = 북쪽 유도', '힐러 = 한가운데'] },
 
           { h: '세포 부착: 말기 = 원 다섯 → 보라는 부채꼴에 맞음', en: 'Grotesquerie: Curtain Call · Cell Shedding', cast: '세포 부착: 말기',
-            d: [...D0({}, '엑스복구'), ZC(CD[0], 25, 2, 'warn'), ZC(CD[0], 25, 3), ZC(CD[1], 25, 3, 'warn'), ZC(CD[2], 25, 3, 'warn'), ZC(CD[1], 25, 4), ZC(CD[2], 25, 4), ZC(CD[3], 25, 4, 'warn'), ZC(CD[4], 25, 4, 'warn'), ZC(CD[3], 25, 5), ZC(CD[4], 25, 5), Object.assign(HEAD(1, 4, 6), { xy: [46, 3] }), RR(1, 5, 'warn'), Object.assign(RR(1, 6), { ok: DP }), ...TH.map(r => ON(r, CT[r], 30, 6, 'bad', 6, { ok: [r], c: ORA })), ...DP.map(r => ON(r, CT[r], 30, 6, 'bad', 6, { ok: [r], c: PUR }))],
+            d: [...FD('엑스복구'), ZC(CD[0], 25, 2, 'warn'), ZC(CD[0], 25, 3), ZC(CD[1], 25, 3, 'warn'), ZC(CD[2], 25, 3, 'warn'), ZC(CD[1], 25, 4), ZC(CD[2], 25, 4), ZC(CD[3], 25, 4, 'warn'), ZC(CD[4], 25, 4, 'warn'), ZC(CD[3], 25, 5), ZC(CD[4], 25, 5), Object.assign(HEAD(1, 4, 6), { xy: [46, 3] }), RR(1, 5, 'warn'), Object.assign(RR(1, 6), { ok: DP }), ...TH.map(r => ON(r, CT[r], 30, 6, 'bad', 6, { ok: [r], c: ORA })), ...DP.map(r => ON(r, CT[r], 30, 6, 'bad', 6, { ok: [r], c: PUR }))],
             cap: '한 직업군 넷 = 기폭세포(머리 뒤 산개 6m) · 다른 직업군 넷 = 치사세포(보라 · 부채꼴에 맞아야 풀리며 6m로 터짐) · 모두에게 연환세포 α · 세포 낙하 = 반지름 5m가 다섯 번 · 머리 방향과 직업군은 예시(동쪽 · 탱커 힐러가 기폭)',
             start: 0,
             steps: [
@@ -786,7 +799,7 @@
               { s: '첫 원', cast: '세포 낙하', by: LB, mv: SC([CD[1][0], -56], 0.5), face: 180 },
               { s: '셋째까지', cast: '세포 낙하', by: LB, mv: SC([CD[3][0], -27], 0.3), face: 180 },
               { s: '다섯째', cast: '세포 낙하', by: LB, mv: SC([0, 16], 0.5), face: 180, mk: [] },
-              { s: '앞 · 뒤로', cast: '탐욕스러운 손길', by: LB, mv: S(CT, { D2: [4, 9], T1: [[24, -22], CT.T1], D1: [[-26, -22], CT.D1], H2: [[27, 23], CT.H2] }), face: 180, mk: DP, mkc: PUR },
+              { s: '앞 · 뒤로', cast: '탐욕스러운 손길', by: LB, mv: S(CT, { D2: [4, 9], T1: [[31, -18], CT.T1], D1: [[-26, -22], CT.D1], H2: [[27, 23], CT.H2] }), face: 180, mk: DP, mkc: PUR },
               { s: '한꺼번에', cast: '탐욕스러운 손길', by: LB, mv: { D2: CT.D2 }, face: 180 }
             ],
             roles: [['머리 뒤 북쪽 끝', ''], ['머리 뒤 북쪽', ''], ['머리 뒤 남쪽', '광역 치유'], ['머리 뒤 남쪽 끝', '광역 치유'], ['머리 앞 북쪽 끝', ''], ['A 징 위', ''], ['D 징 위', ''], ['C 징 위', '']],
@@ -794,7 +807,7 @@
             kp: ['보라 = 부채꼴 안', '기폭 = 머리 뒤'] },
 
           { h: '여덟 방향으로 선 끊기 → 대폭발 → 유혈의 허물', en: 'Dramatic Lysis · Burst · Splattershed', cast: '세포 폭발',
-            d: [...D0(), ...W8P.map(([a, b]) => LT(a, b, W8L[a], W8L[b], 1, 2)), ...LCR(Object.entries(W8L), 3), ...FLESH(FC, 3, 4), ...CIR(FC, 60, 4, 'warn', 4), ...CIR(FC, 60, 5)],
+            d: [...FD('엑스복구', [[1, '전체']]), ...W8P.map(([a, b]) => LT(a, b, W8L[a], W8L[b], 1, 2)), ...LCR(Object.entries(W8L), 3), ...FLESH(FC, 3, 4), ...CIR(FC, 60, 4, 'warn', 4), ...CIR(FC, 60, 5)],
             cap: '무대가 모두 되살아남 · 연환세포 α가 [피해]로 바뀐 뒤에 벌려야 선이 끊김 · 끊기면 저마다 반지름 4m 폭발 · 대폭발 무늬는 둘(예시: 남서와 북동이 안전 / 다른 무늬는 북서와 남동) → 유혈의 허물 → 죽음의 재앙이 한 번 더',
             start: 0,
             steps: [
@@ -805,7 +818,7 @@
               '[대폭발] 모두 터짐: 이어지는 유혈의 허물은 회복으로 넘김.'
             ],
             seq: [
-              { s: '가운데 모임', cast: '세포 폭발', by: LB, form: FLR('전체'), mv: SC([0, 6], 0.7), face: 180, mk: [] },
+              { s: '가운데 모임', cast: '세포 폭발', by: LB, mv: SC([0, 6], 0.7), face: 180, mk: [] },
               { s: '여덟 방향', cast: '세포 폭발', by: LB, mv: W8L, face: 180 },
               { s: '끊김', cast: '세포 폭발', by: LB, face: 180 },
               { s: '두 모서리', cast: '대폭발', by: LB, mv: S(G4(TH, [-92, 67], 0.75), G4(DP, [92, -67], 0.75)), face: 180 },
