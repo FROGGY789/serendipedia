@@ -354,7 +354,7 @@ b = {'v': 1, 'cp': cps, 'it': pack(rest), 'nt': [NT, delta([i for i in sorted(no
      'ss': [[s[0], s[1], s[2], s[3], zx(ssz.get(str(s[4]), ''))] for s in ss],
      'sh': {str(i): [v[0], v[1], zx(v[2]), v[3], v[4]] for i, v in shop.items()}, 'pr': price,
      'fi': {str(i): [[x[0], zx(x[1]), x[2], x[3], x[4]] for x in l] for i, l in fi.items()},
-     'db': {str(i): [rix[r] for r in l[:6] if r in rix] for i, l in dropby.items()}, 'nq': need,
+     'db': {str(i): [rix[r] for r in l if r in rix][:6] for i, l in dropby.items() if any(r in rix for r in l)}, 'nq': need,
      'ph': [delta(sorted(int(f[:-5]) for f in ls('assets/mob/h') if re.fullmatch(r'\d+\.webp', f))), delta(sorted(int(f[:-4]) for f in ls('assets/mob/s') if re.fullmatch(r'\d+\.jpg', f)))]}
 
 if __name__ == '__main__':
