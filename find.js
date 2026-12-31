@@ -61,7 +61,11 @@
     const all = isCho(n), R = all ? null : rx(n), tk = q.trim().split(/\s+/).map(norm).filter(Boolean), T = tk.length > 1 ? tk.map(rx) : null, out = [];
     for (const e of E) {
       let s = 0;
-      if (all) { const p = (e.c || (e.c = cho(e.m))).indexOf(n); if (p < 0) continue; s = p ? 230 : 420; }
+      if (all) {
+        const p = (e.c || (e.c = cho(e.m))).indexOf(n);
+        if (p < 0) { if (e.k !== 'fate') continue; const w = (e.wc || (e.wc = e.d.who.map(cho))).find(w => w.includes(n)); if (!w) continue; s = w === n ? 415 : w.startsWith(n) ? 228 : 200; } // 돌발은 상대 이름의 초성으로도
+        else s = p ? 230 : 420;
+      }
       else {
         const p = e.m.search(R);
         if (p < 0) { if (T ? !T.every(t => t.test(e.m) || t.test(e.x)) : !(e.x && e.xo && (e.k === 'fate' ? e.d.who.some(w => R.test(w)) : R.test(e.x)))) continue; s = T ? 300 : e.k === 'fate' && e.d.who.some(w => w.endsWith(n)) ? 640 : 260; } // 돌발은 나오는 상대 이름(커얼레기나 등)으로도
@@ -175,7 +179,7 @@
       if (e) { if (!e.s) { e.s = t; e.w += 10; } return; }
       e = { k: 'item', g: 'item', id: r[0], n: r[1], ic: r[2], s: t, d: { f: 0, ev: 1 }, w: 4, key: 'item:' + r[0], x: '퀘스트아이템', m: norm(r[1]) }; IT.set(r[0], e); if (e.m && !BY.has(e.key)) { E.push(e); BY.set(e.key, e); }
     });
-    for (const i in B.db) { const e = IT.get(+i); if (e) { e.d.db = B.db[i]; if (!e.s) { e.s = '공략 드랍'; e.w += 8; } } }
+    for (const i in B.db) { const e = IT.get(+i); if (e && B.db[i].length) { e.d.db = B.db[i]; if (!e.s) { e.s = '공략 드랍'; e.w += 8; } } }
     if (DR) for (const m in DR) DR[m].forEach(x => { (DROPM.get(x[0]) || DROPM.set(x[0], []).get(x[0])).push(+m); });
     for (const [i] of DROPM) { const e = IT.get(i); if (e && !e.s) { e.s = '마물이 떨어뜨려요'; e.w += 6; } }
     IT.forEach(e => { if (!e.s) e.s = '아이템'; });
