@@ -689,11 +689,11 @@ html.jtop-lift .jbell,html.jtop-lift .jbp,html.jtop-lift .jhw-panel{z-index:2147
   // 공략 · 공격대 코드는 입구가 뜬 뒤에 받음(index.html 의 JamLater): 아직이면 「여는 중」을 띄우고 다 받은 뒤 이어서 엶
   let laterEl = null, laterK = null;
   const lateK = k => (k === 'notes' ? !!(window.JamLater && !window.JamLater.rootOn()) : (k === 'review' || k === 'board') && !window.JamReview);
-  function later(k, then) {
+  function later(k, then, until) { // until = 이 약속이 풀릴 때까지 (없으면 화면마다 정해진 것)
     laterK = k;
     if (!laterEl) { laterEl = document.createElement('div'); laterEl.className = 'jb jlater'; laterEl.style.zIndex = 2147483000; document.body.appendChild(laterEl); }
     laterEl.innerHTML = `<div class="jb-in"><div class="jb-empty">${esc(PNAME(k === 'board' ? 'review' : k))} 여는 중…</div></div>`; laterEl.hidden = false;
-    (k === 'notes' ? window.JamLater.root() : window.JamLater.need()).then(() => {
+    (until || (k === 'notes' ? window.JamLater.root() : window.JamLater.need())).then(() => {
       if (laterK !== k) return; laterK = null;
       if (lateK(k)) { laterEl.innerHTML = '<div class="jb-in"><div class="jb-empty">인터넷이 끊겨서 못 받았어요 — 새로고침 해 주세요.</div></div>'; return; }
       laterEl.hidden = true; then();
@@ -910,5 +910,5 @@ html.jgated body{overflow:hidden}`;
   }
   // 장터 값 다듬기: 거래 평균이 지금 싼 매물 다섯 개의 가운데 값보다 5배 넘게 비싸면(길 옮기기용 거래 등) 지금 매물 값으로
   window.JamFair = (h, L, hq) => { if (h == null) return h; const p = (L || []).filter(l => !hq || l.hq).map(l => l.pricePerUnit).filter(v => v > 0).sort((a, b) => a - b).slice(0, 5), lo = p[p.length >> 1]; return lo && h > lo * 5 ? lo : h; };
-  window.JamHub = { achMark, findName: FIND_NAME, findLoad: loadFind, go: k => go(k), show, open: openAt, flash, art: (k, x) => ART[k] ? navIc(k, x) : '', renderBoard: (el, pick) => buildBoard(pick, el), bellClose, bellOpen, gathAlarm: loadGathAlarm };
+  window.JamHub = { achMark, findName: FIND_NAME, findLoad: loadFind, go: k => go(k), show, later, open: openAt, flash, art: (k, x) => ART[k] ? navIc(k, x) : '', renderBoard: (el, pick) => buildBoard(pick, el), bellClose, bellOpen, gathAlarm: loadGathAlarm };
 })();

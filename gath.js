@@ -37,7 +37,7 @@
     if (F.tab !== 'ocean') { setTab('ocean'); return; }
     if (GO && GO.setSub) GO.setSub(k);
   }
-  const TABS = [['now', '시간제'], ['all', '전체 목록'], ['log', '도감'], ['fav', '즐겨찾기'], ['crystal', '크리스탈 루트'], ['dmc', '암흑물질'], ['ocean', '먼바다 낚시'], ['intu', '직감 낚시']]; // 보물지도 · 날씨는 「기타」로 옮김 (etc.js)
+  const TABS = [['now', '시간제'], ['all', '전체 목록'], ['log', '낚시 도감'], ['fav', '즐겨찾기'], ['crystal', '크리스탈 루트'], ['dmc', '암흑물질'], ['ocean', '먼바다 낚시'], ['intu', '직감 낚시']]; // 보물지도 · 날씨는 「기타」로 옮김 (etc.js)
   const FID = 1000000;
   const ICO = n => { const s = String(n).padStart(6, '0'); return `https://v2.xivapi.com/api/asset?format=png&path=ui/icon/${s.slice(0, 3)}000/${s}_hr1.tex`; };
   const MAPURL = m => 'https://v2.xivapi.com/api/asset/map/' + m;
@@ -194,7 +194,7 @@
 /* 도감 · 고르기 · 작업 막대 */
 .jgt .pl.regular{background:#eef0f5;color:#4d5568}.jgt .pl.hidden{background:#fde9f1;color:#b3306a}.jgt .nob{display:block;width:32px;flex:none}
 .jgt .zh .gpn{margin-left:auto;font-size:12px;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}.jgt .zh .gpn::before{content:none}.jgt .zh .gpn.all{color:#1f9a63}
-.jgt .zh.lvh b{font-size:14px}.jgt .lgo{display:flex;flex-wrap:wrap;gap:4px 10px}.jgt .lgo span{white-space:nowrap}
+.jgt .zh.lvh b{font-size:14px}.jgt .lgmv{all:unset;box-sizing:border-box;cursor:pointer;order:9;align-self:center;height:32px;line-height:32px;padding:.5px 14px 0;border-radius:99px;font-size:13px;font-weight:650;white-space:nowrap;color:var(--sub);background:var(--soft,#f4f2fa)}.jgt .lgmv:hover{color:var(--ink)}.jgt .lgmv:focus-visible{outline:2px solid var(--pri,#6d4fe0)}.jgt .lgo{display:flex;flex-wrap:wrap;gap:4px 10px}.jgt .lgo span{white-space:nowrap}
 .jgt .fav2.ld.on{background:#1fae6e;border-color:#1fae6e;color:#fff}.jgt .star.bell svg{margin-top:-1px}
 .jgt .lst .zh{margin:16px -6px 4px}.jgt .lh+.zh,.jgt .ax+.zh,.jgt .lh+.sph{margin-top:10px}
 .jgt .sph{display:flex;align-items:baseline;gap:6px;padding:14px 6px 4px;font-size:13.5px;line-height:18px}.jgt .sph b{font-weight:800}
@@ -337,22 +337,17 @@ button.prc:hover b{text-decoration:underline;text-underline-offset:3px}.jgt .prc
   /* ---------- 저장 ---------- */
   const rd = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const F = Object.assign({ tm: 'time', tcz: [], tab: 'now', job: 'all', exp: [], kind: 'all', q: '', lx: [0], ll: false, lb: false, lc: false, lq: '', nz: '', lnz: '', tnz: '', nvm: 'go', sk: 'next', sd: 1, lj: 'min', lv: 'spot', lbk: 'r', lpg: 1, lgm: 'exp', gx: [0], gc: false, gq: '', gnz: '', gsk: 'lv', gsd: 1 }, rd(FKEY, {}));
+  const F = Object.assign({ tm: 'time', tcz: [], tab: 'now', job: 'all', exp: [], kind: 'all', q: '', lx: [0], ll: false, lb: false, lc: false, lq: '', nz: '', lnz: '', tnz: '', nvm: 'go', sk: 'next', sd: 1, lv: 'spot', lbk: 'r', lpg: 1 }, rd(FKEY, {}));
   if (!TABS.some(t => t[0] === F.tab)) F.tab = 'now';
   // 확장팩은 여러 개 고르기 (빈 배열 = 전체) · 시간제 · 전체 목록(exp) · 도감(gx) · 낚시 도감(lx)
   // 칩 하나 누름: 「전체」(-1) = 비우기 · 나머지는 켜고 끄기 · 다 켜지면 「전체」로
   const togX = (a, v) => { if (v < 0) return []; const r = a.includes(v) ? a.filter(x => x !== v) : a.concat(v).sort((x, y) => x - y); return r.length === EXP.length ? [] : r; };
   // 확장팩 고르기는 방문마다 처음 값으로: 도감 · 낚시 도감 = 신생, 시간제 · 전체 목록 거르기 = 전체 (예전 방문에서 고른 황금 등이 남지 않게)
   // 이번 방문 동안은 고른 것을 기억 · 확장팩에 딸린 지역 거르기(gnz · lnz)도 같이 비움
-  F.exp = []; F.gx = [0]; F.lx = [0]; F.gnz = ''; F.lnz = '';
+  F.exp = []; F.lx = [0]; F.lnz = '';
   // 지역 바로 가기: nz(전체 목록) · lnz(낚시 도감) = '' 전체 | 'z:지역 id' | 'r:큰 지역 이름' · nvm = 'go'(바로 가기) | 'only'(이 지역만 보기)
-  // 도감: lj 직업(min 광부 · btn 원예가 · fsh 어부) · lgm 묶기(exp 확장팩별 · zone 지역별) · gx 확장팩(여러 개 · 빈 배열 = 전체) · gc 완료한 것도 보기 · gq 검색 · gnz 지역 · gsk/gsd 정렬
-  if (!['min', 'btn', 'fsh'].includes(F.lj)) F.lj = 'min';
-  if (F.lgm !== 'zone') F.lgm = 'exp';
-  F.gc = !!F.gc; F.go = !!F.go; F.ac = !!F.ac; F.lo = !!F.lo; if (typeof F.gq !== 'string') F.gq = '';
-  if (!['got', 'kind', 'lv', 'name', 'loc', 'next'].includes(F.gsk)) F.gsk = 'lv';
-  F.gsd = F.gsd < 0 ? -1 : 1;
-  ['nz', 'lnz', 'gnz'].forEach(k => { if (typeof F[k] !== 'string' || !/^(z:\d+|r:.+)?$/.test(F[k])) F[k] = ''; });
+  F.ac = !!F.ac; F.lo = !!F.lo;
+  ['nz', 'lnz'].forEach(k => { if (typeof F[k] !== 'string' || !/^(z:\d+|r:.+)?$/.test(F[k])) F[k] = ''; });
   if (F.nvm !== 'only') F.nvm = 'go';
   // 시간제 탭 묶기: tm = 'time'(시간순 · 지금/곧) | 'zone'(지역별 · 접고 펴기) · tcz = 접은 지역 id
   if (F.tm !== 'zone') F.tm = 'time'; if (!Array.isArray(F.tcz)) F.tcz = [];
@@ -480,7 +475,7 @@ button.prc:hover b{text-decoration:underline;text-underline-offset:3px}.jgt .prc
     if (k === 'cond') return condOf(n);
     return 0;
   }
-  const skOf = () => lgView() ? [F.gsk, F.gsd] : [F.sk, F.sd];
+  const skOf = () => [F.sk, F.sd];
   function tSort(L, now) {
     const [k, sd] = skOf(), d = sd < 0 ? -1 : 1, v = new Map(L.map(n => [n, sortKey(n, k, now)])), nx = k === 'next' ? null : new Map(L.map(n => [n, sortKey(n, 'next', now)]));
     return L.slice().sort((a, b) => { const x = v.get(a), y = v.get(b); const c = typeof x === 'string' ? KO.compare(x, y) : x - y; return c * d || (nx ? nx.get(a) - nx.get(b) : 0); });
@@ -630,50 +625,8 @@ button.prc:hover b{text-decoration:underline;text-underline-offset:3px}.jgt .prc
   }
   const logTable = gs => listHtml(gs.map(g => ({ head: `<div class="sph">${g.head}</div>`, rows: g.rows })), Date.now(), { mode: 'fsh', sort: true });
 
-  /* ---------- 📖 도감: 광부 · 원예가 = 게임 채집 수첩 전부 (gath-log.js · log.json · 이 탭에서 처음 받음) / 어부 = gath-fish.js 의 낚시 도감 ---------- */
-  const lgView = () => F.tab === 'log' && F.lj !== 'fsh';
-  const ljFg = () => `<div class="fg"><span>직업</span><div class="chs" role="group" aria-label="도감 직업">${[['min', '광부'], ['btn', '원예가'], ['fsh', '어부']].map(([v, t]) => `<button type="button" class="ch${F.lj === v ? ' on' : ''}" data-lj="${v}" aria-pressed="${F.lj === v}">${t}</button>`).join('')}</div></div>${F.lj === 'fsh' ? `<div class="fg"><span>보는 방식</span><div class="chs" role="group" aria-label="낚시 도감 보는 방식">${[['spot', '낚시터별'], ['book', '수첩 순서']].map(([v, t]) => `<button type="button" class="ch${F.lv === v ? ' on' : ''}" data-lv="${v}" aria-pressed="${F.lv === v}">${t}</button>`).join('')}</div></div>` : ''}`;
-  const QSV = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-  const band = lv => { const a = Math.floor((Math.max(1, lv) - 1) / 5) * 5 + 1; return [a, a + 4]; };
-  const gpn = (d, t) => `<small class="gpn${t && d === t ? ' all' : ''}">${d} / ${t}</small>`;
-  let lastGZ = [];
-  function logGHtml(now) {
-    const chip = (k, v, t, on) => `<button type="button" class="ch${on ? ' on' : ''}" data-lgf="${k}" data-v="${v}" aria-pressed="${!!on}">${t}</button>`;
-    const q = F.gq.trim().toLowerCase(), q0 = q.replace(/\s+/g, '');
-    const A = GL.entries(F.lj), inX = e => !F.gx.length || F.gx.includes(e.exp);
-    const P = A.filter(inX), pd = P.filter(caught).length, PT = P.filter(e => e.tn), ptd = PT.filter(caught).length;
-    const pt = !F.gx.length ? '전체' : F.gx.map(i => EXP[i]).join(' · ');
-    let html = `<div class="card flt fz-flt lg-flt">${ljFg()}
-      <div class="fg"><span>묶기</span><div class="chs" role="group" aria-label="묶는 방법">${chip('gm', 'exp', '확장팩별', F.lgm === 'exp')}${chip('gm', 'zone', '지역별', F.lgm === 'zone')}</div></div>
-      <div class="fg"><span>확장팩</span><div class="chs" role="group" aria-label="확장팩 · 여러 개 고를 수 있어요">${[[-1, '전체']].concat(EXP.map((t, i) => [i, t])).map(([v, t]) => chip('x', v, t, v < 0 ? !F.gx.length : F.gx.includes(v))).join('')}</div></div>
-      <button type="button" class="fz-sw" data-lgf="gc" role="switch" aria-checked="${F.gc}"${F.go ? ' hidden' : ''}><i class="gsw${F.gc ? ' on' : ''}" aria-hidden="true"><i></i></i><span>완료한 것도 보기</span></button>
-      <button type="button" class="fz-sw" data-lgf="go" role="switch" aria-checked="${F.go}"><i class="gsw${F.go ? ' on' : ''}" aria-hidden="true"><i></i></i><span>채집함 표시한 것만 보기</span></button>
-      <label class="q">${QSV}<input type="search" data-gq placeholder="품목 · 지역 이름으로 찾기" aria-label="품목 · 지역 이름으로 찾기" value="${esc(F.gq)}"></label></div>
-      <div class="card fz-pg"><div class="fz-pr"><b>${JOB[F.lj]} ${pt} 수첩 <span data-pgn>${pd} / ${P.length}</span></b><div class="fz-bar" role="progressbar" aria-label="${JOB[F.lj]} ${pt} 수첩 진행" aria-valuemin="0" aria-valuemax="${P.length}" aria-valuenow="${pd}"><i style="width:${P.length ? (pd / P.length * 100).toFixed(1) : 0}%"></i></div><span class="fz-bg">시간제 ${ptd} / ${PT.length}</span></div></div>`;
-    // 검색어가 있으면 모든 확장팩에서 · 완료한 것은 「완료한 것도 보기」를 켰을 때만
-    const hit = e => !q || q.split(/\s+/).every(w => e._s.includes(w)) || (e._s0 || (e._s0 = e._s.replace(/\s+/g, ''))).includes(q0);
-    const B = A.filter(e => (q ? hit(e) : inX(e)));
-    const zc = {}; B.forEach(e => { if (e.z != null && (F.go ? caught(e) : F.gc || !caught(e))) zc[e.z] = (zc[e.z] || 0) + 1; });
-    lastGZ = Object.keys(zc).map(z => [z, zc[z]]);
-    const G = F.gnz ? B.filter(e => nzOk(F.gnz, e.z)) : B;
-    if (F.go && !G.some(caught)) return html + `<div class="card emp"><b>채집함으로 표시한 품목이 없어요</b>${q ? '이름을 다시 확인해 주세요' : '목록에서 ✓ 를 누르면 여기에 모여요'}</div>`;
-    if (!F.go && (!G.length || (!F.gc && G.every(caught)))) return html + `<div class="card emp"><b>${q ? '찾는 품목이 없어요' : G.length ? '여기는 다 캤어요' : F.gnz ? '이 지역엔 보여 줄 품목이 없어요' : '보여 줄 품목이 없어요'}</b>${q ? '이름을 다시 확인해 주세요' : G.length ? '「완료한 것도 보기」를 켜면 다시 보여요' : '왼쪽 지역에서 「전체 보기」를 눌러 주세요'}</div>`;
-    const byEx = new Map(); G.forEach(e => { if (!byEx.has(e.exp)) byEx.set(e.exp, []); byEx.get(e.exp).push(e); });
-    const vis = l => F.go ? l.filter(caught) : F.gc ? l : l.filter(e => !caught(e));
-    html += [...byEx.keys()].sort((a, b) => a - b).map(ex => {
-      const L = byEx.get(ex), d = L.filter(caught).length; let gs;
-      if (F.lgm === 'zone') {
-        const zm = new Map(); L.forEach(e => { const k = e.z == null ? -1 : e.z; if (!zm.has(k)) zm.set(k, []); zm.get(k).push(e); });
-        gs = zOrder([...zm.keys()].filter(z => z >= 0).map(String)).map(Number).concat(zm.has(-1) ? [-1] : []).map(z => { const l = zm.get(z), o = ZO(z); return { head: `<div class="zh"${z >= 0 ? ` data-zone="${z}"` : ''}>${PIN}<b>${esc(z >= 0 ? o.ko || '' : '위치 정보 없음')}</b>${o.region ? `<small>${esc(o.region.ko)}</small>` : ''}${gpn(l.filter(caught).length, l.length)}</div>`, rows: vis(l) }; });
-      } else {
-        const bm = new Map(); L.forEach(e => { const k = band(e.lv)[0]; if (!bm.has(k)) bm.set(k, []); bm.get(k).push(e); });
-        gs = [...bm.keys()].sort((a, b) => a - b).map(k => { const l = bm.get(k); return { head: `<div class="zh lvh"><b>Lv ${k}–${k + 4}</b>${gpn(l.filter(caught).length, l.length)}</div>`, rows: vis(l) }; });
-      }
-      gs = gs.filter(g => g.rows.length);
-      return gs.length ? `<h2>${EXP[ex] || ''} <span class="pl${d === L.length ? ' g' : ''}">${d} / ${L.length}</span></h2>${listHtml(gs, now, { mode: 'lg', sort: true })}` : '';
-    }).join('');
-    return html;
-  }
+  /* ---------- 📖 낚시 도감 (gath-fish.js) · 광부 · 원예가 도감은 수첩 「채집수첩」(book-gather.js)으로 합침 ---------- */
+  const ljFg = () => `<div class="fg"><span>보는 방식</span><div class="chs" role="group" aria-label="낚시 도감 보는 방식">${[['spot', '낚시터별'], ['book', '수첩 순서']].map(([v, t]) => `<button type="button" class="ch${F.lv === v ? ' on' : ''}" data-lv="${v}" aria-pressed="${F.lv === v}">${t}</button>`).join('')}</div></div><button type="button" class="lgmv" data-tobook>광부 · 원예가는 채집수첩에서 봐요</button>`;
   // 도감 품목 상세 (시간 제한 없는 것 · 시간제는 nodes.json 의 채집터 상세 창을 그대로 엶)
   const ldBig = n => { const on = caught(n); return `<button type="button" class="fav2 ld${on ? ' on' : ''}" data-ldn="${n.id}" aria-pressed="${on}">${CK.replace('width="12" height="12"', 'width="15" height="15"')}<span>${on ? '채집함' : '캤으면 체크'}</span></button>`; };
   function logDlgHtml(n) {
@@ -748,17 +701,8 @@ button.prc:hover b{text-decoration:underline;text-underline-offset:3px}.jgt .prc
     if (F.tab === 'ocean') { drawOce(anim); sig = ''; upd(now); return; }
     if (F.tab === 'intu') { drawIntu(anim); sig = ''; upd(now); return; }
     if (F.tab === 'alarm') { body.innerHTML = GA ? GA.tabHtml() : gaErr ? '<div class="card emp"><b>알람 코드를 못 불러왔어요</b>새로고침 해 주세요</div>' : '<div class="card emp">알람 불러오는 중…</div>'; if (anim && !RM) { body.classList.remove('in'); void body.offsetWidth; body.classList.add('in'); } sig = ''; upd(now); return; }
-    if (lgView()) {
-      if (GL && GL.ready()) body.innerHTML = navWrap('gnz', logGHtml(now), lastGZ);
-      else {
-        body.innerHTML = `<div class="card flt fz-flt lg-flt">${ljFg()}</div>` + (glErr ? `<div class="card emp"><b>도감 데이터를 못 불러왔어요</b>${esc(glErr.message)}<br><button type="button" class="more" data-glretry>다시 시도</button></div>` : '<div class="card emp">도감 데이터 받는 중…</div>');
-        if (!glErr) loadGL().then(() => { if (lgView()) draw(false); }, () => { if (lgView()) draw(false); });
-      }
-      if (anim && !RM) { body.classList.remove('in'); void body.offsetWidth; body.classList.add('in'); }
-      sig = sigOf(now); upd(now); spy(); if (SEL.size) selSync(); return;
-    }
     if (F.tab === 'log') {
-      body.innerHTML = GF && GF.ready() && F.lv === 'book' && GF.bookHtml ? GF.bookHtml({ bk: F.lbk, pg: F.lpg }, { pre: `<div class="card flt fz-flt lg-flt">${ljFg()}</div>`, redraw: () => { if (F.tab === 'log' && F.lj === 'fsh' && F.lv === 'book') draw(false); } }) : GF && GF.ready() ? navWrap('lnz', GF.logHtml({ x: F.lx, lim: F.ll, big: F.lb, sc: F.lc, co: F.lo, q: F.lq, zf: F.lnz ? z => nzOk(F.lnz, z) : null }, { bell: bellBtn, table: logTable, pre: ljFg() }), GF.logZones()) : gfErr ? `<div class="card flt fz-flt lg-flt">${ljFg()}</div><div class="card emp"><b>낚시 데이터를 못 불러왔어요</b>${esc(gfErr.message)}<br><button type="button" class="more" data-gfretry>다시 시도</button></div>` : `<div class="card flt fz-flt lg-flt">${ljFg()}</div><div class="card emp">낚시 데이터 받는 중…</div>`;
+      body.innerHTML = GF && GF.ready() && F.lv === 'book' && GF.bookHtml ? GF.bookHtml({ bk: F.lbk, pg: F.lpg }, { pre: `<div class="card flt fz-flt lg-flt">${ljFg()}</div>`, redraw: () => { if (F.tab === 'log' && F.lv === 'book') draw(false); } }) : GF && GF.ready() ? navWrap('lnz', GF.logHtml({ x: F.lx, lim: F.ll, big: F.lb, sc: F.lc, co: F.lo, q: F.lq, zf: F.lnz ? z => nzOk(F.lnz, z) : null }, { bell: bellBtn, table: logTable, pre: ljFg() }), GF.logZones()) : gfErr ? `<div class="card flt fz-flt lg-flt">${ljFg()}</div><div class="card emp"><b>낚시 데이터를 못 불러왔어요</b>${esc(gfErr.message)}<br><button type="button" class="more" data-gfretry>다시 시도</button></div>` : `<div class="card flt fz-flt lg-flt">${ljFg()}</div><div class="card emp">낚시 데이터 받는 중…</div>`;
       if (anim && !RM) { body.classList.remove('in'); void body.offsetWidth; body.classList.add('in'); }
       sig = D || (GF && GF.ready()) ? sigOf(now) : ''; upd(now); spy(); return;
     }
@@ -1074,9 +1018,9 @@ button.prc:hover b{text-decoration:underline;text-underline-offset:3px}.jgt .prc
       const go = t.closest('[data-gaopen]'); if (go) { if (D) openDlg(go.dataset.gaopen, go); return; }
       if (t.closest('[data-ga]')) return; // 알람 설정 조각은 gath-alarm.js 가 처리
       const ldn = t.closest('[data-ldn]'); if (ldn) { e.stopPropagation(); if (GL) { const id = +ldn.dataset.ldn, on = !GL.isDone(id); GL.setDone(id, on); toast(on ? '채집함으로 표시했어요' : '채집함 표시를 지웠어요'); } return; }
-      const lj = t.closest('[data-lj]'); if (lj) { if (F.lj !== lj.dataset.lj) { F.lj = lj.dataset.lj; saveF(); selClear(true); draw(true); } const f = body.querySelector(`[data-lj="${F.lj}"]`); if (f) f.focus({ preventScroll: true }); return; }
+      if (t.closest('[data-tobook]')) { if (window.JamHub) window.JamHub.open('book', { tab: 'gather' }); return; }
       const lg = t.closest('[data-lgf]');
-      if (lg) { const k = lg.dataset.lgf; selClear(true); if (k === 'gm') F.lgm = lg.dataset.v; else if (k === 'x') { F.gx = togX(F.gx, +lg.dataset.v); F.gnz = ''; } else if (k === 'gc') F.gc = !F.gc; else if (k === 'ac') F.ac = !F.ac; else if (k === 'go') F.go = !F.go; saveF(); const y = host.scrollTop; draw(false); host.scrollTop = y; const f = body.querySelector(k === 'gc' || k === 'go' || k === 'ac' ? `[data-lgf="${k}"]` : `[data-lgf="${k}"][data-v="${lg.dataset.v}"]`); if (f) f.focus({ preventScroll: true }); return; }
+      if (lg) { const k = lg.dataset.lgf; selClear(true); if (k === 'ac') F.ac = !F.ac; saveF(); const y = host.scrollTop; draw(false); host.scrollTop = y; const f = body.querySelector(k === 'gc' || k === 'go' || k === 'ac' ? `[data-lgf="${k}"]` : `[data-lgf="${k}"][data-v="${lg.dataset.v}"]`); if (f) f.focus({ preventScroll: true }); return; }
       if (t.closest('[data-glretry]')) { glErr = null; draw(); return; }
       const lvb = t.closest('[data-lv]'); if (lvb) { if (F.lv !== lvb.dataset.lv) { F.lv = lvb.dataset.lv; saveF(); selClear(true); draw(true); } const f = body.querySelector(`[data-lv="${F.lv}"]`); if (f) f.focus({ preventScroll: true }); return; }
       const bkk = t.closest('[data-bkk]'); if (bkk) { if (F.lbk !== bkk.dataset.bkk) { F.lbk = bkk.dataset.bkk; F.lpg = 1; saveF(); draw(false); } const f = body.querySelector(`[data-bkk="${F.lbk}"]`); if (f) f.focus({ preventScroll: true }); return; }
@@ -1127,7 +1071,7 @@ button.prc:hover b{text-decoration:underline;text-underline-offset:3px}.jgt .prc
       if (t.closest('[data-vclose]') || t.classList.contains('vdlg')) { closeVmap(); return; }
       if (t.closest('[data-x]') || t.classList.contains('dlg')) { closeDlg(); return; }
       if (t.closest('[data-copy]')) { const z = ZO(dlgN.z); copy(`${z.ko} ( ${fmtC(dlgN.x)} , ${fmtC(dlgN.y)} )`); return; }
-      const sk = t.closest('[data-sk]'); if (sk) { const k = sk.dataset.sk, a = lgView() ? ['gsk', 'gsd'] : ['sk', 'sd']; if (F[a[0]] === k) F[a[1]] = -(F[a[1]] || 1); else { F[a[0]] = k; F[a[1]] = 1; } saveF(); const y = host.scrollTop; if (!resort(Date.now())) draw(false); host.scrollTop = y; const nb = body.querySelector(`[data-sk="${k}"]`); if (nb) try { nb.focus({ preventScroll: true }); } catch (er) {} return; }
+      const sk = t.closest('[data-sk]'); if (sk) { const k = sk.dataset.sk, a = ['sk', 'sd']; if (F[a[0]] === k) F[a[1]] = -(F[a[1]] || 1); else { F[a[0]] = k; F[a[1]] = 1; } saveF(); const y = host.scrollTop; if (!resort(Date.now())) draw(false); host.scrollTop = y; const nb = body.querySelector(`[data-sk="${k}"]`); if (nb) try { nb.focus({ preventScroll: true }); } catch (er) {} return; }
       const rw = t.closest('.gi'); if (rw) openDlg(rw.dataset.id, rw);
     });
     root.addEventListener('keydown', e => {
@@ -1142,7 +1086,6 @@ button.prc:hover b{text-decoration:underline;text-underline-offset:3px}.jgt .prc
     const q = root.querySelector('.q input');
     q.addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { F.q = q.value; saveF(); selClear(true); draw(false); }, 160); });
     // 낚시 도감 검색칸 (다시 그려도 커서 자리 유지)
-    root.addEventListener('input', e => { const x = e.target; if (!x.matches || !x.matches('[data-gq]')) return; clearTimeout(qT); qT = setTimeout(() => { F.gq = x.value; F.gnz = ''; saveF(); selClear(true); const p = x.selectionStart; draw(false); const n = body.querySelector('[data-gq]'); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(p, p); } catch (er) {} } }, 200); });
     root.addEventListener('input', e => { const x = e.target; if (!x.matches || !x.matches('[data-lq]')) return; clearTimeout(qT); qT = setTimeout(() => { F.lq = x.value; saveF(); const p = x.selectionStart; draw(false); const n = body.querySelector('[data-lq]'); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(p, p); } catch (er) {} } }, 200); });
     host.addEventListener('scroll', () => { if (!spyR && (F.tab === 'all' || F.tab === 'log')) spyR = requestAnimationFrame(spy); }, { passive: true });
     if (window.ResizeObserver) { const ro = new ResizeObserver(() => placeInd(false)); root.querySelectorAll('.seg button').forEach(b => ro.observe(b)); }
@@ -1255,10 +1198,10 @@ button.prc:hover b{text-decoration:underline;text-underline-offset:3px}.jgt .prc
   });
   // 낚시 도감(줄이 수천 개)은 다시 그리지 않고 바뀐 줄만 고침 · 지금 보기에 안 맞는 줄은 뺌 · 진행 막대만 새로
   function ckInPlace() {
-    if (F.tab === 'log' && F.lj === 'fsh' && F.lv === 'book' && GF && body.querySelector('.fb-g')) {
+    if (F.tab === 'log' && F.lv === 'book' && GF && body.querySelector('.fb-g')) {
       const y = host.scrollTop; draw(false); host.scrollTop = y; return true;
     }
-    if (F.tab !== 'log' || lgView() || !GF || !GF.ready() || !body.querySelector('.gi')) return false;
+    if (F.tab !== 'log' || !GF || !GF.ready() || !body.querySelector('.gi')) return false;
     const keep = on => F.lo ? on : F.lc || !on;
     body.querySelectorAll('.gi [data-fck]').forEach(b => {
       const on = !!GF.isCaught(b.dataset.fck), r = b.closest('.gi'); if (b.classList.contains('on') === on) return;
@@ -1280,7 +1223,7 @@ button.prc:hover b{text-decoration:underline;text-underline-offset:3px}.jgt .prc
   addEventListener('jam:gath-logdone', () => {
     if (bulkCk || !root || !root.isConnected || !GL) return;
     root.querySelectorAll('.dlg [data-ldn]').forEach(b => { const on = GL.isDone(b.dataset.ldn); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); const sp = b.querySelector('span'); if (sp) sp.textContent = on ? '채집함' : '캤으면 체크'; });
-    if (lgView() || F.tab === 'fav') { const y = host.scrollTop; draw(false); host.scrollTop = y; }
+    if (F.tab === 'fav' || F.tab === 'all') { const y = host.scrollTop; draw(false); host.scrollTop = y; }
   });
 
   /* ---------- 💎 크리스탈 루트 (gath-crystal.js · crystal.json) ---------- */
@@ -1394,11 +1337,11 @@ button.prc:hover b{text-decoration:underline;text-underline-offset:3px}.jgt .prc
     const o = window.JamOpenAt; if (!o || o.k !== 'gath' || !root || !root.isConnected || host.hidden) return;
     if ((o.q || o.id >= FID) && !(GF && GF.ready())) return; // 낚시 자료가 다 오면 다시 부름
     window.JamOpenAt = null;
-    if (o.q) { Object.assign(F, { lj: 'fsh', lv: 'spot', lq: o.q, lx: [], ll: false, lb: false, lc: true, lo: false, lnz: '' }); saveF(); } // 낚시터 이름: 어부 도감에서 그 낚시터만
-    else if (o.tab === 'log' && o.id >= FID) { if (o.ln) window.JamLink.hold(F, { lj: 'fsh' }); F.lj = 'fsh'; }
+    if (o.q) { Object.assign(F, { lv: 'spot', lq: o.q, lx: [], ll: false, lb: false, lc: true, lo: false, lnz: '' }); saveF(); } // 낚시터 이름: 어부 도감에서 그 낚시터만
+    if (o.item && o.tab === 'log') o.tab = 'all'; // 광부 · 원예가 물건 (예전 주소)
     if (o.fish) giSel = +o.fish; // 직감 낚시: 고를 물고기
     if (o.tab && o.tab !== F.tab) setTab(o.tab); else draw(false);
-    if (o.item) loadGL().then(() => { const e = GL.byId(2000000 + o.item) || GL.byId(2100000 + o.item); if (!e || !root) return; F.lj = e.job; draw(false); openDlg(e.id); }, () => {}); // 광부 · 원예가 도감
+    if (o.item) loadGL().then(() => { const e = GL.byId(2000000 + o.item) || GL.byId(2100000 + o.item); if (!e || !root) return; openDlg(e.id); }, () => {}); // 언제나 캐는 물건
     else if (o.id) show({ id: o.id });
     else if (o.q) setTimeout(() => { const e = root && [...root.querySelectorAll('b,.zn')].find(x => x.textContent.trim().startsWith(o.q) && x.getBoundingClientRect().height); if (e) window.JamHub.flash(e.parentNode); }, 120);
   }

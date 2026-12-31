@@ -53,7 +53,7 @@
       if (a === 'dd') { if (['potd', 'hoh', 'eo', 'pt'].includes(b)) o.dd = b; if (num(c)) o.floor = Math.min(200, num(c)); }
       else if (a === 'eureka') { const z = EU.indexOf(b); if (z >= 0) { o.z = z; o.fate = num(c); } else if (b === 'arm') o.arm = 1; else if (b === 'box') o.box = 1; }
       else if (b === 'box') o.box = 1; else { const m = /^([cfm])(\d{1,5})$/.exec(c || ''); if (b) o.z = b === '2' ? 1 : 0; if (m) { o.kind = m[1]; o.id = +m[2]; } }
-    } else if (k === 'gath') { const n = num(b); if (n) { if (a === 'intu') o.fish = n; else if (n >= 2000000) { o.tab = 'log'; o.item = n - 2000000; } else o.id = n; } }
+    } else if (k === 'gath') { const n = num(b); if (n) { if (a === 'intu') o.fish = n; else if (n >= 2000000) { o.tab = 'all'; o.item = n - 2000000; } else o.id = n; } }
     else if (k === 'mob') { if (a === 'find' && num(b)) o.mob = num(b); else if (a === 's' && num(b)) o.mob = num(b); else if ((a === 'ab' || a === 'fate') && key(b)) { o.zone = num(b) || b; if (num(c)) o.fate = num(c); } }
     else if (k === 'book') { if (a === 'coll') { const t = { mount: 'm', minion: 'c', orch: 'o' }; if (b && own(t, b)) { o.t = t[b]; if (num(c)) o.id = num(c); } } else if (a === 'sslog' || a === 'card') { if (num(b)) o.id = num(b); } }
     else if (k === 'sub') { if (a === 'sea' && num(b)) o.pt = num(b); }

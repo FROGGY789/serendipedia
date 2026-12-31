@@ -21,23 +21,28 @@
 <script src="./track.js?v=20270121j"></script>
 <script>
 /* 입구에 필요한 것만 먼저 받고, 공략 · 공격대에 쓰는 나머지(type="text/later" 로 적힌 것)는 입구가 뜬 뒤 한가할 때 순서대로 받음.
- * JamLater.need() → 다 받으면 풀리는 약속 (부르면 바로 받기 시작) · JamLater.root() → 공략 화면까지 그려지면 풀림 */
+ * JamLater.need() → 다 받으면 풀리는 약속 (부르면 바로 받기 시작) · JamLater.root() → 공략 「목록」이 그려지면 풀림 (맨 앞 FIRST 개만 있으면 됨 · 공략 내용은 need) */
 (function(){
-  var J=window.JamLater={done:false},p=null,q=null;
+  var J=window.JamLater={done:false},p=null,q=null,f=null,FIRST=3;
+  var add=function(u,cb){var n=document.createElement('script');n.async=false;n.src=u;n.onload=function(){cb(true)};n.onerror=function(){cb(false)};document.head.appendChild(n)};
+  var all=function(){return [].slice.call(document.querySelectorAll('script[type="text/later"]'))};
+  var first=function(){ if(!f) [['https://unpkg.com/react@18.3.1/umd/react.production.min.js','sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z'],['https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js','sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1']].forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='script';l.crossOrigin='anonymous';l.integrity=u[1];l.href=u[0];document.head.appendChild(l)}); /* support.js 가 쓰는 것 미리 */
+    return f||(f=Promise.all(all().slice(0,FIRST).map(function(s){var u=s.getAttribute('src');return new Promise(function(ok){add(u,function(g){g?ok():add(u,ok)})})}))) }; /* 못 받으면 한 번 더 */
   J.need=function(){ return p||(p=new Promise(function(ok){
-    var L=[].slice.call(document.querySelectorAll('script[type="text/later"]')),left=L.length,bad=[];
-    var add=function(u,cb){var n=document.createElement('script');n.async=false;n.src=u;n.onload=function(){cb(true)};n.onerror=function(){cb(false)};document.head.appendChild(n)};
+    first();
+    var L=all().slice(FIRST),left=L.length,bad=[];
     var end=function(){ if(bad.length){var u=bad.shift();add(u,function(){end()});return;} J.done=true;ok();try{dispatchEvent(new CustomEvent('jam:later'))}catch(e){} };
-    if(!left) return end();
+    if(!left) return first().then(end);
+    var fin=end; end=function(){ if(bad.length) return fin(); first().then(fin); };
     L.forEach(function(s){var u=s.getAttribute('src');add(u,function(g){if(!g)bad.push(u);if(!--left)end()})});
     var c=document.createElement('link');c.rel='stylesheet';c.href='https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap';document.head.appendChild(c);
   }))};
   var stub=window.JamOpenRaid=function(id,drop){return J.root().then(function(){if(window.JamOpenRaid!==stub)window.JamOpenRaid(id,drop)})};
-  J.root=function(){ return q||(q=J.need().then(function(){return new Promise(function(ok){var t0=Date.now(),t=setInterval(function(){if(window.JamOpenRaid!==stub||Date.now()-t0>20000){clearInterval(t);ok()}},40)})}))};
+  J.root=function(){ return q||(q=first().then(function(){return new Promise(function(ok){var t0=Date.now(),t=setInterval(function(){var w=Date.now()-t0;if(window.JamOpenRaid!==stub&&(window.JAM_RAIDS_IN||w>6000)||w>20000){clearInterval(t);ok()}},30)})}))};
   J.rootOn=function(){return window.JamOpenRaid!==stub};
   var hot=(location.hash&&!/^#(survey$|eu=|radar$|(find|market|gath|craft|ach|book|mob|sub|quest|gear|field|hw|etc|album)(\/|$))/.test(location.hash))||/[?&](code|a3ddebug)\b/.test(location.search);
   var ph=window.matchMedia&&matchMedia('(pointer:coarse)').matches,sv=navigator.connection&&navigator.connection.saveData;
-  var go=function(){ if(hot) return J.need(); if(sv) return; setTimeout(function(){window.requestIdleCallback?requestIdleCallback(J.need,{timeout:2000}):J.need()},ph?2500:700)};
+  var go=function(){ if(hot&&/^#notes\/?$/.test(location.hash)) return J.root().then(J.need); if(hot) return J.need(); /* 목록만 볼 때는 목록부터 띄우고 나머지 */ if(sv) return; setTimeout(function(){window.requestIdleCallback?requestIdleCallback(J.need,{timeout:2000}):J.need()},ph?2500:700)};
   if(document.readyState==='complete') go(); else if(hot) document.addEventListener('DOMContentLoaded',go); else addEventListener('load',go);
   ['pointerover','touchstart'].forEach(function(e){document.addEventListener(e,function(x){if(!p&&x.target.closest&&x.target.closest('[data-go="notes"],[data-go="review"],[data-go="board"]'))J.need()},{passive:true,capture:true})});
 })();
@@ -455,13 +460,13 @@ class Component extends DCLogic {
   componentDidMount(){
     this._pv=this.state.view;
     try{const g=localStorage.getItem('jml-learned-v1');if(g)this.setState({learned:JSON.parse(g)})}catch(e){}
-    window.JamOpenRaid=(id,drop,n)=>{n=n|0;if(RAIDS.some(r=>r.id===id)){this.open(id);if(drop)this.openDrop(id,drop)}else if(n<100)setTimeout(()=>window.JamOpenRaid(id,drop,n+1),100)}; // 목록을 아직 받는 중이면 기다렸다가 엶 // 다른 화면에서 공략으로 바로 가기 (drop: 「드랍템」 칸까지 · 아이템 번호면 그 템까지)
+    window.JamOpenRaid=(id,drop,n)=>{n=n|0;if(this.wait(()=>window.JamOpenRaid(id,drop)))return;if(RAIDS.some(r=>r.id===id)){this.open(id);if(drop)this.openDrop(id,drop)}else if(n<100)setTimeout(()=>window.JamOpenRaid(id,drop,n+1),100)}; // 목록을 아직 받는 중이면 기다렸다가 엶 // 다른 화면에서 공략으로 바로 가기 (drop: 「드랍템」 칸까지 · 아이템 번호면 그 템까지)
     this.applyTheme();
     if(!window.UWU)this._t=setInterval(()=>{if(window.UWU){clearInterval(this._t);this.forceUpdate()}},120);
-    this._onRaids=()=>this.forceUpdate();addEventListener('jam-raids',this._onRaids);
+    this._onRaids=()=>this.forceUpdate();addEventListener('jam-raids',this._onRaids);addEventListener('jam:later',this._onRaids);
     this.wireLanding();
   }
-  componentWillUnmount(){clearInterval(this._t);cancelAnimationFrame(this._raf);removeEventListener('jam-raids',this._onRaids);if(this._io)this._io.disconnect();if(this._ro)this._ro.disconnect();if(this._onScroll)removeEventListener('scroll',this._onScroll);if(this._onRs)removeEventListener('resize',this._onRs)}
+  componentWillUnmount(){clearInterval(this._t);cancelAnimationFrame(this._raf);removeEventListener('jam-raids',this._onRaids);removeEventListener('jam:later',this._onRaids);if(this._io)this._io.disconnect();if(this._ro)this._ro.disconnect();if(this._onScroll)removeEventListener('scroll',this._onScroll);if(this._onRs)removeEventListener('resize',this._onRs)}
   strip=React.createRef();
   expOf(r){return r.exp||(window.JAM_EXP_OF&&window.JAM_EXP_OF(r.en))||''}
   visRaids(){const ex=this.state.exp||'all';const v=ex==='all'?RAIDS:RAIDS.filter(r=>(this.expOf(r)||'etc')===ex);return v.length?v:RAIDS}
@@ -537,7 +542,9 @@ class Component extends DCLogic {
     Object.entries(t).forEach(([k,v])=>s.setProperty('--'+k,v));
     s.setProperty('--bad','rgba(226,64,52,.30)');s.setProperty('--badS','rgba(200,40,30,.8)');s.setProperty('--safe','rgba(40,170,90,.25)');s.setProperty('--safeS','rgba(30,140,70,.9)');s.setProperty('--buf','rgba(60,170,220,.25)');s.setProperty('--bufS','rgba(40,130,190,.9)')}
   save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-  open(id){this.setState({view:id,flip:null,filter:'all',tab:'gimmick'});window.JAM_VIEW=id;setTimeout(()=>{try{dispatchEvent(new CustomEvent('jam:view',{detail:{id}}))}catch(e){}if(innerWidth<=760){const m=document.querySelector('.jk-dm[data-on="1"]');if(m)m.parentElement.scrollLeft=m.offsetLeft-m.parentElement.offsetLeft-18}},0)}
+  // 공략 내용을 아직 받는 중이면 「여는 중」을 띄우고 다 받은 뒤 이어서 (목록이 내용보다 먼저 뜸)
+  wait(f){const L=window.JamLater;if(!L||L.done)return false;if(window.JamHub&&JamHub.later)JamHub.later('notes',f,L.need());else L.need().then(f);return true}
+  open(id){if(this.wait(()=>this.open(id)))return;this.setState({view:id,flip:null,filter:'all',tab:'gimmick'});window.JAM_VIEW=id;setTimeout(()=>{try{dispatchEvent(new CustomEvent('jam:view',{detail:{id}}))}catch(e){}if(innerWidth<=760){const m=document.querySelector('.jk-dm[data-on="1"]');if(m)m.parentElement.scrollLeft=m.offsetLeft-m.parentElement.offsetLeft-18}},0)}
   // 드랍템(페이즈 알약 맨 끝): 자료가 있는 공략 목록은 공략을 처음 열 때, drops.js 는 알약을 처음 누를 때만 받음
   dropHas(id){if(!this._dropP)this._dropP=fetch('./data/drops/index.json?v=20270121j').then(r=>r.ok?r.json():[]).then(l=>{this._drops=new Set(l);this.forceUpdate()}).catch(()=>{this._dropP=null});return !!(this._drops&&this._drops.has(id))}
   openDrop(id,item){this.dropHas(id);const t0=Date.now(),go=()=>{if(this.state.view!==id||Date.now()-t0>12000)return;const w=()=>setTimeout(go,120);if(!this.dropHas(id))return w();if(this.state.filter!=='drop'){this.setState({filter:'drop'});return w()}const h=this._dropH,L=h&&h.querySelector('.jdr-hd');if(!L)return w();const e=item>1&&(h.querySelector('.jdr-it[data-i="'+item+'"]')||h.querySelector('[data-i="'+item+'"]'));if(e&&window.JamHub&&JamHub.flash){JamHub.flash(e);setTimeout(()=>{const r=e.getBoundingClientRect();if(e.isConnected&&(r.top<0||r.bottom>innerHeight))JamHub.flash(e)},1100)}else h.scrollIntoView({block:'start',behavior:'smooth'})};setTimeout(go,60)}
@@ -681,7 +688,10 @@ return {ovNew:true,ovOld:false,ovPills:this.htmlEl('ovp:'+view,pills),ovA:this.h
 })();
 </script>
 <!-- 뒤에 받는 것들: 순서대로 (위의 JamLater) -->
+<!-- 앞의 세 개 = 공략 목록을 그리는 데 필요한 것 (JamLater 의 FIRST) · 순서 바꾸지 말 것 -->
 <script src="./raids.js?v=568831e0" type="text/later"></script>
+<script src="./support.js?v=2e38395c" type="text/later"></script>
+<script src="./image-slot.js?v=55eb6ae7" type="text/later"></script>
 <script src="./review.js?v=bdb84acf" type="text/later"></script>
 <script src="./gcd-ids.js?v=e3a14200" type="text/later"></script>
 <script src="./mit-ids.js?v=666bf691" type="text/later"></script>
@@ -754,8 +764,6 @@ return {ovNew:true,ovOld:false,ovPills:this.htmlEl('ovp:'+view,pills),ovA:this.h
 <script src="./replay-shapes.js?v=a317520f" type="text/later"></script>
 <script src="./replay.js?v=34599269" type="text/later"></script>
 <script src="./replay3d.js?v=2e1eb41d" type="text/later"></script>
-<script src="./support.js?v=2e38395c" type="text/later"></script>
-<script src="./image-slot.js?v=55eb6ae7" type="text/later"></script>
 <script src="./uwu-data.js?v=c97b0556" type="text/later"></script>
 <script src="./notes-seq.js?v=bc897adc" type="text/later"></script>
 <script src="./notes-ex.js?v=2032fb08" type="text/later"></script>

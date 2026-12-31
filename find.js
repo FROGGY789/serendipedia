@@ -109,13 +109,13 @@
   }
   // 화면 자체로 가는 줄: [화면, 이름표, 게시판, 옵션, 권한, 찾는 말]
   const PG = () => [
-    ['gath', '시간제', '채집 도우미', { tab: 'now' }, 'gath.timed', '시간제 채집 알람'], ['gath', '전체 목록', '채집 도우미', { tab: 'all' }, 'gath.timed', '채집'], ['gath', '채집 도감', '채집 도우미', { tab: 'log' }, 'gath.fish', '낚시 광부 원예가 어부'],
+    ['gath', '시간제', '채집 도우미', { tab: 'now' }, 'gath.timed', '시간제 채집 알람'], ['gath', '전체 목록', '채집 도우미', { tab: 'all' }, 'gath.timed', '채집'], ['gath', '낚시 도감', '채집 도우미', { tab: 'log' }, 'gath.fish', '낚시 어부 물고기'],
     ['gath', '크리스탈 루트', '채집 도우미', { tab: 'crystal' }, 'gath.crystal', ''], ['gath', '암흑물질', '채집 도우미', { tab: 'dmc' }, 'gath.dmc', ''], ['gath', '먼바다 낚시', '채집 도우미', { tab: 'ocean' }, 'gath.ocean', '배 출항'], ['gath', '직감 낚시', '채집 도우미', { tab: 'intu' }, 'gath.intu', ''],
     ['etc', '보물지도', '기타', { tab: 'tmap' }, 'tmap', '상자 위치'], ['etc', '초코보 염색', '기타', { tab: 'dye' }, 'etc.dye', '초코보 색 과일 먹이기'], ['etc', '날씨', '기타', { tab: 'wx' }, 'gath.wx', '에오르제아 날씨'], ['etc', '상용구 사전', '기타', { tab: 'phr' }, 'etc.phr', '웃긴 상용구 자동 번역 채팅'], ...(A.help ? [['craft', '제작 도우미', '제작 도우미', {}, 'gath.craft', '제작']] : []),
     ['market', '시세 검색', '장터', { go: 'price' }, 'market.price', '장터 시세'], ['market', '제작 수익', '장터', { go: 'craft' }, 'market.craft', ''], ['market', '장바구니', '장터', { go: 'cart' }, 'market.favcart', ''], ['market', '재료 트래킹', '장터', { go: 'track' }, 'market.track', ''],
     ['mob', '마물 검색', '마물', { tab: 'find' }, 'mob.find', '마물사전'], ['mob', 'A·B급', '마물', { tab: 'ab' }, 'mob.find', 'a급 b급 현상수배'], ['mob', 'S급 소환', '마물', { tab: 's' }, 'mob.hunt', ''], ['mob', '돌발', '마물', { tab: 'fate' }, 'mob.zone', '돌발 임무'],
     ['quest', '고대무기', '퀘스트', { tab: 'relic' }, 'quest.relic', ''], ['quest', '채집 제작 전설도구', '퀘스트', { tab: 'tool' }, 'quest.tool', '채제작 고대무기 채집 제작 도구 하늘강철 찬란한 모웬 우주 도구'], ['quest', '절 무기', '퀘스트', { tab: 'ult' }, 'quest.ult', ''], ['quest', '잡룩', '퀘스트', { tab: 'jobgear' }, 'quest.jobgear', '직업 전용 장비'], ['quest', '중요 퀘스트', '퀘스트', { tab: 'bq' }, 'quest.bq', '직업 퀘스트 잡퀘'], ['quest', '콘텐츠 해금', '퀘스트', { tab: 'unlock' }, 'quest.unlock', ''], ['quest', '메인퀘스트', '퀘스트', { tab: 'msq' }, 'quest.msq', '메인퀘 스토리 줄거리 시나리오'], ['quest', '우호부족', '퀘스트', { tab: 'tribe' }, 'quest.tribe', ''], ['quest', '채집·제작 퀘스트', '퀘스트', { tab: 'dol' }, 'quest.dol', ''],
-    ['book', '탐험수첩', '수첩', { tab: 'sslog' }, 'book.sslog', ''], ['book', '토벌수첩', '수첩', { tab: 'hunt' }, 'book.hunt', ''], ['book', '제작수첩', '수첩', { tab: 'craft' }, 'book.craft', ''], ['book', '채집수첩', '수첩', { tab: 'gather' }, 'book.gather', '광부 원예가 레벨 구간 최단 루트'], ['book', '수집 도감', '수첩', { tab: 'coll' }, 'book.coll', '탈것 꼬마 친구 오케스트리온'], ['book', '카드첩', '수첩', { tab: 'card' }, 'book.card', '트리플 트라이어드'], ['etc', '매크로', '기타', { tab: 'macro' }, 'etc.macro', ''],
+    ['book', '탐험수첩', '수첩', { tab: 'sslog' }, 'book.sslog', ''], ['book', '토벌수첩', '수첩', { tab: 'hunt' }, 'book.hunt', ''], ['book', '제작수첩', '수첩', { tab: 'craft' }, 'book.craft', ''], ['book', '채집수첩', '수첩', { tab: 'gather' }, 'book.gather', '채집 도감 광부 원예가 레벨 구간 최단 루트 캐는 자리'], ['book', '수집 도감', '수첩', { tab: 'coll' }, 'book.coll', '탈것 꼬마 친구 오케스트리온'], ['book', '카드첩', '수첩', { tab: 'card' }, 'book.card', '트리플 트라이어드'], ['etc', '매크로', '기타', { tab: 'macro' }, 'etc.macro', ''],
     ['field', '딥던전', '특수필드', { tab: 'dd' }, 'field.dd', ''], ['field', '에우레카', '특수필드', { tab: 'eureka' }, 'field.eureka', ''], ['field', '에우레카 레이더', '특수필드', { tab: 'eureka', room: 1 }, 'field.room', '실시간 트래커 방 인스턴스 악명 높은 마물 2시간 같이 체크하기'], ['field', '상자 확률', '특수필드', { tab: 'eureka', box: 1 }, 'field.eureka', '잠긴 상자 행운토끼 상자 까기 확률 에우레카'], ['field', '보즈야 상자 확률', '특수필드', { tab: 'bz', box: 1 }, 'field.bz', '잠긴 상자 남부 전선 고원'], ['field', '초승달 상자 확률', '특수필드', { tab: 'cr', box: 1 }, 'field.cr', '보물상자 마법 항아리 재물당근'], ['field', '발데시온 무기고', '특수필드', { tab: 'eureka', arm: 1 }, 'field.eureka', '무기고 아르트 오와인 라이딘 절대미덕 프로토 오즈마'], ['field', '초승달 섬', '특수필드', { tab: 'cr' }, 'field.cr', '포크 타워 서포트 잡 비상 조우 지식 레벨 탐사기록 은화 금화 팬텀'], ['field', '보즈야', '특수필드', { tab: 'bz' }, 'field.bz', '세이브 더 퀸'],
     ['gear', '직업 가이드', '직업', { tab: 'guide' }, 'gear', '스킬 사이클'], ['gear', 'BiS', '직업', { tab: 'bis' }, 'gear', '추천 장비'], ['gear', '장비 계산표', '직업', { tab: 'calc' }, 'gear', '능력치'], ['gear', '장비 강의', '직업', { tab: 'lect' }, 'gear', ''],
     ['sub', '잠수함 해역 정보', '잠수함', { tab: 'sea' }, 'sub.route', ''], ['sub', '잠수함 루트', '잠수함', { tab: 'route' }, 'sub.route', ''], ['sub', '잠수함 제작', '잠수함', { tab: 'make' }, 'sub', ''],
@@ -224,7 +224,7 @@
         if (f & 1) o.push(['book.craft', 'book', { tab: 'craft', item: e.id }, '제작수첩에서 보기']);
         if (A.help && f & 33) o.push(['gath.craft', 'craft', { item: e.id }, '제작 도우미에서 보기']);
         if (f & 16) o.push(['gath.fish', 'gath', { tab: 'log', job: 'fsh', id: FID + e.id }, '채집 도우미에서 보기']);
-        if (f & 2 && !(f & 4)) o.push(['gath.fish', 'gath', { tab: 'log', item: e.id }, '채집 도우미에서 보기']);
+        if (f & 2 && !(f & 4)) o.push(['book.gather', 'book', { tab: 'gather', item: e.id }, '채집수첩에서 보기']);
         if (/^고대무기/.test(nt)) { const r = A.rl.find(r => nt.includes(r[1])); o.push(['quest.relic', 'quest', { tab: 'relic', ser: r && r[0] }, '고대무기에서 보기']); }
         else if (toolOf(nt)) o.push(['quest.tool', 'quest', { tab: 'tool', ser: toolOf(nt)[0] }, '전설도구에서 보기']);
         else if (/^절 무기/.test(nt)) { const u = A.ul.find(u => nt.includes(u[1].replace(/^절 /, '')) || nt.includes(u[1])); o.push(['quest.ult', 'quest', { tab: 'ult', ult: u && u[0] }, '절 무기에서 보기']); }
@@ -267,7 +267,7 @@
   }
   const dest = e => dests(e).find(x => can(x[0])) || null;
   // 못 보는 게시판의 것은 목록에서 빠짐 · 권한이 바뀌면 다시 셈
-  const PK = ['gath.timed', 'gath.fish', 'market.price', 'book.craft', 'gath.craft', 'mob.find', 'quest.bq', 'notes.view'];
+  const PK = ['gath.timed', 'gath.fish', 'book.gather', 'market.price', 'book.craft', 'gath.craft', 'mob.find', 'quest.bq', 'notes.view'];
   const permSig = () => { const a = window.JamAuth; return a && a.active ? (a.ready ? 1 : 0) + PK.map(k => a.can(k)[0]).join('') : ''; };
   const free = () => !(window.JamAuth && window.JamAuth.active);
   const seen = e => free() || (e.k === 'item' ? !!dest(e) : e.k === 'zone' ? can('mob.find') : !!dest(e));
@@ -425,7 +425,7 @@
         const u = new Set(); nodes(id).forEach(n => { const k = n.z + '|' + (n.name && n.name.ko); if (!u.has(k)) { u.add(k); P.get.push(line(`${jobK(n.job)} 채집`, `${esc(zK(n.z))} <i>${n.x}, ${n.y}</i>`)); } });
         P.mate = (x.n.items || []).filter(i => i.id !== id && i.id >= 20 && IT.has(i.id)).map(i => i.id).slice(0, 4);
       }
-    } else if (f & 2 && can('gath.fish')) {
+    } else if (f & 2 && can('book.gather')) {
       const g = need('data/gather/log.json'); if (g) {
         const u = new Set(); g.items.filter(i => i[1] === id).forEach(i => i[9].forEach(k => { const n = g.nodes[k]; if (!n || u.has(n[0]) || u.size > 2) return; u.add(n[0]); const z = g.zones[n[0]] ? g.zones[n[0]].ko : ''; P.get.push(line(`${i[0] ? '원예가' : '광부'} 채집`, `${esc(z)} <i>${n[1]}, ${n[2]}</i>`)); if (!P.pos) P.pos = [zName(z), [[n[1], n[2]]]]; }));
       }
