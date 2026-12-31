@@ -537,7 +537,7 @@
           const r = await fetch(`https://universalis.app/api/v2/${encodeURIComponent(sc)}/${L.join(',')}?listings=20&entries=20`, { signal: ac.signal });
           const j = r.status === 404 ? {} : r.ok ? await r.json() : Promise.reject(new Error(r.status)), I = L.length === 1 ? { [L[0]]: j } : j.items || {};
           MP.nm[sc] = j.worldName || '';
-          L.forEach(i => { const x = I[i] || {}, h = mpAvg(x.recentHistory); MP.m.set(sc + '|' + i, { t: Date.now(), v: h == null ? mpAvg(x.listings) : h }); });
+          L.forEach(i => { const x = I[i] || {}, h = window.JamFair(mpAvg(x.recentHistory), x.listings); MP.m.set(sc + '|' + i, { t: Date.now(), v: h == null ? mpAvg(x.listings) : h }); });
         } finally { clearTimeout(to); }
       }
       MP.st = 1; MP.busy = 0; mpLoad(); // 받는 사이 「더 보기」로 늘어난 템

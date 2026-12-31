@@ -109,7 +109,7 @@
       try {
         const r = await fetch(`${UNI}/${encodeURIComponent(sc)}/${part.join(',')}?listings=20&entries=20${hq ? '&hq=true' : ''}`, { signal: ac.signal });
         const j = r.status === 404 ? {} : r.ok ? await r.json() : await Promise.reject(new Error('시세 ' + r.status)), I = part.length === 1 ? { [part[0]]: j } : j.items || {};
-        part.forEach(i => { const x = I[i] || {}; PC.set(sc + '|' + key(i, hq), { t: Date.now(), v: avg(x.recentHistory, hq) ?? avg(x.listings, hq) }); });
+        part.forEach(i => { const x = I[i] || {}; PC.set(sc + '|' + key(i, hq), { t: Date.now(), v: window.JamFair(avg(x.recentHistory, hq), x.listings, hq) ?? avg(x.listings, hq) }); });
       } finally { clearTimeout(to); }
     }));
   }

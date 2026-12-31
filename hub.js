@@ -908,5 +908,7 @@ html.jgated body{overflow:hidden}`;
     if (!el) return; const tall = el.offsetHeight > innerHeight * .6; if (tall) el.style.scrollMarginTop = '84px'; el.scrollIntoView({ block: tall ? 'start' : 'center', behavior: RM ? 'auto' : 'smooth' });
     if (el.animate) el.animate([{ boxShadow: '0 0 0 3px rgba(109,79,224,.95)' }, { boxShadow: '0 0 0 3px rgba(109,79,224,.95)', offset: .6 }, { boxShadow: '0 0 0 3px rgba(109,79,224,0)' }], { duration: 2200, easing: 'ease' });
   }
+  // 장터 값 다듬기: 거래 평균이 지금 싼 매물 다섯 개의 가운데 값보다 5배 넘게 비싸면(길 옮기기용 거래 등) 지금 매물 값으로
+  window.JamFair = (h, L, hq) => { if (h == null) return h; const p = (L || []).filter(l => !hq || l.hq).map(l => l.pricePerUnit).filter(v => v > 0).sort((a, b) => a - b).slice(0, 5), lo = p[p.length >> 1]; return lo && h > lo * 5 ? lo : h; };
   window.JamHub = { achMark, findName: FIND_NAME, findLoad: loadFind, go: k => go(k), show, open: openAt, flash, art: (k, x) => ART[k] ? navIc(k, x) : '', renderBoard: (el, pick) => buildBoard(pick, el), bellClose, bellOpen, gathAlarm: loadGathAlarm };
 })();

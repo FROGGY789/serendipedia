@@ -271,7 +271,7 @@
         const j = r.status === 404 ? {} : r.ok ? await r.json() : await Promise.reject(new Error('시세 서버 응답 ' + r.status));
         const items = one ? { [part[0]]: j } : (j.items || {});
         if (j.worldName) WN[sc.key] = j.worldName;
-        part.forEach(id => { const x = items[id] || {}; PC.set(pKey(sc, id), { t: Date.now(), v: avgOf(x.recentHistory || []) ?? avgOf(x.listings || []), st: x.unitsForSale || 0 }); });
+        part.forEach(id => { const x = items[id] || {}; PC.set(pKey(sc, id), { t: Date.now(), v: window.JamFair(avgOf(x.recentHistory || []), x.listings) ?? avgOf(x.listings || []), st: x.unitsForSale || 0 }); });
       } finally { clearTimeout(to); }
     }
   }
