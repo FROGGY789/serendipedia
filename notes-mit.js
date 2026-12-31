@@ -202,7 +202,7 @@
     ] }
   };
   // 창천 극(notes-hw.js 로 등록된 공략)의 버프·디버프와 외생기 타이밍 합치기
-  { const H = window.JAM_HW_MIT; if (H) { Object.assign(FX, H.FX || {}); Object.assign(EV, H.EV || {}); } }
+  // → 맨 아래 refresh() 가 공략이 들어올 때마다 그 공략 것만 합침
   const setOfPhase = ph => { for (const k in EV) if (EV[k].ev.some(e => e[0] === ph)) return k; return null; };
 
   // 역할 칸(T1..D4)마다 들고 있는 외생기 → [{k, who}]
@@ -307,7 +307,6 @@
     rmex: '극 라무 · consolegameswiki 대조(피뢰 없으면 번개 충격 즉사, 혼돈 대상 무작위 2명, 심판자 6마리 6시부터 시계)',
     uwu: '절 알테마 · PF 공략(Aether PF Strats) 대조(Z 순서 말뚝, 먼 2명 분출 유도, 열풍 힐러 뒷벽, 타이탄 화살표 자리, 파란 분신 1·3 = 한 칸 / 2·4 = 두 칸)'
   };
-  { const H = window.JAM_HW_MIT; if (H && H.AUDIT) Object.assign(AUDIT, H.AUDIT); }
   function kitHtml(set, jobs) {
     const D = EV[set]; if (!D) return '';
     const T = toolsOf(jobs, D.lv), seen = new Set();
@@ -348,9 +347,7 @@
    * 카드 문장(steps)마다 3D 단계(seqMap)가 붙어 있는데, 문장 순서와 3D 순서가 어긋나면
    * 문장을 따라 넘길 때 2 → 4 → 3 처럼 왔다 갔다 함. 3D 단계 순서대로 문장을 다시 줄 세움(같은 단계끼리는 원래 순서 유지).
    * 문장별 설명(SW)도 같이 옮김. */
-  function sortStepsByTime() {
-    const J = window.JamNotes; if (!J) return 0;
-    const sets = [J.bySet && J.bySet('uwu')].concat(J.sets || []).filter((x, i, a) => x && a.indexOf(x) === i);
+  function sortStepsByTime(sets) {
     let n = 0;
     sets.forEach(S => (S.PH || []).forEach(ph => ph.cards.forEach((c, ci) => {
       const m = c.seqMap; if (!m || !c.steps || m.length !== c.steps.length) return;
@@ -366,9 +363,7 @@
   /* ---------- 같은 순간은 한 페이지로 ----------
    * 3D 단계 중 화면이 전혀 안 바뀌는 단계(이동·시전·보스 이동·어그로·딜 대상·장판 생김/사라짐이 하나도 없이 설명만 있는 단계)는
    * 바로 앞 단계와 같은 순간으로 보고 합침. 장판 등 항목의 단계 번호(sq/gq)와 문장 연결(seqMap)도 같이 옮김. */
-  function mergeQuietSteps() {
-    const J = window.JamNotes; if (!J) return 0;
-    const sets = [J.bySet && J.bySet('uwu')].concat(J.sets || []).filter((x, i, a) => x && a.indexOf(x) === i);
+  function mergeQuietSteps(sets) {
     let n = 0;
     sets.forEach(S => (S.PH || []).forEach(ph => ph.cards.forEach(c => {
       const holder = (c.d || []).find(o => o && o.seq); if (!holder || holder.seq.length < 2) return;
@@ -415,9 +410,19 @@
     ph.cards.splice(b, 1); ca._merged = 1;
   }
   // 극 이프리트 P2: 말뚝 7개와 염옥의 사슬은 같은 시간 → 한 장 (사슬 설명은 3D 2단계로)
-  mergeCards('ifex2', 0, 1, '말뚝 7개 + 염옥의 사슬 · 남동쪽부터 시계 방향', 2);
-  const MERGED = mergeQuietSteps();
-  const SORTED = sortStepsByTime();
+  // refresh(열쇠들): 아직 손보지 않은 공략 묶음에 위 정리를 한 번씩만 함 (열쇠가 없으면 전부) — 공략 하나를 먼저 받아 열고 나머지는 뒤에서 받으므로 (index.html 의 JamLater)
+  const SEEN = new WeakSet(); let MERGED = 0, SORTED = 0;
+  function refresh(keys) {
+    const J = window.JamNotes, H = window.JAM_HW_MIT || {}; if (!J) return;
+    const L = [J.bySet && J.bySet('uwu')].concat(J.sets || []).filter((x, i, a) => x && a.indexOf(x) === i && !SEEN.has(x) && (!keys || keys.includes(x.key))); if (!L.length) return;
+    if (window.JamMoreApply) window.JamMoreApply(L.map(s => s.key));
+    const P = new Set(L.flatMap(s => s.PH.map(p => p.id)));
+    Object.keys(H.FX || {}).forEach(k => { if (P.has(k.split(':')[0])) FX[k] = H.FX[k]; });
+    L.forEach(s => { SEEN.add(s); if (H.EV && H.EV[s.key]) EV[s.key] = H.EV[s.key]; if (H.AUDIT && H.AUDIT[s.key]) AUDIT[s.key] = H.AUDIT[s.key]; });
+    if (P.has('ifex2')) mergeCards('ifex2', 0, 1, '말뚝 7개 + 염옥의 사슬 · 남동쪽부터 시계 방향', 2);
+    MERGED += mergeQuietSteps(L); SORTED += sortStepsByTime(L); J.sets._v = (J.sets._v || 0) + 1;
+  }
+  if (!window.JamLater) refresh(); // tools/ 의 검사 도구는 파일을 다 읽은 다음이라 바로 함
 
   /* 3D 재생용: 이 카드의 seq 단계(1부터) → 그때 누를 외생기 [{who, k(아이콘 파일), name, at}]
    * 이벤트에 단계 번호(7번째 값)가 없으면 공격 이름과 가장 잘 맞는 시전(cast) 단계, 없으면 첫 시전 단계 */
@@ -464,5 +469,5 @@
   /* 공략 설명 한 줄에서 중요한 부분을 굵게: 역할(T1·H2·D3), 숫자+단위(5m·9겹·60초), 위험(즉사·전멸·넉백), 꼭·절대·반드시 뒤 한 마디 */
   const EM_RE = /(\b(?:T[12]|H[12]|D[1-4]|MT|ST)\b|\d+(?:[.~]\d+)?\s?(?:m|초|겹|번째|번|명|개|%|연타|회|발|시(?:\s?반)?)(?![a-z])|즉사|전멸|넉백|큰 피해|두 번 맞|(?:꼭|절대|반드시|절대로)\s+\S+)/g;
   window.JamEm = t => String(t).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m])).replace(EM_RE, '<b>$1</b>');
-  window.JamMit = { sorted: SORTED, merged: MERGED, mitSteps, splitStep, fx: k => FX[k] || [], fxHtml, fxNames, fxColor, phaseHtml, kitHtml, plan, setOfPhase, _FX: FX, _EV: EV };
+  window.JamMit = { refresh, get sorted() { return SORTED; }, get merged() { return MERGED; }, mitSteps, splitStep, fx: k => FX[k] || [], fxHtml, fxNames, fxColor, phaseHtml, kitHtml, plan, setOfPhase, _FX: FX, _EV: EV };
 })();

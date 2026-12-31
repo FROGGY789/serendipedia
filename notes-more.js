@@ -201,9 +201,10 @@
   };
 
   window.JAM_MORE = M;
-  function apply() {
+  function apply(keys) { // keys: 이 공략들만
     const N = window.JamNotes; if (!N) return;
     for (const [k, rows] of Object.entries(M)) {
+      if (keys && !keys.includes(k)) continue;
       const s = N.bySet(k); if (!s) continue;
       for (const [key, list] of Object.entries(rows)) {
         const [pid, ci] = key.split(':'), ph = s.PH.find(p => p.id === pid), c = ph && ph.cards[+ci]; if (!c) continue;

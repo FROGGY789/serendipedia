@@ -71,6 +71,10 @@
         c.seq[0].mv = Object.assign({}, c.start, c.seq[0].mv || {}); c.start = Object.assign({}, c.start, end); });
       return PH; },
     add(def) {
+      const put = s => { const at = J.sets.findIndex(x => (x._p || 0) > s._p); if (at < 0) J.sets.push(s); else J.sets.splice(at, 0, s); };
+      // 공략 하나를 먼저 받아 열면 파일이 원래 순서와 다르게 들어옴 → 원래 뒤에 있던 파일(새 판)이 이미 넣은 것은 건드리지 않음
+      const ord = window.JamLater && window.JamLater.ord ? window.JamLater.ord() : 0, old = J.sets.find(s => s.key === def.key);
+      if (old && (old._o || 0) > ord) { if ((old._p || 0) > ord) { J.sets.splice(J.sets.indexOf(old), 1); old._p = ord; put(old); } return old; }
       const set = { key: def.key, raid: def.raid, en: def.en, names: def.names, BC: def.BC || {}, ov: def.ov, PH: [], RL: {}, RW: {}, SW: {}, GL: def.GL || [], SRC: def.SRC || [], VID: def.VID || [], audit: def.audit || '', RN: def.RN ? def.RN.slice() : R8.slice(), RC: { T: '#2f6fe4', H: '#2e9e55', D: '#d24545' } };
       def.PH.forEach(ph => {
         const P2 = { id: ph.id, name: ph.name, color: ph.color, wake: ph.wake, cards: [], set: def.key, raid: def.raid };
@@ -102,7 +106,9 @@
       if (def.audit) MIT.AUDIT[def.key] = def.audit;
       // 같은 열쇠가 이미 있으면 바꿔 끼움
       const i = J.sets.findIndex(s => s.key === def.key);
-      if (i >= 0) J.sets.splice(i, 1, set); else J.sets.push(set);
+      Object.defineProperties(set, { _o: { value: ord }, _p: { value: old ? old._p || 0 : ord, writable: true } }); // _o 만든 파일 · _p 목록에서의 자리
+      if (i >= 0) J.sets.splice(i, 1, set); else put(set);
+      J.sets._v = (J.sets._v || 0) + 1;
       return set;
     },
     // 층별로 나눠 등록: 한 파일에 적은 여러 층을 층마다 따로 된 공략으로
