@@ -9,7 +9,7 @@
  *             P:[[상인, 지도, x, y]…], C:[조건 글 | [부족, 단계]…], M:[[쓰이는 재료 번호(차이)…], 쓰이는 가짓수의 log2 글자(0~7)], K:[분류…], E:[착용 직업…], N:{번호: [이름, 아이콘]} (검색 목차에 없는 화폐 · 상자 등) }
  *   w-<k>.json  { 아이템: { c 분류, l 아이템 레벨, e 착용 레벨, j 착용 직업, d 설명, h 1 = HQ 있음, t 1 = 장터에 없음,
  *                r:[레시피 …(직업마다)], p 상점 값, s:[[P, 조건?]…], x:[[화폐, 개수, 받는 개수, [[P, 조건?]…], [[같이 내는 것, 개수]…]?]…],
- *                g:[['g'|'f'|'m'|'d'|'o' …] craftall 과 같음 · 'd' 의 네 번째 = 공략 번호 · 'o' 의 세 번째 = 글 | { i:[아이템…], n 모두 } | { q:[[퀘스트, 이름]…], n } | { a:[[업적, 이름]…] }] } }
+ *                g:[['g'|'f'|'m'|'d'|'o' …] craftall 과 같음 ('b' = 먼바다 낚시) · 'd' 의 네 번째 = 공략 번호 · 'o' 의 세 번째 = 글 | { i:[아이템…], n 모두 } | { q:[[퀘스트, 이름]…], n } | { a:[[업적, 이름]…] }] } }
  *     레시피 = { j, l, s?, y, i:[재료, 개수 …], q? 퀘스트, sp? 전문가, b? 비전서 }
  *   u-<k>.json  { 재료: { r:[만드는 것, 직업, 레벨, 드는 개수, …], x:[바꿀 수 있는 것, 드는 개수, 받는 개수, …] } }
  */
@@ -41,13 +41,16 @@ exports.write = X => {
     if (sp.length) { o.p = +r[C('Price{Mid}')]; o.s = sp.map(spot); }
     const x = tr.map(t => { const e = [ref(t[0]), t[1], t[2], t[3].map(spot)]; if ((t[4] || []).length) e.push(t[4].map(c => [ref(c[0]), c[1]])); return e; }).concat((XT2[it] || []).map(e => [ref(e[0]), e[1], e[2], [spot({ n: e[3], m: e[4], x: e[5], y: e[6], c: e[7] })]])); if (x.length) o.x = x;
     const g = (G[it] || []).map(e => { if (e[0] !== 'o' || typeof e[2] === 'string') return e; const v = e[2]; if (v.ids) { const l = v.ids; l.slice(0, 24).forEach(ref); return [e[0], e[1], { i: l.slice(0, 24), n: l.length }]; } return [e[0], e[1], { q: v.q.slice(0, 12), n: v.q.length }]; });
+    g.forEach(e => { if (e[0] === 'b') e[13].flat().forEach(ref); }); // 먼바다 미끼는 검색 목차에 없음
     if (ach[it]) g.push(['o', '업적', { a: ach[it] }]); if (g.length) o.g = g;
     if (o.s) st.상점++; if (o.x) st.교환++; if (o.g) st.구하기++; if (o.r) st.만들기++; if (!o.s && !o.x && !o.g && !o.r) { if (o.t) st.모름++; else st.장터만++; }
     W[it] = o;
     const seen = new Set(); rc.forEach(q => { for (let k = 0; k < q.i.length; k += 2) if (!seen.has(q.i[k])) { seen.add(q.i[k]); use(q.i[k], 'r').push([it, q.j, q.l, q.i[k + 1]]); } });
     const sx = new Set(); x.forEach(t => [[t[0], t[1]], ...(t[4] || [])].forEach(c => { if (!sx.has(c[0])) { sx.add(c[0]); use(c[0], 'x').push([it, c[1], t[2]]); } }));
   }
-  Object.keys(N).forEach(i => { if (!W[i]) { const r = I.by[i], d = txt(r[C('Description')]); W[i] = { c: K.at(clean(UC.by[r[C('ItemUICategory')]][UC.c('Name')])) }; if (d) W[i].d = d; if (!onMkt(i)) W[i].t = 1; } });
+  // 목차에 없는 것(화폐 등): 이름 · 설명만 · 검사받은 물고기처럼 받는 자리를 찾은 것은 그것도 (거기에 내는 물고기도 이름이 새로 들어옴)
+  const x2 = i => (XT2[i] || []).map(e => [ref(e[0]), e[1], e[2], [spot({ n: e[3], m: e[4], x: e[5], y: e[6], c: e[7] })]]); Object.keys(N).forEach(i => { if (!W[i]) x2(i); });
+  Object.keys(N).forEach(i => { if (!W[i]) { const r = I.by[i], d = txt(r[C('Description')]); W[i] = { c: K.at(clean(UC.by[r[C('ItemUICategory')]][UC.c('Name')])) }; if (d) W[i].d = d; if (!onMkt(i)) W[i].t = 1; const x = x2(i), g = (G[i] || []).filter(e => e[0] === 'o' && typeof e[2] === 'string'); if (x.length) W[i].x = x; if (g.length) W[i].g = g; } });
   // 중간 재료(다시 쓰이는 것) 먼저, 그다음 레벨 순
   const cnt = i => U[i] && U[i].r ? U[i].r.length : 0;
   for (const i in U) { const u = U[i]; if (u.r) u.r = u.r.map(e => [e, cnt(e[0])]).sort((a, b) => !b[1] - !a[1] && (a[1] ? -1 : 1) || a[0][2] - b[0][2] || b[1] - a[1] || a[0][0] - b[0][0]).flatMap(e => e[0]); if (u.x) u.x = u.x.sort((a, b) => b[0] - a[0]).flat(); }

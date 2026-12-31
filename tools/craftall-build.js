@@ -23,6 +23,7 @@
  *     조건 = [부족, 단계] | '글'
  *     구하기 = ['g', 지도, x, y, 레벨, 별, 직업(0 광부 · 1 원예가), 채집터 번호, [ET 시…]|0, 유지 분, 전승록?, 정제할 재료?]
  *            | ['f', 지도, x, y, 레벨, 낚시터, 미끼, ET 시작(-1 언제나), ET 끝, 날씨 조건 1, 작살 1, 짧은 말?, 한 문장?, 미끼 순서들 [[처음 끼우는 미끼, 이어 낚을 물고기 …] …]?, 입질 1~3?, 낚아채기 1 강력한 2 섬세한?]   (뒤 다섯은 --wiki 만)
+ *            | ['b', 낚시터, '근해' | '원양', 시간대 비트(1 낮 · 2 해질녘 · 4 밤 · 0 언제나), 환상 해류에서만 1, '', 미끼, -1, -1, 0, 0, '', 한 문장?, 미끼 순서들, 입질 1~3] = 먼바다 낚시 (지도 자리가 없음 · 칸 자리는 'f' 와 맞춤 · --wiki 만)
  *            | ['m', 지도, x, y, 레벨, 마물] | ['d', 임무, 누구에게서] | ['o', 종류, 자세히, 덧붙임?]
  */
 'use strict';
@@ -216,11 +217,17 @@ FI.fish.forEach(f => { if (!want.has(f.id)) return; f.s.slice(0, 3).forEach(s =>
  * 게임 데이터(한국 서버 표)로 이은 것은 번호로 맞추고, 표에 없는 것만 손으로 적음 (근거는 줄마다 · 우주 임무 좌표와 8149 는 공개 위키 한 곳뿐) */
 const XT2 = {}, BARE = new Set(MATS.filter(it => !(best.get(it) && best.get(it).j < 8) && !(shopP[it] || []).length && !tradeOf(it).length && !G[it])), xadd = (it, c, a, n, p, cond) => { K[c] = [nm(c), icon(c)]; const e = [c, a, n, p.n, useZ(p.m), p.x, p.y]; if (cond) e.push(cond); (XT2[it] = XT2[it] || []).push(e); };
 const npc = (id, n) => { must(npN(id) === n && POS[id], '상인 ' + n); return { n, ...POS[id][0] }; };
-{ // 이슈가르드 부흥 [검사필]: 창천 거리 플로파상에게 캔 재료를 내면 받음 (HWDGathererInspection · 분해로만 나와 있던 4차 재료 포함)
+{ // 이슈가르드 부흥 [검사필]: 창천 거리 플로파상에게 캔 재료 · 낚은 물고기를 내면 받음 (물고기는 FishParameter 칸 · HWDGathererInspection · 분해로만 나와 있던 4차 재료 포함)
   //   2 · 3차의 보통 재료는 디아뎀 제도 채집터에서 빠졌음(공개 자료의 지금 채집터에 없음 · 공개 위키에도 「없어진 재료」). 특별 주문 · 환상 재료는 아직 나옴
-  const H = sheet('HWDGathererInspection'), GI = sheet('GatheringItem'), p = npc('1031693', '플로파상'), k = H.h.filter(x => /^ItemReceived\[/.test(x)).length;
-  for (const r of H.rows) for (let j = 0; j < k; j++) { const it = +r[H.c(`ItemReceived[${j}]`)], gi = GI.by[r[H.c(`ItemRequired[${j}]`)]], raw = gi && +gi[GI.c('Item')], n = +r[H.c(`AmountRequired[${j}]`)]; if (!want.has(it) || !raw || !n) continue; must(nm(it) === nm(raw) + '[검사필]', '검사 재료 ' + nm(it));
-    xadd(it, raw, n, n, p, ((EX[raw] || {}).sources || []).some(s => s.type === 7) ? '디아뎀 제도에서 캐서 가져가요' : '지금은 디아뎀 제도에서 이 재료가 나오지 않아요 · 남은 것만 낼 수 있어요'); } }
+  const H = sheet('HWDGathererInspection'), GI = sheet('GatheringItem'), FP = sheet('FishParameter'), FSH = sheet('FishingSpot'), fi = rng(10, c => FSH.c(`Item[${c}]`)), p = npc('1031693', '플로파상'), k = H.h.filter(x => /^ItemReceived\[/.test(x)).length;
+  for (const r of H.rows) for (let j = 0; j < k; j++) { const it = +r[H.c(`ItemReceived[${j}]`)], gr = r[H.c(`ItemRequired[${j}]`)], fp = !+gr && FP.by[r[H.c(`FishParameter[${j}]`)]], gi = GI.by[gr], raw = fp ? +fp[FP.c('Item')] : gi && +gi[GI.c('Item')], n = +r[H.c(`AmountRequired[${j}]`)]; if (!(want.has(it) || (WIKI && fp)) || !raw || !n) continue; must(nm(it) === nm(raw) + '[검사필]', '검사 재료 ' + nm(it));
+    xadd(it, raw, n, n, p, ((EX[raw] || {}).sources || []).some(s => s.type === 7) ? `디아뎀 제도에서 ${fp ? '낚아서' : '캐서'} 가져가요` : '지금은 디아뎀 제도에서 이 재료가 나오지 않아요 · 남은 것만 낼 수 있어요');
+    if (WIKI && fp) FSH.rows.filter(f => fi.some(c => +f[c] === raw)).forEach(f => gadd(raw, ['o', '낚시', pn(f[FSH.c('PlaceName')])])); } } // 디아뎀 제도 낚시터는 표에 좌표가 없어서 이름만
+if (WIKI) { // 먼바다 낚시 물고기: 낚시터 · 해류 = 게임 데이터(IKDSpot 의 본 낚시터 · 해류 낚시터 → FishingSpot)와 data/gather/ocean.json 이 똑같은지 확인하고 씀 · 시간대 · 미끼 · 입질 · 직감 = ocean.json
+  const OC = J('gather/ocean.json'), IK = sheet('IKDSpot'), FS = sheet('FishingSpot'), items = i => rng(10, k => +FS.by[i][FS.c(`Item[${k}]`)]).filter(x => x > 0).sort().join(), SO = Object.values(OC.S), one = i => { const f = OC.F[i]; return f.b ? [[f.b]] : f.mo ? one(f.mo).slice(0, 1).map(c => [...c, f.mo]) : Object.keys(f.bb || {}).map(b => [+b]); };
+  for (const b in OC.B) if (OC.B[b][2] && !want.has(+b)) gadd(b, ['o', '먼바다 낚시', '배 안에서 살 수 있어요']);
+  for (const r of IK.rows) { if (!+r[IK.c('SpotMain')]) continue; const n = pn(r[IK.c('PlaceName')]), s = SO.find(o => o.ko === n); must(s && items(r[IK.c('SpotMain')]) === [...s.n].sort().join() && items(r[IK.c('SpotSub')]) === [...s.s].sort().join(), '먼바다 낚시터 ' + n);
+    [s.n, s.s].forEach((l, sp) => l.forEach(it => { if (!want.has(it)) return; const f = OC.F[it], c = one(it); must(nm(it) === f.ko, '먼바다 물고기 ' + it); const o = (G[it] || []).find(e => e[0] === 'b' && e[1] === n); if (o) { o[4] = 0; return; } gadd(it, ['b', n, s.ln === 'r' ? '원양' : '근해', f.tm || 0, sp, '', c[0] ? nm(c[0][0]) : '', -1, -1, 0, 0, '', f.in ? `${f.in.f.map(([i, k]) => `「${nm(i)}」 ${k}마리`).join(' · ')}를 먼저 낚아 「어부의 직감」이 떠야 낚여요` : '', c, f.t || 0]); })); } }
 { // 찬란한 도구 재료: 율모어 림베스에게 앞 단계 부재(소장품)를 내면 받음 (CollectablesShop 「찬란한 도구 재료 거래」 · 「구형」 은 뺌)
   const S = sheet('CollectablesShop'), CI = sheet('CollectablesShopItem'), RI = sheet('CollectablesShopRewardItem'), RF = sheet('CollectablesShopRefine'), s = S.by['3866630'], p = npc('1027566', '림베스'), q = qN(s[S.c('Quest')]); must(s[S.c('Name')] === '찬란한 도구 재료 거래' && q, '찬란한 도구 재료 거래');
   for (let j = 0; j < 11; j++) { const g = s[S.c(`ShopItems[${j}]`)]; if (!+g) continue; for (const r of CI.rows) { if (r[0].split('.')[0] !== g) continue; const w = RI.by[r[CI.c('CollectablesShopRewardScrip')]], f = RF.by[r[CI.c('CollectablesShopRefine')]], it = w && +w[RI.c('Item')]; if (!BARE.has(it) || !f) continue;
@@ -279,7 +286,7 @@ if (WIKI) { // 「검색」 화면만: 다른 얻는 곳(분해 · 집사 · 퀘
 // 비전서: 두 가지를 같이 내야 하는 교환 (「데미마테리아」 7권 = SpecialShop 1769503 · 탈랜)
 const bookX = it => { for (const r of SS.rows) for (let i = 0; i < 60; i++) { if (+r[SS.c('Item{Receive}[0][0]') + i] !== it) continue; const cs = rng(3, j => [+curOf(r[SS.c(`Item{Cost}[0][${j}]`) + i], r[SS.c('UseCurrencyType')]), +r[SS.c(`Count{Cost}[0][${j}]`) + i]]).filter(c => c[0] && c[1]); if (cs.length < 2) continue; const q = qN(r[SS.c('Quest{Item}[0]') + i]) || qN(r[SS.c('Quest{Unlock}')]), p = pickPlaces(places([[r[0], q ? `퀘스트 「${q}」 뒤` : 0]]), 1)[0]; if (!p) continue; cs.forEach(c => { K[c[0]] = [nm(c[0]), icon(c[0])]; }); return [[...cs[0], +r[SS.c('Count{Receive}[0][0]') + i] || 1, p.n, useZ(p.m), p.x, p.y, p.c || 0, cs.slice(1)]]; } return []; };
 
-const ORD = { g: 0, f: 1, m: 2, d: 3, o: 4 }, OO = ['정제', '돌발 임무', '퀘스트', '보물지도', '상자', '집사', '텃밭', '교배', '집 상인', '우주 임무', '분해', '탐사'];
+const ORD = { g: 0, b: 1.5, f: 1, m: 2, d: 3, o: 4 }, OO = ['정제', '돌발 임무', '퀘스트', '보물지도', '상자', '집사', '텃밭', '교배', '집 상인', '우주 임무', '분해', '탐사'];
 for (const it in G) G[it] = G[it].filter((e, i) => e[0] !== 'o' || i === G[it].findIndex(q => q[0] === 'o' && q[1] === e[1])).sort((a, b) => ORD[a[0]] - ORD[b[0]] || (a[0] === 'g' ? !!a[11] - !!b[11] || !!a[8] - !!b[8] : 0) || (a[0] === 'o' ? OO.indexOf(a[1]) - OO.indexOf(b[1]) : 0)).slice(0, WIKI ? 99 : 7);
 
 if (WIKI) { WIKI.write({ I, C: k => I.c(k), nm, icon, isCry, onMkt, ALL, best, recOf, BK, MATS, shopP, pickPlaces, tradeOf, XT2, G, Z, JOBS, RANK, AC, aN, sheet, clean, DATA, LG, ND, gRow, inLog, useZ }); return; }

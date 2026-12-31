@@ -7,7 +7,7 @@
 //   M.x 는 임무 · 퀘스트 · 우호부족 지역 · 제작 레벨로 정하고, 여러 곳에서 나오면 게임에 처음 나온 버전으로 정함 (xb = '버전' · 버전 자료에 없으면 없음). 유료 · 행사뿐이면 없음
 //   M.s 의 ? = 그 얻는 법이 지금 되는지 확인 안 됨
 //   M.h 에는 집사 레벨(탐색수행) · 잠수함 등급(탐사)도 적음. 이름이 여럿이면 가장 낮은 것
-//   N 은 assets/minion 폴더가 아직 없으면 빈 줄
+//   N 은 assets/minion 폴더가 아직 없으면 빈 줄 · 수첩 그림이 없어도 실제 사진(p/)이 있으면 넣지 않음
 //
 // 근거: 임무 · 퀘스트 · 지역 · 탐험은 게임 데이터 번호. 행사 기간 · 지금 되는지 · 화폐 모으는 법은 사람이 한국 공식 누리집에서 확인한 표 tools/data/minion-ko.json
 //   { cur 화폐 → 한 줄 (탈것과 같은 화폐는 mount-ko.json 의 글을 그대로 씀) · evs 탈것과 같은 행사 (기간을 mount-ko.json 에서 가져옴) · ev 행사 기간 · a 상태 ('' = 확인 못 함) · o 한 줄 안내 · yo 요괴 13종 업적 · fan 크리스탈샵 팬페스티벌 상품 }
@@ -144,7 +144,7 @@ const json = f => JSON.parse(fs.readFileSync(f, 'utf8'));
   add('gone', '행사', '이제 못 얻음', 0, F(e => M[e[0]].a === 'n'));
   const KIND = ['토벌전', '레이드', '딥 던전', '변형 던전', '던전', '우호부족', '특수 필드', '마물 사냥', '돌발 임무', '보물', '우주 개척', '무인도', '창천 거리', '골드 소서', '탐사', '제작', '퀘스트', '업적', '공상 수첩', '그 밖', 'PvP', '유료', 'PC방', '행사'];
   S.forEach(s => must(KIND.includes(s.c), '갈래 ' + s.c)); const inS = new Set(S.flatMap(s => s.m)), out = E.filter(e => !inS.has(e[0])); must(!out.length || process.argv.includes('--list'), '묶음에 없는 꼬마 친구 ' + out.map(e => e[0] + e[1]));
-  const PIC = path.join(ROOT, 'assets', 'minion'), N = fs.existsSync(PIC) ? E.filter(e => !fs.existsSync(path.join(PIC, e[0] + '.webp'))).map(e => e[0]) : [];
+  const PIC = path.join(ROOT, 'assets', 'minion'), N = fs.existsSync(PIC) ? E.filter(e => !fs.existsSync(path.join(PIC, e[0] + '.webp')) && !fs.existsSync(path.join(PIC, 'p', e[0] + '.webp'))).map(e => e[0]) : [];
   const PH = path.join(PIC, 'p'), P = fs.existsSync(PH) ? E.filter(e => fs.existsSync(path.join(PH, e[0] + '.webp'))).map(e => e[0]) : []; // 실제 모습 사진이 있는 번호 (tools/minion-photos.py)
   const f = path.join(OUT, 'minion-more.json'), t = JSON.stringify({ v: 1, D: HM.date, S, N, P, C, M });
   const bad = t.match(/https?:|teamcraft|ffxivcollect|garland|inven|xivapi|치지직|twitch/i); must(!bad, '사이트 이름 ' + bad); must(Buffer.byteLength(t) < 150000, '크기 ' + Buffer.byteLength(t));
