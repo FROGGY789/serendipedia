@@ -88,12 +88,13 @@
 .jmz .jmz-0.jmz-0{all:unset;box-sizing:border-box;position:absolute;right:8px;top:8px;z-index:5;display:inline-flex;align-items:center;justify-content:center;height:22px;line-height:22px;padding:0 9px;border-radius:999px;background:#fff;color:#5a3fd0;font-size:11.5px;font-weight:800;white-space:nowrap;box-shadow:0 1px 4px #0003;cursor:pointer}.jmz:not(.zd) .jmz-0.jmz-0{display:none}.jmz .jmz-0.jmz-0:focus-visible{outline:2px solid #6d4fe0;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.jmz.ez .jmz-l{transition:none}}`; document.head.appendChild(st); };
     const S0 = { z: 1, x: 0, y: 0 }, V = m => m.dataset.v.split(',').map(Number), cl = (v, a, b) => Math.min(Math.max(v, a), b);
-    const lim = m => { const [, , sx, sy] = V(m); return [Math.min(1, Math.max(sx, sy) / 100), Math.max(sx / 7, 1)]; };
+    const lim = m => { const [, , sx, sy] = V(m); return [Math.min(1, sx / 100, sy / 100), Math.max(sx / 7, 1)]; };
     const sty = z => `--z:${z.z.toFixed(4)};transform:translate(${z.x.toFixed(3)}%,${z.y.toFixed(3)}%) scale(var(--z))`;
-    const zOf = m => m._z && m._k === m.dataset.k ? m._z : ZM[m.dataset.k] || S0;
+    const zOf = m => m._z && m._k === m.dataset.k ? m._z : m.querySelector('.jmz-l').style.transform && ZM[m.dataset.k] || S0; // 저장된 확대 상태로 그려 두지 않은 지도(검색 등)는 처음부터
     function set(m, z, x, y) {
       const [x0, y0, sx, sy] = V(m), [lo, hi] = lim(m), L = -x0 / sx * 100, T = -y0 / sy * 100, W = 1e4 / sx, H = 1e4 / sy; z = cl(z, lo, hi); // 층 안에서 지도 그림의 왼쪽 · 위 · 폭 · 높이(%)
-      x = cl(x, 100 - (L + W) * z, -L * z); y = cl(y, 100 - (T + H) * z, -T * z);
+      const ax = (v, a, b) => a > b ? (a + b) / 2 : cl(v, a, b); // 그림이 칸보다 작으면 가운데
+      x = ax(x, 100 - (L + W) * z, -L * z); y = ax(y, 100 - (T + H) * z, -T * z);
       const o = { z, x, y }, same = Math.abs(z - 1) < .004 && Math.abs(x) < .4 && Math.abs(y) < .4; if (same) delete ZM[m.dataset.k]; else ZM[m.dataset.k] = o;
       m.querySelector('.jmz-l').style.cssText = sty(o); m.classList.toggle('zd', !same); m._z = o; m._k = m.dataset.k;
     }

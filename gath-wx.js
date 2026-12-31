@@ -155,15 +155,16 @@
   function map() {
     const u = st.u, z = Zt.get(st.z), has = !!(u && u.x != null), e = $('mp'), k = z.map + (has ? `:${u.x}:${u.y}:${u.at || ''}` : '');
     if (e._k === k) return; const same = e._k && e._k.split(':')[0] === z.map; e._k = k;
-    if (!same) e.innerHTML = `<img alt="${esc(z.ko)} 지도" decoding="async" src="${C.mapUrl(z.map)}"><b></b><span></span><em>지도 불러오는 중…</em>`;
+    if (!same) e.innerHTML = `<div class="wz" data-pz="wx"><div data-pz-layer><img alt="${esc(z.ko)} 지도" decoding="async" draggable="false" src="${C.mapUrl(z.map)}"><b></b></div><span></span></div><em>지도 불러오는 중…</em>`;
     const im = e.querySelector('img'), p = v => has ? (v - 1) * (z.sf / 100) / 41 : .5; e._p = [p(has && u.x), p(has && u.y)]; e.querySelector('b').hidden = !has;
-    e.querySelector('span').textContent = has ? `${(u.at || short(z)).replace(/^.*?: /, '')} · X ${u.x} Y ${u.y}` : z.ko;
+    const wz = e.querySelector('.wz'); wz.setAttribute('data-pz', 'wx:' + k); if (window.JamPZ) JamPZ.set(wz, 1, 0, 0); e.querySelector('span').textContent = has ? `${(u.at || short(z)).replace(/^.*?: /, '')} · X ${u.x} Y ${u.y}` : z.ko;
     if (!same) { im.onload = () => { const m = e.querySelector('em'); if (m) m.remove(); mapPos(); }; im.onerror = () => { im.remove(); const m = e.querySelector('em'); if (m) m.textContent = '지도를 못 불러왔어요'; }; }
     mapPos();
   }
   function mapPos() {
     const e = root && $('mp'); if (!e || !e._p) return; const W = e.clientWidth, H = e.clientHeight, s = Math.max(W * 1.5, H * 1.2), [px, py] = e._p, x = Math.min(0, Math.max(W - s, W / 2 - px * s)), y = Math.min(0, Math.max(H - s, H / 2 - py * s));
-    const im = e.querySelector('img'), b = e.querySelector('b'); if (im) im.style.cssText = `width:${s}px;height:${s}px;transform:translate(${x}px,${y}px)`; if (b) { b.style.left = x + px * s + 'px'; b.style.top = y + py * s + 'px'; }
+    const im = e.querySelector('img'), b = e.querySelector('b'); const c = v => v.toFixed(3) + '%', wz = e.querySelector('.wz'); if (wz) wz.setAttribute('data-pz-v', [-x / s, -y / s, W / s, H / s].map(v => (v * 100).toFixed(3)).join()); // 칸 크기에 맞춘 % (확대는 mapzoom.js)
+    if (im) im.style.cssText = `width:${c(s / W * 100)};height:${c(s / H * 100)};left:${c(x / W * 100)};top:${c(y / H * 100)}`; if (b) { b.style.left = c((x + px * s) / W * 100); b.style.top = c((y + py * s) / H * 100); }
   }
   function table(now) {
     const n = DN(), end = day0(day0(now) + n * 864e5 + 36e5), V = isEmpty() ? [] : L.filter(w => w[0] < end), T = small() ? [0, 6, 12, 18] : [0, 3, 6, 9, 12, 15, 18, 21];
@@ -299,7 +300,7 @@
 .jgw .xg{display:flex;align-items:center;gap:8px;margin:18px 0 0;font-weight:650;font-size:15px}.jgw .xg .xi{box-shadow:0 0 0 2px #fff}.jgw .xn{margin:12px 0 0;font-size:12.5px;line-height:18px;font-weight:600;opacity:.85}
 .jgw .xgo{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;line-height:48px;padding-top:.5px;border-radius:24px;background:#221d3d;color:#fff;font-weight:680;font-size:15px;margin-top:18px;cursor:pointer;white-space:nowrap}@media(min-resolution:1.9dppx){.jgw .xgo{padding-top:0}}.jgw .xgo span{padding-top:.5px}.jgw .xgo svg{display:block}.jgw .xgo.on{background:#fff;color:#221d3d}
 .jgw .xf{margin-top:14px;padding:13px 0 18px;border-top:1px solid color-mix(in srgb,currentColor 24%,transparent);display:flex;justify-content:space-between;gap:10px;white-space:nowrap;line-height:20px}.jgw .xf b{font-weight:720}
-.jgw .wm{flex:1;min-height:170px;margin:0 -26px;position:relative;overflow:hidden;background:#d9cfae}.jgw .wm img{position:absolute;left:0;top:0;max-width:none}.jgw .wm b{position:absolute;width:20px;height:20px;margin:-10px;box-sizing:border-box;border-radius:50%;background:#d2264f;border:3px solid #fff;box-shadow:0 2px 8px #0008}.jgw .wm span{position:absolute;left:14px;bottom:12px;max-width:calc(100% - 28px);box-sizing:border-box;height:28px;line-height:28px;padding:.5px 12px 0;border-radius:14px;background:#fffffff2;color:#221d3d;font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jgw .wm em{position:absolute;left:0;right:0;top:50%;margin-top:-20px;text-align:center;font-style:normal;font-size:13px;color:#5b5238}
+.jgw .wm{flex:1;min-height:170px;margin:0 -26px;position:relative;overflow:hidden;background:#d9cfae}.jgw .wm .wz{position:absolute;inset:0;overflow:hidden}.jgw .wm img{position:absolute;left:0;top:0;max-width:none}.jgw .wm b{position:absolute;width:20px;height:20px;margin:-10px;box-sizing:border-box;border-radius:50%;background:#d2264f;border:3px solid #fff;box-shadow:0 2px 8px #0008}.jgw .wm span{position:absolute;left:14px;bottom:12px;max-width:calc(100% - 28px);box-sizing:border-box;height:28px;line-height:28px;padding:.5px 12px 0;border-radius:14px;background:#fffffff2;color:#221d3d;font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jgw .wm em{position:absolute;left:0;right:0;top:50%;margin-top:-20px;text-align:center;font-style:normal;font-size:13px;color:#5b5238}
 .jgw .xc{padding:18px 22px 14px;min-width:0}.jgt .jgw .xc h2{display:block;margin:0 0 6px;font-size:17px;line-height:26px;font-weight:720}.jgt .jgw .xs~h2{margin-top:14px}.jgw .xe{margin:4px 0 8px;color:var(--sub)}
 .jgw .th{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.jgt .jgw .th h2{margin:0;white-space:nowrap}.jgw .th label{display:flex;align-items:center;gap:7px;color:var(--sub);font-size:13px;white-space:nowrap}
 .jgw .xr{display:grid;grid-template-columns:84px minmax(0,1fr) 172px;gap:14px;align-items:center;height:35px;border-top:1px solid var(--xl)}.jgw .xr.hh{height:22px;border:0;color:var(--sub);font-size:12px}
