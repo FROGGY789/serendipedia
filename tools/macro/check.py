@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """수첩 → 매크로 → 직업별 자료(data/macro/jobs.json) 검사 + 그림 채우기
   python3 -I tools/macro/check.py <CSV 폴더> [기술 아이콘 PNG 폴더]
-  CSV: Action CraftAction GeneralAction PetAction Status TextCommand ClassJob (첫 줄 key · 둘째 줄 이름 · 셋째 줄 형식)
+  CSV: Action CraftAction GeneralAction PetAction Status TextCommand ClassJob Marker (첫 줄 key · 둘째 줄 이름 · 셋째 줄 형식)
   보는 것: 명령어 · 기술 이름이 한섭 게임 데이터에 있는지 · 그 기술을 그 대상에게 쓸 수 있는지(바닥 · 파티원 · 나 · 적) · 배우는 직업 · 15줄 · 한 줄 180자 · 저장 모양(워커) · 그림 파일
   아이콘 폴더를 주면 없는 그림만 assets/macro/<번호>.webp(64px) 로 · 직업 그림은 assets/macro/j/<직업>.webp(64px)
   jobs.json: common { 역할: [매크로] } · jobs [[코드, 이름, 역할, [매크로]]]
-    매크로 = { id, s 짧은 이름, t 제목, why 까닭, ic 그림, who 고를 대상, b 줄({T} 대상 · {0} {1} 바꿔 쓸 값), warn 주의, ed 바꿔 쓸 값의 처음 값 }
+    매크로 = { id, s 짧은 이름, t 제목, why 까닭, ic 그림, who 고를 대상, b 줄({T} 대상 · {0} {1} 바꿔 쓸 값), warn 주의, ed 바꿔 쓸 값의 처음 값, h 1 = 화면에는 안 나오고 책에 꽂아 둔 칸만 살림 }
 """
 import csv, json, os, re, sys
 SRC = sys.argv[1]; ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); IMG = os.path.join(ROOT, 'assets/macro')
@@ -21,10 +21,11 @@ names = lambda s: {r[1] for r in rd(s)[3:] if len(r) > 1 and r[1]}
 CRAFT, GEN, PET, STA = names('CraftAction'), names('GeneralAction'), names('PetAction'), names('Status')
 CMD = {x for r in rd('TextCommand')[3:] for x in (r[6], r[7], r[9], r[10]) if x}
 JN = {r[2]: r[1] for r in rd('ClassJob')[3:] if len(r) > 2}
-CAT = {'일반기술': GEN, '소환수': PET, '청마법': ACT}
+MRK = names('Marker') | {r[3] for r in rd('Marker')[3:]}
+CAT = {'표식': MRK, '일반기술': GEN, '소환수': PET, '청마법': ACT}
 TURN = {'천상의 흐름', '카드 풀이 1', '카드 풀이 2', '카드 풀이 3'}  # 때에 따라 다른 기술로 바뀌는 단추 (그 기술이 파티원에게 쓰는 것)
 WHO = set(D['who'])
-TOK = re.compile(r'<(?:t|tt|f|mo|me|[2-8]|wait\.\d+|se\.(?:[1-9]|1[0-6]))>')
+TOK = re.compile(r'<(?:t|tt|f|mo|me|[2-8]|wait\.\d+|se\.(?:[1-9]|1[0-6])|공격[1-8]|targethpp|focushpp|mp|recast\.[가-힣 ]+)>')
 def line(o, l):
     e = lambda t: BAD.append(f'{o}: {t} — {l}')
     w = l.split(' ')[0]
@@ -38,6 +39,8 @@ def line(o, l):
     if w == '/아이콘':
         if q: (q in CAT.get(tail, ACT) or (not tail and q in CRAFT)) or e('그림 이름')
         elif not re.fullmatch(r'/아이콘 \d+ 장비세트', l): e('아이콘 모양')
+    for k in re.findall(r'<recast\.([^>]+)>', l):
+        if k not in ACT: e('남은 시간 기술 이름')
     if w == '/소환수시전' and q not in PET: e('소환수 기술')
     if w == '/일반기술시전' and q not in GEN: e('일반 기술')
     if w == '/버프해제' and q not in STA: e('강화 효과 이름')

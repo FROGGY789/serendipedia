@@ -331,7 +331,7 @@ qs = sorted(q)
 qk = L('tools/data/quest-kind.json'); qkb = set(qk['blue'])   # 게임에서 파란 표시가 뜨는 퀘스트
 def cpack(j): return {'i': delta([e[0] for e in j['E']]), 'k': '|'.join(clean(e[1]) for e in j['E']), 'c': delta([e[2] for e in j['E']]), 't': [e[4][0] if e[4] else 0 for e in j['E']]}
 sl = sorted(sks.values(), key=lambda s: (s[5], s[0]))
-mc = [[j[0], j[1], [clean(m['s']) for m in j[3]]] for j in L('data/macro/jobs.json')['jobs']] if has('data/macro/jobs.json') else []   # 직업별 매크로 [약자, 이름, [매크로 이름]]
+mc = [[j[0], j[1], [clean(m['s']) for m in j[3] if not m.get('h')]] for j in L('data/macro/jobs.json')['jobs']] if has('data/macro/jobs.json') else []   # 직업별 매크로 [약자, 이름, [매크로 이름]]
 a = {'v': 1, 'help': 1 if has('craft-helper.js') else 0, 'mc': mc,
      'Z': [[n] + Z[n] for n in names],
      'it': pack(core),

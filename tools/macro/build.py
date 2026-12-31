@@ -36,15 +36,14 @@ CI = dict(mm=100379, rf=100387, te=100283, bs=100001, cs=100203, gw=100403, ps=1
 AI = dict(ve=19297, inn=19004, gs=260, wn=4631, w2=4639, ma=4574); CS = {}
 for k, i in CI.items(): r = C[str(i)]; CS[k] = [r[1], int(r[ci]), int(r[cl])]; icons.add(int(r[ci]))
 for k, i in AI.items(): r = A[str(i)]; CS[k] = [r[1], int(r[3]), int(r[al])]; icons.add(int(r[3]))
-TC = rows('TextCommand'); E = rows('Emote'); EM = []
-for n in [5,154,172,15,16,41,8,7,6,29,43,34,110,122,30,18,48,20,17,11,101,102,103,104,109,118,119,120,126,145,274,45,133,123,117,284,211,193,192,28,42,31,263,282]:
+TC = rows('TextCommand'); E = rows('Emote'); EM = []; EH = rd('Emote')[1]; ETI, EII = EH.index('TextCommand'), EH.index('Icon')
+for n in [5,154,172,15,16,41,8,7,6,29,43,34,110,122,30,18,48,20,17,11,101,102,103,104,109,118,119,120,126,145,274,45,133,123,117,284,211,193,192,28,42,31,263,282,146,209,105,112,46,121,143,69,50,27,106,215]:  # 책에 순서 번호로 저장되니 뒤에만 더할 것
     r = E.get(str(n))
     if not r or not r[1]: continue
-    t = [x for x in r[2:] if x.isdigit() and x in TC and 400 < int(x) < 900]
-    if not t: print('명령어 없음', r[1]); continue
-    ii = [i for i, x in enumerate(r) if i > 8 and x.startswith('246') and len(x) == 6][0]
-    EM.append([r[1], TC[t[0]][9], TC[t[0]][6], int(r[ii])]); icons.add(int(r[ii]))
-icons |= {61201, 61202, 61203, 61241, 61242, 61243}
+    t = r[ETI]  # 앞쪽 칸은 동작 번호라 우연히 다른 명령 번호와 겹침 → 이름 줄로 칸을 찾음
+    if t not in TC or not TC[t][9]: print('명령어 없음', r[1]); continue
+    EM.append([r[1], TC[t][9], TC[t][6], int(r[EII])]); icons.add(int(r[EII]))
+icons |= {61201, 61202, 61203, 61221, 61231, 61232, 61233, 61234, 61241, 61242, 61243}
 CJ = ['목수', '대장장이', '갑주제작사', '보석공예가', '가죽공예가', '재봉사', '연금술사', '요리사']
 json.dump(dict(v=1, JOBS=[[j[0], NM[j[0]]] + j[1:] for j in JOBS], SK=SK, PV=PV, PVC=PVC, CS=CS, EM=EM, CJ=CJ), open(os.path.join(OUT, 'base.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 # 레시피

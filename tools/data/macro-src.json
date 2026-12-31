@@ -1,0 +1,746 @@
+{
+ "note": "매크로가 실제로 올라온 글 주소(화면에는 안 나옴) · 묶음/열쇠 → [주소, 날짜]",
+ "src": {
+  "rhi/hi": [
+   [
+    "https://www.inven.co.kr/board/ff14/4338/1153",
+    "2015-09-14"
+   ]
+  ],
+  "rhi/bye": [
+   [
+    "https://www.inven.co.kr/board/ff14/4338/1153",
+    "2015-09-14"
+   ]
+  ],
+  "rhi/bow": [
+   [
+    "https://aether-way.com/macros/99",
+    ""
+   ]
+  ],
+  "rhi/snow": [
+   [
+    "https://aether-way.com/macros/40",
+    ""
+   ]
+  ],
+  "remo/nyan": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/586163",
+    "2017-11-17"
+   ]
+  ],
+  "remo/kiss": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/586163",
+    "2017-11-17"
+   ]
+  ],
+  "remo/pat": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/586163",
+    "2017-11-17"
+   ]
+  ],
+  "remo/hug": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/586163",
+    "2017-11-17"
+   ]
+  ],
+  "remo/arrow": [
+   [
+    "https://aether-way.com/macros/4",
+    "2026-11-10"
+   ]
+  ],
+  "remo/up": [
+   [
+    "https://aether-way.com/macros/108",
+    "2026-11-01"
+   ]
+  ],
+  "remo/down": [
+   [
+    "https://aether-way.com/macros/108",
+    "2026-11-01"
+   ]
+  ],
+  "remo/huh": [
+   [
+    "https://aether-way.com/macros/22",
+    ""
+   ]
+  ],
+  "rpose/sit": [
+   [
+    "https://aether-way.com/macros/102",
+    "2026-11-10"
+   ]
+  ],
+  "rpose/float": [
+   [
+    "https://aether-way.com/macros/119",
+    "2026-10-01"
+   ]
+  ],
+  "rart/pang": [
+   [
+    "https://aether-way.com/macros/20",
+    ""
+   ]
+  ],
+  "rart/eott": [
+   [
+    "https://aether-way.com/macros/59",
+    "2026-09-27"
+   ]
+  ],
+  "rart/press": [
+   [
+    "https://aether-way.com/macros/100",
+    ""
+   ]
+  ],
+  "rart/alpa": [
+   [
+    "https://aether-way.com/macros/34",
+    ""
+   ]
+  ],
+  "rart/good": [
+   [
+    "https://aether-way.com/macros/21",
+    ""
+   ]
+  ],
+  "rart/kick": [
+   [
+    "https://aether-way.com/macros/73",
+    ""
+   ]
+  ],
+  "rart/vend": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/183367",
+    "2016-02-02"
+   ]
+  ],
+  "rrez/cold": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/747493",
+    "2018-11-11"
+   ]
+  ],
+  "rrez/freeze": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/713305",
+    "2018-08-25"
+   ]
+  ],
+  "rrez/debt": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/727658",
+    "2018-09-28"
+   ]
+  ],
+  "rrez/back": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/727658",
+    "2018-09-28"
+   ]
+  ],
+  "rrez/mon": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/565949",
+    "2017-10-09"
+   ]
+  ],
+  "rrez/land": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/586163",
+    "2017-11-17"
+   ]
+  ],
+  "rprv/tto": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/322930",
+    "2016-08-09"
+   ]
+  ],
+  "rprv/sock": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/328848",
+    "2016-08-19"
+   ]
+  ],
+  "rprv/box": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/284141",
+    "2016-06-24"
+   ]
+  ],
+  "rprv/butler": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/245562",
+    "2016-05-04"
+   ]
+  ],
+  "rlb/fort": [
+   [
+    "https://aether-way.com/macros/49",
+    ""
+   ]
+  ],
+  "rlb/bamboo": [
+   [
+    "https://aether-way.com/macros/65",
+    ""
+   ]
+  ],
+  "rlb/what": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/586163",
+    "2017-11-17"
+   ]
+  ],
+  "rlb/me": [
+   [
+    "https://aether-way.com/macros/107",
+    "2026-11-01"
+   ]
+  ],
+  "pcall/ready": [
+   [
+    "https://notes.io/evWfS",
+    "2026-04-20 업데이트"
+   ]
+  ],
+  "pcall/spread": [
+   [
+    "https://notes.io/evWfS",
+    "2026-04-20 업데이트"
+   ]
+  ],
+  "pcall/sand": [
+   [
+    "https://www.postype.com/@030-e3e-x3x/post/15709594",
+    "2023-11-26"
+   ]
+  ],
+  "pcall/focus": [
+   [
+    "https://notes.io/evWfS",
+    "2026-04-20 업데이트"
+   ]
+  ],
+  "pcall/out": [
+   [
+    "https://notes.io/evWfS",
+    "2026-04-20 업데이트"
+   ]
+  ],
+  "pcall/slow": [
+   [
+    "https://notes.io/evWfS",
+    "2026-04-20 업데이트"
+   ]
+  ],
+  "pcall/come": [
+   [
+    "https://notes.io/evWfS",
+    "2026-04-20 업데이트"
+   ]
+  ],
+  "pcall/help": [
+   [
+    "https://notes.io/evWfS",
+    "2026-04-20 업데이트"
+   ]
+  ],
+  "pcall/high": [
+   [
+    "https://notes.io/evWfS",
+    "2026-04-20 업데이트"
+   ]
+  ],
+  "pcall/drop": [
+   [
+    "https://notes.io/evWfS",
+    "2026-04-20 업데이트"
+   ]
+  ],
+  "pcall/look": [
+   [
+    "https://notes.io/evWfS",
+    "2026-04-20 업데이트"
+   ]
+  ],
+  "plb/yes": [
+   [
+    "https://www.postype.com/@030-e3e-x3x/post/15709594",
+    "2023-11-26"
+   ]
+  ],
+  "plb/no": [
+   [
+    "https://notes.io/evWfS",
+    "2026-04-20 업데이트"
+   ]
+  ],
+  "plb/ask": [
+   [
+    "https://notes.io/evWfS",
+    "2026-04-20 업데이트"
+   ]
+  ],
+  "ptgt/one": [
+   [
+    "https://www.postype.com/@030-e3e-x3x/post/15709594",
+    "2023-11-26"
+   ]
+  ],
+  "ptgt/two": [
+   [
+    "https://www.postype.com/@030-e3e-x3x/post/15709594",
+    "2023-11-26"
+   ]
+  ],
+  "ptgt/near": [
+   [
+    "https://www.postype.com/@030-e3e-x3x/post/15709594",
+    "2023-11-26"
+   ]
+  ],
+  "ptgt/same": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/1136118",
+    "2023-07-03"
+   ]
+  ],
+  "ptgt/sq": [
+   [
+    "https://www.inven.co.kr/board/ff14/4338/8252",
+    "2026-12-06"
+   ]
+  ],
+  "ptgt/ci": [
+   [
+    "https://www.inven.co.kr/board/ff14/4338/8252",
+    "2026-12-06"
+   ]
+  ],
+  "ptgt/tr": [
+   [
+    "https://www.inven.co.kr/board/ff14/4338/8252",
+    "2026-12-06"
+   ]
+  ],
+  "ptgt/cr": [
+   [
+    "https://www.inven.co.kr/board/ff14/4338/8252",
+    "2026-12-06"
+   ]
+  ],
+  "pfst/pmo": [
+   [
+    "https://notes.io/evWfS",
+    "2026-04-20 업데이트"
+   ]
+  ],
+  "pfst/pf": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/1144365",
+    "2024-04-22"
+   ]
+  ],
+  "pfst/hoc": [
+   [
+    "https://aether-way.com/macros/121",
+    ""
+   ]
+  ],
+  "pfst/bishop": [
+   [
+    "https://www.postype.com/@030-e3e-x3x/post/15709594",
+    "2023-11-26"
+   ]
+  ],
+  "pfst/zan": [
+   [
+    "https://aether-way.com/macros/2",
+    "2026-11-10"
+   ]
+  ],
+  "pvp": [
+   [
+    "https://notes.io/evWfS",
+    "2026-04-20 업데이트"
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4336/960246",
+    "2020-06-27"
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4336/1037721",
+    "2021-06-10"
+   ],
+   [
+    "https://notes.io/evWfS",
+    "2026-04-20 업데이트"
+   ]
+  ],
+  "pcnt": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/1037721",
+    "2021-06-10"
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4336/962356",
+    "2020-07-06"
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4336/1037721",
+    "2021-06-10"
+   ]
+  ],
+  "pcd": [
+   [
+    "https://aether-way.com/macros/1",
+    "2026-11-10"
+   ],
+   [
+    "https://aether-way.com/macros/15",
+    ""
+   ],
+   [
+    "https://notes.io/evWfS",
+    "2026-04-20 업데이트"
+   ]
+  ],
+  "pfol": [
+   [
+    "https://www.postype.com/@free-nanum11/post/15463673",
+    "2023-10-11"
+   ],
+   [
+    "https://notes.io/evWfS",
+    "2026-04-20 업데이트"
+   ]
+  ],
+  "spa": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/650819",
+    "2018-03-29"
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4486/23231",
+    "2017-03-10"
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4336/280900",
+    "2016-06-20"
+   ]
+  ],
+  "sps": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/1002591",
+    "2021-01-06"
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4336/1002591",
+    "2021-01-06"
+   ]
+  ],
+  "all/assist": [
+   [
+    "https://www.inven.co.kr/board/ff14/4338/1147",
+    "2015-09-14"
+   ]
+  ],
+  "all/mark1": [
+   [
+    "https://www.inven.co.kr/board/ff14/4338/795",
+    "2015-08-31"
+   ]
+  ],
+  "all/focus": [
+   [
+    "https://www.inven.co.kr/board/ff14/4338/1147",
+    "2015-09-14"
+   ]
+  ],
+  "all/hp": [
+   [
+    "https://aether-way.com/macros/25",
+    ""
+   ]
+  ],
+  "all/ride": [
+   "같이타기"
+  ],
+  "tank/shirk": [
+   [
+    "https://aether-way.com/macros/11",
+    ""
+   ],
+   [
+    "https://aether-way.com/macros/122",
+    ""
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4336/702724",
+    "2018-08-02"
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4336/936185",
+    "2020-03-29"
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4336/1122002",
+    "2022-10-24"
+   ]
+  ],
+  "tank/prov": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/182741",
+    "2016-02-01"
+   ]
+  ],
+  "heal/rescue": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/802036",
+    "2019-04-01"
+   ]
+  ],
+  "heal/esuna": [
+   [
+    "https://www.inven.co.kr/board/ff14/4475/1710",
+    "2016-03-03"
+   ]
+  ],
+  "heal/swift": [
+   [
+    "https://aether-way.com/macros/97",
+    "2026-09-27"
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4336/586163",
+    "2017-11-17"
+   ]
+  ],
+  "heal/mp": [
+   [
+    "https://aether-way.com/macros/97",
+    "2026-09-27"
+   ]
+  ],
+  "cast/lb": [
+   [
+    "https://aether-way.com/macros/131",
+    ""
+   ]
+  ],
+  "PLD/interv": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/1037558",
+    "2021-06-10"
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4336/1037558",
+    "2021-06-10"
+   ]
+  ],
+  "PLD/cover": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/635585",
+    "2018-03-02"
+   ]
+  ],
+  "PLD/pull": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/1117182",
+    "2022-08-12"
+   ]
+  ],
+  "WAR/pull": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/1117182",
+    "2022-08-12"
+   ]
+  ],
+  "WAR/tb": [
+   [
+    "https://www.inven.co.kr/board/ff14/4472/3425",
+    "2019-03-07"
+   ]
+  ],
+  "DRK/tbn": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/1122002",
+    "2022-10-24"
+   ]
+  ],
+  "DRK/pull": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/1070006",
+    "2021-10-25"
+   ]
+  ],
+  "GNB/hoc": [
+   [
+    "https://aether-way.com/macros/121",
+    ""
+   ]
+  ],
+  "GNB/pull": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/1117182",
+    "2022-08-12"
+   ]
+  ],
+  "WHM/raise": [
+   [
+    "https://aether-way.com/macros/110",
+    ""
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4486/44568",
+    "2020-08-02"
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4475/3186",
+    "2018-08-17"
+   ]
+  ],
+  "WHM/asylum": [
+   [
+    "https://aether-way.com/macros/109",
+    ""
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4336/626608",
+    "2018-02-07"
+   ]
+  ],
+  "WHM/cure": [
+   [
+    "https://www.inven.co.kr/board/ff14/4338/315",
+    "2015-08-18"
+   ]
+  ],
+  "WHM/cure3": [
+   [
+    "https://www.inven.co.kr/board/ff14/4475/1710",
+    "2016-03-03"
+   ]
+  ],
+  "SCH/raise": [
+   [
+    "https://aether-way.com/macros/110",
+    ""
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4486/10953",
+    "2015-12-12"
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4336/586163",
+    "2017-11-17"
+   ]
+  ],
+  "SCH/soil": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/586163",
+    "2017-11-17"
+   ]
+  ],
+  "SCH/fairy": [
+   [
+    "https://www.inven.co.kr/board/ff14/4478/2847",
+    "2018-10-07"
+   ]
+  ],
+  "SCH/adlo": [
+   [
+    "https://www.inven.co.kr/board/ff14/4338/366",
+    "2015-08-19"
+   ]
+  ],
+  "AST/raise": [
+   [
+    "https://aether-way.com/macros/110",
+    ""
+   ]
+  ],
+  "AST/star": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/626608",
+    "2018-02-07"
+   ]
+  ],
+  "SGE/raise": [
+   [
+    "https://aether-way.com/macros/110",
+    ""
+   ]
+  ],
+  "NIN/shuku": [
+   [
+    "https://www.inven.co.kr/board/ff14/4486/45322",
+    "2020-09-29"
+   ]
+  ],
+  "NIN/hide": [
+   [
+    "https://aether-way.com/macros/24",
+    ""
+   ]
+  ],
+  "VPR/slither": [
+   [
+    "https://www.inven.co.kr/board/ff14/4486/53646",
+    "2025-02-10"
+   ]
+  ],
+  "BLM/manip": [
+   [
+    "https://www.inven.co.kr/board/ff14/4336/1089136",
+    "2022-02-21"
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4336/426422",
+    "2017-02-16"
+   ]
+  ],
+  "SMN/raise": [
+   [
+    "https://aether-way.com/macros/110",
+    ""
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4486/10953",
+    "2015-12-12"
+   ]
+  ],
+  "RDM/raise": [
+   [
+    "https://aether-way.com/macros/110",
+    ""
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4336/766833",
+    "2019-01-05"
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4486/30667",
+    "2017-12-27"
+   ],
+   [
+    "https://www.inven.co.kr/board/ff14/4336/1139172",
+    "2023-09-30"
+   ]
+  ]
+ }
+}

@@ -1,6 +1,6 @@
 /* book-macro.js — 🧾 매크로: 한 문장으로 만들고 100칸 책에 꽂기 (직업 → 매크로)
  *   직업별 = 전 직업을 한 화면에 (직업마다 한 줄 · 그림을 누르면 그 자리에서 펼쳐짐 · 글은 data/macro/jobs.json) · 책은 오른쪽 아래 단추
- *   나머지 묶음(제작 · 쓸데없는 · 마물런 · 마물 전파 · 전장) = 문장에서 밑줄 친 말을 눌러 바꾸면 매크로가 바로 나옴
+ *   나머지 묶음(제작 · 쓸데없는 · 마물 전파 · 전장 · 마물런은 근거 있는 매크로를 못 찾아 숨김) = 문장에서 밑줄 친 말을 눌러 바꾸면 매크로가 바로 나옴
  *   예전 직업별 틀(raise · ground · over …)은 화면에는 없지만, 책에 꽂아 둔 칸을 복사하고 다시 여는 데 쓰니 지우지 말 것 (ST.old)
  *   제작 = 내 능력치로 만들 수 있는 가장 좋은 차례를 계산 (macro-craft.js 를 따로 도는 일꾼으로 돌림 · 그 묶음을 열 때만 받음)
  *
@@ -60,7 +60,7 @@ const JOB = c => { const j = D.JOBS.find(x => x[0] === c); return { c, n: j[1], 
 // 조사: 받침 있으면 앞, 없으면 뒤
 const jo = (w, a, b) => { const m = String(w).replace(/[^가-힣0-9A-Za-z]+$/, ''), c = m.charCodeAt(m.length - 1); let f; if (c >= 0xac00 && c <= 0xd7a3) { f = (c - 0xac00) % 28; if (a === '으로' && f === 8) f = 0; } else f = /[013678lmnrLMNR]$/.test(m) ? 1 : 0; return f ? a : b; };
 
-const GR = [['craft', '제작', '#9a6332', '#e6b07c'], ['job', '직업별', '#4c4190', '#b3a2ff'], ['fun', '쓸데없는', '#b9557a', '#f29bbb'], ['train', '마물런', '#2c7864', '#7fd6bd'], ['spread', '마물 전파', '#3568a8', '#8fbcf2'], ['pvp', '전장', '#8c3f45', '#f0999f']];
+const GR = [['craft', '제작', '#9a6332', '#e6b07c'], ['job', '직업별', '#4c4190', '#b3a2ff'], ['fun', '쓸데없는', '#b9557a', '#f29bbb'], ['train', '마물런', '#2c7864', '#7fd6bd', 1], ['spread', '마물 전파', '#3568a8', '#8fbcf2'], ['pvp', '전장', '#8c3f45', '#f0999f']];
 const CH = [['/파', '파티', '#7fd3ff'], ['/연', '연합 파티', '#ffb067'], ['/말', '주변(말하기)', '#f4f2ff'], ['/떠', '넓게(떠들기)', '#ffe97a'], ['/외', '지역 전체(외치기)', '#ffb39c'], ['/자', '자유부대', '#9fe8d0'], ['/링1', '링크셸 1', '#c9f08a'], ['/서초링1', '서버 초월 링크셸 1', '#c9f08a'], ['/서초링2', '서버 초월 링크셸 2', '#c9f08a'], ['/혼', '나에게만', '#c9c5dd']];
 const chs = (...k) => k.map(x => CH.find(c => c[0] === x)).map(c => [c[0], c[1]]);
 const TG = { '<t>': '지금 대상', '<tt>': '대상이 보는 적', '<me>': '내 발밑', '<mo>': '커서를 올린 사람', '<f>': '주시 대상', '<2>': '2번 파티원', '<3>': '3번 파티원', '지면조준끄기': '커서가 있는 자리' };
@@ -113,23 +113,23 @@ const K = [
     say: v => ['파티에 「', 'tx', '」라고 말한 뒤 ', 'n', ' 초읽기를 켭니다. 지금 고른 적은 주시 대상으로 ', 'fo', '로 합니다.'],
     mk: v => ({ t: '시작 알리기', i: 61241, h: [`/아이콘 "지면 표식 A" 지면표식`], b: [...(v.fo ? ['/주시대상 <t>'] : []), `/파 ${v.tx}`, `/초읽기 ${v.n}`] }) },
   { k: 'make', g: 'craft', n: '제작 매크로', d: '내 능력치로 만들 수 있는 가장 좋은 차례를 찾습니다.', on: () => 1, craft: 1, f: () => [], say: () => [], mk: () => ({ t: '', b: [] }), tip: '상태가 「보통」일 때를 기준으로 계산합니다. 음식 · 약을 쓰면 올라간 수치를 적어 주세요.' },
-  { k: 'hello', g: 'fun', n: '인사 묶음', d: '감정 표현과 인사말을 한 번에 합니다.', on: () => 1,
+  { k: 'hello', x: 1, g: 'fun', n: '인사 묶음', d: '감정 표현과 인사말을 한 번에 합니다.', on: () => 1,
     f: v => [F('w', '언제', [['hi', '만났을 때'], ['bye', '헤어질 때'], ['ty', '고마울 때'], ['gg', '축하할 때']]), F('e', '감정 표현', EM.slice(0, 15), { t: 'emote', def: { hi: EMI('손 흔들어 인사'), bye: EMI('작별 인사'), ty: EMI('공손하게 인사'), gg: EMI('박수') }[v.w || 'hi'], dep: 'w' }), F('ch', '말할 곳', chs('/파', '/말', '/자')), F('tx', '인사말', null, { t: 'text', dep: 'w', def: { hi: '안녕하세요. 잘 부탁드립니다.', bye: '수고하셨습니다. 즐거운 하루 보내세요.', ty: '도와주셔서 감사합니다.', gg: '축하드립니다!' }[v.w || 'hi'] })],
     say: v => ['w', ' ', 'e', jo(D.EM[v.e][0], '을', '를') + ' 하면서, ', 'ch', '에 「', 'tx', '」라고 인사합니다.'],
     mk: v => ({ t: { hi: '첫인사', bye: '끝인사', ty: '감사 인사', gg: '축하' }[v.w], i: D.EM[v.e][3], h: [`/아이콘 ${q(D.EM[v.e][0])} 감정표현`], b: [`${D.EM[v.e][1]} 동작`, `${v.ch} ${v.tx}`] }) },
-  { k: 'dance', g: 'fun', n: '춤 이어 추기', d: '고른 춤을 차례로 이어 춥니다.', on: () => 1,
+  { k: 'dance', x: 1, g: 'fun', n: '춤 이어 추기', d: '고른 춤을 차례로 이어 춥니다.', on: () => 1,
     f: v => [F('l', '춤', EM.filter(e => /춤|댄스|무용|스텝|비눗방울|꽃비|하트/.test(e[1])), { t: 'emotes', def: ['춤추기', '탭댄스', '궁중 무용', '풍요의 춤', '하트 포즈'].map(EMI) }), F('n', '한 곡에', [['5', '5초'], ['8', '8초'], ['12', '12초'], ['20', '20초']], { def: '8' })],
     say: v => ['l', jo(v.l.length ? D.EM[v.l[v.l.length - 1]][0] : '춤', '을', '를') + ' ', 'n', '씩 이어서 추겠습니다.'],
     mk: v => ({ t: '춤 이어 추기', i: D.EM[v.l[0] == null ? EMI('춤추기') : v.l[0]][3], h: [`/아이콘 ${q(D.EM[v.l[0] == null ? EMI('춤추기') : v.l[0]][0])} 감정표현`], b: v.l.map((i, n) => `${D.EM[i][1]} 동작${n < v.l.length - 1 ? ` <wait.${v.n}>` : ''}`) }), tip: '배우지 않은 감정 표현은 건너뜁니다.' },
-  { k: 'draw', g: 'fun', n: '글자 그림', d: '칸을 눌러 그림을 그리면 대화창에 그대로 나옵니다.', on: () => 1,
+  { k: 'draw', x: 1, g: 'fun', n: '글자 그림', d: '칸을 눌러 그림을 그리면 대화창에 그대로 나옵니다.', on: () => 1,
     f: v => [F('a', '그림', null, { t: 'grid', def: ART.heart.join('') }), F('p', '글자', [['■□', '■ □'], ['●○', '● ○'], ['★☆', '★ ☆'], ['♥♡', '♥ ♡']]), F('ch', '보일 곳', chs('/파', '/자', '/혼'))],
     say: v => ['ch', '에 ', 'p', '로 이 그림을 보여 드리겠습니다. ', 'a'],
     mk: v => ({ t: '글자 그림', i: D.EM[EMI('하트 포즈')][3], h: [`/아이콘 "하트 포즈" 감정표현`], b: Array.from({ length: 7 }, (_, y) => v.ch + ' ' + [...v.a.slice(y * 11, y * 11 + 11)].map(c => c === '#' ? v.p[0] : v.p[1]).join('')) }), tip: '아는 사이의 파티나 자유부대에서, 한 번씩만 써 주세요.' },
-  { k: 'photo', g: 'fun', n: '단체 사진 찍기', d: '셋을 세고 함께 자세를 잡습니다.', on: () => 1,
+  { k: 'photo', x: 1, g: 'fun', n: '단체 사진 찍기', d: '셋을 세고 함께 자세를 잡습니다.', on: () => 1,
     f: v => [F('e', '내 자세', EM, { t: 'emote', def: EMI('하트 포즈') }), F('ch', '말할 곳', chs('/파', '/자', '/말')), F('tx', '첫 마디', null, { t: 'text', def: '사진 찍겠습니다. 자세를 잡아 주세요.' })],
     say: v => ['ch', '에 「', 'tx', '」라고 말하고, 셋을 센 뒤 ', 'e', jo(D.EM[v.e][0], '을', '를') + ' 하겠습니다.'],
     mk: v => ({ t: '단체 사진', i: D.EM[v.e][3], h: [`/아이콘 ${q(D.EM[v.e][0])} 감정표현`], b: [`${v.ch} ${v.tx} <wait.4>`, `${v.ch} 셋 <wait.1>`, `${v.ch} 둘 <wait.1>`, `${v.ch} 하나 <wait.1>`, `${D.EM[v.e][1]} 동작 <wait.3>`, `${v.ch} 찍었습니다. 감사합니다.`] }) },
-  { k: 'dice', g: 'fun', n: '주사위로 정하기', d: '공평하게 주사위로 정합니다.', on: () => 1,
+  { k: 'dice', x: 1, g: 'fun', n: '주사위로 정하기', d: '공평하게 주사위로 정합니다.', on: () => 1,
     f: v => [F('tx', '무엇을', null, { t: 'text', def: '다음에 갈 곳은 가장 높은 분이 고릅니다.' }), F('n', '큰 수', [['6', '6까지'], ['20', '20까지'], ['100', '100까지']], { def: '100' })],
     say: v => ['파티에 「', 'tx', '」라고 말하고, ', 'n', ' 나오는 주사위를 굴립니다.'],
     mk: v => ({ t: '주사위', i: D.EM[EMI('기쁨')][3], h: [`/아이콘 "기쁨" 감정표현`], b: [`/파 ${v.tx} <wait.1>`, `/대화주사위 파티 ${v.n}`] }) },
@@ -149,38 +149,70 @@ const K = [
     f: v => [F('tx', '할 말', null, { t: 'text', def: '오늘 마물런은 여기까지입니다. 함께해 주셔서 감사합니다.' }), F('e', '감정 표현', EM.slice(0, 15), { t: 'emote', def: 0 }), F('ch', '알릴 곳', chs('/외', '/떠', '/말'))],
     say: v => ['ch', '로 「', 'tx', '」라고 말하고 ', 'e', jo(D.EM[v.e][0], '을', '를') + ' 합니다.'],
     mk: v => ({ t: '마물런 마침', i: D.EM[v.e][3], h: [`/아이콘 ${q(D.EM[v.e][0])} 감정표현`], b: [`${v.ch} ${v.tx}`, `${D.EM[v.e][1]} 동작`] }) },
-  { k: 'one', g: 'spread', n: '한 서버 전파', d: '서버 · 등급 · 인스턴스 · 시작 시각을 한 줄로.', on: () => 1,
+  { k: 'one', x: 1, g: 'spread', n: '한 서버 전파', d: '서버 · 등급 · 인스턴스 · 시작 시각을 한 줄로.', on: () => 1,
     f: v => [F('sv', '서버', SV), F('gd', '무엇', [['S', 'S급'], ['A', 'A급'], ['특수돌발', '특수돌발']]), F('in', '인스턴스', INST), F('tm', '시작 시각', null, { t: 'time', def: '21:40', none: '시각 미정' }), F('ch', '알릴 곳', chs('/서초링1', '/서초링2', '/링1', '/자', '/외'), { t: 'multi', def: ['/서초링1', '/링1', '/자'] })],
     say: v => ['sv', ' 서버에 ', 'gd', '이 나왔습니다. ', 'in', ', ', 'tm', v.tm ? ' 시작입니다. ' : '입니다. ', 'ch', '에 알립니다.'],
     mk: v => ({ t: `${v.sv} ${v.gd}`, i: SVI[v.sv][1], h: [SVI[v.sv][0]], b: v.ch.map(c => `${c} ${v.sv} ${v.gd} <flag>${v.in ? ' ' + v.in : ''}${v.tm ? ` ${v.tm} 시작` : ''}`) }), tip: '깃발을 먼저 꽂고 누릅니다. 같은 곳을 여러 번 보내지 않도록 해 주세요.' },
-  { k: 'five', g: 'spread', n: '다섯 서버 한꺼번에', d: '서버마다 단추 하나씩, 다섯 개를 만듭니다.', on: () => 1,
+  { k: 'five', x: 1, g: 'spread', n: '다섯 서버 한꺼번에', d: '서버마다 단추 하나씩, 다섯 개를 만듭니다.', on: () => 1,
     f: v => [F('gd', '무엇', [['S', 'S급'], ['A', 'A급'], ['특수돌발', '특수돌발']]), F('ch', '알릴 곳', chs('/서초링1', '/서초링2', '/링1', '/자'), { t: 'multi', def: ['/서초링1', '/링1'] })],
     say: v => ['다섯 서버의 ', 'gd', ' 전파 단추를 하나씩 만듭니다. ', 'ch', '에 보냅니다.'],
     mk: v => ({ many: SV.map(([s]) => ({ t: `${s} ${v.gd}`, i: SVI[s][1], lines: [SVI[s][0], ...v.ch.map(c => `${c} ${s} ${v.gd} <flag>`)] })) }) },
-  { k: 'order', g: 'pvp', n: '어디로 갈지', d: '공격할 곳과 방향을 짧게 알립니다.', on: () => 1,
+  { k: 'order', x: 1, g: 'pvp', n: '어디로 갈지', d: '공격할 곳과 방향을 짧게 알립니다.', on: () => 1,
     f: v => [F('m', '무엇', [['hit', '공격'], ['back', '물러나기'], ['wait', '기다리기'], ['take', '점령하기']]), ...(v.m === 'hit' || !v.m ? [F('w', '상대', [['흑와단', '흑와단'], ['쌍사당', '쌍사당'], ['불멸대', '불멸대']])] : []), F('p', '방향', [['', '말하지 않기'], ...['12', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'].map(x => [x + '시', x + '시']), ['가운데', '가운데']], { def: '3시' }), F('se', '소리', SE, { t: 'se', def: '2' })],
     say: v => ['연합 파티에 ', 'p', ' 방향으로 ', ...(v.m === 'hit' ? ['w', ' '] : []), 'm', '를 알립니다. ', 'se', '도 함께 냅니다.'],
     mk: v => { const p = v.p ? v.p + (v.p === '가운데' ? '에서 ' : ' 방향 ') : ''; return { t: { hit: v.w + ' 공격', back: '물러나기', wait: '기다리기', take: '점령하기' }[v.m], i: { hit: 61201, back: 61203, wait: 61202, take: 61241 }[v.m], h: [{ hit: '/아이콘 "공격1" 표식', back: '/아이콘 "공격3" 표식', wait: '/아이콘 "공격2" 표식', take: '/아이콘 "지면 표식 A" 지면표식' }[v.m]], b: [`/연 ${p}${{ hit: `${v.w}${jo(v.w, '을', '를')} 공격하겠습니다.`, back: '잠시 물러나겠습니다.', wait: '기다리겠습니다. 모여 주세요.', take: '거점을 점령해 주세요.' }[v.m]}${se(v.se)}`] }; }, tip: '소리를 자주 내면 다들 끄게 됩니다. 중요할 때만 넣어 주세요.' },
-  { k: 'burst', g: 'pvp', n: '함께 치기', d: '표식을 찍고 셋을 센 뒤 한꺼번에 씁니다.', on: () => 1,
+  { k: 'burst', x: 1, g: 'pvp', n: '함께 치기', d: '표식을 찍고 셋을 센 뒤 한꺼번에 씁니다.', on: () => 1,
     f: v => [F('mk', '표식', [['1', '공격1 찍기'], ['', '찍지 않기']]), F('n', '몇 초부터', [['3', '3초'], ['5', '5초']])],
     say: v => ['고른 상대에게 ', 'mk', '를 하고, 연합 파티에 ', 'n', ' 전부터 셉니다.'],
     mk: v => ({ t: '함께 치기', i: 61201, h: ['/아이콘 "공격1" 표식'], b: [...(v.mk ? ['/표식 공격1 <t>'] : []), `/연 ${v.mk ? '1번 표식' : '지금 대상'}을 함께 치겠습니다. 준비해 주세요. <se.5> <wait.2>`, ...Array.from({ length: +v.n }, (_, i) => `/연 ${v.n - i} <se.3> <wait.1>`), '/연 지금입니다! <se.6>'] }) },
-  { k: 'follow', g: 'pvp', n: '표식 따라오기', d: '지면 표식이 나를 따라 움직입니다.', on: () => 1,
+  { k: 'follow', x: 1, g: 'pvp', n: '표식 따라오기', d: '지면 표식이 나를 따라 움직입니다.', on: () => 1,
     f: v => [F('m', '표식', [['A', '지면 표식 A', 61241], ['B', '지면 표식 B', 61242], ['C', '지면 표식 C', 61243]]), F('n', '따라올 시간', [['8', '8초'], ['12', '12초'], ['20', '20초']], { def: '12' })],
     say: v => ['m', jo(v.m === 'A' ? '이' : '비', '이', '가') + ' ', 'n', ' 동안 저를 따라오게 하고, 연합 파티에 따라와 달라고 알립니다.'],
     mk: v => ({ t: `${v.m} 따라오기`, i: { A: 61241, B: 61242, C: 61243 }[v.m], h: [`/아이콘 "지면 표식 ${v.m}" 지면표식`], b: [`/연 ${v.m} 표식을 따라와 주세요. <se.15>`, ...Array.from({ length: +v.n }, () => `/지면표식 ${v.m} <me> <wait.1>`)] }) },
-  { k: 'aim', g: 'pvp', n: '1번 표식 바라보기', d: '공격1 표식이 찍힌 상대를 바로 고릅니다.', on: () => 1, f: v => [F('b', '몸 돌리기', [['1', '함께 돌리기'], ['', '돌리지 않기']])],
+  { k: 'aim', x: 1, g: 'pvp', n: '1번 표식 바라보기', d: '공격1 표식이 찍힌 상대를 바로 고릅니다.', on: () => 1, f: v => [F('b', '몸 돌리기', [['1', '함께 돌리기'], ['', '돌리지 않기']])],
     say: v => ['공격1 표식이 찍힌 상대를 고르고, 몸은 ', 'b', '로 합니다.'], mk: v => ({ t: '1번 표식 보기', i: 61201, h: ['/아이콘 "공격1" 표식'], b: ['/대상 <공격1>', ...(v.b ? ['/대상보기'] : [])] }) },
-  { k: 'pput', g: 'pvp', n: '바로 쓰기', d: '바닥 기술과 지키는 기술을 정한 자리에 바로 씁니다.', on: () => 1,
+  { k: 'pput', x: 1, g: 'pvp', n: '바로 쓰기', d: '바닥 기술과 지키는 기술을 정한 자리에 바로 씁니다.', on: () => 1,
     f: v => [F('s', '기술', D.PV.map(([i, j]) => [i, SK(i), SI(i), JOB(j).n]), { t: 'skill' }), F('w', '자리', [29066, 41443, 29093, 29224].includes(+v.s) ? tgs({ '<tt>': '대상이 보는 사람' }, '<tt>', '<t>', '<f>', '<mo>') : tgs(0, '<t>', '<tt>', '<f>', '<mo>', GOFF))],
     say: v => ['s', jo(SK(v.s), '을', '를') + ' ', 'w', v.w === GOFF ? '에 바로 쓰겠습니다.' : '에게 바로 쓰겠습니다.'],
     mk: v => ({ t: SK(v.s), i: SI(v.s), h: [`/아이콘 ${q(SK(v.s))} 대인기술`, '/매크로오류 끄기'], b: [`/대인시전 ${q(SK(v.s))} ${v.w}`] }) },
-  { k: 'pleft', g: 'pvp', n: '남은 시간 알리기', d: '기술이 언제 준비되는지 연합 파티에 알립니다.', on: () => 1,
+  { k: 'pleft', x: 1, g: 'pvp', n: '남은 시간 알리기', d: '기술이 언제 준비되는지 연합 파티에 알립니다.', on: () => 1,
     f: v => [F('s', '기술', [...D.PVC, ...D.PV.slice(0, 7)].map(([i, j]) => [i, SK(i), SI(i), JOB(j).n]), { t: 'skill' }), F('ch', '알릴 곳', chs('/연', '/파'))],
     say: v => ['ch', '에 ', 's', jo(SK(v.s), '이', '가') + ' 준비될 때까지 남은 시간을 알립니다.'],
     mk: v => ({ t: SK(v.s) + ' 시간', i: SI(v.s), h: [`/아이콘 ${q(SK(v.s))} 대인기술`], b: [`${v.ch} ${SK(v.s)} 남은 시간 <recast.${SK(v.s)}>`] }) }
 ];
-const kind = k => K.find(x => x.k === k), kindsOf = (g, job) => K.filter(x => x.g === g && x.on(JOB(job)));
+/* ---- 한섭에서 실제로 쓰는 것 (data/macro/real.json · 출처는 tools/data/macro-src.json) ----
+ * 보기 하나 = { id, n 이름, ic 그림, h 머리 줄, b 줄({C} = 보낼 곳) } 또는 { tx 할 말, se 소리 } · 보기가 여럿이면 문장 위에 알약으로 나옴(p) */
+const one = (r, v) => r.w.find(w => w.id === v.p) || r.w[0], CHW = { '': '지금 대화창' };
+D.RL.forEach(r => K.push({ k: r.k, g: r.g, n: r.n, on: () => 1, tip: r.tip, w: r.w,
+  f: v => { const w = one(r, v); return [F('p', r.n, r.w.map(x => [x.id, x.n])), ...(r.ch ? [F('ch', '보낼 곳', r.ch.map(c => c ? chs(c)[0] : ['', CHW['']]), r.cd ? { def: r.cd } : 0)] : []), ...(w.tx ? [F('tx', '할 말', null, { t: 'text', dep: 'p', def: w.tx }), F('se', '소리', SE, { t: 'se', dep: 'p', def: w.se })] : [])]; },
+  say: v => { const w = one(r, v); return w.tx ? ['ch', '에 「', 'tx', '」 ', 'se'] : r.ch ? ['ch', `에 「${w.n}」`] : [w.d]; },
+  mk: v => { const w = one(r, v); return { t: w.n, i: w.ic, h: [w.h], b: w.tx ? [`${v.ch} ${v.tx}${se(v.se)}`] : w.b.map(l => l.startsWith('{C} ') ? (v.ch ? v.ch + ' ' : '') + l.slice(4) : l) }; } }));
+const GC = [['불멸대', '불멸대'], ['흑와단', '흑와단'], ['쌍사당', '쌍사당']], gic = '/아이콘 "공격1" 표식';
+K.push(
+  { k: 'spa', g: 'spread', n: 'A급', on: () => 1,
+    f: () => [F('w', '적는 말', [['<flag> A급', '⚑ 깃발 A급'], ['<flag> A급 마물 발견', '⚑ 깃발 A급 마물 발견'], ['<pos> A급', '내 위치 A급']]), F('in', '인스턴스', [['', '인스턴스 없음'], ['ch1', 'ch1'], ['ch2', 'ch2'], ['ch3', 'ch3']]), F('ch', '보낼 곳', chs('/링1', '/자', '/외', '/서초링1', '/서초링2'), { t: 'multi', def: ['/링1', '/자', '/외'] })],
+    say: () => ['ch', '에 「', 'w', '」 ', 'in'], mk: v => ({ t: 'A급' + (v.in ? ' ' + v.in : ''), i: 61202, h: ['/아이콘 "공격2" 표식'], b: v.ch.map(c => `${c} ${v.w}${v.in ? ' ' + v.in : ''}`) }), tip: '지도에 깃발을 먼저 꽂고 누릅니다.' },
+  { k: 'sps', g: 'spread', n: 'S급', on: () => 1,
+    f: () => [F('sv', '서버', SV), F('ch', '보낼 곳', chs('/서초링1', '/서초링2', '/링1', '/자'), { t: 'multi', def: ['/서초링1'] })],
+    say: () => ['ch', '에 「⚑ 깃발 S ', 'sv', '」'], mk: v => ({ t: `S ${v.sv}`, i: SVI[v.sv][1], h: [SVI[v.sv][0]], b: v.ch.map(c => `${c} <flag> S ${v.sv}`) }), tip: '지도에 깃발을 먼저 꽂고 누릅니다.' },
+  { k: 'spf', g: 'spread', n: 'S급 다섯 서버', on: () => 1,
+    f: () => [F('ch', '보낼 곳', chs('/서초링1', '/서초링2', '/링1', '/자'), { t: 'multi', def: ['/서초링1'] })],
+    say: () => ['ch', '에 「⚑ 깃발 S 서버」 단추 다섯 개'], mk: v => ({ many: SV.map(([s]) => ({ t: `S ${s}`, i: SVI[s][1], lines: [SVI[s][0], ...v.ch.map(c => `${c} <flag> S ${s}`)] })) }), tip: '서버마다 단추 하나씩 꽂아 둡니다.' },
+  { k: 'phit', g: 'pvp', n: '총사 공격', on: () => 1,
+    f: () => [F('w', '총사', GC), F('tw', '할 말', [['공격합니다', '공격합니다'], ['공격하세요', '공격하세요'], ['', '이름만']]), F('se', '소리', SE, { t: 'se', def: '2' })],
+    say: () => ['연합 파티에 「', 'w', ' ', 'tw', '」 ', 'se'], mk: v => ({ t: `${v.w} 공격`, i: 61201, h: [gic], b: [`/연 ${v.w}${v.tw ? ' ' + v.tw : ''}${se(v.se)}`] }), tip: '소리를 자주 내면 다들 끄게 됩니다.' },
+  { k: 'pcnt', g: 'pvp', n: '버스트 카운트', on: () => 1,
+    f: v => [F('p', '무엇', [['aoe', '광역딜'], ['nin', '닌자 은신'], ['gc', '총사 공격']]), ...(v.p === 'gc' ? [F('w', '총사', GC)] : [])],
+    say: v => v.p === 'gc' ? ['연합 파티에 「', 'w', ' 공격 준비되어 있나요?」 4 · 3 · 2 · 1'] : [`고른 적에 1번 징을 찍고, 연합 파티에 「1번 징 버스트준비」 ${v.p === 'nin' ? '5 · 4 · 3 · 2 · 1' : '4 · 3 · 2 · 1'}`],
+    mk: v => ({ t: '버스트 카운트', i: 61201, h: [gic], b: v.p === 'gc' ? [`/연 <se.6> ${v.w} 공격준비되어 있나요? <wait.1>`, ...[4, 3, 2, 1].map(n => `/연 ${n}초 <se.13> <wait.1>`), `/연 ${v.w} 전력을 다해 공격하세요! <se.2>`] : ['/표식 공격1 <t>', `/연 1번 징 버스트준비 ${v.p === 'nin' ? '5초전 닌자 은신준비' : '광역딜 4초전'} <se.6> <wait.1>`, ...(v.p === 'nin' ? [4, 3, 2, 1] : [3, 2, 1]).map(n => `/연 ${n} <se.8> <wait.1>`), '/연 적 공격 <se.1>'] }) },
+  { k: 'pfol', g: 'pvp', n: '따라오기', on: () => 1,
+    f: () => [F('m', '징', [['A', 'A징', 61241], ['B', 'B징', 61242], ['C', 'C징', 61243]])],
+    say: () => ['연합 파티에 「', 'm', ' 따라옵니다.」 · 내 발밑에 징 계속 찍기'], mk: v => ({ t: `${v.m}징 따라오기`, i: { A: 61241, B: 61242, C: 61243 }[v.m], h: [`/아이콘 "지면 표식 ${v.m}" 지면표식`], b: [`/연 《 ${v.m}징 》 따라옵니다. <se.8>`, ...Array.from({ length: 7 }, () => `/지면표식 ${v.m} <me> <wait.1>`)] }) },
+  { k: 'pcd', g: 'pvp', n: '남은 시간', on: () => 1,
+    f: () => [F('s', '기술', [...D.PVC, ...D.PV.slice(0, 7)].map(([i, j]) => [i, SK(i), SI(i), JOB(j).n]), { t: 'skill' }), F('ch', '보낼 곳', chs('/연', '/파'))],
+    say: v => ['ch', '에 「', 's', ' 42초」처럼 남은 시간'], mk: v => ({ t: SK(v.s) + ' 시간', i: SI(v.s), h: [`/아이콘 ${q(SK(v.s))} 대인기술`], b: [`${v.ch} ${SK(v.s)} <recast.${SK(v.s)}>`] }) });
+{ const O = ['phit', 'pcall', 'pcnt', 'plb', 'pfol', 'ptgt', 'pfst', 'pcd']; K.sort((a, b) => O.indexOf(a.k) - O.indexOf(b.k)); }
+const kind = k => K.find(x => x.k === k), kindsOf = (g, job) => K.filter(x => x.g === g && !x.x && x.on(JOB(job)));
 
 /* 고른 값: 처음 값은 틀이 정해 줌 · 없는 값이 되면 첫 값으로 */
 const VAL = {};
@@ -228,7 +260,7 @@ const craftParts = (sq, n = RCP.n, i = RCP.i) => split(n.slice(0, 17), i, [], sq
 const craftSec = sq => sq.reduce((a, k) => a + (CW[k] || 3), 0), mmss = s => s >= 60 ? `${s / 60 | 0}분 ${s % 60 ? s % 60 + '초' : ''}`.trim() : s + '초';
 
 /* 짧은 영문 명령어로 바꾸기 (둘 다 한국 서버에서 됨) */
-const EN = [['/아이콘', '/micon'], ['/매크로오류 끄기', '/merror off'], ['/대인시전', '/pvpac'], ['/시전', '/ac'], ['/표식 공격', '/mk attack'], ['/지면표식', '/wmark'], ['/지원대상', '/as'], ['/대상보기', '/ft'], ['/주시대상', '/focustarget'], ['/대상 ', '/ta '], ['/초읽기', '/cd'], ['/대화주사위 파티', '/dice party'], ['/서초링', '/cwl'], ['/링', '/l'], ['/파 ', '/p '], ['/연 ', '/a '], ['/말 ', '/s '], ['/떠 ', '/y '], ['/외 ', '/sh '], ['/자 ', '/fc '], ['/혼 ', '/e ']];
+const EN = [['/아이콘', '/micon'], ['/매크로오류 끄기', '/merror off'], ['/대인시전', '/pvpac'], ['/시전', '/ac'], ['/표식 공격', '/mk attack'], ['/지면표식', '/wmark'], ['/지원대상', '/as'], ['/대상보기', '/ft'], ['/주시대상', '/focustarget'], ['/대상 ', '/ta '], ['/대상지정', '/target'], ['/적대상', '/tenemy'], ['/기술오류 끄기', '/aerror off'], ['/감정 ', '/em '], ['/초읽기', '/cd'], ['/대화주사위 파티', '/dice party'], ['/서초링', '/cwl'], ['/링', '/l'], ['/파 ', '/p '], ['/연 ', '/a '], ['/말 ', '/s '], ['/떠 ', '/y '], ['/외 ', '/sh '], ['/자 ', '/fc '], ['/혼 ', '/e ']];
 let LANG = 'ko';
 function tr(l) { if (LANG === 'ko') return l; for (const e of D.EM) if (l.startsWith(e[1] + ' ')) return l.replace(e[1] + ' 동작', e[2] + ' motion'); for (const [a, b] of EN) if (l.startsWith(a)) { l = b + l.slice(a.length); break; } return l.replace('<공격1>', '<attack1>').replace(/ 지면조준끄기$/, ' gtoff').replace(/" 대인기술$/, '" pvpaction').replace(/" 표식$/, '" marking').replace(/" 지면표식$/, '" waymark').replace(/" 감정표현$/, '" emote'); }
 const text = p => p.lines.map(tr).join('\n');
@@ -236,19 +268,22 @@ const paint = l => esc(tr(l)).replace(/(&lt;[^&]+&gt;)/g, '<i class="ph">$1</i>'
 const codeHTML = (p, pad) => p.lines.map((l, i) => `<div class="ln${[...tr(l)].length > MAXC ? ' ov' : ''}"><span class="no">${i + 1}</span><code>${paint(l)}</code></div>`).join('') + (pad ? Array.from({ length: Math.max(0, MAXL - p.lines.length) }, (_, i) => `<div class="ln gh"><span class="no">${p.lines.length + i + 1}</span></div>`).join('') : '');
 
 /* 대화창에 어떻게 보이는지 */
-const NAMES = { '<t>': '모모', '<tt>': '키키', '<f>': '보리', '<2>': '하루', '<me>': '루나', '<flag>': '⚑ 깃발 위치', '<공격1>': '키키' };
+const NAMES = { '<t>': '모모', '<tt>': '키키', '<f>': '보리', '<2>': '하루', '<me>': '루나', '<flag>': '⚑ 깃발 위치', '<공격1>': '키키', '<job>': '백마도사' };
 function log(lines) {
-  let t = 0; const out = [];
+  let t = 0, i = 0; const out = [];
   for (const l of lines) {
     const w = +(l.match(/<wait\.(\d+)>/) || [])[1] || 0, s = (l.match(/<se\.(\d+)>/) || [])[1]; let x = l.replace(/ ?<(wait|se)\.\d+>/g, ''), c = CH.find(c => x.startsWith(c[0] + ' '));
     if (c) out.push({ t, c: c[2], n: c[0] === '/혼' ? '' : '루나', ch: c[1], x: x.slice(c[0].length + 1).replace(/<recast\.[^>]+>/g, '42초').replace(/<[^>\s]+>/g, m => NAMES[m] || m), se: s });
     else { let m; if ((m = x.match(/^\/(?:시전|대인시전) "(.+?)"/))) out.push({ t, sys: 1, x: `루나 님이 ${m[1]}${jo(m[1], '을', '를')} 씁니다.`, once: m[1] });
       else if ((m = D.EM.find(e => x === e[1] + ' 동작'))) out.push({ t, sys: 1, x: `(${m[0]})` });
+      else if ((m = x.match(/^\/감정 (.*)/))) out.push({ t, c: '#d8c9ff', n: '', x: '루나' + m[1].replace(/<[^>\s]+>/g, m => NAMES[m] || m) });
+      else if (/^\/앉기$|^\/껴안기 동작/.test(x)) out.push({ t, sys: 1, x: x === '/앉기' ? '(앉기)' : '(껴안기)' });
+      else if (x[0] !== '/') out.push({ t, c: '#f4f2ff', n: i++ ? '' : '루나', x: x.replace(/<[^>\s]+>/g, m => NAMES[m] || m), se: s });
       else if ((m = x.match(/^\/초읽기 (\d+)/))) out.push({ t, sys: 1, x: `전투 시작 ${m[1]}초 전` });
       else if ((m = x.match(/^\/대화주사위 파티 (\d+)/))) out.push({ t, c: CH[0][2], n: '', x: `루나 님이 주사위를 굴립니다. (1~${m[1]})` });
       else if (/^\/표식 공격1/.test(x)) out.push({ t, sys: 1, x: '모모 님에게 공격1 표식을 찍습니다.' });
       else if (/^\/지면표식/.test(x) && !out.some(o => o.way)) out.push({ t, sys: 1, way: 1, x: '지면 표식이 내 발밑으로 옮겨집니다.' });
-      else if (/^\/(지원대상|대상 )/.test(x)) out.push({ t, sys: 1, x: '대상을 바꿉니다.' }); }
+      else if (/^\/(지원대상|대상 |대상지정|적대상|주시대상 <)/.test(x)) out.push({ t, sys: 1, x: '대상을 바꿉니다.' }); }
     t += w;
   }
   const seen = {}; log.end = t; return out.filter(o => !o.once || (seen[o.once + o.t] ? 0 : (seen[o.once + o.t] = 1)));
@@ -308,14 +343,14 @@ const COPYI = '<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true
 const langHTML = () => `<div class="qseg s" role="group" aria-label="명령어 적는 법">${[['ko', '한글 명령어'], ['en', '짧은 영문']].map(x => `<button type="button" data-lang="${x[0]}" class="${LANG === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`;
 const spanBtn = (el, fn) => { el.onclick = e => fn(e); el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e); } }; };
 /* 이 매크로에 쓰인 말 풀이 */
-const WD = [[/^\/아이콘/, '/아이콘', '단축바에 보일 그림을 정합니다'], [/매크로오류 끄기/, '/매크로오류 끄기', '쓸 수 없을 때 나오는 빨간 글을 숨깁니다'], [/<mo>/, '<mo>', '커서를 올린 사람'], [/<tt>/, '<tt>', '대상이 보고 있는 상대'], [/<t>/, '<t>', '지금 고른 대상'], [/<f>/, '<f>', '주시 대상'], [/<me>/, '<me>', '나'], [/<2>/, '<2>', '파티 목록 2번'], [/<3>/, '<3>', '파티 목록 3번'], [/<공격1>/, '<공격1>', '공격1 표식이 찍힌 상대'], [/지면조준끄기/, '지면조준끄기', '바닥을 다시 누르지 않고 커서 자리에 씁니다'], [/<flag>/, '<flag>', '지도에 꽂은 깃발 위치'], [/<pos>/, '<pos>', '내 위치'], [/<recast\./, '<recast.기술>', '다시 쓸 수 있을 때까지 남은 시간'], [/ 동작$/, '동작', '감정 표현 글은 빼고 몸짓만 합니다'], [/^\/초읽기/, '/초읽기', '전투 시작 초읽기를 켭니다'], [/^\/지원대상/, '/지원대상', '그 사람이 보는 적을 대상으로 잡습니다'], [/^\/대상보기/, '/대상보기', '대상 쪽으로 몸을 돌립니다'], [/^\/주시대상/, '/주시대상', '주시 대상으로 정합니다'], [/^\/표식/, '/표식', '머리 위에 표식을 찍습니다'], [/^\/지면표식/, '/지면표식', '바닥에 표식을 놓습니다'], [/^\/대화주사위/, '/대화주사위', '대화창에 주사위를 굴립니다'], [/<wait\./, '<wait.초>', '그만큼 기다린 뒤 다음 줄로 갑니다'], [/<se\./, '<se.번호>', '듣는 분들에게 알림 소리가 납니다'], [/^\/혼/, '/혼', '나에게만 보이는 글입니다']];
+const WD = [[/^\/아이콘/, '/아이콘', '단축바에 보일 그림을 정합니다'], [/매크로오류 끄기/, '/매크로오류 끄기', '쓸 수 없을 때 나오는 빨간 글을 숨깁니다'], [/<mo>/, '<mo>', '커서를 올린 사람'], [/<tt>/, '<tt>', '대상이 보고 있는 상대'], [/<t>/, '<t>', '지금 고른 대상'], [/<f>/, '<f>', '주시 대상'], [/<me>/, '<me>', '나'], [/<2>/, '<2>', '파티 목록 2번'], [/<3>/, '<3>', '파티 목록 3번'], [/<공격1>/, '<공격1>', '공격1 표식이 찍힌 상대'], [/<공격2>/, '<공격2>', '공격2 표식이 찍힌 상대'], [/<(네모|동그라미|세모|십자)>/, '<네모>', '그 표식이 찍힌 상대'], [/<직전공격자>/, '<직전공격자>', '방금 나를 공격한 상대'], [/<job>/, '<job>', '내 직업 이름'], [/^\/감정 /, '/감정', '내 이름 뒤에 글을 붙여 말합니다'], [/^\/적대상/, '/적대상', '가장 가까운 적을 잡습니다'], [/^\/대상지정/, '/대상지정', '그 상대를 대상으로 잡습니다'], [/지면조준끄기/, '지면조준끄기', '바닥을 다시 누르지 않고 커서 자리에 씁니다'], [/<flag>/, '<flag>', '지도에 꽂은 깃발 위치'], [/<pos>/, '<pos>', '내 위치'], [/<recast\./, '<recast.기술>', '다시 쓸 수 있을 때까지 남은 시간'], [/ 동작$/, '동작', '감정 표현 글은 빼고 몸짓만 합니다'], [/^\/초읽기/, '/초읽기', '전투 시작 초읽기를 켭니다'], [/^\/지원대상/, '/지원대상', '그 사람이 보는 적을 대상으로 잡습니다'], [/^\/대상보기/, '/대상보기', '대상 쪽으로 몸을 돌립니다'], [/^\/주시대상/, '/주시대상', '주시 대상으로 정합니다'], [/^\/표식/, '/표식', '머리 위에 표식을 찍습니다'], [/^\/지면표식/, '/지면표식', '바닥에 표식을 놓습니다'], [/^\/대화주사위/, '/대화주사위', '대화창에 주사위를 굴립니다'], [/<wait\./, '<wait.초>', '그만큼 기다린 뒤 다음 줄로 갑니다'], [/<se\./, '<se.번호>', '듣는 분들에게 알림 소리가 납니다'], [/^\/혼/, '/혼', '나에게만 보이는 글입니다']];
 const words = parts => { const L = parts.flatMap(p => p.lines); return WD.filter(w => L.some(l => w[0].test(l))).map(w => { let k = w[1]; if (LANG === 'en') k = ({ '/아이콘': '/micon', '/매크로오류 끄기': '/merror off', '<공격1>': '<attack1>', '지면조준끄기': 'gtoff', '동작': 'motion' })[k] || (k[0] === '/' ? tr(k + ' ').trim() : k); return [k, w[2]]; }); };
 
   /* ================= 화면 ================= */
   const nn = i => String(i).padStart(2, '0'), cap = a => a.map(nn).slice(0, 2).join(', ') + (a.length > 2 ? '…' : '');
   const SV0 = { g: 'craft', job: 'WHM', k: 'make', p: 0 }, ST = { ...SV0, bk: 0, sel: null, aim: null, ed: null, mv: null, sq: null, cr: null };
   let PARTS = [], RT = [], root = null, LAY = null, BKE = null, FAB = null;
-  { const u = rd(UKEY, {}); if (GR.some(g => g[0] === u.g)) ST.g = u.g; if (D.JOBS.some(j => j[0] === u.job)) ST.job = u.job; ST.k = (kindsOf(ST.g, ST.job).find(k => k.k === u.k) || kindsOf(ST.g, ST.job)[0]).k; if (u.lang === 'en') LANG = 'en'; if (u.bk === 1) ST.bk = 1; if (u.me) for (const m of ['cr', 'co', 'cp', 'lv']) if (Number.isInteger(u.me[m]) && u.me[m] > 0) ME[m] = Math.min(m === 'lv' ? 100 : 9999, u.me[m]); if (u.r && u.r.length === 2) ST.r0 = u.r; if (u.open) ST.open = 1; }
+  { const u = rd(UKEY, {}); if (GR.some(g => g[0] === u.g && !g[4])) ST.g = u.g; if (D.JOBS.some(j => j[0] === u.job)) ST.job = u.job; ST.k = (kindsOf(ST.g, ST.job).find(k => k.k === u.k) || kindsOf(ST.g, ST.job)[0]).k; if (u.lang === 'en') LANG = 'en'; if (u.bk === 1) ST.bk = 1; if (u.me) for (const m of ['cr', 'co', 'cp', 'lv']) if (Number.isInteger(u.me[m]) && u.me[m] > 0) ME[m] = Math.min(m === 'lv' ? 100 : 9999, u.me[m]); if (u.r && u.r.length === 2) ST.r0 = u.r; if (u.open) ST.open = 1; }
   const keep = () => wr(UKEY, { g: ST.g, job: ST.job, k: ST.k, lang: LANG, bk: ST.bk, me: ME, r: RCP ? [RCP.t, RCP.id] : ST.r0, open: ST.open });
 
   const wallOn = () => ST.g === 'job' && !ST.old;
@@ -329,7 +364,7 @@ const words = parts => { const L = parts.flatMap(p => p.lines); return WD.filter
   }
 
   function nav() {
-    $('.jm-gr').innerHTML = GR.map(g => `<button type="button" data-g="${g[0]}" class="${g[0] === ST.g ? 'on' : ''}">${g[1]}</button>`).join('');
+    $('.jm-gr').innerHTML = GR.filter(g => !g[4]).map(g => `<button type="button" data-g="${g[0]}" class="${g[0] === ST.g ? 'on' : ''}">${g[1]}</button>`).join('');
     glide($('.jm-gr'), 'gr'); root.classList.toggle('wallv', wallOn());
     const L = kindsOf(ST.g, ST.job), kd = $('.jm-kd'); [root, LAY].forEach(e => { e.style.setProperty('--g', GR.find(g => g[0] === ST.g)[2]); e.style.setProperty('--gd', GR.find(g => g[0] === ST.g)[3]); });
     kd.innerHTML = ST.g === 'job' ? '<button type="button" class="qchip" data-g="job">직업별 모두 보기</button>' : ST.g === 'craft' ? D.CJ.map((n, i) => `<button type="button" class="qchip${RCP && RCP.t === i ? ' on' : ''}" data-cj0="${i}">${n}</button>`).join('') : L.length > 1 ? L.map(k => `<button type="button" class="qchip${k.k === ST.k ? ' on' : ''}" data-k="${k.k}">${k.n}</button>`).join('') : '';
@@ -339,7 +374,7 @@ const words = parts => { const L = parts.flatMap(p => p.lines); return WD.filter
   const fresh = () => { ST.p = 0; ST.aim = null; ST.ed = null; };
   // 문장: 고른 값 바로 뒤 토씨는 붙어 다님
   function sayIt() {
-    const el = $('.jm-say'), kd = kind(ST.k);
+    const el = $('.jm-say'), kd = kind(ST.k), sm = $('.jm-sm'); sm.innerHTML = '';
     if (kd.craft) {
       if (!RCP) { el.innerHTML = '<span class="jm-wait">레시피를 불러오고 있습니다.</span>'; return; }
       const f = (m, n, w) => `<input type="number" inputmode="numeric" min="1" max="${m === 'lv' ? 100 : 9999}" data-m="${m}" style="--n:${w}em" aria-label="${n}" value="${ME[m]}">`;
@@ -347,7 +382,8 @@ const words = parts => { const L = parts.flatMap(p => p.lines); return WD.filter
       let T; $$('[data-m]', el).forEach(i => { i.oninput = () => { const v = Math.floor(+i.value), mx = i.dataset.m === 'lv' ? 100 : 9999; if (!(v > 0)) return; ME[i.dataset.m] = Math.min(mx, v); ST.p = 0; keep(); clearTimeout(T); T = setTimeout(craft, 500); }; i.onblur = () => { i.value = ME[i.dataset.m]; }; });
       spanBtn($('[data-item]', el), e => askItem(e.currentTarget)); return;
     }
-    const v = values(ST.k, ST.job), fs = kd.f(v), L = kd.say(v); let h = '';
+    const v = values(ST.k, ST.job), fs = kd.f(v), L = kd.say(v), pk = fs.find(f => f.k === 'p' && f.o.length > 1); let h = '';
+    sm.innerHTML = pk ? pk.o.map(o => `<button type="button" class="qchip${o[0] === v.p ? ' on' : ''}" data-pk="${o[0]}">${esc(o[1])}</button>`).join('') : '';
     L.forEach(s => {
       if (s === 'job') h += `<span role="button" tabindex="0" class="w" data-job><img src="${JI(ST.job)}" alt="">${v.J.n}</span>`;
       else { const f = fs.find(f => f.k === s); if (!f) { h += esc(s).replace(/「$/, '「\u2060').replace(/^」/, '\u2060」'); return; }
@@ -431,6 +467,7 @@ const words = parts => { const L = parts.flatMap(p => p.lines); return WD.filter
     if (d.g) return pickG(d.g);
     if (d.cj0) { const t = +d.cj0; if (RCP && RCP.t === t) return; fresh(); recipes(t).then(L => { if (!root) return; RCP = L[0]; all(); }, () => say('레시피를 받지 못했습니다')); return; }
     if (d.k) { if (d.k !== ST.k) { ST.k = d.k; fresh(); all(); } return; }
+    if (d.pk) { setVal(ST.k, ST.job, 'p', d.pk); ST.p = 0; sayIt(); make(); const f = $(`[data-pk="${d.pk}"]`); if (f) f.focus({ preventScroll: true }); return; }
     if (d.p) { ST.p = +d.p; draw(); if (!PARTS[ST.p].of) chat(); return; }
     if (d.lang) { LANG = d.lang; keep(); draw(); if (!kind(ST.k).craft) chat(); return; }
     if ('cp' in d) return void copy(PARTS[ST.p], b); if ('put' in d) return put(); if ('run' in d) return play();
@@ -445,7 +482,7 @@ const words = parts => { const L = parts.flatMap(p => p.lines); return WD.filter
 
   /* ================= 직업별: 전 직업 한눈에 ================= */
   // 매크로 열쇠 = '직업/id' · 역할이 함께 쓰는 것은 '역할/id' · 모든 직업은 'all/id' — 책 칸 = { k: 'own', j, v: { id: 열쇠, w: 대상, e0…: 바꿔 쓴 값 } }
-  const OW = D.OW, OJ = Object.fromEntries(OW.jobs.map(j => [j[0], { id: j[0], n: j[1], role: j[2], m: j[3] }])), OV = {}, OC = { gath: 'MIN', craft: 'CRP' }, OG = { gath: [['MIN', 'BTN'], ['FSH']], craft: [['CRP', 'BSM', 'ARM', 'GSM', 'LTW', 'WVR', 'ALC', 'CUL']] };
+  const OW = D.OW, OJ = Object.fromEntries(OW.jobs.map(j => [j[0], { id: j[0], n: j[1], role: j[2], m: j[3], s: j[3].filter(m => !m.h) }])), OV = {}, OC = { gath: 'MIN', craft: 'CRP' }, OG = { gath: [['MIN', 'BTN'], ['FSH']], craft: [['CRP', 'BSM', 'ARM', 'GSM', 'LTW', 'WVR', 'ALC', 'CUL']] };
   let OK = '', OR = '';
   const JG = c => `<img src="./assets/macro/j/${c}.webp" alt="">`;
   const oFind = k => { const [a, b] = String(k).split('/'); return (OJ[a] ? OJ[a].m : OW.common[a] || []).find(m => m.id === b); };
@@ -455,12 +492,12 @@ const words = parts => { const L = parts.flatMap(p => p.lines); return WD.filter
   function oPart(k, v) { const m = oFind(k); if (!m) return null; const w = v.w || (m.who || [''])[0]; return { t: m.s, i: m.ic, lines: m.b.map(l => l.replaceAll('{T}', w).replace(/\{(\d)\}/g, (x, i) => v['e' + i] || m.ed[i])) }; }
   const nextSlot = () => { const b = BK.b[ST.bk]; for (let i = 0; i < 100; i++) if (!b[i]) return i; return -1; };
   const oMc = (o, m) => `<button type="button" class="wc" data-s="${o}/${m.id}" aria-expanded="false"><img src="${IC(m.ic)}" alt="">${`<span>${esc(m.s)}</span>`}</button>`;
-  const oRow = j => `<div class="wr" data-row="${j.id}"><div class="wn">${JG(j.id)}${j.n}</div>${j.m.length ? `<div class="ws">${j.m.map(m => oMc(j.id, m)).join('')}</div>` : '<p class="we">널리 쓰이는 매크로가 없습니다</p>'}</div>`;
-  const oMulti = (g, r) => { const j = OJ[g.includes(OC[r]) ? OC[r] : g[0]]; return `<div class="wr mu" data-row="${j.id}"><div class="wt" role="group" aria-label="${r === 'craft' ? '제작' : '채집'} 직업">${g.map(c => `<button type="button" data-oc="${r}|${c}" class="${c === j.id ? 'on' : ''}">${JG(c)}${OJ[c].n}</button>`).join('')}</div><div class="ws">${j.m.map(m => oMc(j.id, m)).join('')}</div></div>`; };
-  const oSec = ([r, n], i) => { const cm = OW.common[r] || []; return `<section class="wsc r-${r}" style="--i:${i}"><h2>${n}</h2>${cm.length ? `<div class="wr"><div class="wn">${n} 모두</div><div class="ws">${cm.map(m => oMc(r, m)).join('')}</div></div>` : ''}${OG[r] ? OG[r].map(g => g.length > 1 ? oMulti(g, r) : oRow(OJ[g[0]])).join('') : OW.jobs.filter(j => j[2] === r).map(j => oRow(OJ[j[0]])).join('')}</section>`; };
+  const oRow = j => `<div class="wr" data-row="${j.id}"><div class="wn">${JG(j.id)}${j.n}</div>${j.s.length ? `<div class="ws">${j.s.map(m => oMc(j.id, m)).join('')}</div>` : '<p class="we">널리 쓰이는 매크로가 없습니다</p>'}</div>`;
+  const oMulti = (g, r) => { const j = OJ[g.includes(OC[r]) ? OC[r] : g[0]]; return `<div class="wr mu" data-row="${j.id}"><div class="wt" role="group" aria-label="${r === 'craft' ? '제작' : '채집'} 직업">${g.map(c => `<button type="button" data-oc="${r}|${c}" class="${c === j.id ? 'on' : ''}">${JG(c)}${OJ[c].n}</button>`).join('')}</div><div class="ws">${j.s.map(m => oMc(j.id, m)).join('')}</div></div>`; };
+  const oSec = ([r, n], i) => { const cm = (OW.common[r] || []).filter(m => !m.h); return `<section class="wsc r-${r}" style="--i:${i}"><h2>${n}</h2>${cm.length ? `<div class="wr"><div class="wn">${n} 모두</div><div class="ws">${cm.map(m => oMc(r, m)).join('')}</div></div>` : ''}${OG[r] ? OG[r].map(g => g.length > 1 ? oMulti(g, r) : oRow(OJ[g[0]])).join('') : OW.jobs.filter(j => j[2] === r).map(j => oRow(OJ[j[0]])).join('')}</section>`; };
   // 화면 전체 · fresh = 처음이거나 역할을 바꿨을 때(떠오르는 움직임)
   function wall(fresh) {
-    const S = L => OW.roles.filter(x => L.includes(x[0])).map(oSec).join(''), ALL = `<section class="wsc r-all" style="--i:4"><h2>모든 직업</h2><div class="wr mu"><div class="ws">${OW.common.all.map(m => oMc('all', m)).join('')}</div></div></section>`, e = $('.jw');
+    const S = L => OW.roles.filter(x => L.includes(x[0])).map(oSec).join(''), ALL = `<section class="wsc r-all" style="--i:4"><h2>모든 직업</h2><div class="wr mu"><div class="ws">${OW.common.all.filter(m => !m.h).map(m => oMc('all', m)).join('')}</div></div></section>`, e = $('.jw');
     if (!$('.wf', e)) e.innerHTML = `<div class="wf" role="group" aria-label="역할">${[['', '전체'], ...OW.roles, ['all', '모든 직업']].map(x => `<button type="button" data-or="${x[0]}">${x[1]}</button>`).join('')}</div><div class="ww"></div>`;
     $$('.wf button', e).forEach(b => { b.classList.toggle('on', b.dataset.or === OR); b.setAttribute('aria-pressed', b.dataset.or === OR); }); glide($('.wf', e), 'or');
     const w = $('.ww', e); w.className = 'ww' + (OR ? ' one' : '') + (fresh ? ' in' : '');
@@ -470,7 +507,7 @@ const words = parts => { const L = parts.flatMap(p => p.lines); return WD.filter
   const PH = /(&lt;[^&]+&gt;|지면조준끄기)/g;
   function oBody() {
     const m = oFind(OK), v = oVal(OK), n = nextSlot();
-    const ln = m.b.map((l, i) => { const h = esc(l.replaceAll('{T}', v.w)).replace(PH, '<i class="ph">$1</i>').replace(/(&quot;.*?&quot;)/g, '<i class="qt">$1</i>').replace(/^(\/\S+)/, '<i class="cm">$1</i>').replace(/\{(\d)\}/g, (x, j) => /^\/아이콘/.test(l) ? `<span data-eo="${j}">${esc(v['e' + j] || m.ed[j])}</span>` : `<input type="text" data-ed="${j}" maxlength="12" value="${esc(v['e' + j])}" aria-label="바꿔 쓸 숫자" style="--w:${Math.max(2.2, m.ed[j].length * .75 + .8)}em">`); return `<div><b>${i + 1}</b><span>${h}</span></div>`; }).join('');
+    const ln = m.b.map((l, i) => { const h = esc(l.replaceAll('{T}', v.w)).replace(PH, '<i class="ph">$1</i>').replace(/(&quot;.*?&quot;)/g, '<i class="qt">$1</i>').replace(/^(\/\S+)/, '<i class="cm">$1</i>').replace(/\{(\d)\}/g, (x, j) => /^\/아이콘/.test(l) ? `<span data-eo="${j}">${esc(v['e' + j] || m.ed[j])}</span>` : `<input type="text" data-ed="${j}" maxlength="12" value="${esc(v['e' + j])}" aria-label="바꿔 쓸 말" style="--w:${Math.max(2.2, m.ed[j].length * .75 + .8)}em">`); return `<div><b>${i + 1}</b><span>${h}</span></div>`; }).join('');
     return `<div class="wp"><h3>${esc(m.t)}</h3><p>${esc(m.why)}</p>${m.who && m.who.length > 1 ? `<div class="wh" role="group" aria-label="누구에게">${m.who.map(w => `<button type="button" data-ow="${esc(w)}" class="${w === v.w ? 'on' : ''}" aria-pressed="${w === v.w}">${esc(oWho(m, w))}</button>`).join('')}</div>` : ''}<div class="wcd">${ln}</div>${m.warn ? `<p class="wx">${esc(m.warn)}</p>` : ''}<div class="wo"><button type="button" class="qbtn dk" data-ocp>복사</button><button type="button" class="qbtn" data-opt${n < 0 ? ' disabled' : ''}>${n < 0 ? '빈 칸이 없습니다' : nn(n) + '번 칸에 꽂기'}</button></div></div>`;
   }
   const SCR = () => root.closest('.jet-host') || document.scrollingElement, CALM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -527,7 +564,7 @@ const words = parts => { const L = parts.flatMap(p => p.lines); return WD.filter
   const away = e => { if (POP && !POP.el.contains(e.target) && !POP.at.contains(e.target)) closePop(); if (FAB && FAB.classList.contains('on') && !LAY.contains(e.target)) fabOpen(0); }, esck = e => { if (e.key === 'Escape') { const s = LAY && $('.sheet.on', LAY); if (POP) closePop(); else if (s) s.classList.remove('on'); else if (ST.mv != null) { ST.mv = null; book(); } else if (FAB && FAB.classList.contains('on')) fabOpen(0); else if (wallOn() && OK && !/^(input|textarea)$/i.test(e.target.tagName)) { OK = ''; unfold(); } else return; e.stopPropagation(); } }, up = () => { PEN = null; };
   function start(el) {
     root = el; LAY = document.createElement('div'); LAY.className = 'jmc jm-lay'; LAY.innerHTML = '<aside class="jm-fab" aria-label="내 매크로 책" hidden><div class="bkp"></div><button type="button" class="fb" data-fab aria-expanded="false"></button></aside>'; document.body.appendChild(LAY); FAB = $('.jm-fab', LAY);
-    el.innerHTML = `<div class="jm-top"><div class="qseg jm-gr" role="group" aria-label="무슨 매크로"></div></div><nav class="jm-kd" aria-label="무엇을 할지"></nav><p class="jm-say"></p><section class="jm-res"><div class="qcard jm-mac"></div><aside class="qcard jm-bk" aria-label="내 매크로 책"></aside><div class="jm-side"></div></section><div class="jw"></div>`; BKE = $('.jm-bk');
+    el.innerHTML = `<div class="jm-top"><div class="qseg jm-gr" role="group" aria-label="무슨 매크로"></div></div><nav class="jm-kd" aria-label="무엇을 할지"></nav><div class="jm-sm" role="group" aria-label="어떤 것"></div><p class="jm-say"></p><section class="jm-res"><div class="qcard jm-mac"></div><aside class="qcard jm-bk" aria-label="내 매크로 책"></aside><div class="jm-side"></div></section><div class="jw"></div>`; BKE = $('.jm-bk');
     for (const x of [el, FAB]) { x.addEventListener('click', click); for (const t of ['dragstart', 'dragover', 'drop', 'dragend']) x.addEventListener(t, drag); }
     el.addEventListener('input', oInput); addEventListener('resize', refit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (root === el) refit(); });
     addEventListener('pointerdown', away, true); addEventListener('keydown', esck, true); addEventListener('pointerup', up);
@@ -556,8 +593,8 @@ const words = parts => { const L = parts.flatMap(p => p.lines); return WD.filter
 .jmc .qbtn.sm{height:32px;line-height:30px;border-radius:10px;padding:1px 13px 0;font-size:13px}.jmc .qbtn[disabled]{opacity:.45;pointer-events:none}.jmc .qbtn svg{margin-top:-1px}
 .jmc .link{font-weight:650;color:var(--sub);text-decoration:underline;text-decoration-color:#a59dbf80;text-underline-offset:4px;white-space:nowrap}.jmc .link:hover{color:var(--ink)}
 .jmc .qcard{background:var(--bx);border:1px solid var(--line);border-radius:18px}
-.jmc .jm-kd{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.jmc .jm-kd:empty{display:none}
-.jmc .jm-say{min-height:104px;margin:0;font:700 33px/52px 'Gowun Batang',serif;letter-spacing:-.035em;color:var(--say)}
+.jmc .jm-kd{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.jmc .jm-kd:empty,.jmc .jm-sm:empty{display:none}.jmc .jm-sm{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}.jmc .jm-sm .qchip{border-color:transparent;background:var(--cell)}.jmc .jm-sm .qchip.on{background:var(--g);border-color:transparent;color:var(--fld)}
+.jmc .jm-say{min-height:52px;margin:0;font:700 33px/52px 'Gowun Batang',serif;letter-spacing:-.035em;color:var(--say)}
 .jmc .jm-say .w{display:inline;padding:0 3px 1px;color:var(--g);cursor:pointer;background:linear-gradient(var(--g),var(--g)) 0 calc(100% - 3px)/100% 2px no-repeat;transition:background .15s;border-radius:6px 6px 0 0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .jmc .jm-say .w:hover,.jmc .jm-say .w.opn{background-color:color-mix(in srgb,var(--g) 13%,transparent)}
 .jmc .jm-say .w img{display:inline-block;width:32px;height:32px;object-fit:contain;vertical-align:-6px;margin-right:6px;border-radius:7px}.jmc .jm-say .sh1{white-space:nowrap}
@@ -569,12 +606,12 @@ const words = parts => { const L = parts.flatMap(p => p.lines); return WD.filter
 .jmc .mh{display:flex;align-items:center;gap:11px;margin-bottom:8px}.jmc .mh>img{width:40px;height:40px;border-radius:8px;object-fit:contain;flex:none}.jmc .mt0{min-width:0}.jmc .mh h2{margin:0;font:700 17px/22px 'Pretendard Variable',Pretendard,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jmc .mh small{display:block;color:var(--sub);font-size:12.5px;line-height:17px;white-space:nowrap}.jmc .mh .r{margin-left:auto;flex:none}
 .jmc .pts{display:flex;gap:5px;margin-bottom:6px;flex-wrap:wrap}.jmc .pts .qchip{height:26px;line-height:24px;padding:1px 11px 0;font-size:12.5px;font-variant-numeric:tabular-nums}
 .jmc .code{flex:1;overflow:auto;margin:0 -6px;font-size:13.5px;line-height:22px;min-height:0}
-.jmc .ln{display:grid;grid-template-columns:30px 1fr;min-height:24px;align-items:start;border-radius:6px}.jmc .ln:hover{background:var(--hv)}.jmc .ln .no{color:var(--cn);font-size:11.5px;text-align:right;padding-right:10px;font-variant-numeric:tabular-nums;user-select:none}.jmc .ln code{font:inherit;padding:1px 0;overflow-wrap:anywhere;min-width:0;background:none;color:inherit}
+.jmc .ln{display:grid;grid-template-columns:30px 1fr;min-height:24px;align-items:start;border-radius:6px}.jmc .ln:hover{background:var(--hv)}.jmc .ln .no{color:var(--cn);font-size:11.5px;text-align:right;padding-right:10px;font-variant-numeric:tabular-nums;user-select:none}.jmc .ln code{font:inherit;white-space:pre-wrap;padding:1px 0;overflow-wrap:anywhere;min-width:0;background:none;color:inherit}
 .jmc .ln i{font-style:normal}.jmc .ln .cm{color:var(--cm);font-weight:700}.jmc .ln .ph{color:var(--ph)}.jmc .ln .qt{color:var(--qt)}.jmc .ln.ov code{text-decoration:underline wavy #d33}
 .jmc .ln.gh{pointer-events:none}.jmc .ln.gh .no{opacity:.5}.jmc .ln.gh::after{content:'';border-bottom:1px dashed var(--line);margin-top:22px}
 .jmc .mf{display:flex;gap:8px;padding-top:12px}.jmc .mf .qbtn{flex:1}
 .jmc .chat{background:#1d1933f2;border-radius:18px 18px 0 0;color:#f2f0fb;padding:12px 14px;overflow:auto;flex:1;min-height:0}.jmc .chat.bt{display:flex;flex-direction:column}.jmc .chat.bt .lg:first-child{margin-top:auto}
-.jmc .lg{display:grid;grid-template-columns:38px 1fr;gap:6px;color:var(--c);line-height:22px;font-size:13.5px}.jmc .lg p{margin:0;overflow-wrap:anywhere}.jmc .lg time{color:#8f88b3;font-size:11.5px;text-align:right;padding-right:4px;white-space:nowrap}.jmc .lg b{font-weight:700;margin-right:7px}.jmc .lg b::after{content:' :'}.jmc .lg.sy{color:#b3aecd}.jmc .lg u{text-decoration:none;margin-left:7px;padding:1px 7px 0;border-radius:99px;font-size:11px;background:#ffffff1c;color:#ddd8f3;white-space:nowrap;display:inline-block;height:18px;line-height:18px}
+.jmc .lg{display:grid;grid-template-columns:38px 1fr;gap:6px;color:var(--c);line-height:22px;font-size:13.5px}.jmc .lg p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.jmc .lg time{color:#8f88b3;font-size:11.5px;text-align:right;padding-right:4px;white-space:nowrap}.jmc .lg b{font-weight:700;margin-right:7px}.jmc .lg b::after{content:' :'}.jmc .lg.sy{color:#b3aecd}.jmc .lg u{text-decoration:none;margin-left:7px;padding:1px 7px 0;border-radius:99px;font-size:11px;background:#ffffff1c;color:#ddd8f3;white-space:nowrap;display:inline-block;height:18px;line-height:18px}
 .jmc .chat.run .lg{opacity:.16;transition:opacity .2s}.jmc .chat.run .lg.go{opacity:1}
 .jmc .sd{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#2a2547;border-radius:0 0 18px 18px;color:#cfcae6;font-size:12.5px}.jmc .sd .qbtn{background:#ffffff1a;border-color:#ffffff24;color:#fff}.jmc .sd span{margin-left:auto;white-space:nowrap}
 .jmc .jm-side.cr .chat{background:var(--bx);border:1px solid var(--line);border-bottom:0;color:var(--ink);padding:16px 18px}.jmc .jm-side.cr .chat:only-child{border-bottom:1px solid var(--line);border-radius:18px;flex:none}.jmc .jm-side.cr .sd{background:var(--tk);color:var(--sub);border:1px solid var(--line);border-top:0}.jmc .jm-side.cr .sd .qbtn{background:var(--fld);border-color:var(--line);color:var(--ink)}
@@ -601,7 +638,7 @@ const words = parts => { const L = parts.flatMap(p => p.lines); return WD.filter
 .jmc .sheet{position:fixed;inset:0;z-index:2147483300;display:grid;place-items:center;padding:16px;background:#1d193366;opacity:0;visibility:hidden;transition:.18s}.jmc .sheet.on{opacity:1;visibility:visible}.jmc .sh{width:min(920px,100%);max-height:100%;overflow:auto;background:var(--pp);border-radius:22px;padding:24px 28px}.jmc .shh{display:flex;align-items:center;justify-content:space-between}.jmc .sh h2{margin:0;font:700 26px/34px 'Gowun Batang',serif;letter-spacing:-.03em}.jmc .x{width:36px;height:36px;border-radius:50%;background:var(--tk);font-size:14px}
 .jmc .sh ol{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.jmc .sh li{display:grid;gap:4px;align-content:start}.jmc .sh li b{font-size:15px;margin-top:8px}.jmc .sh li span{color:var(--sub);font-size:13px}.jmc .sh svg{width:100%;background:var(--tk);border-radius:14px}.jmc .sh .sw{fill:var(--fld);stroke:#a59dbf80}.jmc .sh .sl1{fill:#a59dbf60}.jmc .sh .sp{fill:#6d4fe0}.jmc .sh .sa{fill:none;stroke:#6d4fe0;stroke-width:2;stroke-dasharray:3 3}.jmc .shn{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line);color:var(--sub);font-size:13px}
 .jmc .jm-toast{position:fixed;left:50%;bottom:34px;z-index:2147483400;transform:translate(-50%,16px);display:flex;align-items:center;gap:12px;height:40px;line-height:40px;padding:0 20px;border-radius:99px;background:#221d3df2;color:#fff;font-weight:650;font-size:13.5px;white-space:nowrap;opacity:0;visibility:hidden;transition:.2s}.jmc .jm-toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}.jmc .jm-toast button{color:#c9bdff;font-weight:700}
-.jmc:not(.wallv)>.jw,.jmc.wallv>.jm-kd,.jmc.wallv>.jm-say,.jmc.wallv>.jm-res{display:none}.jmc.wallv .jm-top{margin-bottom:0}
+.jmc:not(.wallv)>.jw,.jmc.wallv>.jm-kd,.jmc.wallv>.jm-sm,.jmc.wallv>.jm-say,.jmc.wallv>.jm-res{display:none}.jmc.wallv .jm-top{margin-bottom:0}
 .jmc .jw{--wl:#dfd9ee;--pn:#fff;letter-spacing:-.01em;line-height:22px;padding-bottom:70px}.jmc .jw button{white-space:nowrap}
 .jmc .r-tank{--rc:#3f5fc4}.jmc .r-heal{--rc:#3d8a4c}.jmc .r-melee{--rc:#b14444}.jmc .r-range{--rc:#a85a2c}.jmc .r-cast{--rc:#8d3f8e}.jmc .r-gath{--rc:#5d7a2e}.jmc .r-craft{--rc:#6b6480}.jmc .r-all{--rc:#4a3b8f}
 .jmc .wf{position:relative;display:flex;gap:18px;margin-top:20px;border-bottom:1px solid var(--wl)}.jmc .wf button{height:38px;line-height:38px;padding:0 1px;font-weight:700;font-size:14.5px;color:var(--sub);transition:color .2s}.jmc .wf button:hover,.jmc .wf button.on{color:var(--ink)}.jmc .wf .gl{top:auto;bottom:-1px;height:2.5px!important;border-radius:0;background:var(--pri);transform-origin:0 0}
@@ -625,8 +662,8 @@ const words = parts => { const L = parts.flatMap(p => p.lines); return WD.filter
 .jmc .bkp .jm-bk{padding:0;border:0;background:none;border-radius:0}.jmc .bkp .bh{display:none}.jmc .bkp .bb{display:block!important}.jmc .bkp .g100{gap:4px}.jmc .bkp .g100 button{border-radius:7px;font-size:11px;padding-top:.5px}.jmc .bkp .sl{min-height:0}.jmc .bkp .g100 .nx{box-shadow:inset 0 0 0 1.5px #a897e6;color:var(--g)}.jmc .bkp .g100 .cur{box-shadow:0 0 0 2px var(--pri)}.jmc .bkp .hint{font-size:12.5px;line-height:20px}
 @media(max-width:1080px){.jmc .ww{grid-template-columns:minmax(0,760px)}}
 @media(max-width:760px){.jmc .wf{gap:16px;overflow-x:auto;margin:12px -16px 0;padding:0 16px;scrollbar-width:none}.jmc .wf::-webkit-scrollbar{display:none}.jmc .wf .gl{bottom:0}.jmc .wf button{flex:none}.jmc .ww,.jmc .ww.one{margin-top:16px;grid-template-columns:minmax(0,1fr)}.jmc .wr{grid-template-columns:94px minmax(0,1fr);gap:6px}.jmc .wn{gap:6px;font-size:13px;letter-spacing:-.045em}.jmc .wn img{width:28px;height:28px}.jmc .ws{gap:6px 0}.jmc .wp{padding:15px 14px}.jmc .wdx>div{margin:0 -16px;padding:0 16px}.jmc .jm-fab{right:16px;bottom:16px}}
-@media(max-width:1280px){.jmc .jm-res{height:auto;grid-template-columns:minmax(0,1fr) 336px;grid-template-areas:"m b" "s s"}.jmc .jm-mac{height:566px}.jmc .jm-side{height:auto}.jmc .jm-side .chat{max-height:300px;min-height:150px}.jmc .jm-say{font-size:29px;line-height:48px;min-height:96px}.jmc .jm-say .w.gw{line-height:48px}}
-@media(max-width:760px){.jmc .jm-top{margin:0 -16px 12px;padding:0 16px;overflow-x:auto;scrollbar-width:none}.jmc .jm-top .qseg{flex:none}.jmc .jm-gr button{padding-left:12px;padding-right:12px}.jmc .jm-kd{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 4px;scrollbar-width:none;position:relative}.jmc .jm-kd .qchip{flex:none}.jmc .jm-say{font-size:23px;line-height:40px;min-height:0}.jmc .jm-say .w img{width:25px;height:25px;vertical-align:-5px}.jmc .jm-say input{height:34px}
+@media(max-width:1280px){.jmc .jm-res{height:auto;grid-template-columns:minmax(0,1fr) 336px;grid-template-areas:"m b" "s s"}.jmc .jm-mac{height:566px}.jmc .jm-side{height:auto}.jmc .jm-side .chat{max-height:300px;min-height:150px}.jmc .jm-say{font-size:29px;line-height:48px;min-height:48px}.jmc .jm-say .w.gw{line-height:48px}}
+@media(max-width:760px){.jmc .jm-top{margin:0 -16px 12px;padding:0 16px;overflow-x:auto;scrollbar-width:none}.jmc .jm-top .qseg{flex:none}.jmc .jm-gr button{padding-left:12px;padding-right:12px}.jmc .jm-kd,.jmc .jm-sm{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 4px;scrollbar-width:none;position:relative}.jmc .jm-sm{margin-top:-6px}.jmc .jm-sm .qchip{flex:none}.jmc .jm-kd .qchip{flex:none}.jmc .jm-say{font-size:23px;line-height:40px;min-height:0}.jmc .jm-say .w img{width:25px;height:25px;vertical-align:-5px}.jmc .jm-say input{height:34px}
 .jmc .jm-res{grid-template-columns:minmax(0,1fr);grid-template-areas:"m" "b" "s";gap:12px}.jmc .jm-mac{height:auto;padding:12px}.jmc .mh{flex-wrap:wrap}.jmc .ln.gh{display:none}.jmc .bh{cursor:pointer;margin:0}.jmc .bh i{display:block;width:8px;height:8px;margin:-4px 4px 0 2px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}.jmc .jm-bk.open .bh i{transform:rotate(225deg);margin-top:4px}.jmc .jm-bk:not(.open) .bb{display:none}.jmc .jm-bk.open .bh{margin-bottom:11px}.jmc .sl{min-height:0}
 .jmc .sh{padding:18px}.jmc .sh ol{grid-template-columns:1fr;gap:12px}.jmc .sh li{grid-template-columns:104px 1fr;column-gap:14px}.jmc .sh svg{grid-row:1/3}.jmc .sh li b{margin-top:2px}.jmc .jm-toast{bottom:84px}.jmc .ops.wide .op small{display:none}}
 @media(max-width:480px){.jmc .jr{align-items:flex-start;gap:1px}.jmc .jr em{width:34px;padding-top:12px}.jmc .jb1{width:50px;font-size:10px}.jmc .jr{flex-wrap:nowrap}}
@@ -634,7 +671,7 @@ const words = parts => { const L = parts.flatMap(p => p.lines); return WD.filter
 @media(prefers-color-scheme:dark){.jmc{--ink:#eceaf3;--sub:#a09cb0;--line:#34313f;--pp:#211f2b;--bx:#1f1d28e0;--fld:#2a2734;--hv:#2a2735;--on:#373150;--tk:#2a2734;--cell:#292633;--cn:#7d778f;--dk:#eceaf3;--dkt:#15141b;--say:#c0bbd0;--cm:#b3a2ff;--ph:#6fd3e0;--qt:#f0a48f;--ok:#4ade9b}.jmc,.jmc.jm-lay{--g:var(--gd)!important}.jmc .qseg button.on{color:#15141b}.jmc .qseg.s button.on{color:var(--ink);background:#45405a}.jmc .jm-rq em{color:#f0a060}.jmc .bad{color:#ff9d6c}.jmc .qbtn:hover,.jmc .qchip:hover{border-color:#5a5470}
 .jmc .jw{--wl:#34313f;--pn:#211f2b}.jmc .jm-gr button.on{color:#15141b}.jmc .jm-bk .qseg .gl{background:#45405a}.jmc .wt .gl{box-shadow:0 0 0 1px #5a5470}.jmc .wh button.on{border-color:#6d6396}.jmc .r-tank{--rc:#93a9f5}.jmc .r-heal{--rc:#82cc90}.jmc .r-melee{--rc:#ee9090}.jmc .r-range{--rc:#e6a878}.jmc .r-cast{--rc:#d597d7}.jmc .r-gath{--rc:#b0cf7c}.jmc .r-craft{--rc:#b5adcf}.jmc .r-all{--rc:#b9aef5}.jmc .fb{background:#322d4a}.jmc .fb .st img{box-shadow:0 0 0 2px #322d4a}.jmc .qbtn.did.did{color:#15141b}}
 `; document.head.appendChild(st); }
-  const load = () => A ? Promise.resolve(A) : AP || (AP = Promise.all([getJ('base.json'), getJ('jobs.json')]).then(([d, w]) => { d.OW = w; return (A = app(d)); }, e => { AP = null; throw e; }));
+  const load = () => A ? Promise.resolve(A) : AP || (AP = Promise.all([getJ('base.json'), getJ('jobs.json'), getJ('real.json')]).then(([d, w, x]) => { d.OW = w; d.RL = x.K; return (A = app(d)); }, e => { AP = null; throw e; }));
   function mount(el) {
     unmount(); css(); const box = document.createElement('div'); box.className = 'jmc'; el.appendChild(box); on = box; box.innerHTML = '<p class="jm-wait">매크로를 불러오고 있습니다.</p>';
     load().then(a => { if (on !== box) return; box.innerHTML = ''; a.start(box); }, e => { if (on !== box) return; box.innerHTML = `<p class="jm-wait">${e.message} <button type="button" class="link">다시 시도</button></p>`; box.querySelector('button').onclick = () => { box.remove(); mount(el); }; });
