@@ -14,10 +14,11 @@
   let D = null, P = null, E = [], BY = new Map(), DN = null;
 
   function build(lookup) {
-    E = []; BY.clear();
+    E = []; BY.clear(); const gone = new Set(D.gone || []); // 이제 못 캐는 디아뎀 물건 (채집수첩과 같은 규칙) · 목록에서만 빼고 번호로는 찾아짐 → 예전 체크 · 즐겨찾기는 그대로
     for (const r of D.items) {
       const [j, iid, ko, ic, lv, st, k, exp, ty, ns, fl] = r;
-      const id = LID + j * 100000 + iid, n0 = D.nodes[ns[0]], z = n0 ? D.zones[n0[0]] || {} : {};
+      const id = LID + j * 100000 + iid; if (BY.has(id)) continue; // 같은 물건이 두세 줄 (디아뎀)
+      const n0 = D.nodes[ns[0]], z = n0 ? D.zones[n0[0]] || {} : {};
       const e = {
         id, log: 1, job: j ? 'btn' : 'min', iid, lv, stars: st, kind: KN[k] || 'regular', exp, ty, tyKo: TY[ty] || '', nodes: ns,
         _m: [{ id: iid, ko: ko || '', icon: ic, collectable: fl & 1 ? 1 : 0 }],
@@ -25,7 +26,7 @@
       };
       if (k === 'u' || k === 'e' || k === 'l') { const t = lookup ? ns.map(lookup).find(Boolean) : null; if (t) { e.tn = t.id; e.t = t.t; e.up = t.up; } }
       e._s = [ko, z.ko, z.region && z.region.ko, e.name.ko, e.tyKo].filter(Boolean).join(' ').toLowerCase();
-      E.push(e); BY.set(id, e);
+      BY.set(id, e); if (!gone.has(iid)) E.push(e);
     }
   }
   function load(ver, lookup) {
