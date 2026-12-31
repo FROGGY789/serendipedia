@@ -791,8 +791,8 @@
       return html;
     }
     cv.addEventListener('mousemove', hover); cv.addEventListener('mouseleave', () => { tipEl.hidden = true; });
-    let cw = 0; // 판 크기는 바뀔 때만 잼 (매 프레임 재면 버벅임)
-    const fit = () => { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cw = r.width; cv.width = r.width * d; cv.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0); draw(true); };
+    let cw = 0, STB = null; // 판 크기는 바뀔 때만 잼 (매 프레임 재면 버벅임)
+    const fit = () => { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cw = r.width; const sl = el.querySelector('.stl'); STB = sl && sl.offsetWidth && !el.querySelector('.jrp.fsm') ? [sl.offsetLeft + sl.offsetWidth + 6, sl.offsetTop + sl.offsetHeight + 5] : null; cv.width = r.width * d; cv.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0); draw(true); };
     const toS = (x, y) => { const s = cw / 2 / (VR * 1.08); return [cw / 2 + (x - D.cx) * s, cw / 2 + (y - D.cy) * s]; };
     const noteS = q => { const s = cw / 2 / 108; return [cw / 2 + q[0] * s, cw / 2 + q[1] * s]; }; // 노트 반지름 100 = 판 반지름
     const nS = cw0 => cw0 / 2 / 108;
@@ -856,6 +856,12 @@
     function outlined(txt, x, y, fs, fill, weight, stroke) {
       ctx.font = `${weight || 800} ${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
       ctx.lineWidth = Math.max(3, fs * 0.32); ctx.strokeStyle = stroke || 'rgba(15,14,22,.92)'; ctx.strokeText(txt, x, y); ctx.fillStyle = fill; ctx.fillText(txt, x, y);
+    }
+    // 왼쪽 위 「2D · 3D」 단추 밑에 이름표가 깔리면 단추 바로 아래나 오른쪽(더 가까운 쪽)으로 비킴 · 전체보기는 단추가 판 밖 오른쪽이라 그대로
+    function offBtn(txt, x, y, fs) {
+      if (!STB || y - fs > STB[1]) return [x, y];
+      ctx.font = `800 ${fs}px ${FONT}`; const w = ctx.measureText(txt).width / 2 + 3; if (x - w > STB[0]) return [x, y];
+      const dx = STB[0] + w - x, dy = STB[1] + fs - y; return dx < dy ? [x + dx, y] : [Math.max(x, w + 4), y + dy];
     }
     const hpStep = (P, tt) => { let v = null; for (let i = 0; i < P.length; i++) { if (P[i][0] * 1000 > tt) break; if (P[i][4] != null) v = P[i][4]; } return v; };
     const fmtHp = v => (Math.floor(v * 100) / 100).toFixed(v % 1 ? 2 : 0).replace(/\.?0+$/, '') + '%';
@@ -1218,7 +1224,7 @@
           ctx.font = `900 ${12 * uu}px ${FONT}`; ctx.fillStyle = '#2a1600'; ctx.textBaseline = 'middle'; ctx.fillText(String(rank), x, y + 0.5); ctx.textBaseline = 'alphabetic';
           lbl = `${rank}번 · ${((mine2 - t) / 1000).toFixed(1)}초`;
         }
-        sce.lbl = lbl; outlined(lbl, x, y + r + 13 * uu, 11 * uu, gaol ? '#e3e0f0' : bomb ? '#ffcf99' : '#f0c6d2');
+        sce.lbl = lbl; const [lx, ly] = offBtn(lbl, x, y + r + 13 * uu, 11 * uu); outlined(lbl, lx, ly, 11 * uu, gaol ? '#e3e0f0' : bomb ? '#ffcf99' : '#f0c6d2');
         ctx.globalAlpha = 1; });
       // 사람
       const deadD = new Map(D.deaths.filter(d => d.t <= t && t < d.rv).map(d => [d.id, d])), dead = new Set(deadD.keys()), side = !opt.drive && (Math.floor(t / 150) !== lastSide || force);
