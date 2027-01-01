@@ -1,0 +1,6620 @@
+{
+ "PLD": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/paladin/leveling-guide/",
+   "quote": "Lv26: Spam the Rage of Halone combo (Fast Blade, Riot Blade, Rage of Halone) · Lv30: Use Spirits Within on cooldown · Lv50: Use Circle of Scorn on cooldown (둘 다 30초 → 4콤보 30초에 한 번)",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Fast Blade",
+    [
+     "Riot Blade",
+     "Circle of Scorn",
+     "Spirits Within"
+    ],
+    "Rage of Halone",
+    "Fast Blade",
+    "Riot Blade",
+    "Rage of Halone",
+    "Fast Blade",
+    "Riot Blade",
+    "Rage of Halone",
+    "Fast Blade",
+    "Riot Blade",
+    "Rage of Halone"
+   ],
+   "len": 30,
+   "lpre": [
+    "「임전무퇴」는 1분마다, 「재빠른 검격」 뒤에 늦게 끼워 넣어요."
+   ]
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/paladin/leveling-guide/",
+   "quote": "Lv60: Rage of Halone gets upgraded to Royal Authority · Lv54: Use Goring Blade inside of the Fight or Flight buff window and on cooldown (나머지는 Lv26~50 구간을 이어 씀)",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Fast Blade",
+    [
+     "Riot Blade",
+     "Circle of Scorn",
+     "Spirits Within"
+    ],
+    "Royal Authority",
+    "Fast Blade",
+    "Riot Blade",
+    "Royal Authority",
+    "Fast Blade",
+    "Riot Blade",
+    "Royal Authority",
+    "Fast Blade",
+    "Riot Blade",
+    "Royal Authority"
+   ],
+   "len": 30,
+   "lpre": [
+    "「임전무퇴」는 1분마다, 「재빠른 검격」 뒤에 늦게 끼워 넣어요.",
+    "「임전무퇴」를 쓴 동안 「꿰뚫는 검격」을 한 번 넣어요. 콤보가 끊기지 않아요."
+   ]
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/paladin/leveling-guide/",
+   "quote": "Lv64: Royal Authority now grants Divine Might, empowering your next Holy Spirit · Lv66: both charges of Intervene in Fight or Flight · Lv68: Requiescat + 4x Holy Spirit, Goring Blade, 3x combo GCDs",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Fast Blade",
+    [
+     "Riot Blade",
+     "Circle of Scorn",
+     "Spirits Within"
+    ],
+    "Royal Authority",
+    "Holy Spirit",
+    "Fast Blade",
+    "Riot Blade",
+    "Royal Authority",
+    "Holy Spirit",
+    "Fast Blade",
+    "Riot Blade",
+    "Royal Authority",
+    "Holy Spirit"
+   ],
+   "len": 30,
+   "lpre": [
+    "「성령의 권능」은 「제왕의 권위」 콤보를 마친 뒤 강화된 상태에서만 써요.",
+    "「임전무퇴」를 쓴 동안 「안식 기도」와 「성령의 권능」 4번, 「꿰뚫는 검격」 1번, 「개입」 2번을 넣어요."
+   ]
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/paladin/leveling-guide/",
+   "quote": "Lv76: you can use the level 100 rotation, replacing Confiteor and Blade of Valor combo with four Holy Spirits and Expiacion with Spirits Within… continue to prioritize placing Holy Spirit into Fight or Flight · Lv80: Replace the first Holy Spirit with Confiteor → openers 페이지 100레벨 오프너를 이 지시대로만 바꿈(Imperator→Requiescat, Blade of Honor 뺌, 끝의 Holy Spirit 을 Sepulchre 앞으로). 기본 콤보는 openers 페이지 Filler Loop",
+   "op": [
+    "Holy Spirit",
+    "Fast Blade",
+    "Riot Blade",
+    [
+     "Royal Authority",
+     "Fight or Flight",
+     "Requiescat"
+    ],
+    [
+     "Confiteor",
+     "Circle of Scorn",
+     "Spirits Within"
+    ],
+    [
+     "Holy Spirit",
+     "Intervene"
+    ],
+    [
+     "Holy Spirit",
+     "Intervene"
+    ],
+    "Holy Spirit",
+    "Goring Blade",
+    "Atonement",
+    "Supplication",
+    "Holy Spirit",
+    "Sepulchre"
+   ],
+   "p": 2,
+   "psrc": "lv100",
+   "pre": [
+    "카운트다운 약 1.75초에 「성령의 권능」 시전을 시작해요."
+   ],
+   "loop": [
+    "Royal Authority",
+    "Atonement",
+    "Fast Blade",
+    "Riot Blade",
+    "Supplication",
+    "Holy Spirit",
+    "Sepulchre"
+   ],
+   "len": 17.5,
+   "lpre": [
+    "처음에는 「재빠른 검격」 → 「폭도의 검격」을 먼저 쓰고 시작해요.",
+    "「회한의 검」 · 「염원의 검」 · 「장송의 검」은 같은 버튼을 이어서 누르면 차례로 나가요. 사이에 콤보를 끼워도 괜찮아요.",
+    "「임전무퇴」가 돌아오면 바로 쓰고, 「안식 기도」 → 「고백 기도」 → 「성령의 권능」 3번과 「꿰뚫는 검격」을 먼저 넣어요."
+   ]
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/paladin/leveling-guide/",
+   "quote": "Lv90: Requiescat stacks should now be spend exclusively on Confiteor and the Blade of Valor combo · Lv86: Spirits Within upgrades to Expiacion · Lv94(부터): Sepulchre becomes stronger than Divine Might-buffed Holy Spirit → 100레벨 오프너에서 Imperator→Requiescat, Blade of Honor 뺌, 끝의 Holy Spirit 을 Sepulchre 앞으로. 기본 콤보는 openers 페이지 Filler Loop",
+   "op": [
+    "Holy Spirit",
+    "Fast Blade",
+    "Riot Blade",
+    [
+     "Royal Authority",
+     "Fight or Flight",
+     "Requiescat"
+    ],
+    [
+     "Confiteor",
+     "Circle of Scorn",
+     "Expiacion"
+    ],
+    [
+     "Blade of Faith",
+     "Intervene"
+    ],
+    [
+     "Blade of Truth",
+     "Intervene"
+    ],
+    "Blade of Valor",
+    "Goring Blade",
+    "Atonement",
+    "Supplication",
+    "Holy Spirit",
+    "Sepulchre"
+   ],
+   "p": 2,
+   "psrc": "lv100",
+   "pre": [
+    "카운트다운 약 1.75초에 「성령의 권능」 시전을 시작해요."
+   ],
+   "loop": [
+    "Royal Authority",
+    "Atonement",
+    "Fast Blade",
+    "Riot Blade",
+    "Supplication",
+    "Holy Spirit",
+    "Sepulchre"
+   ],
+   "len": 17.5,
+   "lpre": [
+    "처음에는 「재빠른 검격」 → 「폭도의 검격」을 먼저 쓰고 시작해요.",
+    "「회한의 검」 · 「염원의 검」 · 「장송의 검」은 같은 버튼을 이어서 누르면 차례로 나가요. 사이에 콤보를 끼워도 괜찮아요.",
+    "「임전무퇴」가 돌아오면 바로 쓰고, 「안식 기도」 → 「고백 기도」 → 「신의의 검」 → 「진실의 검」 → 「용맹의 검」과 「꿰뚫는 검격」을 먼저 넣어요."
+   ]
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/paladin/openers/",
+   "quote": "Standard Opener Paladin LV.100 그림 그대로 (-1.75 Holy Spirit · Riot Blade 뒤 Tincture) · 기본 콤보는 같은 페이지 Rotation 그림의 Burst + Filler Loop",
+   "op": [
+    "Holy Spirit",
+    "Fast Blade",
+    "Riot Blade",
+    [
+     "Royal Authority",
+     "Fight or Flight",
+     "Imperator"
+    ],
+    [
+     "Confiteor",
+     "Circle of Scorn",
+     "Expiacion"
+    ],
+    [
+     "Blade of Faith",
+     "Intervene"
+    ],
+    [
+     "Blade of Truth",
+     "Intervene"
+    ],
+    [
+     "Blade of Valor",
+     "Blade of Honor"
+    ],
+    "Goring Blade",
+    "Atonement",
+    "Supplication",
+    "Sepulchre",
+    "Holy Spirit"
+   ],
+   "p": 2,
+   "psrc": "src",
+   "pre": [
+    "카운트다운 약 1.75초에 「성령의 권능」 시전을 시작해요."
+   ],
+   "loop": [
+    [
+     "Royal Authority",
+     "Fight or Flight",
+     "Imperator"
+    ],
+    [
+     "Confiteor",
+     "Circle of Scorn",
+     "Expiacion"
+    ],
+    [
+     "Blade of Faith",
+     "Intervene"
+    ],
+    [
+     "Blade of Truth",
+     "Intervene"
+    ],
+    [
+     "Blade of Valor",
+     "Blade of Honor"
+    ],
+    "Goring Blade",
+    "Atonement",
+    "Supplication",
+    "Sepulchre",
+    "Holy Spirit",
+    "Fast Blade",
+    "Riot Blade",
+    "Royal Authority",
+    [
+     "Atonement",
+     "Circle of Scorn",
+     "Expiacion"
+    ],
+    "Fast Blade",
+    "Riot Blade",
+    "Supplication",
+    "Holy Spirit",
+    "Sepulchre",
+    "Royal Authority",
+    "Atonement",
+    "Fast Blade",
+    "Riot Blade",
+    "Supplication"
+   ],
+   "len": 60,
+   "lpre": [
+    "처음에는 「재빠른 검격」 → 「폭도의 검격」을 먼저 쓰고 시작해요.",
+    "「임전무퇴」는 돌아오면 콤보가 어디까지 갔든 바로 써요. 남아 있던 「성령의 권능」 · 「장송의 검」은 버리지 말고 그 안에서 써요."
+   ]
+  }
+ },
+ "WAR": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/warrior/leveling-guide/",
+   "quote": "Levels 50-63 basic opener: Tomahawk +Infuriate / Heavy swing / Maim +Berserk / Storm's Eye / Inner Beast +Infuriate / Inner Beast / Heavy Swing / Maim / Storm's Path · Basic rotation is: Keep Storm's Eye buff up. Gather Gauge with Storm's Path. Don't overcap your Gauge",
+   "op": [
+    [
+     "Tomahawk",
+     "Infuriate"
+    ],
+    "Heavy Swing",
+    [
+     "Maim",
+     "Berserk"
+    ],
+    "Storm's Eye",
+    [
+     "Inner Beast",
+     "Infuriate"
+    ],
+    "Inner Beast",
+    "Heavy Swing",
+    "Maim",
+    "Storm's Path"
+   ],
+   "p": 2,
+   "psrc": "lv100",
+   "loop": [
+    "Heavy Swing",
+    "Maim",
+    "Storm's Eye",
+    "Heavy Swing",
+    "Maim",
+    "Storm's Path",
+    "Inner Beast",
+    "Heavy Swing",
+    "Maim",
+    "Storm's Path",
+    "Inner Beast"
+   ],
+   "len": 27.5,
+   "lpre": [
+    "「폭풍의 눈」 강화 효과(30초)가 끊기지 않게 하고, 나머지는 「폭풍 쐐기」로 원초를 모아요.",
+    "「원초의 혼」은 원초가 넘칠 때 써요. 모자라면 건너뛰고, 「전장의 함성」으로 채울 수도 있어요."
+   ]
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/warrior/leveling-guide/",
+   "quote": "Levels 50-63 구간을 이어 씀. Once you hit level 54, your Inner Beast turns into Fell Cleave → 같은 오프너에서 Inner Beast 만 Fell Cleave 로 · Basic rotation is: Keep Storm's Eye buff up. Gather Gauge with Storm's Path. Don't overcap your Gauge",
+   "op": [
+    [
+     "Tomahawk",
+     "Infuriate"
+    ],
+    "Heavy Swing",
+    [
+     "Maim",
+     "Berserk"
+    ],
+    "Storm's Eye",
+    [
+     "Fell Cleave",
+     "Infuriate"
+    ],
+    "Fell Cleave",
+    "Heavy Swing",
+    "Maim",
+    "Storm's Path"
+   ],
+   "p": 2,
+   "psrc": "lv100",
+   "loop": [
+    "Heavy Swing",
+    "Maim",
+    "Storm's Eye",
+    "Heavy Swing",
+    "Maim",
+    "Storm's Path",
+    "Fell Cleave",
+    "Heavy Swing",
+    "Maim",
+    "Storm's Path",
+    "Fell Cleave"
+   ],
+   "len": 27.5,
+   "lpre": [
+    "「폭풍의 눈」 강화 효과(30초)가 끊기지 않게 하고, 나머지는 「폭풍 쐐기」로 원초를 모아요.",
+    "「참수」는 원초가 넘칠 때 써요. 모자라면 건너뛰고, 「전장의 함성」으로 채울 수도 있어요."
+   ]
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/warrior/leveling-guide/",
+   "quote": "Levels 70-71 Opener: Tomahawk +Infuriate / Heavy Swing / Maim (+Potion) / Storm's Eye +Inner Release / Fell Cleave +Upheaval +Onslaught / Fell Cleave +Onslaught / Fell Cleave +Onslaught / … → Onslaught 세 번째 충전은 Lv88 부터라 세 번째만 뺌",
+   "op": [
+    [
+     "Tomahawk",
+     "Infuriate"
+    ],
+    "Heavy Swing",
+    "Maim",
+    [
+     "Storm's Eye",
+     "Inner Release"
+    ],
+    [
+     "Fell Cleave",
+     "Upheaval",
+     "Onslaught"
+    ],
+    [
+     "Fell Cleave",
+     "Onslaught"
+    ],
+    "Fell Cleave",
+    [
+     "Fell Cleave",
+     "Infuriate"
+    ],
+    "Fell Cleave",
+    "Heavy Swing",
+    "Maim",
+    "Storm's Path",
+    "Fell Cleave",
+    [
+     "Heavy Swing",
+     "Infuriate"
+    ],
+    "Fell Cleave"
+   ],
+   "p": 2,
+   "psrc": "src",
+   "loop": [
+    "Heavy Swing",
+    "Maim",
+    "Storm's Eye",
+    "Heavy Swing",
+    "Maim",
+    "Storm's Path",
+    "Fell Cleave",
+    "Heavy Swing",
+    "Maim",
+    "Storm's Path",
+    "Fell Cleave"
+   ],
+   "len": 27.5,
+   "lpre": [
+    "「폭풍의 눈」 강화 효과(30초)가 끊기지 않게 하고, 나머지는 「폭풍 쐐기」로 원초를 모아요.",
+    "「참수」는 원초가 넘칠 때 써요. 모자라면 건너뛰고, 「전장의 함성」으로 채울 수도 있어요.",
+    "「격변」과 「원초의 해방」은 쓸 수 있을 때마다 바로 써요. 「원초의 해방」 동안 「참수」 3번은 원초를 쓰지 않아요."
+   ]
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/warrior/leveling-guide/",
+   "quote": "Level 80 Opener: Tomahawk +Infuriate / Heavy Swing / Maim (+Potion) / Storm's Eye +Inner Release / Inner Chaos +Upheaval +Onslaught / Fell Cleave +Onslaught / Fell Cleave / Fell Cleave +Infuriate / Inner Chaos / … · 기본 콤보는 as per usual rotation",
+   "op": [
+    [
+     "Tomahawk",
+     "Infuriate"
+    ],
+    "Heavy Swing",
+    "Maim",
+    [
+     "Storm's Eye",
+     "Inner Release"
+    ],
+    [
+     "Inner Chaos",
+     "Upheaval",
+     "Onslaught"
+    ],
+    [
+     "Fell Cleave",
+     "Onslaught"
+    ],
+    "Fell Cleave",
+    [
+     "Fell Cleave",
+     "Infuriate"
+    ],
+    "Inner Chaos",
+    "Heavy Swing",
+    "Maim",
+    "Storm's Path",
+    "Fell Cleave",
+    [
+     "Heavy Swing",
+     "Infuriate"
+    ],
+    "Inner Chaos"
+   ],
+   "p": 2,
+   "psrc": "src",
+   "loop": [
+    "Heavy Swing",
+    "Maim",
+    "Storm's Eye",
+    "Heavy Swing",
+    "Maim",
+    "Storm's Path",
+    "Fell Cleave",
+    "Heavy Swing",
+    "Maim",
+    "Storm's Path",
+    "Fell Cleave"
+   ],
+   "len": 27.5,
+   "lpre": [
+    "「폭풍의 눈」 강화 효과(30초)가 끊기지 않게 하고, 나머지는 「폭풍 쐐기」로 원초를 모아요.",
+    "「참수」는 원초가 넘칠 때 써요. 모자라면 건너뛰고, 「전장의 함성」으로 채울 수도 있어요.",
+    "「격변」과 「원초의 해방」은 쓸 수 있을 때마다 바로 써요. 「전장의 함성」을 쓰면 다음 「참수」 자리에서 「내면의 혼돈」이 나가요."
+   ]
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/warrior/leveling-guide/",
+   "quote": "Level 90 Opener: Tomahawk +Infuriate / Heavy Swing / Maim +Potion / Storm's Eye +Inner Release / Inner Chaos +Upheaval +Onslaught / Primal Rend +Infuriate / Inner Chaos +Onslaught / Fell Cleave +Onslaught / Fell Cleave / Fell Cleave / …",
+   "op": [
+    [
+     "Tomahawk",
+     "Infuriate"
+    ],
+    "Heavy Swing",
+    "Maim",
+    [
+     "Storm's Eye",
+     "Inner Release"
+    ],
+    [
+     "Inner Chaos",
+     "Upheaval",
+     "Onslaught"
+    ],
+    [
+     "Primal Rend",
+     "Infuriate"
+    ],
+    [
+     "Inner Chaos",
+     "Onslaught"
+    ],
+    [
+     "Fell Cleave",
+     "Onslaught"
+    ],
+    "Fell Cleave",
+    "Fell Cleave",
+    "Heavy Swing",
+    "Maim",
+    "Storm's Path",
+    [
+     "Fell Cleave",
+     "Infuriate"
+    ],
+    "Inner Chaos"
+   ],
+   "p": 2,
+   "psrc": "src",
+   "loop": [
+    "Heavy Swing",
+    "Maim",
+    "Storm's Eye",
+    "Heavy Swing",
+    "Maim",
+    "Storm's Path",
+    "Fell Cleave",
+    "Heavy Swing",
+    "Maim",
+    "Storm's Path",
+    "Fell Cleave"
+   ],
+   "len": 27.5,
+   "lpre": [
+    "「폭풍의 눈」 강화 효과(30초)가 끊기지 않게 하고, 나머지는 「폭풍 쐐기」로 원초를 모아요.",
+    "「참수」는 원초가 넘칠 때 써요. 모자라면 건너뛰고, 「전장의 함성」으로 채울 수도 있어요.",
+    "「격변」과 「원초의 해방」은 쓸 수 있을 때마다 바로 쓰고, 「원초의 해방」 뒤에는 「원초적 분쇄」를 한 번 써요. 「전장의 함성」을 쓰면 다음 「참수」 자리에서 「내면의 혼돈」이 나가요."
+   ]
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/warrior/openers/",
+   "quote": "Dawntrail Warrior Opener LV.100 그림 그대로 (-0.7 Tomahawk · Inner Release 바로 뒤 Gemdraught) · 기본 콤보는 같은 페이지 우선순위(Keep the buff up / Keep Upheaval · Inner Release on cooldown / gauge 넘치지 않게)",
+   "op": [
+    [
+     "Tomahawk",
+     "Infuriate"
+    ],
+    "Heavy Swing",
+    "Maim",
+    [
+     "Storm's Eye",
+     "Inner Release"
+    ],
+    [
+     "Inner Chaos",
+     "Upheaval",
+     "Onslaught"
+    ],
+    [
+     "Fell Cleave",
+     "Onslaught"
+    ],
+    [
+     "Fell Cleave",
+     "Onslaught"
+    ],
+    [
+     "Fell Cleave",
+     "Primal Wrath",
+     "Infuriate"
+    ],
+    "Primal Rend",
+    "Primal Ruination",
+    "Inner Chaos",
+    "Heavy Swing",
+    "Maim",
+    "Storm's Path",
+    [
+     "Fell Cleave",
+     "Infuriate"
+    ],
+    "Inner Chaos"
+   ],
+   "p": 3,
+   "psrc": "src",
+   "pre": [
+    "카운트다운 약 0.7초에 「도끼 던지기」로 적을 끌어와요."
+   ],
+   "loop": [
+    "Heavy Swing",
+    [
+     "Maim",
+     "Infuriate"
+    ],
+    [
+     "Storm's Eye",
+     "Inner Release"
+    ],
+    [
+     "Inner Chaos",
+     "Upheaval",
+     "Onslaught"
+    ],
+    [
+     "Fell Cleave",
+     "Onslaught"
+    ],
+    "Fell Cleave",
+    [
+     "Fell Cleave",
+     "Primal Wrath"
+    ],
+    "Primal Rend",
+    "Primal Ruination",
+    "Heavy Swing",
+    "Maim",
+    "Storm's Path",
+    "Fell Cleave",
+    "Heavy Swing",
+    "Maim",
+    [
+     "Storm's Eye",
+     "Upheaval"
+    ],
+    "Heavy Swing",
+    "Maim",
+    "Storm's Path",
+    "Fell Cleave",
+    "Heavy Swing",
+    [
+     "Maim",
+     "Infuriate"
+    ],
+    "Storm's Path",
+    "Inner Chaos"
+   ],
+   "len": 60,
+   "lpre": [
+    "「폭풍의 눈」 강화 효과(30초)가 끊기지 않게 하고, 나머지는 「폭풍 쐐기」로 원초를 모아요.",
+    "「전장의 함성」이 아직 안 찼거나 원초가 50 넘게 남았으면 「전장의 함성」은 건너뛰고, 「내면의 혼돈」 자리에 「참수」를 써요."
+   ]
+  }
+ },
+ "DRK": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/dark-knight/leveling-guide/",
+   "quote": "Lv40: Souleater combo on one target. Edge of Darkness on one or two targets · Lv35: Blood Weapon should generally be used on cooldown (Lv51 전까지 이 구간을 이어 씀)",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    [
+     "Hard Slash",
+     "Edge of Darkness"
+    ],
+    "Syphon Strike",
+    "Souleater",
+    "Hard Slash",
+    "Syphon Strike",
+    "Souleater",
+    "Hard Slash",
+    "Syphon Strike",
+    "Souleater",
+    "Hard Slash",
+    "Syphon Strike",
+    "Souleater"
+   ],
+   "len": 30,
+   "lpre": [
+    "「암흑검」은 암흑 효과(30초)가 끊기지 않게 쓰고, MP가 넉넉하면 더 써요.",
+    "「피의 칼날」은 쓸 수 있을 때마다 바로 써요."
+   ]
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/dark-knight/leveling-guide/",
+   "quote": "Lv60: Souleater combo on one target. Edge of Darkness on one or two targets. Carve and Spit on one or two targets",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    [
+     "Hard Slash",
+     "Edge of Darkness"
+    ],
+    "Syphon Strike",
+    "Souleater",
+    "Hard Slash",
+    "Syphon Strike",
+    "Souleater",
+    "Hard Slash",
+    "Syphon Strike",
+    "Souleater",
+    "Hard Slash",
+    "Syphon Strike",
+    "Souleater"
+   ],
+   "len": 30,
+   "lpre": [
+    "「암흑검」은 암흑 효과(30초)가 끊기지 않게 쓰고, MP가 넉넉하면 더 써요.",
+    "「피의 칼날」과 「난도질」은 쓸 수 있을 때마다 바로 써요."
+   ]
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/dark-knight/leveling-guide/",
+   "quote": "Lv70: Souleater combo on one target. Edge of Darkness on one or two targets. Carve and Spit… Bloodspiller on one or two targets · Lv68: Delirium should generally be used on cooldown",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    [
+     "Hard Slash",
+     "Edge of Darkness"
+    ],
+    "Syphon Strike",
+    "Souleater",
+    "Hard Slash",
+    "Syphon Strike",
+    "Souleater",
+    "Hard Slash",
+    "Syphon Strike",
+    "Souleater",
+    "Bloodspiller"
+   ],
+   "len": 25,
+   "lpre": [
+    "「흑야」 보호막이 깨지면 「암흑검」을 공짜로 한 번 쓸 수 있어요. 이 레벨은 MP가 모자라니 아껴 써요.",
+    "「피의 열광」과 「난도질」은 쓸 수 있을 때마다 바로 써요. 「피의 열광」 동안 「피보라」 3번은 흑혈을 쓰지 않아요."
+   ]
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/dark-knight/leveling-guide/",
+   "quote": "Lv80: Souleater combo on one target. Edge of Darkness on one or two targets. Carve and Spit… Living Shadow when available. Bloodspiller on one or two targets (Edge of Darkness 는 Lv74 부터 Edge of Shadow 로 바뀜)",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    [
+     "Hard Slash",
+     "Edge of Shadow"
+    ],
+    "Syphon Strike",
+    "Souleater",
+    "Hard Slash",
+    "Syphon Strike",
+    "Souleater",
+    "Hard Slash",
+    "Syphon Strike",
+    "Souleater",
+    "Bloodspiller"
+   ],
+   "len": 25,
+   "lpre": [
+    "「칠흑검」은 암흑 효과(30초)가 끊기지 않게 쓰고, MP가 넉넉하면 더 써요.",
+    "「환영 구현」 · 「피의 열광」 · 「난도질」은 쓸 수 있을 때마다 바로 써요. 「피의 열광」 동안 「피보라」 3번은 흑혈을 쓰지 않아요."
+   ]
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/dark-knight/leveling-guide/",
+   "quote": "Levels 81-90: none of them affect your skill usage priorities… Shadowbringer is free damage in both AoE and single-target. Make sure to use them all when you can (우선순위는 Lv80 구간을 이어 씀)",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    [
+     "Hard Slash",
+     "Edge of Shadow"
+    ],
+    "Syphon Strike",
+    "Souleater",
+    "Hard Slash",
+    "Syphon Strike",
+    "Souleater",
+    "Hard Slash",
+    "Syphon Strike",
+    "Souleater",
+    "Bloodspiller"
+   ],
+   "len": 25,
+   "lpre": [
+    "「칠흑검」은 암흑 효과(30초)가 끊기지 않게 쓰고, MP가 넉넉하면 더 써요.",
+    "「환영 구현」 · 「피의 열광」 · 「난도질」 · 「칠흑 도래」 · 「감염 지대」(뒤이어 「어둠 감염」)는 쓸 수 있을 때마다 바로 써요. 「피의 열광」 동안 「피보라」 3번은 흑혈을 쓰지 않아요."
+   ]
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/dark-knight/openers/",
+   "quote": "Standard Opener Dark Knight LV.100 그림 그대로 (-3 The Blackest Night · -1 Unmend 뒤 Gemdraught) · 기본 콤보는 같은 페이지 Rotation Fundamentals 그림의 우선순위",
+   "op": [
+    [
+     "Unmend",
+     "Edge of Shadow"
+    ],
+    [
+     "Hard Slash",
+     "Living Shadow"
+    ],
+    "Syphon Strike",
+    [
+     "Souleater",
+     "Delirium"
+    ],
+    [
+     "Disesteem",
+     "Salted Earth",
+     "Edge of Shadow"
+    ],
+    [
+     "Scarlet Delirium",
+     "Shadowbringer",
+     "Edge of Shadow"
+    ],
+    [
+     "Comeuppance",
+     "Carve and Spit",
+     "Edge of Shadow"
+    ],
+    [
+     "Torcleaver",
+     "Shadowbringer",
+     "Edge of Shadow"
+    ],
+    [
+     "Bloodspiller",
+     "Salt and Darkness"
+    ]
+   ],
+   "p": 0,
+   "psrc": "src",
+   "pre": [
+    "카운트다운 약 3초에 자신에게 「흑야」를 걸어요. 보호막이 깨지지 않을 것 같으면 빼고, 그때는 마지막 「칠흑검」을 MP가 차는 대로 써요.",
+    "카운트다운 약 1초에 「살의」로 적을 끌어와요."
+   ],
+   "loop": [
+    "Hard Slash",
+    "Syphon Strike",
+    [
+     "Souleater",
+     "Delirium"
+    ],
+    [
+     "Scarlet Delirium",
+     "Shadowbringer",
+     "Edge of Shadow"
+    ],
+    [
+     "Comeuppance",
+     "Carve and Spit"
+    ],
+    "Torcleaver",
+    "Bloodspiller",
+    "Hard Slash",
+    "Syphon Strike",
+    "Souleater",
+    "Hard Slash",
+    [
+     "Syphon Strike",
+     "Edge of Shadow"
+    ],
+    "Souleater",
+    "Hard Slash",
+    "Syphon Strike",
+    "Souleater",
+    "Bloodspiller",
+    "Hard Slash",
+    "Syphon Strike",
+    [
+     "Souleater",
+     "Edge of Shadow"
+    ],
+    "Hard Slash",
+    "Syphon Strike",
+    "Souleater",
+    "Bloodspiller"
+   ],
+   "len": 60,
+   "lpre": [
+    "「환영 구현」은 쓸 수 있을 때마다 바로 쓰고, 이어서 「경멸」을 써요.",
+    "「감염 지대」도 쓸 수 있을 때마다 쓰고, 이어서 「어둠 감염」을 눌러요."
+   ]
+  }
+ },
+ "GNB": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/gunbreaker/leveling-guide/",
+   "quote": "using Burst Strike whenever Solid Barrel is your next combo action and the gauge is full · using No Mercy off cooldown · all of your damaging off-GCD cooldowns (Levels 40-59 구간, Danger Zone 30초 → 3바퀴에 한 번)",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    [
+     "Keen Edge",
+     "Danger Zone"
+    ],
+    "Brutal Shell",
+    "Burst Strike",
+    "Solid Barrel",
+    "Keen Edge",
+    "Brutal Shell",
+    "Burst Strike",
+    "Solid Barrel",
+    "Keen Edge",
+    "Brutal Shell",
+    "Burst Strike",
+    "Solid Barrel"
+   ],
+   "len": 30,
+   "lpre": [
+    "「파열격」은 소일이 가득 차고 다음이 「곧은 총열」일 때 써요. 덜 찼으면 건너뛰어요.",
+    "「무자비」는 쓸 수 있을 때마다 바로 쓰고, 그동안에는 모아 둔 소일로 「파열격」을 써요."
+   ]
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/gunbreaker/leveling-guide/",
+   "quote": "Levels 60-71: Gnashing Fang is a powerful single-target combo that should be used off-cooldown and one usage per minute should always be inside No Mercy · using Burst Strike whenever Solid Barrel is your next combo action and the gauge is full",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    [
+     "Gnashing Fang",
+     "Danger Zone"
+    ],
+    "Savage Claw",
+    "Wicked Talon",
+    "Keen Edge",
+    "Brutal Shell",
+    "Solid Barrel",
+    "Keen Edge",
+    "Brutal Shell",
+    "Burst Strike",
+    "Solid Barrel",
+    "Keen Edge",
+    "Brutal Shell",
+    "Burst Strike",
+    "Solid Barrel"
+   ],
+   "len": 35,
+   "lpre": [
+    "「파열격」은 소일이 가득 차고 다음이 「곧은 총열」일 때 써요. 덜 찼으면 건너뛰어요.",
+    "「난폭한 송곳니」를 다시 쓸 수 있으면 미루지 말고 먼저 써요. 기본 콤보 중간에 써도 콤보가 끊기지 않아요.",
+    "「무자비」는 쓸 수 있을 때마다 바로 쓰고, 그동안 「음속 파괴」와 「난폭한 송곳니」를 꼭 넣어요."
+   ]
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/gunbreaker/leveling-guide/",
+   "quote": "Levels 60-71: Gnashing Fang is a powerful single-target combo that should be used off-cooldown and one usage per minute should always be inside No Mercy · using Burst Strike whenever Solid Barrel is your next combo action and the gauge is full (Jugular Rip · Abdomen Tear · Eye Gouge 는 Lv70 Continuation)",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    [
+     "Gnashing Fang",
+     "Jugular Rip",
+     "Danger Zone"
+    ],
+    [
+     "Savage Claw",
+     "Abdomen Tear"
+    ],
+    [
+     "Wicked Talon",
+     "Eye Gouge"
+    ],
+    "Keen Edge",
+    "Brutal Shell",
+    "Solid Barrel",
+    "Keen Edge",
+    "Brutal Shell",
+    "Burst Strike",
+    "Solid Barrel",
+    "Keen Edge",
+    "Brutal Shell",
+    "Burst Strike",
+    "Solid Barrel"
+   ],
+   "len": 35,
+   "lpre": [
+    "「파열격」은 소일이 가득 차고 다음이 「곧은 총열」일 때 써요. 덜 찼으면 건너뛰어요.",
+    "「난폭한 송곳니」를 다시 쓸 수 있으면 미루지 말고 먼저 써요. 기본 콤보 중간에 써도 콤보가 끊기지 않아요.",
+    "「무자비」는 쓸 수 있을 때마다 바로 쓰고, 그동안 「음속 파괴」 · 「난폭한 송곳니」 · 「원형충격파」를 꼭 넣어요."
+   ]
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/gunbreaker/leveling-guide/",
+   "quote": "Levels 72-93: Bloodfest should only be used when the gauge is empty. Bloodfest is typically used inside No Mercy · Levels 60-71: Gnashing Fang is a powerful single-target combo that should be used off-cooldown and one usage per minute should always be inside No Mercy · using Burst Strike whenever Solid Barrel is your next combo action and the gauge is full",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    [
+     "Gnashing Fang",
+     "Jugular Rip",
+     "Blasting Zone"
+    ],
+    [
+     "Savage Claw",
+     "Abdomen Tear"
+    ],
+    [
+     "Wicked Talon",
+     "Eye Gouge"
+    ],
+    "Keen Edge",
+    "Brutal Shell",
+    "Solid Barrel",
+    "Keen Edge",
+    "Brutal Shell",
+    "Burst Strike",
+    "Solid Barrel",
+    "Keen Edge",
+    "Brutal Shell",
+    "Burst Strike",
+    "Solid Barrel"
+   ],
+   "len": 35,
+   "lpre": [
+    "「파열격」은 소일이 가득 차고 다음이 「곧은 총열」일 때 써요. 덜 찼으면 건너뛰어요.",
+    "「난폭한 송곳니」를 다시 쓸 수 있으면 미루지 말고 먼저 써요. 기본 콤보 중간에 써도 콤보가 끊기지 않아요.",
+    "「무자비」는 쓸 수 있을 때마다 바로 쓰고, 그동안 「음속 파괴」 · 「난폭한 송곳니」 · 「원형충격파」를 넣어요. 소일이 비면 「피의 소일」로 채워요."
+   ]
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/gunbreaker/leveling-guide/",
+   "quote": "Levels 72-93: Prioritize Double Down when it unlocks. Bloodfest should only be used when the gauge is empty · Levels 60-71: Gnashing Fang is a powerful single-target combo that should be used off-cooldown and one usage per minute should always be inside No Mercy · using Burst Strike whenever Solid Barrel is your next combo action and the gauge is full",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    [
+     "Gnashing Fang",
+     "Jugular Rip",
+     "Blasting Zone"
+    ],
+    [
+     "Savage Claw",
+     "Abdomen Tear"
+    ],
+    [
+     "Wicked Talon",
+     "Eye Gouge"
+    ],
+    "Keen Edge",
+    "Brutal Shell",
+    "Solid Barrel",
+    "Keen Edge",
+    "Brutal Shell",
+    [
+     "Burst Strike",
+     "Hypervelocity"
+    ],
+    "Solid Barrel",
+    "Keen Edge",
+    "Brutal Shell",
+    [
+     "Burst Strike",
+     "Hypervelocity"
+    ],
+    "Solid Barrel"
+   ],
+   "len": 35,
+   "lpre": [
+    "「파열격」은 소일이 가득 차고 다음이 「곧은 총열」일 때 써요. 덜 찼으면 건너뛰어요.",
+    "「난폭한 송곳니」를 다시 쓸 수 있으면 미루지 말고 먼저 써요. 기본 콤보 중간에 써도 콤보가 끊기지 않아요.",
+    "「무자비」는 쓸 수 있을 때마다 바로 쓰고, 그동안 「이중 절단」을 가장 먼저 챙겨요. 「음속 파괴」 · 「난폭한 송곳니」 · 「원형충격파」도 넣고, 소일이 비면 「피의 소일」로 채워요."
+   ]
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/tanks/gunbreaker/openers/",
+   "quote": "Opener GNB Lv. 100 (7.4) 그림 그대로 (-0.7s Lightning Shot · No Mercy 바로 뒤 Strength Tincture) · 기본 콤보는 같은 페이지 Rotation Fundamentals 그림의 Burst Phase + Filler",
+   "op": [
+    [
+     "Lightning Shot",
+     "Bloodfest"
+    ],
+    "Keen Edge",
+    [
+     "Brutal Shell",
+     "No Mercy"
+    ],
+    [
+     "Gnashing Fang",
+     "Jugular Rip",
+     "Bow Shock"
+    ],
+    [
+     "Double Down",
+     "Blasting Zone"
+    ],
+    "Sonic Break",
+    [
+     "Savage Claw",
+     "Abdomen Tear"
+    ],
+    [
+     "Wicked Talon",
+     "Eye Gouge"
+    ],
+    "Reign of Beasts",
+    "Noble Blood",
+    "Lion Heart",
+    "Solid Barrel",
+    [
+     "Gnashing Fang",
+     "Jugular Rip"
+    ]
+   ],
+   "p": 2,
+   "psrc": "src",
+   "pre": [
+    "카운트다운 약 0.7초에 「번개 탄환」으로 적을 끌어와요."
+   ],
+   "loop": [
+    [
+     "Keen Edge",
+     "Bloodfest"
+    ],
+    [
+     "Brutal Shell",
+     "No Mercy"
+    ],
+    [
+     "Gnashing Fang",
+     "Jugular Rip",
+     "Bow Shock"
+    ],
+    [
+     "Double Down",
+     "Blasting Zone"
+    ],
+    "Sonic Break",
+    [
+     "Savage Claw",
+     "Abdomen Tear"
+    ],
+    [
+     "Wicked Talon",
+     "Eye Gouge"
+    ],
+    "Reign of Beasts",
+    "Noble Blood",
+    "Lion Heart",
+    "Solid Barrel",
+    "Keen Edge",
+    "Brutal Shell",
+    "Solid Barrel",
+    [
+     "Gnashing Fang",
+     "Jugular Rip"
+    ],
+    [
+     "Savage Claw",
+     "Abdomen Tear",
+     "Blasting Zone"
+    ],
+    [
+     "Wicked Talon",
+     "Eye Gouge"
+    ],
+    "Keen Edge",
+    "Brutal Shell",
+    "Solid Barrel",
+    "Keen Edge",
+    "Brutal Shell",
+    [
+     "Burst Strike",
+     "Hypervelocity"
+    ],
+    "Solid Barrel"
+   ],
+   "len": 60,
+   "lpre": [
+    "「파열격」은 소일이 가득 차고 다음이 「곧은 총열」일 때 써요. 소일이 남으면 한 번 더 쓰고, 덜 찼으면 건너뛰어요."
+   ]
+  }
+ },
+ "WHM": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/white-mage/leveling-guide/",
+   "quote": "keep your Aero on the boss, refreshing it when it has a two or less seconds left. Stone should be used to fill time · Aero II Lv46 · Stone II Lv18",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Aero II",
+    "Stone II",
+    "Stone II",
+    "Stone II",
+    "Stone II",
+    "Stone II",
+    "Stone II",
+    "Stone II",
+    "Stone II",
+    "Stone II",
+    "Stone II",
+    "Stone II"
+   ],
+   "len": 30,
+   "lpre": [
+    "「에어로라」 효과(30초)가 끊기지 않게 다시 걸고, 나머지는 「스톤라」로 채워요."
+   ]
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/white-mage/leveling-guide/",
+   "quote": "keep your Aero on the boss, refreshing it when it has a two or less seconds left. Stone should be used to fill time · Lv54 Stone II upgrades to Stone III · Lv56 Assize should be used on cooldown",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Aero II",
+    "Stone III",
+    "Stone III",
+    "Stone III",
+    "Stone III",
+    "Stone III",
+    "Stone III",
+    "Stone III",
+    "Stone III",
+    "Stone III",
+    "Stone III",
+    "Stone III"
+   ],
+   "len": 30,
+   "lpre": [
+    "「에어로라」 효과(30초)가 끊기지 않게 다시 걸고, 나머지는 「스톤가」로 채워요.",
+    "「심판」은 쓸 수 있을 때마다 바로 써요."
+   ]
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/white-mage/leveling-guide/",
+   "quote": "keep your Aero on the boss, refreshing it when it has a two or less seconds left. Stone should be used to fill time · You get an upgrade to Stone at level 64. Nothing changes about damage priority",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Aero II",
+    "Stone IV",
+    "Stone IV",
+    "Stone IV",
+    "Stone IV",
+    "Stone IV",
+    "Stone IV",
+    "Stone IV",
+    "Stone IV",
+    "Stone IV",
+    "Stone IV",
+    "Stone IV"
+   ],
+   "len": 30,
+   "lpre": [
+    "「에어로라」 효과(30초)가 끊기지 않게 다시 걸고, 나머지는 「스톤쟈」로 채워요.",
+    "「심판」은 쓸 수 있을 때마다 바로 써요."
+   ]
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/white-mage/leveling-guide/",
+   "quote": "keep your Aero on the boss, refreshing it when it has a two or less seconds left. Stone should be used to fill time · Lv72 Aero changes to Dia, and Stone changes to Glare · Lv74 three lilies and a Misery 1,240 potency over four GCDs, while four Glares is 1,160",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Dia",
+    "Glare",
+    "Glare",
+    "Glare",
+    "Glare",
+    "Glare",
+    "Glare",
+    "Glare",
+    "Glare",
+    "Glare",
+    "Glare",
+    "Glare"
+   ],
+   "len": 30,
+   "lpre": [
+    "「디아」 효과(30초)가 끊기지 않게 다시 걸고, 나머지는 「글레어」로 채워요.",
+    "「심판」은 쓸 수 있을 때마다 바로 써요.",
+    "치유의 백합을 세 번 쓰면 「참담한 마음」을 쓸 수 있어요. 이 레벨에서는 「글레어」만 쓰는 것보다 이득이에요."
+   ]
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/white-mage/leveling-guide/",
+   "quote": "keep your Aero on the boss, refreshing it when it has a two or less seconds left. Stone should be used to fill time · At level 82, Misery becomes neutral to Glare III… damage priority doesn’t change from level 72",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Dia",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare III"
+   ],
+   "len": 30,
+   "lpre": [
+    "「디아」 효과(30초)가 끊기지 않게 다시 걸고, 나머지는 「글레어가」로 채워요.",
+    "「심판」은 쓸 수 있을 때마다 바로 써요.",
+    "「참담한 마음」은 「글레어가」와 비기니, 회복이 필요하거나 적을 때릴 수 없을 때 치유의 백합을 써요."
+   ]
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/white-mage/openers/",
+   "quote": "Early DoT Refresh Opener White Mage LV.100 그림 그대로(Standard Opener · -2.3 Glare III 뒤 Tincture) · 기본 콤보: using a misery every minute",
+   "op": [
+    "Glare III",
+    "Dia",
+    "Glare III",
+    [
+     "Glare III",
+     "Presence of Mind"
+    ],
+    [
+     "Glare IV",
+     "Assize"
+    ],
+    "Glare IV",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare IV",
+    "Dia"
+   ],
+   "p": 0,
+   "psrc": "src",
+   "pre": [
+    "카운트다운 약 2.3초에 「글레어가」 시전을 시작해요."
+   ],
+   "loop": [
+    [
+     "Dia",
+     "Presence of Mind"
+    ],
+    [
+     "Glare IV",
+     "Assize"
+    ],
+    "Glare IV",
+    "Glare IV",
+    "Afflatus Misery",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Afflatus Rapture",
+    "Glare III",
+    "Glare III",
+    "Dia",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    [
+     "Afflatus Rapture",
+     "Assize"
+    ],
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Dia",
+    "Afflatus Rapture",
+    "Glare III",
+    "Glare III",
+    "Afflatus Misery",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    [
+     "Afflatus Rapture",
+     "Assize"
+    ],
+    "Glare III",
+    "Glare III",
+    "Dia",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Afflatus Rapture",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Glare III",
+    "Afflatus Rapture"
+   ],
+   "len": 120,
+   "lpre": [
+    "「황홀한 마음」은 회복이 필요할 때로 옮겨도 돼요. 한 명만 다쳤으면 「위로의 마음」을 써요."
+   ]
+  }
+ },
+ "SCH": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/scholar/leveling-guide/",
+   "quote": "One target: Maintain Bio II, then use Ruin/Broil · For bosses, use every 30s to keep the DoT active · Levels 45-50: use either Art of War (if in range) or Ruin – they do the same damage",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Bio II",
+    "Ruin",
+    "Ruin",
+    "Ruin",
+    "Ruin",
+    "Ruin",
+    "Ruin",
+    "Ruin",
+    "Ruin",
+    "Ruin",
+    "Ruin",
+    "Ruin"
+   ],
+   "len": 30,
+   "lpre": [
+    "「바이오라」 효과(30초)가 끊기지 않게 다시 걸고, 나머지는 「루인」으로 채워요.",
+    "「에테르 순환」은 쓸 수 있을 때마다 쓰고, 회복에 쓰고 남은 단계는 「생명력 흡수」로 써요."
+   ]
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/scholar/leveling-guide/",
+   "quote": "One target: Maintain Bio II, then use Ruin/Broil · For bosses, use every 30s to keep the DoT active · Lv54: Maintain Bio II, then use Broil",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Bio II",
+    "Broil",
+    "Broil",
+    "Broil",
+    "Broil",
+    "Broil",
+    "Broil",
+    "Broil",
+    "Broil",
+    "Broil",
+    "Broil",
+    "Broil"
+   ],
+   "len": 30,
+   "lpre": [
+    "「바이오라」 효과(30초)가 끊기지 않게 다시 걸고, 나머지는 「기염법」으로 채워요.",
+    "「에테르 순환」은 쓸 수 있을 때마다 쓰고, 회복에 쓰고 남은 단계는 「생명력 흡수」로 써요."
+   ]
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/scholar/leveling-guide/",
+   "quote": "One target: Maintain Bio II, then use Ruin/Broil · For bosses, use every 30s to keep the DoT active · Lv64: Maintain Bio II, then use Broil II · Lv66 Chain Stratagem: use it on cooldown",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Bio II",
+    "Broil II",
+    "Broil II",
+    "Broil II",
+    "Broil II",
+    "Broil II",
+    "Broil II",
+    "Broil II",
+    "Broil II",
+    "Broil II",
+    "Broil II",
+    "Broil II"
+   ],
+   "len": 30,
+   "lpre": [
+    "「바이오라」 효과(30초)가 끊기지 않게 다시 걸고, 나머지는 「마염법」으로 채워요.",
+    "「에테르 순환」은 쓸 수 있을 때마다 쓰고, 회복에 쓰고 남은 단계는 「생명력 흡수」로 써요.",
+    "「연환계」는 쓸 수 있을 때마다 바로 써요."
+   ]
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/scholar/leveling-guide/",
+   "quote": "One target: Maintain Bio II, then use Ruin/Broil · For bosses, use every 30s to keep the DoT active · Lv72: Maintain Biolysis, then use Broil III",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Biolysis",
+    "Broil III",
+    "Broil III",
+    "Broil III",
+    "Broil III",
+    "Broil III",
+    "Broil III",
+    "Broil III",
+    "Broil III",
+    "Broil III",
+    "Broil III",
+    "Broil III"
+   ],
+   "len": 30,
+   "lpre": [
+    "「고독법」 효과(30초)가 끊기지 않게 다시 걸고, 나머지는 「사염법」으로 채워요.",
+    "「에테르 순환」은 쓸 수 있을 때마다 쓰고, 회복에 쓰고 남은 단계는 「생명력 흡수」로 써요.",
+    "「연환계」는 쓸 수 있을 때마다 바로 써요."
+   ]
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/scholar/leveling-guide/",
+   "quote": "One target: Maintain Bio II, then use Ruin/Broil · For bosses, use every 30s to keep the DoT active · Lv82: Maintain Biolysis, then use Broil IV",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Biolysis",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV"
+   ],
+   "len": 30,
+   "lpre": [
+    "「고독법」 효과(30초)가 끊기지 않게 다시 걸고, 나머지는 「극염법」으로 채워요.",
+    "「에테르 순환」은 쓸 수 있을 때마다 쓰고, 회복에 쓰고 남은 단계는 「생명력 흡수」로 써요.",
+    "「연환계」는 쓸 수 있을 때마다 바로 써요."
+   ]
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/scholar/openers/",
+   "quote": "Early Refresh, 2nd GCD Chain Scholar LV.100 그림 그대로 (-1.5 Broil IV 뒤 Potion). 그림의 반반 아이콘 두 칸은 Aetherflow/Dissipation 을 서로 바꿔도 되는 자리 → 글의 기본(Aetherflow 먼저)으로 적음",
+   "op": [
+    "Broil IV",
+    [
+     "Biolysis",
+     "Aetherflow"
+    ],
+    [
+     "Broil IV",
+     "Chain Stratagem"
+    ],
+    [
+     "Broil IV",
+     "Energy Drain"
+    ],
+    [
+     "Broil IV",
+     "Energy Drain"
+    ],
+    [
+     "Broil IV",
+     "Energy Drain"
+    ],
+    [
+     "Broil IV",
+     "Dissipation"
+    ],
+    [
+     "Broil IV",
+     "Baneful Impaction"
+    ],
+    [
+     "Broil IV",
+     "Energy Drain"
+    ],
+    [
+     "Broil IV",
+     "Energy Drain"
+    ],
+    [
+     "Broil IV",
+     "Energy Drain"
+    ],
+    "Biolysis"
+   ],
+   "p": 0,
+   "psrc": "src",
+   "pre": [
+    "전투 전에 「에오스 소환」으로 요정을 불러 둬요.",
+    "카운트다운 약 1.5초에 「극염법」 시전을 시작해요.",
+    "「에테르 순환」과 「에테르 전환」은 서로 자리를 바꿔도 돼요."
+   ],
+   "loop": [
+    [
+     "Biolysis",
+     "Chain Stratagem",
+     "Aetherflow"
+    ],
+    [
+     "Broil IV",
+     "Baneful Impaction"
+    ],
+    [
+     "Broil IV",
+     "Energy Drain"
+    ],
+    [
+     "Broil IV",
+     "Energy Drain"
+    ],
+    [
+     "Broil IV",
+     "Energy Drain"
+    ],
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Biolysis",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    [
+     "Biolysis",
+     "Aetherflow"
+    ],
+    [
+     "Broil IV",
+     "Energy Drain"
+    ],
+    [
+     "Broil IV",
+     "Energy Drain"
+    ],
+    [
+     "Broil IV",
+     "Energy Drain"
+    ],
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Biolysis",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV",
+    "Broil IV"
+   ],
+   "len": 120,
+   "lpre": [
+    "「생명력 흡수」는 회복에 쓰고 남은 만큼만 써요. 다음 「에테르 순환」 전에는 꼭 비워요."
+   ]
+  }
+ },
+ "AST": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/astrologian/leveling-guide/",
+   "quote": "For bosses, you want to put your DoT spell on the boss to start and keep that up as often as possible, refreshing when it falls below three seconds. Ours is called Combust · use Combust before Malefic · Divination: Use this action on CD · Combust II Lv46(게임 데이터)",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Combust II",
+    "Malefic",
+    "Malefic",
+    "Malefic",
+    "Malefic",
+    "Malefic",
+    "Malefic",
+    "Malefic",
+    "Malefic",
+    "Malefic",
+    "Malefic",
+    "Malefic"
+   ],
+   "len": 30,
+   "lpre": [
+    "「컴버라」 효과(30초)가 끊기지 않게 다시 걸고, 나머지는 「말레피크」로 채워요.",
+    "「점복」은 쓸 수 있을 때마다 바로 써요. 「아제마의 균형」은 근접 딜러에게, 「할로네의 창」은 원거리 딜러에게 줘요."
+   ]
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/astrologian/leveling-guide/",
+   "quote": "For bosses, you want to put your DoT spell on the boss to start and keep that up as often as possible, refreshing when it falls below three seconds. Ours is called Combust · use Combust before Malefic · Divination: Use this action on CD · Malefic II Lv54(게임 데이터)",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Combust II",
+    "Malefic II",
+    "Malefic II",
+    "Malefic II",
+    "Malefic II",
+    "Malefic II",
+    "Malefic II",
+    "Malefic II",
+    "Malefic II",
+    "Malefic II",
+    "Malefic II",
+    "Malefic II"
+   ],
+   "len": 30,
+   "lpre": [
+    "「컴버라」 효과(30초)가 끊기지 않게 다시 걸고, 나머지는 「말레피라」로 채워요.",
+    "「점복」은 쓸 수 있을 때마다 바로 써요. 「아제마의 균형」은 근접 딜러에게, 「할로네의 창」은 원거리 딜러에게 줘요."
+   ]
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/astrologian/leveling-guide/",
+   "quote": "For bosses, you want to put your DoT spell on the boss to start and keep that up as often as possible, refreshing when it falls below three seconds. Ours is called Combust · use Combust before Malefic · Divination: Use this action on CD · Malefic III Lv64(게임 데이터) · Lv62 Earthly Star: Use this ability often!",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Combust II",
+    "Malefic III",
+    "Malefic III",
+    "Malefic III",
+    "Malefic III",
+    "Malefic III",
+    "Malefic III",
+    "Malefic III",
+    "Malefic III",
+    "Malefic III",
+    "Malefic III",
+    "Malefic III"
+   ],
+   "len": 30,
+   "lpre": [
+    "「컴버라」 효과(30초)가 끊기지 않게 다시 걸고, 나머지는 「말레피가」로 채워요.",
+    "「점복」은 쓸 수 있을 때마다 바로 써요. 「아제마의 균형」은 근접 딜러에게, 「할로네의 창」은 원거리 딜러에게 줘요.",
+    "「지상의 별」은 미리 깔아 두고, 쓸 수 있을 때마다 써요."
+   ]
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/astrologian/leveling-guide/",
+   "quote": "For bosses, you want to put your DoT spell on the boss to start and keep that up as often as possible, refreshing when it falls below three seconds. Ours is called Combust · use Combust before Malefic · Divination: Use this action on CD · Combust III · Malefic IV Lv72(게임 데이터)",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Combust III",
+    "Malefic IV",
+    "Malefic IV",
+    "Malefic IV",
+    "Malefic IV",
+    "Malefic IV",
+    "Malefic IV",
+    "Malefic IV",
+    "Malefic IV",
+    "Malefic IV",
+    "Malefic IV",
+    "Malefic IV"
+   ],
+   "len": 30,
+   "lpre": [
+    "「컴버가」 효과(30초)가 끊기지 않게 다시 걸고, 나머지는 「말레피쟈」로 채워요.",
+    "「점복」은 쓸 수 있을 때마다 바로 써요. 「아제마의 균형」은 근접 딜러에게, 「할로네의 창」은 원거리 딜러에게 줘요.",
+    "「지상의 별」은 미리 깔아 두고, 쓸 수 있을 때마다 써요."
+   ]
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/astrologian/leveling-guide/",
+   "quote": "For bosses, you want to put your DoT spell on the boss to start and keep that up as often as possible, refreshing when it falls below three seconds. Ours is called Combust · use Combust before Malefic · Divination: Use this action on CD · Fall Malefic Lv82(게임 데이터) · Lv90 Macrocosmos is damage neutral on single target",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Combust III",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic"
+   ],
+   "len": 30,
+   "lpre": [
+    "「컴버가」 효과(30초)가 끊기지 않게 다시 걸고, 나머지는 「폴 말레피크」로 채워요.",
+    "「점복」은 쓸 수 있을 때마다 바로 써요. 「아제마의 균형」은 근접 딜러에게, 「할로네의 창」은 원거리 딜러에게 줘요.",
+    "「지상의 별」은 미리 깔아 두고, 쓸 수 있을 때마다 써요."
+   ]
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/astrologian/basic-guide/",
+   "quote": "after our opener at 1 minute, we will use Astral Draw… Hold these actions for another minute until Divination is back · use The Balance and Lord, then draw, then The Spear · use Oracle while Divination is up · Earthly Star off-CD (오프너 그림은 못 봄)",
+   "loop": [
+    [
+     "Combust III",
+     "Divination",
+     "the Balance"
+    ],
+    [
+     "Fall Malefic",
+     "Lord of Crowns"
+    ],
+    [
+     "Fall Malefic",
+     "Umbral Draw"
+    ],
+    [
+     "Fall Malefic",
+     "the Spear"
+    ],
+    [
+     "Fall Malefic",
+     "Oracle"
+    ],
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    [
+     "Combust III",
+     "Earthly Star"
+    ],
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    [
+     "Combust III",
+     "Astral Draw"
+    ],
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    [
+     "Combust III",
+     "Earthly Star"
+    ],
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic",
+    "Fall Malefic"
+   ],
+   "len": 120,
+   "lpre": [
+    "1분에 뽑은 「아제마의 균형」과 「왕의 검」은 바로 쓰지 말고, 다음 「점복」 때까지 들고 있어요.",
+    "「아제마의 균형」은 근접 딜러에게, 「할로네의 창」은 원거리 딜러에게 줘요."
+   ],
+   "no": "100레벨 오프너는 원본 그림을 아직 확인하지 못해서 비워 뒀어요. 아래 기본 콤보부터 보면 돼요."
+  }
+ },
+ "SGE": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/sage/leveling-guide/",
+   "quote": "In boss fights, keep your Eukrasian Dosis DoT up on the enemy at all times · Simply cast Dosis and use your Phlegma charges as they come up",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Eukrasia",
+    "Eukrasian Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis"
+   ],
+   "len": 30,
+   "lpre": [
+    "「정상건강: 도시스」의 지속 피해(30초)가 끊기지 않게 다시 걸어요.",
+    "「플레그마」는 쓸 수 있을 때마다 바로 써요."
+   ]
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/sage/leveling-guide/",
+   "quote": "In boss fights, keep your Eukrasian Dosis DoT up on the enemy at all times · Simply cast Dosis and use your Phlegma charges as they come up",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Eukrasia",
+    "Eukrasian Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis"
+   ],
+   "len": 30,
+   "lpre": [
+    "「정상건강: 도시스」의 지속 피해(30초)가 끊기지 않게 다시 걸어요.",
+    "「플레그마」는 쓸 수 있을 때마다 바로 써요."
+   ]
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/sage/leveling-guide/",
+   "quote": "In boss fights, keep your Eukrasian Dosis DoT up on the enemy at all times · Simply cast Dosis and use your Phlegma charges as they come up · At this level range, Toxikon is a loss in single target situations",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Eukrasia",
+    "Eukrasian Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis",
+    "Dosis"
+   ],
+   "len": 30,
+   "lpre": [
+    "「정상건강: 도시스」의 지속 피해(30초)가 끊기지 않게 다시 걸어요.",
+    "「플레그마」는 쓸 수 있을 때마다 바로 써요."
+   ]
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/sage/leveling-guide/",
+   "quote": "In boss fights, keep your Eukrasian Dosis DoT up on the enemy at all times · Simply cast Dosis and use your Phlegma charges as they come up · Dosis II Lv72(게임 데이터)",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Eukrasia",
+    "Eukrasian Dosis II",
+    "Dosis II",
+    "Dosis II",
+    "Dosis II",
+    "Dosis II",
+    "Dosis II",
+    "Dosis II",
+    "Dosis II",
+    "Dosis II",
+    "Dosis II",
+    "Dosis II",
+    "Dosis II"
+   ],
+   "len": 30,
+   "lpre": [
+    "「정상건강: 도시스 2」의 지속 피해(30초)가 끊기지 않게 다시 걸어요.",
+    "「플레그마 2」는 쓸 수 있을 때마다 바로 써요."
+   ]
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/sage/leveling-guide/",
+   "quote": "In boss fights, keep your Eukrasian Dosis DoT up on the enemy at all times · Simply cast Dosis and use your Phlegma charges as they come up · Dosis III Lv82(게임 데이터) · Pneuma does the same damage as Dosis",
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "loop": [
+    "Eukrasia",
+    "Eukrasian Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III"
+   ],
+   "len": 30,
+   "lpre": [
+    "「정상건강: 도시스 3」의 지속 피해(30초)가 끊기지 않게 다시 걸어요.",
+    "「플레그마 3」은 쓸 수 있을 때마다 바로 써요."
+   ]
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/healers/sage/openers/",
+   "quote": "Standard Opener = Toxikon Opener with Potion Sage LV.100 그림 그대로 (-5 Eukrasia · -2.1 Gemdraught · -1.5 Toxikon II)",
+   "op": [
+    "Eukrasia",
+    "Toxikon II",
+    "Eukrasian Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    [
+     "Phlegma III",
+     "Psyche"
+    ],
+    "Phlegma III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Eukrasia",
+    "Eukrasian Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III"
+   ],
+   "p": 0,
+   "psrc": "src",
+   "pre": [
+    "전투 전에 탱커에게 「심각인」을 걸어 둬요.",
+    "카운트다운 약 5초에 「정상건강」을 눌러 두고, 약 1.5초에 「톡시콘 2」를 써요.",
+    "「톡시콘 2」는 의술침이 1개 있어야 쓸 수 있어요."
+   ],
+   "loop": [
+    "Eukrasia",
+    "Eukrasian Dosis III",
+    [
+     "Phlegma III",
+     "Psyche"
+    ],
+    "Phlegma III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Eukrasia",
+    "Eukrasian Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Eukrasia",
+    "Eukrasian Dosis III",
+    [
+     "Phlegma III",
+     "Psyche"
+    ],
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Eukrasia",
+    "Eukrasian Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III",
+    "Dosis III"
+   ],
+   "len": 120,
+   "lpre": [
+    "「정상건강」을 누르면 다음 「도시스 3」 자리에서 「정상건강: 도시스 3」이 나가요."
+   ]
+  }
+ },
+ "MNK": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/monk/leveling-guide/",
+   "quote": "\"use Spenders while Balls are available in the respective Form, and use Gainers while no Balls are available\" · Twin Snakes 1 Raptor Ball, Demolish 2 Coeurl Balls, Dragon Kick 1 Opo Ball (구간 없이 50레벨부터 공통). 18칸은 이 규칙을 그대로 편 한 바퀴. 92레벨 전이라 Bootshine/True Strike/Snap Punch.",
+   "loop": [
+    "Dragon Kick",
+    "Twin Snakes",
+    "Demolish",
+    "Bootshine",
+    "True Strike",
+    "Snap Punch",
+    "Dragon Kick",
+    "Twin Snakes",
+    "Snap Punch",
+    "Bootshine",
+    "True Strike",
+    "Demolish",
+    "Dragon Kick",
+    "Twin Snakes",
+    "Snap Punch",
+    "Bootshine",
+    "True Strike",
+    "Snap Punch"
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "lpre": [
+    "공력이 있으면 「연격」·「정권 지르기」·「붕권」을, 없으면 공력을 채우는 「쌍룡각」·「쌍장타」·「파쇄권」을 씁니다.",
+    "투기가 5개 모이면 콤보 사이에 「철산고」를 씁니다."
+   ]
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/monk/leveling-guide/",
+   "quote": "\"use Spenders while Balls are available in the respective Form, and use Gainers while no Balls are available\" · Twin Snakes 1 Raptor Ball, Demolish 2 Coeurl Balls, Dragon Kick 1 Opo Ball (구간 없이 50레벨부터 공통). 18칸은 이 규칙을 그대로 편 한 바퀴. 92레벨 전이라 Bootshine/True Strike/Snap Punch.",
+   "loop": [
+    "Dragon Kick",
+    "Twin Snakes",
+    "Demolish",
+    "Bootshine",
+    "True Strike",
+    "Snap Punch",
+    "Dragon Kick",
+    "Twin Snakes",
+    "Snap Punch",
+    "Bootshine",
+    "True Strike",
+    "Demolish",
+    "Dragon Kick",
+    "Twin Snakes",
+    "Snap Punch",
+    "Bootshine",
+    "True Strike",
+    "Snap Punch"
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "lpre": [
+    "공력이 있으면 「연격」·「정권 지르기」·「붕권」을, 없으면 공력을 채우는 「쌍룡각」·「쌍장타」·「파쇄권」을 씁니다.",
+    "투기가 5개 모이면 콤보 사이에 「음양투기참」을 씁니다."
+   ]
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/monk/leveling-guide/",
+   "quote": "\"use Spenders while Balls are available in the respective Form, and use Gainers while no Balls are available\" · Twin Snakes 1 Raptor Ball, Demolish 2 Coeurl Balls, Dragon Kick 1 Opo Ball (구간 없이 50레벨부터 공통). 18칸은 이 규칙을 그대로 편 한 바퀴. 92레벨 전이라 Bootshine/True Strike/Snap Punch.",
+   "loop": [
+    "Dragon Kick",
+    "Twin Snakes",
+    "Demolish",
+    "Bootshine",
+    "True Strike",
+    "Snap Punch",
+    "Dragon Kick",
+    "Twin Snakes",
+    "Snap Punch",
+    "Bootshine",
+    "True Strike",
+    "Demolish",
+    "Dragon Kick",
+    "Twin Snakes",
+    "Snap Punch",
+    "Bootshine",
+    "True Strike",
+    "Snap Punch"
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "lpre": [
+    "공력이 있으면 「연격」·「정권 지르기」·「붕권」을, 없으면 공력을 채우는 「쌍룡각」·「쌍장타」·「파쇄권」을 씁니다.",
+    "투기가 5개 모이면 콤보 사이에 「음양투기참」을 씁니다."
+   ]
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/monk/leveling-guide/",
+   "quote": "\"use Spenders while Balls are available in the respective Form, and use Gainers while no Balls are available\" · Twin Snakes 1 Raptor Ball, Demolish 2 Coeurl Balls, Dragon Kick 1 Opo Ball (구간 없이 50레벨부터 공통). 18칸은 이 규칙을 그대로 편 한 바퀴. 92레벨 전이라 Bootshine/True Strike/Snap Punch.",
+   "loop": [
+    "Dragon Kick",
+    "Twin Snakes",
+    "Demolish",
+    "Bootshine",
+    "True Strike",
+    "Snap Punch",
+    "Dragon Kick",
+    "Twin Snakes",
+    "Snap Punch",
+    "Bootshine",
+    "True Strike",
+    "Demolish",
+    "Dragon Kick",
+    "Twin Snakes",
+    "Snap Punch",
+    "Bootshine",
+    "True Strike",
+    "Snap Punch"
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "lpre": [
+    "공력이 있으면 「연격」·「정권 지르기」·「붕권」을, 없으면 공력을 채우는 「쌍룡각」·「쌍장타」·「파쇄권」을 씁니다.",
+    "투기가 5개 모이면 콤보 사이에 「음양투기참」을 씁니다."
+   ]
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/monk/leveling-guide/",
+   "quote": "\"use Spenders while Balls are available in the respective Form, and use Gainers while no Balls are available\" · Twin Snakes 1 Raptor Ball, Demolish 2 Coeurl Balls, Dragon Kick 1 Opo Ball (구간 없이 50레벨부터 공통). 18칸은 이 규칙을 그대로 편 한 바퀴. 92레벨 전이라 Bootshine/True Strike/Snap Punch.",
+   "loop": [
+    "Dragon Kick",
+    "Twin Snakes",
+    "Demolish",
+    "Bootshine",
+    "True Strike",
+    "Snap Punch",
+    "Dragon Kick",
+    "Twin Snakes",
+    "Snap Punch",
+    "Bootshine",
+    "True Strike",
+    "Demolish",
+    "Dragon Kick",
+    "Twin Snakes",
+    "Snap Punch",
+    "Bootshine",
+    "True Strike",
+    "Snap Punch"
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "lpre": [
+    "공력이 있으면 「연격」·「정권 지르기」·「붕권」을, 없으면 공력을 채우는 「쌍룡각」·「쌍장타」·「파쇄권」을 씁니다.",
+    "투기가 5개 모이면 콤보 사이에 「음양투기참」을 씁니다."
+   ]
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/monk/openers/",
+   "quote": "Solar Lunar - DK Opener (5s Buffs) 그림. 기본으로 고른 까닭: \"choose dk opener as the default\" · basic guide \"Solar Lunar tends to be safest option\" · \"Most party compositions will prefer 5s Buffs\". 탕약은 Twin Snakes 뒤(Demolish 앞). loop: 저장소 12칸은 Demolish 가 호랑이 공력을 넘치게 해(2개 남은 채 다시 씀) 18칸으로 바로잡음.",
+   "opsrc": "https://www.thebalanceffxiv.com/img/jobs/mnk/sl5s-dk.png",
+   "op": [
+    [
+     "Dragon Kick",
+     "Perfect Balance"
+    ],
+    "Twin Snakes",
+    [
+     "Demolish",
+     "Brotherhood",
+     "Riddle of Fire"
+    ],
+    [
+     "Leaping Opo",
+     "the Forbidden Chakra",
+     "Riddle of Wind"
+    ],
+    "Rising Phoenix",
+    "Dragon Kick",
+    "Wind's Reply",
+    "Fire's Reply",
+    [
+     "Leaping Opo",
+     "Perfect Balance"
+    ],
+    "Dragon Kick",
+    "Leaping Opo",
+    "Dragon Kick",
+    "Elixir Burst",
+    "Leaping Opo"
+   ],
+   "p": 1,
+   "psrc": "src",
+   "pre": [
+    "전투 전에 「음양투기」로 투기 5개를 채웁니다.",
+    "「연무」를 눌러 어떤 품새의 기술이든 쓸 수 있게 해 둡니다."
+   ],
+   "loop": [
+    "Dragon Kick",
+    "Twin Snakes",
+    "Demolish",
+    "Leaping Opo",
+    "Rising Raptor",
+    "Pouncing Coeurl",
+    "Dragon Kick",
+    "Twin Snakes",
+    "Pouncing Coeurl",
+    "Leaping Opo",
+    "Rising Raptor",
+    "Demolish",
+    "Dragon Kick",
+    "Twin Snakes",
+    "Pouncing Coeurl",
+    "Leaping Opo",
+    "Rising Raptor",
+    "Pouncing Coeurl"
+   ],
+   "no": null,
+   "lpre": [
+    "공력이 있으면 「원무연격」·「용함정권격」·「호습붕권」을, 없으면 공력을 채우는 「쌍룡각」·「쌍장타」·「파쇄권」을 씁니다.",
+    "투기가 5개 모이면 콤보 사이에 「음양투기참」을 씁니다."
+   ]
+  }
+ },
+ "DRG": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/dragoon/leveling-guide/",
+   "quote": "Levels 50-55: True Thrust -> Disembowel -> Chaos Thrust / True Thrust -> Vorpal Thrust -> Full Thrust",
+   "loop": [
+    "True Thrust",
+    "Disembowel",
+    "Chaos Thrust",
+    "True Thrust",
+    "Vorpal Thrust",
+    "Full Thrust"
+   ],
+   "len": 15,
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/dragoon/leveling-guide/",
+   "quote": "Levels 58-63: True Thrust -> Disembowel -> Chaos Thrust -> Wheeling Thrust / True Thrust -> Vorpal Thrust -> Full Thrust -> Fang and Claw",
+   "loop": [
+    "True Thrust",
+    "Disembowel",
+    "Chaos Thrust",
+    "Wheeling Thrust",
+    "True Thrust",
+    "Vorpal Thrust",
+    "Full Thrust",
+    "Fang and Claw"
+   ],
+   "len": 20,
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/dragoon/leveling-guide/",
+   "quote": "Levels 64-100: \"Drakesbane ... is used as the 5th action in both combos. From here on out you will always alternate between the two combos.\" Raiden Thrust 는 76레벨부터라 True Thrust.",
+   "loop": [
+    "True Thrust",
+    "Disembowel",
+    "Chaos Thrust",
+    "Wheeling Thrust",
+    "Drakesbane",
+    "True Thrust",
+    "Vorpal Thrust",
+    "Full Thrust",
+    "Fang and Claw",
+    "Drakesbane"
+   ],
+   "len": 25,
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/dragoon/leveling-guide/",
+   "quote": "Levels 64-100: \"Drakesbane ... is used as the 5th action in both combos. From here on out you will always alternate between the two combos.\" \"At level 76 your True Thrust button will turn into Raiden Thrust after executing a final combo action.\" 86레벨 전이라 Chaos Thrust · Full Thrust.",
+   "loop": [
+    "Raiden Thrust",
+    "Disembowel",
+    "Chaos Thrust",
+    "Wheeling Thrust",
+    "Drakesbane",
+    "Raiden Thrust",
+    "Vorpal Thrust",
+    "Full Thrust",
+    "Fang and Claw",
+    "Drakesbane"
+   ],
+   "len": 25,
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "lpre": [
+    "맨 처음 한 번은 「직선 찌르기」로 시작합니다."
+   ]
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/dragoon/leveling-guide/",
+   "quote": "Levels 64-100: \"Drakesbane ... is used as the 5th action in both combos. From here on out you will always alternate between the two combos.\" 86레벨부터 Chaotic Spring · Heavens' Thrust. Wyrmwind Thrust 자리: basic guide \"you will always be using Wyrmwind Thrust during your Chaotic Spring combo\"(Raiden Thrust 2번마다 1번).",
+   "loop": [
+    [
+     "Raiden Thrust",
+     "Wyrmwind Thrust"
+    ],
+    "Disembowel",
+    "Chaotic Spring",
+    "Wheeling Thrust",
+    "Drakesbane",
+    "Raiden Thrust",
+    "Vorpal Thrust",
+    "Heavens' Thrust",
+    "Fang and Claw",
+    "Drakesbane"
+   ],
+   "len": 25,
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "lpre": [
+    "맨 처음 한 번은 「직선 찌르기」로 시작하고, 「천룡점정」은 천룡의 눈이 2단계일 때 씁니다.",
+    "「하이 점프」·「생명력 쇄도」 같은 나머지 능력은 재사용 대기마다 콤보 사이에 씁니다."
+   ]
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/dragoon/openers/",
+   "quote": "Standard Opener - No PT 그림(7.1): True Thrust, Spiral Blow (Lance Charge, 탕약), Chaotic Spring (Battle Litany, Geirskogul), Wheeling Thrust (High Jump, Life Surge), Drakesbane (Dragonfire Dive, Nastrond), Raiden Thrust (Stardiver), Lance Barrage (Starcross, Life Surge), Heavens' Thrust (Rise of the Dragon, Mirage Dive), Fang and Claw, Drakesbane, Raiden Thrust (Wyrmwind Thrust). Wyrmwind Thrust 자리: basic guide \"you will always be using Wyrmwind Thrust during your Chaotic Spring combo\"(Raiden Thrust 2번마다 1번).",
+   "opsrc": "https://github.com/RhyTamok/XIVdrg/blob/main/DRG/Graphics/Openers/Dragoon_Standard_Opener_-_No_PT.png",
+   "op": [
+    "True Thrust",
+    [
+     "Spiral Blow",
+     "Lance Charge"
+    ],
+    [
+     "Chaotic Spring",
+     "Battle Litany",
+     "Geirskogul"
+    ],
+    [
+     "Wheeling Thrust",
+     "High Jump",
+     "Life Surge"
+    ],
+    [
+     "Drakesbane",
+     "Dragonfire Dive",
+     "Nastrond"
+    ],
+    [
+     "Raiden Thrust",
+     "Stardiver"
+    ],
+    [
+     "Lance Barrage",
+     "Starcross",
+     "Life Surge"
+    ],
+    [
+     "Heavens' Thrust",
+     "Rise of the Dragon",
+     "Mirage Dive"
+    ],
+    "Fang and Claw",
+    "Drakesbane",
+    [
+     "Raiden Thrust",
+     "Wyrmwind Thrust"
+    ]
+   ],
+   "p": 1,
+   "psrc": "src",
+   "pre": [
+    "카운트다운이 끝날 때 보스에게 붙어 「직선 찌르기」를 씁니다."
+   ],
+   "loop": [
+    [
+     "Raiden Thrust",
+     "Wyrmwind Thrust"
+    ],
+    "Spiral Blow",
+    "Chaotic Spring",
+    "Wheeling Thrust",
+    "Drakesbane",
+    "Raiden Thrust",
+    "Lance Barrage",
+    "Heavens' Thrust",
+    "Fang and Claw",
+    "Drakesbane"
+   ],
+   "len": 25,
+   "no": null,
+   "lpre": [
+    "맨 처음 한 번은 「직선 찌르기」로 시작하고, 「천룡점정」은 천룡의 눈이 2단계일 때 씁니다.",
+    "「하이 점프」·「생명력 쇄도」 같은 나머지 능력은 재사용 대기마다 콤보 사이에 씁니다."
+   ]
+  }
+ },
+ "NIN": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/ninja/leveling-guide/",
+   "quote": "Levels 50-69 오프너 그림에 Armor Crush(54레벨)가 들어 있어 50레벨에서는 그대로 못 씀 → op 를 뺌. loop: \"Standard 1-2-3 combo\" (50레벨 마무리는 Aeolian Edge 뿐) — 한 바퀴 3칸을 두 번 적음.",
+   "opsrc": "https://www.thebalanceffxiv.com/img/jobs/nin/ninja-level-50-69-ninja-opener.png",
+   "loop": [
+    "Spinning Edge",
+    "Gust Slash",
+    "Aeolian Edge",
+    "Spinning Edge",
+    "Gust Slash",
+    "Aeolian Edge"
+   ],
+   "no": "자료의 50~69레벨 오프너에는 54레벨에 배우는 「강갑파점 찌르기」가 들어 있어, 50레벨에는 그대로 쓸 수 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/ninja/leveling-guide/",
+   "quote": "Levels 50-69 그림 그대로. 글의 \"Replace DWaD with Assassinate\" 는 56레벨 전 이야기라 60은 그림대로. loop: \"Always use Armor Crush as your first combo finisher\" · \"using Armor Crush once every 2 Aeolian Edges\"",
+   "opsrc": "https://www.thebalanceffxiv.com/img/jobs/nin/ninja-level-50-69-ninja-opener.png",
+   "op": [
+    [
+     "Suiton",
+     "Kassatsu"
+    ],
+    "Spinning Edge",
+    "Gust Slash",
+    "Armor Crush",
+    [
+     "Spinning Edge",
+     "Mug",
+     "Trick Attack"
+    ],
+    [
+     "Raiton",
+     "Dream Within a Dream"
+    ],
+    "Raiton",
+    "Gust Slash",
+    "Raiton",
+    "Aeolian Edge",
+    "Spinning Edge",
+    "Gust Slash",
+    "Aeolian Edge",
+    "Spinning Edge",
+    "Gust Slash",
+    "Armor Crush"
+   ],
+   "p": 1,
+   "psrc": "lv100",
+   "pre": [
+    "카운트다운 약 6초 전에 「하늘의 인」→「땅의 인」→「사람의 인」을 맺고, 약 1초에 「인술」을 눌러 수둔술을 씁니다.",
+    "뇌둔술은 「하늘의 인」→「땅의 인」→「인술」으로 씁니다."
+   ],
+   "loop": [
+    "Spinning Edge",
+    "Gust Slash",
+    "Armor Crush",
+    "Spinning Edge",
+    "Gust Slash",
+    "Aeolian Edge",
+    "Spinning Edge",
+    "Gust Slash",
+    "Aeolian Edge"
+   ],
+   "no": null
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/ninja/leveling-guide/",
+   "quote": "Levels 70-72 그림 그대로(첫 기술 Raiton) · \"Potion should be used after Spinning Edge.\" loop: \"Always use Armor Crush as your first combo finisher\" · \"using Armor Crush once every 2 Aeolian Edges\"",
+   "opsrc": "https://www.thebalanceffxiv.com/img/jobs/nin/ninja_70.png",
+   "op": [
+    "Raiton",
+    "Spinning Edge",
+    [
+     "Gust Slash",
+     "Dokumori",
+     "Ten Chi Jin"
+    ],
+    "Fuma Shuriken",
+    "Raiton",
+    [
+     "Suiton",
+     "Trick Attack"
+    ],
+    [
+     "Armor Crush",
+     "Dream Within a Dream",
+     "Kassatsu"
+    ],
+    [
+     "Raiton",
+     "Bhavacakra"
+    ],
+    "Raiton",
+    "Raiton",
+    "Spinning Edge",
+    "Gust Slash",
+    "Aeolian Edge"
+   ],
+   "p": 1,
+   "psrc": "src",
+   "pre": [
+    "뇌둔술은 「하늘의 인」→「땅의 인」→「인술」으로 씁니다.",
+    "「천지인」 중에는 「하늘의 인」→「땅의 인」→「사람의 인」을 차례로 누르면 풍마의 수리검 · 뇌둔술 · 수둔술이 나갑니다."
+   ],
+   "loop": [
+    "Spinning Edge",
+    "Gust Slash",
+    "Armor Crush",
+    "Spinning Edge",
+    "Gust Slash",
+    "Aeolian Edge",
+    "Spinning Edge",
+    "Gust Slash",
+    [
+     "Aeolian Edge",
+     "Bhavacakra"
+    ]
+   ],
+   "no": null,
+   "lpre": [
+    "「육도윤회」는 인법이 50 이상일 때 콤보 사이에 씁니다."
+   ]
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/ninja/leveling-guide/",
+   "quote": "Levels 80-89 그림 그대로. loop: \"Always use Armor Crush as your first combo finisher\" · \"using Armor Crush once every 2 Aeolian Edges\"",
+   "opsrc": "https://www.thebalanceffxiv.com/img/jobs/nin/ninja-level-80-89-ninja-opener.png",
+   "op": [
+    [
+     "Suiton",
+     "Kassatsu"
+    ],
+    "Spinning Edge",
+    [
+     "Gust Slash",
+     "Dokumori",
+     "Bunshin"
+    ],
+    "Armor Crush",
+    [
+     "Spinning Edge",
+     "Trick Attack",
+     "Dream Within a Dream"
+    ],
+    "Hyosho Ranryu",
+    [
+     "Raiton",
+     "Ten Chi Jin"
+    ],
+    "Fuma Shuriken",
+    "Raiton",
+    [
+     "Suiton",
+     "Meisui"
+    ],
+    [
+     "Raiton",
+     "Bhavacakra"
+    ],
+    "Gust Slash",
+    "Aeolian Edge",
+    "Spinning Edge",
+    "Gust Slash"
+   ],
+   "p": 1,
+   "psrc": "lv100",
+   "pre": [
+    "카운트다운 약 6초 전에 「하늘의 인」→「땅의 인」→「사람의 인」을 맺고, 약 1초에 「인술」을 눌러 수둔술을 씁니다.",
+    "뇌둔술은 「하늘의 인」→「땅의 인」→「인술」, 빙정난류술은 「생사여탈」을 켠 채 「하늘의 인」→「사람의 인」→「인술」으로 씁니다.",
+    "「천지인」 중에는 「하늘의 인」→「땅의 인」→「사람의 인」을 차례로 누르면 풍마의 수리검 · 뇌둔술 · 수둔술이 나갑니다."
+   ],
+   "loop": [
+    "Spinning Edge",
+    "Gust Slash",
+    "Armor Crush",
+    "Spinning Edge",
+    "Gust Slash",
+    "Aeolian Edge",
+    "Spinning Edge",
+    "Gust Slash",
+    [
+     "Aeolian Edge",
+     "Bhavacakra"
+    ]
+   ],
+   "no": null,
+   "lpre": [
+    "「육도윤회」는 인법이 50 이상일 때 콤보 사이에 씁니다."
+   ]
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/ninja/leveling-guide/",
+   "quote": "Levels 90+ 그림 그대로. loop: \"Always use Armor Crush as your first combo finisher\" · \"using Armor Crush once every 2 Aeolian Edges\"",
+   "opsrc": "https://www.thebalanceffxiv.com/img/jobs/nin/ninja-level-90-ninja-opener.png",
+   "op": [
+    [
+     "Suiton",
+     "Kassatsu"
+    ],
+    "Spinning Edge",
+    [
+     "Gust Slash",
+     "Dokumori",
+     "Bunshin"
+    ],
+    "Phantom Kamaitachi",
+    [
+     "Armor Crush",
+     "Trick Attack",
+     "Dream Within a Dream"
+    ],
+    "Hyosho Ranryu",
+    [
+     "Raiton",
+     "Ten Chi Jin"
+    ],
+    "Fuma Shuriken",
+    "Raiton",
+    [
+     "Suiton",
+     "Meisui"
+    ],
+    [
+     "Forked Raiju",
+     "Bhavacakra"
+    ],
+    [
+     "Forked Raiju",
+     "Bhavacakra"
+    ],
+    "Raiton",
+    "Forked Raiju",
+    "Spinning Edge"
+   ],
+   "p": 1,
+   "psrc": "lv100",
+   "pre": [
+    "카운트다운 약 6초 전에 「하늘의 인」→「땅의 인」→「사람의 인」을 맺고, 약 1초에 「인술」을 눌러 수둔술을 씁니다.",
+    "뇌둔술은 「하늘의 인」→「땅의 인」→「인술」, 빙정난류술은 「생사여탈」을 켠 채 「하늘의 인」→「사람의 인」→「인술」으로 씁니다.",
+    "「천지인」 중에는 「하늘의 인」→「땅의 인」→「사람의 인」을 차례로 누르면 풍마의 수리검 · 뇌둔술 · 수둔술이 나갑니다."
+   ],
+   "loop": [
+    "Spinning Edge",
+    "Gust Slash",
+    "Armor Crush",
+    "Spinning Edge",
+    "Gust Slash",
+    "Aeolian Edge",
+    "Spinning Edge",
+    "Gust Slash",
+    [
+     "Aeolian Edge",
+     "Bhavacakra"
+    ]
+   ],
+   "no": null,
+   "lpre": [
+    "「육도윤회」는 인법이 50 이상일 때 콤보 사이에 씁니다."
+   ]
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/ninja/openers/",
+   "quote": "Standard - 4th GCD 그림(3rd GCD 는 \"slightly weaker opener\"). 탕약은 Spinning Edge 뒤. loop: 저장소 순서(뇌둔술 → 월영뇌수아 포함) 그대로, 육도윤회만 2번→1번(한 바퀴 인법 80).",
+   "opsrc": "https://www.thebalanceffxiv.com/img/jobs/nin/standard4th-1-.png",
+   "op": [
+    [
+     "Suiton",
+     "Kassatsu"
+    ],
+    "Spinning Edge",
+    [
+     "Gust Slash",
+     "Dokumori",
+     "Bunshin"
+    ],
+    "Phantom Kamaitachi",
+    [
+     "Armor Crush",
+     "Kunai's Bane"
+    ],
+    [
+     "Hyosho Ranryu",
+     "Dream Within a Dream"
+    ],
+    [
+     "Raiton",
+     "Ten Chi Jin"
+    ],
+    "Fuma Shuriken",
+    "Raiton",
+    [
+     "Suiton",
+     "Meisui"
+    ],
+    [
+     "Fleeting Raiju",
+     "Zesho Meppo",
+     "Tenri Jindo"
+    ],
+    [
+     "Fleeting Raiju",
+     "Bhavacakra"
+    ],
+    "Raiton",
+    "Fleeting Raiju"
+   ],
+   "p": 1,
+   "psrc": "src",
+   "pre": [
+    "카운트다운 약 6초 전에 「하늘의 인」→「땅의 인」→「사람의 인」을 맺고, 약 1초에 「인술」을 눌러 수둔술을 씁니다.",
+    "뇌둔술은 「하늘의 인」→「땅의 인」→「인술」, 빙정난류술은 「생사여탈」을 켠 채 「하늘의 인」→「사람의 인」→「인술」으로 씁니다.",
+    "「천지인」 중에는 「하늘의 인」→「땅의 인」→「사람의 인」을 차례로 누르면 풍마의 수리검 · 뇌둔술 · 수둔술이 나갑니다."
+   ],
+   "loop": [
+    "Spinning Edge",
+    "Gust Slash",
+    "Armor Crush",
+    "Spinning Edge",
+    "Gust Slash",
+    "Aeolian Edge",
+    "Raiton",
+    "Fleeting Raiju",
+    "Spinning Edge",
+    "Gust Slash",
+    [
+     "Aeolian Edge",
+     "Bhavacakra"
+    ]
+   ],
+   "no": null,
+   "lpre": [
+    "「육도윤회」는 인법이 50 이상일 때 콤보 사이에 씁니다.",
+    "「백뢰총」이 곧 돌아오면 인을 아껴 수둔술부터 준비합니다."
+   ]
+  }
+ },
+ "SAM": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/samurai/leveling-guide/",
+   "quote": "Level 50 Opener: Meikyo Shisui, Gekko, Kasha, Yukikaze, Midare Setsugekka, Hakaze, Yukikaze, Higanbana. loop: \"Rotate through your combos and smash that Midare button\" (Level 50) · 콤보 순서는 openers 쪽 2.14 Cheat Sheet 의 Cooldown Phase(Yukikaze → Gekko → Kasha → Midare; Gyofu 는 92레벨 전 Hakaze).",
+   "opsrc": "https://ffxivrotations.com/3et8",
+   "op": [
+    "Gekko",
+    "Kasha",
+    "Yukikaze",
+    "Midare Setsugekka",
+    "Hakaze",
+    "Yukikaze",
+    "Higanbana"
+   ],
+   "p": 0,
+   "psrc": "lv100",
+   "pre": [
+    "전투 전에 「명경지수」를 미리 써 둡니다."
+   ],
+   "loop": [
+    "Hakaze",
+    "Yukikaze",
+    "Hakaze",
+    "Jinpu",
+    "Gekko",
+    "Hakaze",
+    "Shifu",
+    "Kasha",
+    "Midare Setsugekka"
+   ],
+   "no": null,
+   "lpre": [
+    "피안화는 섬이 1개일 때 「거합술」을 쓰면 나갑니다. 지속시간이 거의 끝났을 때 다시 겁니다."
+   ]
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/samurai/leveling-guide/",
+   "quote": "Level 60 Opener: Meikyo Shisui, Gekko, Kasha, Yukikaze, Midare, Hakaze, Shinten, Yukikaze, Shinten, Higanbana. loop: \"Rotate through your combos and smash that Midare button\" (Level 50) · 콤보 순서는 openers 쪽 2.14 Cheat Sheet 의 Cooldown Phase(Yukikaze → Gekko → Kasha → Midare; Gyofu 는 92레벨 전 Hakaze).",
+   "opsrc": "https://ffxivrotations.com/3lvo",
+   "op": [
+    "Gekko",
+    "Kasha",
+    "Yukikaze",
+    "Midare Setsugekka",
+    [
+     "Hakaze",
+     "Hissatsu: Shinten"
+    ],
+    [
+     "Yukikaze",
+     "Hissatsu: Shinten"
+    ],
+    "Higanbana"
+   ],
+   "p": 0,
+   "psrc": "lv100",
+   "pre": [
+    "전투 전에 「명경지수」를 미리 써 둡니다."
+   ],
+   "loop": [
+    "Hakaze",
+    "Yukikaze",
+    "Hakaze",
+    "Jinpu",
+    "Gekko",
+    "Hakaze",
+    "Shifu",
+    "Kasha",
+    "Midare Setsugekka"
+   ],
+   "no": null,
+   "lpre": [
+    "피안화는 섬이 1개일 때 「거합술」을 쓰면 나갑니다. 지속시간이 거의 끝났을 때 다시 겁니다.",
+    "「필살검: 진천」은 검기가 넘치지 않게 콤보 사이에 씁니다."
+   ]
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/samurai/leveling-guide/",
+   "quote": "Level 70 Opener: Meikyo Shisui, Gekko, Kasha, Ikishoten, Yukikaze, Shinten, Midare, Shinten, Hakaze, Guren, Yukikaze, Shinten, Higanbana. loop: \"Rotate through your combos and smash that Midare button\" (Level 50) · 콤보 순서는 openers 쪽 2.14 Cheat Sheet 의 Cooldown Phase(Yukikaze → Gekko → Kasha → Midare; Gyofu 는 92레벨 전 Hakaze).",
+   "opsrc": "https://ffxivrotations.com/3lvp",
+   "op": [
+    "Gekko",
+    [
+     "Kasha",
+     "Ikishoten"
+    ],
+    [
+     "Yukikaze",
+     "Hissatsu: Shinten"
+    ],
+    [
+     "Midare Setsugekka",
+     "Hissatsu: Shinten"
+    ],
+    [
+     "Hakaze",
+     "Hissatsu: Guren"
+    ],
+    [
+     "Yukikaze",
+     "Hissatsu: Shinten"
+    ],
+    "Higanbana"
+   ],
+   "p": 0,
+   "psrc": "lv100",
+   "pre": [
+    "전투 전에 「명경지수」를 미리 써 둡니다."
+   ],
+   "loop": [
+    "Hakaze",
+    "Yukikaze",
+    "Hakaze",
+    "Jinpu",
+    "Gekko",
+    "Hakaze",
+    "Shifu",
+    "Kasha",
+    "Midare Setsugekka"
+   ],
+   "no": null,
+   "lpre": [
+    "피안화는 섬이 1개일 때 「거합술」을 쓰면 나갑니다. 지속시간이 거의 끝났을 때 다시 겁니다.",
+    "「필살검: 진천」은 검기가 넘치지 않게 콤보 사이에 씁니다."
+   ]
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/samurai/leveling-guide/",
+   "quote": "Level 80 Opener: Meikyo, Gekko, Ikishoten, Kasha, Yukikaze, Midare, Senei, Kaeshi: Setsugekka, Meikyo, Gekko, Higanbana, Gekko, Kasha, Hakaze, Yukikaze, Midare, Shoha, Kaeshi: Setsugekka. loop: \"Rotate through your combos and smash that Midare button\" (Level 50) · 콤보 순서는 openers 쪽 2.14 Cheat Sheet 의 Cooldown Phase(Yukikaze → Gekko → Kasha → Midare; Gyofu 는 92레벨 전 Hakaze). 74레벨: \"Tsubame-Gaeshi ... you can use it at any time as long as it's before your next one\".",
+   "opsrc": "https://midknight.dev/xiv_rotations/?rotation=U0FNfDEyfDZ8MTl8OXwxMXwzMnwyMXwzNHwxMnw2fDMwfDZ8OXwwfDExfDMyfDIzfDM0",
+   "op": [
+    [
+     "Gekko",
+     "Ikishoten"
+    ],
+    "Kasha",
+    "Yukikaze",
+    [
+     "Midare Setsugekka",
+     "Hissatsu: Senei"
+    ],
+    [
+     "Kaeshi: Setsugekka",
+     "Meikyo Shisui"
+    ],
+    "Gekko",
+    "Higanbana",
+    "Gekko",
+    "Kasha",
+    "Hakaze",
+    "Yukikaze",
+    [
+     "Midare Setsugekka",
+     "Shoha"
+    ],
+    "Kaeshi: Setsugekka"
+   ],
+   "p": 0,
+   "psrc": "lv100",
+   "pre": [
+    "전투 전에 「명경지수」를 미리 써 둡니다."
+   ],
+   "loop": [
+    "Hakaze",
+    "Yukikaze",
+    "Hakaze",
+    "Jinpu",
+    "Gekko",
+    "Hakaze",
+    "Shifu",
+    "Kasha",
+    "Midare Setsugekka",
+    "Kaeshi: Setsugekka"
+   ],
+   "no": null,
+   "lpre": [
+    "피안화는 섬이 1개일 때 「거합술」을 쓰면 나갑니다. 지속시간이 거의 끝났을 때 다시 겁니다.",
+    "「필살검: 진천」은 검기가 넘치지 않게 콤보 사이에 씁니다."
+   ]
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/samurai/leveling-guide/",
+   "quote": "Level 90 Opener: Meikyo, Gekko, Ikishoten, Kasha, Yukikaze, Midare, Senei, Kaeshi: Setsugekka, Meikyo, Gekko, Higanbana, Ogi Namikiri, Shoha, Kaeshi: Namikiri, Kasha, Gekko, Hakaze, Yukikaze, Midare, Kaeshi: Setsugekka. loop: \"Rotate through your combos and smash that Midare button\" (Level 50) · 콤보 순서는 openers 쪽 2.14 Cheat Sheet 의 Cooldown Phase(Yukikaze → Gekko → Kasha → Midare; Gyofu 는 92레벨 전 Hakaze). 74레벨: \"Tsubame-Gaeshi ... you can use it at any time as long as it's before your next one\".",
+   "opsrc": "https://midknight.dev/xiv_rotations/?rotation=U0FNfDEyfDZ8MTl8OXwxMXwzMnwyMXwzNHwxMnw2fDMwfDI2fDIzfDI3fDl8NnwwfDExfDMyfDM0",
+   "op": [
+    [
+     "Gekko",
+     "Ikishoten"
+    ],
+    "Kasha",
+    "Yukikaze",
+    [
+     "Midare Setsugekka",
+     "Hissatsu: Senei"
+    ],
+    [
+     "Kaeshi: Setsugekka",
+     "Meikyo Shisui"
+    ],
+    "Gekko",
+    "Higanbana",
+    [
+     "Ogi Namikiri",
+     "Shoha"
+    ],
+    "Kaeshi: Namikiri",
+    "Kasha",
+    "Gekko",
+    "Hakaze",
+    "Yukikaze",
+    "Midare Setsugekka",
+    "Kaeshi: Setsugekka"
+   ],
+   "p": 0,
+   "psrc": "lv100",
+   "pre": [
+    "전투 전에 「명경지수」를 미리 써 둡니다."
+   ],
+   "loop": [
+    "Hakaze",
+    "Yukikaze",
+    "Hakaze",
+    "Jinpu",
+    "Gekko",
+    "Hakaze",
+    "Shifu",
+    "Kasha",
+    "Midare Setsugekka",
+    "Kaeshi: Setsugekka"
+   ],
+   "no": null,
+   "lpre": [
+    "피안화는 섬이 1개일 때 「거합술」을 쓰면 나갑니다. 지속시간이 거의 끝났을 때 다시 겁니다.",
+    "「필살검: 진천」은 검기가 넘치지 않게 콤보 사이에 씁니다."
+   ]
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/samurai/openers/",
+   "quote": "Standard Opener 그림(7.05) 그대로. 탕약은 Gekko 뒤. loop: 저장소 순서 그대로, 필살검: 진천만 3번→2번(한 바퀴 검기 60).",
+   "opsrc": "https://www.thebalanceffxiv.com/img/jobs/sam/samurai-opener.jpeg",
+   "op": [
+    "Gekko",
+    [
+     "Kasha",
+     "Ikishoten"
+    ],
+    "Yukikaze",
+    [
+     "Tendo Setsugekka",
+     "Hissatsu: Senei"
+    ],
+    [
+     "Tendo Kaeshi Setsugekka",
+     "Meikyo Shisui"
+    ],
+    [
+     "Gekko",
+     "Zanshin"
+    ],
+    "Higanbana",
+    [
+     "Ogi Namikiri",
+     "Shoha"
+    ],
+    "Kaeshi: Namikiri",
+    [
+     "Kasha",
+     "Hissatsu: Shinten"
+    ],
+    [
+     "Gekko",
+     "Hissatsu: Gyoten"
+    ],
+    "Gyofu",
+    [
+     "Yukikaze",
+     "Hissatsu: Shinten"
+    ],
+    "Tendo Setsugekka",
+    "Tendo Kaeshi Setsugekka"
+   ],
+   "p": 0,
+   "psrc": "src",
+   "pre": [
+    "카운트다운 약 14초 전에 「명경지수」를 써 둡니다.",
+    "약 5초 전에 「진북」을 씁니다."
+   ],
+   "loop": [
+    "Gyofu",
+    "Jinpu",
+    "Gekko",
+    "Gyofu",
+    "Shifu",
+    [
+     "Kasha",
+     "Hissatsu: Shinten"
+    ],
+    "Gyofu",
+    "Yukikaze",
+    "Midare Setsugekka",
+    [
+     "Kaeshi: Setsugekka",
+     "Hissatsu: Shinten"
+    ]
+   ],
+   "no": null,
+   "lpre": [
+    "피안화는 섬이 1개일 때 「거합술」을 쓰면 나갑니다. 지속시간이 거의 끝났을 때 다시 겁니다.",
+    "「필살검: 진천」은 검기가 넘치지 않게 콤보 사이에 씁니다."
+   ]
+  }
+ },
+ "RPR": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/reaper/leveling-guide/",
+   "quote": "Levels 50-69: Maintain Shadow of Death · Blood Stalk if you have 50 Soul Gauge or more · Slice > Waxing Slice > Infernal Slice as your main combo. 콤보 · 규칙은 자료 그대로, 놓은 칸은 영혼(콤보 10씩 · 영혼 낫질 50) · 수의(효수형/교수형 10씩) · 재사용 대기로 셈해 맞춤. 콤보 사이에 끼운 기술은 게임 데이터에서 콤보를 깨지 않는 기술.",
+   "loop": [
+    "Shadow of Death",
+    "Slice",
+    "Waxing Slice",
+    "Infernal Slice",
+    "Slice",
+    [
+     "Waxing Slice",
+     "Blood Stalk"
+    ],
+    "Infernal Slice",
+    "Slice",
+    "Waxing Slice",
+    "Infernal Slice"
+   ],
+   "len": 25,
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "lpre": [
+    "「죽음의 그림자」 효과가 끊기지 않게 합니다. 끊길 것 같으면 순서보다 먼저 씁니다.",
+    "「핏빛 할퀴기」는 영혼 게이지가 50 이상이면 씁니다."
+   ]
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/reaper/leveling-guide/",
+   "quote": "Levels 50-69: Maintain Shadow of Death · Soul Slice (level 60) on cooldown at 50 Soul or below · Blood Stalk at 50 or more · Slice > Waxing Slice > Infernal Slice. 콤보 · 규칙은 자료 그대로, 놓은 칸은 영혼(콤보 10씩 · 영혼 낫질 50) · 수의(효수형/교수형 10씩) · 재사용 대기로 셈해 맞춤. 콤보 사이에 끼운 기술은 게임 데이터에서 콤보를 깨지 않는 기술.",
+   "loop": [
+    "Shadow of Death",
+    [
+     "Soul Slice",
+     "Blood Stalk"
+    ],
+    "Slice",
+    "Waxing Slice",
+    "Infernal Slice",
+    "Slice",
+    [
+     "Waxing Slice",
+     "Blood Stalk"
+    ],
+    "Infernal Slice",
+    "Slice",
+    "Waxing Slice",
+    "Infernal Slice",
+    "Shadow of Death",
+    [
+     "Slice",
+     "Blood Stalk"
+    ],
+    [
+     "Soul Slice",
+     "Blood Stalk"
+    ],
+    "Waxing Slice",
+    "Infernal Slice",
+    "Slice",
+    "Waxing Slice",
+    [
+     "Infernal Slice",
+     "Blood Stalk"
+    ],
+    "Slice",
+    "Waxing Slice",
+    "Infernal Slice",
+    "Slice",
+    [
+     "Waxing Slice",
+     "Blood Stalk"
+    ],
+    "Infernal Slice"
+   ],
+   "len": 62.5,
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "lpre": [
+    "「죽음의 그림자」 효과가 끊기지 않게 합니다. 끊길 것 같으면 순서보다 먼저 씁니다.",
+    "「핏빛 할퀴기」는 영혼 게이지가 50 이상이면 씁니다.",
+    "「영혼 낫질」은 영혼 게이지가 50 이하일 때 재사용 대기마다 씁니다."
+   ]
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/reaper/leveling-guide/",
+   "quote": "Levels 70-79: Shadow of Death · Soul Slice on cooldown at 50 Soul or below · Gibbet > Gallows if you have any Soul Reavers · Blood Stalk / Unveiled Gibbet / Unveiled Gallows at 50 Soul or more · Slice > Waxing Slice > Infernal Slice. (Arcane Circle 72 · Gluttony 76 은 아직 없음) 콤보 · 규칙은 자료 그대로, 놓은 칸은 영혼(콤보 10씩 · 영혼 낫질 50) · 수의(효수형/교수형 10씩) · 재사용 대기로 셈해 맞춤. 콤보 사이에 끼운 기술은 게임 데이터에서 콤보를 깨지 않는 기술.",
+   "loop": [
+    "Shadow of Death",
+    [
+     "Soul Slice",
+     "Unveiled Gibbet"
+    ],
+    "Gibbet",
+    "Slice",
+    "Waxing Slice",
+    "Infernal Slice",
+    "Slice",
+    [
+     "Waxing Slice",
+     "Unveiled Gallows"
+    ],
+    "Gallows",
+    "Infernal Slice",
+    "Slice",
+    "Shadow of Death",
+    "Waxing Slice",
+    [
+     "Soul Slice",
+     "Unveiled Gibbet"
+    ],
+    "Gibbet",
+    "Infernal Slice",
+    [
+     "Slice",
+     "Unveiled Gallows"
+    ],
+    "Gallows",
+    "Waxing Slice",
+    "Infernal Slice",
+    "Slice",
+    "Waxing Slice",
+    [
+     "Infernal Slice",
+     "Unveiled Gibbet"
+    ],
+    "Gibbet"
+   ],
+   "len": 60,
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "lpre": [
+    "「죽음의 그림자」 효과가 끊기지 않게 합니다. 끊길 것 같으면 순서보다 먼저 씁니다.",
+    "「영혼 낫질」은 영혼 게이지가 50 이하일 때 재사용 대기마다 씁니다.",
+    "「핏빛 할퀴기」(손톱으로 바뀐 것도 같은 단추) 바로 다음에는 꼭 「효수형」이나 「교수형」을 씁니다.",
+    "「효수형」과 「교수형」은 빛나는 쪽을 번갈아 씁니다. 바퀴마다 둘의 순서가 바뀌어도 괜찮습니다."
+   ]
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/reaper/leveling-guide/",
+   "quote": "Level 80: Shadow of Death · Gluttony/Arcane Circle on cooldown · Enshroud when at 50 shroud gauge · \"Void Reaping > Cross Reaping > Void Reaping > Cross Reaping > Void Reaping\" · Slice > Waxing Slice > Infernal Slice as filler. 콤보 · 규칙은 자료 그대로, 놓은 칸은 영혼(콤보 10씩 · 영혼 낫질 50) · 수의(효수형/교수형 10씩) · 재사용 대기로 셈해 맞춤. 콤보 사이에 끼운 기술은 게임 데이터에서 콤보를 깨지 않는 기술.",
+   "loop": [
+    "Shadow of Death",
+    [
+     "Soul Slice",
+     "Gluttony"
+    ],
+    "Gibbet",
+    "Gallows",
+    "Slice",
+    "Waxing Slice",
+    "Infernal Slice",
+    "Slice",
+    [
+     "Waxing Slice",
+     "Unveiled Gibbet"
+    ],
+    "Gibbet",
+    "Infernal Slice",
+    "Shadow of Death",
+    "Slice",
+    [
+     "Soul Slice",
+     "Unveiled Gallows"
+    ],
+    "Gallows",
+    "Waxing Slice",
+    "Infernal Slice",
+    [
+     "Slice",
+     "Unveiled Gibbet"
+    ],
+    [
+     "Gibbet",
+     "Enshroud"
+    ],
+    "Void Reaping",
+    "Cross Reaping",
+    "Void Reaping",
+    "Cross Reaping",
+    "Void Reaping",
+    "Waxing Slice",
+    "Infernal Slice"
+   ],
+   "len": 60,
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "lpre": [
+    "「죽음의 그림자」 효과가 끊기지 않게 합니다. 끊길 것 같으면 순서보다 먼저 씁니다.",
+    "「핏빛 할퀴기」(손톱으로 바뀐 것도 같은 단추) 바로 다음에는 꼭 「효수형」이나 「교수형」을 씁니다.",
+    "「효수형」과 「교수형」은 빛나는 쪽을 번갈아 씁니다. 바퀴마다 둘의 순서가 바뀌어도 괜찮습니다.",
+    "「레무르 수의」는 수의 게이지가 50일 때 쓰고, 영혼 게이지가 넘칠 것 같으면 「핏빛 할퀴기」를 한 번 더 씁니다.",
+    "「신비의 원」은 재사용 대기마다 씁니다."
+   ]
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/reaper/leveling-guide/",
+   "quote": "Levels 81-90 (level 90): \"Void Reaping → Cross Reaping → Lemure's Slice → Void Reaping → Cross Reaping → Lemure's Slice → Communio\". 나머지는 Level 80 구간과 같음. 콤보 · 규칙은 자료 그대로, 놓은 칸은 영혼(콤보 10씩 · 영혼 낫질 50) · 수의(효수형/교수형 10씩) · 재사용 대기로 셈해 맞춤. 콤보 사이에 끼운 기술은 게임 데이터에서 콤보를 깨지 않는 기술.",
+   "loop": [
+    "Shadow of Death",
+    [
+     "Soul Slice",
+     "Gluttony"
+    ],
+    "Gibbet",
+    "Gallows",
+    "Slice",
+    "Waxing Slice",
+    "Infernal Slice",
+    "Slice",
+    [
+     "Waxing Slice",
+     "Unveiled Gibbet"
+    ],
+    "Gibbet",
+    "Infernal Slice",
+    "Shadow of Death",
+    "Slice",
+    [
+     "Soul Slice",
+     "Unveiled Gallows"
+    ],
+    "Gallows",
+    "Waxing Slice",
+    "Infernal Slice",
+    [
+     "Slice",
+     "Unveiled Gibbet"
+    ],
+    [
+     "Gibbet",
+     "Enshroud"
+    ],
+    "Void Reaping",
+    [
+     "Cross Reaping",
+     "Lemure's Slice"
+    ],
+    "Void Reaping",
+    [
+     "Cross Reaping",
+     "Lemure's Slice"
+    ],
+    "Communio",
+    "Waxing Slice",
+    "Infernal Slice"
+   ],
+   "len": 61,
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "lpre": [
+    "「죽음의 그림자」 효과가 끊기지 않게 합니다. 끊길 것 같으면 순서보다 먼저 씁니다.",
+    "「핏빛 할퀴기」(손톱으로 바뀐 것도 같은 단추) 바로 다음에는 꼭 「효수형」이나 「교수형」을 씁니다.",
+    "「효수형」과 「교수형」은 빛나는 쪽을 번갈아 씁니다. 바퀴마다 둘의 순서가 바뀌어도 괜찮습니다.",
+    "「레무르 수의」는 수의 게이지가 50일 때 쓰고, 영혼 게이지가 넘칠 것 같으면 「핏빛 할퀴기」를 한 번 더 씁니다.",
+    "「신비의 원」을 쓴 뒤에는 「풍성한 수확」으로 「레무르 수의」를 한 번 더 씁니다."
+   ]
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/reaper/openers/",
+   "quote": "2nd GCD AC - Standard Dawntrail Opener 그림 그대로(두 번째 Soul Slice 는 그림처럼 Plentiful Harvest 앞; 글 목록은 Perfectio 뒤에 두고 둘 다 된다고 함). Harpe 1.7초 전 · 탕약은 Shadow of Death 뒤 늦게. 콤보 · 규칙은 자료 그대로, 놓은 칸은 영혼(콤보 10씩 · 영혼 낫질 50) · 수의(효수형/교수형 10씩) · 재사용 대기로 셈해 맞춤. 콤보 사이에 끼운 기술은 게임 데이터에서 콤보를 깨지 않는 기술.",
+   "opsrc": "https://www.thebalanceffxiv.com/img/jobs/rpr/second-gcd-ac.png",
+   "op": [
+    "Harpe",
+    "Shadow of Death",
+    [
+     "Soul Slice",
+     "Arcane Circle",
+     "Gluttony"
+    ],
+    "Executioner's Gibbet",
+    "Executioner's Gallows",
+    "Soul Slice",
+    [
+     "Plentiful Harvest",
+     "Enshroud"
+    ],
+    [
+     "Void Reaping",
+     "Sacrificium"
+    ],
+    [
+     "Cross Reaping",
+     "Lemure's Slice"
+    ],
+    "Void Reaping",
+    [
+     "Cross Reaping",
+     "Lemure's Slice"
+    ],
+    "Communio",
+    [
+     "Perfectio",
+     "Unveiled Gibbet"
+    ],
+    "Gibbet",
+    "Shadow of Death",
+    "Slice"
+   ],
+   "p": 1,
+   "psrc": "src",
+   "pre": [
+    "전투 전에 「영혼 심기」를 써 둡니다.",
+    "카운트다운 약 1.7초에 「갈고리낫」을 시전하기 시작합니다.",
+    "탕약과 「신비의 원」은 다음 기술이 밀리지 않는 만큼만 늦게 씁니다."
+   ],
+   "loop": [
+    "Shadow of Death",
+    [
+     "Soul Slice",
+     "Gluttony"
+    ],
+    "Executioner's Gibbet",
+    "Executioner's Gallows",
+    "Slice",
+    "Waxing Slice",
+    "Infernal Slice",
+    "Slice",
+    [
+     "Waxing Slice",
+     "Unveiled Gibbet"
+    ],
+    "Gibbet",
+    "Infernal Slice",
+    "Shadow of Death",
+    "Slice",
+    [
+     "Soul Slice",
+     "Unveiled Gallows"
+    ],
+    "Gallows",
+    "Waxing Slice",
+    "Infernal Slice",
+    [
+     "Slice",
+     "Unveiled Gibbet"
+    ],
+    [
+     "Gibbet",
+     "Enshroud"
+    ],
+    [
+     "Void Reaping",
+     "Sacrificium"
+    ],
+    [
+     "Cross Reaping",
+     "Lemure's Slice"
+    ],
+    "Void Reaping",
+    [
+     "Cross Reaping",
+     "Lemure's Slice"
+    ],
+    "Communio",
+    "Waxing Slice",
+    "Infernal Slice"
+   ],
+   "len": 61,
+   "no": null,
+   "lpre": [
+    "「죽음의 그림자」 효과가 끊기지 않게 합니다. 끊길 것 같으면 순서보다 먼저 씁니다.",
+    "「핏빛 할퀴기」(손톱으로 바뀐 것도 같은 단추) 바로 다음에는 꼭 「효수형」이나 「교수형」을 씁니다.",
+    "「효수형」과 「교수형」은 빛나는 쪽을 번갈아 씁니다. 바퀴마다 둘의 순서가 바뀌어도 괜찮습니다.",
+    "「레무르 수의」는 수의 게이지가 50일 때 쓰고, 영혼 게이지가 넘칠 것 같으면 「핏빛 할퀴기」를 한 번 더 씁니다.",
+    "「신비의 원」을 쓴 뒤에는 「풍성한 수확」으로 「레무르 수의」를 한 번 더 씁니다."
+   ]
+  }
+ },
+ "VPR": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/viper/leveling-guide/",
+   "quote": "Standard Combo(레벨 구간 없는 설명 + 콤보 그림) \"Alternate between Steel Fangs and Reaving Fangs\" · basic guide \"Flanksting Strike -> Hindsting Strike -> Flanksbane Fang -> Hindsbane Fang -> repeat\". Death Rattle(55)은 아직 없음.",
+   "loop": [
+    "Steel Fangs",
+    "Hunter's Sting",
+    "Flanksting Strike",
+    "Reaving Fangs",
+    "Swiftskin's Sting",
+    "Hindsting Strike",
+    "Steel Fangs",
+    "Hunter's Sting",
+    "Flanksbane Fang",
+    "Reaving Fangs",
+    "Swiftskin's Sting",
+    "Hindsbane Fang"
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "lpre": [
+    "단추가 빛나는 쪽을 누르면 순서가 맞습니다."
+   ]
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/viper/leveling-guide/",
+   "quote": "Standard Combo(레벨 구간 없는 설명 + 콤보 그림) \"Alternate between Steel Fangs and Reaving Fangs\" · basic guide \"Flanksting Strike -> Hindsting Strike -> Flanksbane Fang -> Hindsbane Fang -> repeat\". Death Rattle(55레벨)은 70레벨 오프너 그림과 같은 자리(마무리 뒤).",
+   "loop": [
+    "Steel Fangs",
+    "Hunter's Sting",
+    [
+     "Flanksting Strike",
+     "Death Rattle"
+    ],
+    "Reaving Fangs",
+    "Swiftskin's Sting",
+    [
+     "Hindsting Strike",
+     "Death Rattle"
+    ],
+    "Steel Fangs",
+    "Hunter's Sting",
+    [
+     "Flanksbane Fang",
+     "Death Rattle"
+    ],
+    "Reaving Fangs",
+    "Swiftskin's Sting",
+    [
+     "Hindsbane Fang",
+     "Death Rattle"
+    ]
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요.",
+   "lpre": [
+    "단추가 빛나는 쪽을 누르면 순서가 맞습니다."
+   ]
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/viper/leveling-guide/",
+   "quote": "Levels 70-73 그림 그대로. loop: Standard Combo(레벨 구간 없는 설명 + 콤보 그림) \"Alternate between Steel Fangs and Reaving Fangs\" · basic guide \"Flanksting Strike -> Hindsting Strike -> Flanksbane Fang -> Hindsbane Fang -> repeat\". + Vicewinder Combo: Vicewinder → Hunter's Coil → Swiftskin's Coil.",
+   "opsrc": "https://www.thebalanceffxiv.com/img/jobs/vpr/vpr_70_opener.png",
+   "op": [
+    "Reaving Fangs",
+    "Swiftskin's Sting",
+    "Vicewinder",
+    "Hunter's Coil",
+    "Swiftskin's Coil",
+    [
+     "Hindsting Strike",
+     "Death Rattle"
+    ],
+    "Steel Fangs",
+    "Hunter's Sting",
+    [
+     "Flanksbane Fang",
+     "Death Rattle"
+    ],
+    "Reaving Fangs",
+    "Swiftskin's Sting",
+    [
+     "Hindsbane Fang",
+     "Death Rattle"
+    ],
+    "Vicewinder",
+    "Hunter's Coil",
+    "Swiftskin's Coil"
+   ],
+   "p": 2,
+   "psrc": "lv100",
+   "loop": [
+    "Steel Fangs",
+    "Hunter's Sting",
+    [
+     "Flanksting Strike",
+     "Death Rattle"
+    ],
+    "Reaving Fangs",
+    "Swiftskin's Sting",
+    [
+     "Hindsting Strike",
+     "Death Rattle"
+    ],
+    "Steel Fangs",
+    "Hunter's Sting",
+    [
+     "Flanksbane Fang",
+     "Death Rattle"
+    ],
+    "Reaving Fangs",
+    "Swiftskin's Sting",
+    [
+     "Hindsbane Fang",
+     "Death Rattle"
+    ],
+    "Vicewinder",
+    "Hunter's Coil",
+    "Swiftskin's Coil"
+   ],
+   "no": null,
+   "lpre": [
+    "단추가 빛나는 쪽을 누르면 순서가 맞습니다.",
+    "「뱀 하나: 분쇄」는 충전이 있을 때 씁니다. 없으면 기본 콤보를 이어 갑니다."
+   ]
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/viper/leveling-guide/",
+   "quote": "Levels 74-81 그림 그대로. loop: Standard Combo(레벨 구간 없는 설명 + 콤보 그림) \"Alternate between Steel Fangs and Reaving Fangs\" · basic guide \"Flanksting Strike -> Hindsting Strike -> Flanksbane Fang -> Hindsbane Fang -> repeat\". + Vicewinder Combo: Vicewinder → Hunter's Coil → Swiftskin's Coil.",
+   "opsrc": "https://www.thebalanceffxiv.com/img/jobs/vpr/vpr_74_opener.png",
+   "op": [
+    "Reaving Fangs",
+    "Swiftskin's Sting",
+    "Vicewinder",
+    [
+     "Hunter's Coil",
+     "Twinfang Bite",
+     "Twinblood Bite"
+    ],
+    [
+     "Swiftskin's Coil",
+     "Twinblood Bite",
+     "Twinfang Bite"
+    ],
+    [
+     "Hindsting Strike",
+     "Death Rattle"
+    ],
+    "Steel Fangs",
+    "Hunter's Sting",
+    "Vicewinder",
+    [
+     "Hunter's Coil",
+     "Twinfang Bite",
+     "Twinblood Bite"
+    ],
+    [
+     "Swiftskin's Coil",
+     "Twinblood Bite",
+     "Twinfang Bite"
+    ],
+    [
+     "Flanksbane Fang",
+     "Death Rattle"
+    ]
+   ],
+   "p": 2,
+   "psrc": "lv100",
+   "loop": [
+    "Steel Fangs",
+    "Hunter's Sting",
+    [
+     "Flanksting Strike",
+     "Death Rattle"
+    ],
+    "Reaving Fangs",
+    "Swiftskin's Sting",
+    [
+     "Hindsting Strike",
+     "Death Rattle"
+    ],
+    "Steel Fangs",
+    "Hunter's Sting",
+    [
+     "Flanksbane Fang",
+     "Death Rattle"
+    ],
+    "Reaving Fangs",
+    "Swiftskin's Sting",
+    [
+     "Hindsbane Fang",
+     "Death Rattle"
+    ],
+    "Vicewinder",
+    [
+     "Hunter's Coil",
+     "Twinfang Bite",
+     "Twinblood Bite"
+    ],
+    [
+     "Swiftskin's Coil",
+     "Twinblood Bite",
+     "Twinfang Bite"
+    ]
+   ],
+   "no": null,
+   "lpre": [
+    "단추가 빛나는 쪽을 누르면 순서가 맞습니다.",
+    "「뱀 하나: 분쇄」는 충전이 있을 때 씁니다. 없으면 기본 콤보를 이어 갑니다."
+   ]
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/viper/leveling-guide/",
+   "quote": "Levels 90-91 그림 그대로(\"This opener is not recommended for DSR\"). loop: Standard Combo(레벨 구간 없는 설명 + 콤보 그림) \"Alternate between Steel Fangs and Reaving Fangs\" · basic guide \"Flanksting Strike -> Hindsting Strike -> Flanksbane Fang -> Hindsbane Fang -> repeat\". + Vicewinder Combo: Vicewinder → Hunter's Coil → Swiftskin's Coil. Uncoiled Fury: \"Spend Rattling Coils between combos\" (Vicewinder 1번에 1개).",
+   "opsrc": "https://www.thebalanceffxiv.com/img/jobs/vpr/vpr_90_opener.png",
+   "op": [
+    [
+     "Reaving Fangs",
+     "Serpent's Ire"
+    ],
+    "Swiftskin's Sting",
+    "Vicewinder",
+    [
+     "Hunter's Coil",
+     "Twinfang Bite",
+     "Twinblood Bite"
+    ],
+    [
+     "Swiftskin's Coil",
+     "Twinblood Bite",
+     "Twinfang Bite"
+    ],
+    "Reawaken",
+    "First Generation",
+    "Second Generation",
+    "Third Generation",
+    "Fourth Generation",
+    "Vicewinder",
+    [
+     "Hunter's Coil",
+     "Twinfang Bite",
+     "Twinblood Bite"
+    ],
+    [
+     "Swiftskin's Coil",
+     "Twinblood Bite",
+     "Twinfang Bite"
+    ],
+    [
+     "Hindsting Strike",
+     "Death Rattle"
+    ],
+    "Uncoiled Fury",
+    "Uncoiled Fury",
+    "Uncoiled Fury"
+   ],
+   "p": 2,
+   "psrc": "lv100",
+   "loop": [
+    "Steel Fangs",
+    "Hunter's Sting",
+    [
+     "Flanksting Strike",
+     "Death Rattle"
+    ],
+    "Reaving Fangs",
+    "Swiftskin's Sting",
+    [
+     "Hindsting Strike",
+     "Death Rattle"
+    ],
+    "Steel Fangs",
+    "Hunter's Sting",
+    [
+     "Flanksbane Fang",
+     "Death Rattle"
+    ],
+    "Reaving Fangs",
+    "Swiftskin's Sting",
+    [
+     "Hindsbane Fang",
+     "Death Rattle"
+    ],
+    "Vicewinder",
+    [
+     "Hunter's Coil",
+     "Twinfang Bite",
+     "Twinblood Bite"
+    ],
+    [
+     "Swiftskin's Coil",
+     "Twinblood Bite",
+     "Twinfang Bite"
+    ],
+    "Uncoiled Fury"
+   ],
+   "no": null,
+   "lpre": [
+    "단추가 빛나는 쪽을 누르면 순서가 맞습니다.",
+    "「뱀 하나: 분쇄」는 충전이 있을 때 씁니다. 없으면 기본 콤보를 이어 갑니다.",
+    "「조상령 빙의」는 2분 버스트 사이에 한 번 씁니다."
+   ]
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/melee/viper/openers/",
+   "quote": "Standard Opener (7.5) 그림 그대로. 첫 기술은 \"Steel Fangs or Reaving Fangs\", 14번째는 \"Hindsting Strike or Hindsbane Fang\" 가운데 낮은 레벨 그림과 같은 쪽을 적음. 탕약은 Vicewinder 뒤. loop: 저장소 10칸은 Vicewinder(40초 충전)가 25초마다 나와 충전이 모자람 → 마무리 네 가지를 다 도는 16칸으로 고침.",
+   "opsrc": "https://raw.githubusercontent.com/RhyTamok/XIVvpr/refs/heads/main/Opener/vpr_standard_opener.png",
+   "op": [
+    [
+     "Reaving Fangs",
+     "Serpent's Ire"
+    ],
+    "Swiftskin's Sting",
+    "Vicewinder",
+    [
+     "Hunter's Coil",
+     "Twinfang Bite",
+     "Twinblood Bite"
+    ],
+    [
+     "Swiftskin's Coil",
+     "Twinblood Bite",
+     "Twinfang Bite"
+    ],
+    "Reawaken",
+    [
+     "First Generation",
+     "First Legacy"
+    ],
+    [
+     "Second Generation",
+     "Second Legacy"
+    ],
+    [
+     "Third Generation",
+     "Third Legacy"
+    ],
+    [
+     "Fourth Generation",
+     "Fourth Legacy"
+    ],
+    "Ouroboros",
+    [
+     "Uncoiled Fury",
+     "Uncoiled Twinfang",
+     "Uncoiled Twinblood"
+    ],
+    [
+     "Uncoiled Fury",
+     "Uncoiled Twinfang",
+     "Uncoiled Twinblood"
+    ],
+    [
+     "Hindsting Strike",
+     "Death Rattle"
+    ],
+    "Vicewinder",
+    [
+     "Hunter's Coil",
+     "Twinfang Bite",
+     "Twinblood Bite"
+    ],
+    [
+     "Swiftskin's Coil",
+     "Twinblood Bite",
+     "Twinfang Bite"
+    ]
+   ],
+   "p": 2,
+   "psrc": "src",
+   "pre": [
+    "카운트다운 약 0.5초에 「뱀걸음」으로 보스에게 붙습니다.",
+    "첫 기술은 「송곳니 하나: 교상」으로 시작해도 됩니다."
+   ],
+   "loop": [
+    "Steel Fangs",
+    "Hunter's Sting",
+    [
+     "Flanksting Strike",
+     "Death Rattle"
+    ],
+    "Reaving Fangs",
+    "Swiftskin's Sting",
+    [
+     "Hindsting Strike",
+     "Death Rattle"
+    ],
+    "Steel Fangs",
+    "Hunter's Sting",
+    [
+     "Flanksbane Fang",
+     "Death Rattle"
+    ],
+    "Reaving Fangs",
+    "Swiftskin's Sting",
+    [
+     "Hindsbane Fang",
+     "Death Rattle"
+    ],
+    "Vicewinder",
+    [
+     "Hunter's Coil",
+     "Twinfang Bite",
+     "Twinblood Bite"
+    ],
+    [
+     "Swiftskin's Coil",
+     "Twinblood Bite",
+     "Twinfang Bite"
+    ],
+    [
+     "Uncoiled Fury",
+     "Uncoiled Twinfang",
+     "Uncoiled Twinblood"
+    ]
+   ],
+   "no": null,
+   "lpre": [
+    "단추가 빛나는 쪽을 누르면 순서가 맞습니다.",
+    "「뱀 하나: 분쇄」는 충전이 있을 때 씁니다. 없으면 기본 콤보를 이어 갑니다.",
+    "「조상령 빙의」는 2분 버스트 사이에 한 번 씁니다."
+   ]
+  }
+ },
+ "BRD": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/ranged/bard/leveling-guide/",
+   "quote": "Levels 30-51: Use Windbite and Venomous Bite if they aren’t on the enemy / Straight Shot if it’s available / Heavy Shot otherwise. (지속 피해 45초에 맞춰 18칸으로 폄, 직선 사격 자리는 예시)",
+   "loop": [
+    [
+     "Windbite",
+     "Bloodletter"
+    ],
+    "Venomous Bite",
+    "Straight Shot",
+    "Heavy Shot",
+    "Heavy Shot",
+    "Heavy Shot",
+    [
+     "Straight Shot",
+     "Bloodletter"
+    ],
+    "Heavy Shot",
+    "Heavy Shot",
+    "Heavy Shot",
+    "Straight Shot",
+    "Heavy Shot",
+    [
+     "Heavy Shot",
+     "Bloodletter"
+    ],
+    "Heavy Shot",
+    "Straight Shot",
+    "Heavy Shot",
+    "Heavy Shot",
+    "Heavy Shot"
+   ],
+   "len": 45,
+   "lpre": [
+    "「직선 사격」은 매의 눈 효과가 떴을 때만 써요. 안 떴으면 「육중한 사격」을 써요.",
+    "노래는 「현인의 담시곡」을 먼저 쓰고, 끝나면 「군신의 찬가」로 이어서 되도록 늘 켜 둬요.",
+    "2분마다 몰아 쓸 때: 「용맹한 사격」 → 「바람 화살」(「현인의 담시곡」, 「전장의 노래」) → 「독화살」(「마구 쏘기」, 「사혈 화살」) → 「직선 사격」(「사혈 화살」) 순서예요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/ranged/bard/leveling-guide/",
+   "quote": "Levels 56-79 opener 글: Windbite (Bloodletter + The Wanderer’s Minuet) / Venomous Bite (Empyreal Arrow) / Heavy Shot (Battle Voice + Raging Strikes) / … / Iron Jaws / … (Pitch Perfect). \"This opener shell will be the standard all the way through to level 100 … the structure does not change.\" Sidewinder 는 글이 \"including in the opener under buffs\" 라고만 해서 같은 사이트 100레벨 그림의 자리(마구 쏘기를 쓴 화살 바로 뒤)에 넣음. ",
+   "op": [
+    [
+     "Windbite",
+     "Bloodletter",
+     "the Wanderer's Minuet"
+    ],
+    [
+     "Venomous Bite",
+     "Empyreal Arrow"
+    ],
+    [
+     "Heavy Shot",
+     "Battle Voice",
+     "Raging Strikes"
+    ],
+    [
+     "Heavy Shot",
+     "Barrage"
+    ],
+    [
+     "Straight Shot",
+     "Sidewinder"
+    ],
+    [
+     "Heavy Shot",
+     "Bloodletter"
+    ],
+    [
+     "Heavy Shot",
+     "Bloodletter"
+    ],
+    [
+     "Heavy Shot",
+     "Empyreal Arrow"
+    ],
+    "Heavy Shot",
+    "Iron Jaws",
+    [
+     "Heavy Shot",
+     "Pitch Perfect"
+    ]
+   ],
+   "p": -1,
+   "psrc": "lv100",
+   "pre": [
+    "탕약은 카운트다운 약 1초 전에 먹어요.",
+    "「육중한 사격」 칸에서 매의 눈 효과가 떠 있으면 「직선 사격」으로 바꿔 써요.",
+    "「절대음감」은 시상이 3개 모일 때마다 써요. 마지막 칸은 강화가 끝나기 전에 남은 시상을 쓰는 자리예요."
+   ],
+   "loop": [
+    [
+     "Iron Jaws",
+     "Empyreal Arrow",
+     "Bloodletter"
+    ],
+    "Straight Shot",
+    "Heavy Shot",
+    "Heavy Shot",
+    "Heavy Shot",
+    "Straight Shot",
+    [
+     "Heavy Shot",
+     "Empyreal Arrow",
+     "Bloodletter"
+    ],
+    "Heavy Shot",
+    "Heavy Shot",
+    "Straight Shot",
+    "Heavy Shot",
+    "Heavy Shot",
+    [
+     "Heavy Shot",
+     "Empyreal Arrow",
+     "Bloodletter"
+    ],
+    "Straight Shot",
+    "Heavy Shot",
+    "Heavy Shot",
+    "Heavy Shot",
+    "Straight Shot"
+   ],
+   "len": 45,
+   "lpre": [
+    "처음에는 「바람 화살」과 「독화살」을 먼저 걸고, 그 뒤로는 두 효과가 끝나기 직전에 「굳은 결의」로 이어 줘요.",
+    "「직선 사격」은 매의 눈 효과가 떴을 때만 써요. 안 떴으면 「육중한 사격」을 써요.",
+    "노래는 「여행신의 무곡」 → 「현인의 담시곡」 → 「군신의 찬가」 순서로 2분마다 한 바퀴 돌려요.",
+    "「독사 강습」은 1분마다 돌아오면 바로 써요."
+   ]
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/ranged/bard/leveling-guide/",
+   "quote": "Levels 56-79 opener 글: Windbite (Bloodletter + The Wanderer’s Minuet) / Venomous Bite (Empyreal Arrow) / Heavy Shot (Battle Voice + Raging Strikes) / … / Iron Jaws / … (Pitch Perfect). \"This opener shell will be the standard all the way through to level 100 … the structure does not change.\" Sidewinder 는 글이 \"including in the opener under buffs\" 라고만 해서 같은 사이트 100레벨 그림의 자리(마구 쏘기를 쓴 화살 바로 뒤)에 넣음. Stormbite · Caustic Bite · Refulgent Arrow 는 \"simple upgrades … use them in all the same ways\".",
+   "op": [
+    [
+     "Stormbite",
+     "Bloodletter",
+     "the Wanderer's Minuet"
+    ],
+    [
+     "Caustic Bite",
+     "Empyreal Arrow"
+    ],
+    [
+     "Heavy Shot",
+     "Battle Voice",
+     "Raging Strikes"
+    ],
+    [
+     "Heavy Shot",
+     "Barrage"
+    ],
+    [
+     "Refulgent Arrow",
+     "Sidewinder"
+    ],
+    [
+     "Heavy Shot",
+     "Bloodletter"
+    ],
+    [
+     "Heavy Shot",
+     "Bloodletter"
+    ],
+    [
+     "Heavy Shot",
+     "Empyreal Arrow"
+    ],
+    "Heavy Shot",
+    "Iron Jaws",
+    [
+     "Heavy Shot",
+     "Pitch Perfect"
+    ]
+   ],
+   "p": -1,
+   "psrc": "lv100",
+   "pre": [
+    "탕약은 카운트다운 약 1초 전에 먹어요.",
+    "「육중한 사격」 칸에서 매의 눈 효과가 떠 있으면 「찬란한 화살」로 바꿔 써요.",
+    "「절대음감」은 시상이 3개 모일 때마다 써요. 마지막 칸은 강화가 끝나기 전에 남은 시상을 쓰는 자리예요."
+   ],
+   "loop": [
+    [
+     "Iron Jaws",
+     "Empyreal Arrow",
+     "Bloodletter"
+    ],
+    "Refulgent Arrow",
+    "Heavy Shot",
+    "Heavy Shot",
+    "Heavy Shot",
+    "Refulgent Arrow",
+    [
+     "Heavy Shot",
+     "Empyreal Arrow",
+     "Bloodletter"
+    ],
+    "Heavy Shot",
+    "Heavy Shot",
+    "Refulgent Arrow",
+    "Heavy Shot",
+    "Heavy Shot",
+    [
+     "Heavy Shot",
+     "Empyreal Arrow",
+     "Bloodletter"
+    ],
+    "Refulgent Arrow",
+    "Heavy Shot",
+    "Heavy Shot",
+    "Heavy Shot",
+    "Refulgent Arrow"
+   ],
+   "len": 45,
+   "lpre": [
+    "처음에는 「폭풍 화살」과 「맹독 화살」을 먼저 걸고, 그 뒤로는 두 효과가 끝나기 직전에 「굳은 결의」로 이어 줘요.",
+    "「찬란한 화살」은 매의 눈 효과가 떴을 때만 써요. 안 떴으면 「육중한 사격」을 써요.",
+    "노래는 「여행신의 무곡」 → 「현인의 담시곡」 → 「군신의 찬가」 순서로 2분마다 한 바퀴 돌려요.",
+    "「독사 강습」은 1분마다 돌아오면 바로 써요."
+   ]
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/ranged/bard/leveling-guide/",
+   "quote": "Levels 56-79 opener 글: Windbite (Bloodletter + The Wanderer’s Minuet) / Venomous Bite (Empyreal Arrow) / Heavy Shot (Battle Voice + Raging Strikes) / … / Iron Jaws / … (Pitch Perfect). \"This opener shell will be the standard all the way through to level 100 … the structure does not change.\" Sidewinder 는 글이 \"including in the opener under buffs\" 라고만 해서 같은 사이트 100레벨 그림의 자리(마구 쏘기를 쓴 화살 바로 뒤)에 넣음. Levels 80-99: Iron Jaws → Apex Arrow → Refulgent Arrow → Burst Shot 우선순위.",
+   "op": [
+    [
+     "Stormbite",
+     "Bloodletter",
+     "the Wanderer's Minuet"
+    ],
+    [
+     "Caustic Bite",
+     "Empyreal Arrow"
+    ],
+    [
+     "Burst Shot",
+     "Battle Voice",
+     "Raging Strikes"
+    ],
+    [
+     "Burst Shot",
+     "Barrage"
+    ],
+    [
+     "Refulgent Arrow",
+     "Sidewinder"
+    ],
+    [
+     "Burst Shot",
+     "Bloodletter"
+    ],
+    [
+     "Burst Shot",
+     "Bloodletter"
+    ],
+    [
+     "Burst Shot",
+     "Empyreal Arrow"
+    ],
+    "Burst Shot",
+    "Iron Jaws",
+    [
+     "Burst Shot",
+     "Pitch Perfect"
+    ]
+   ],
+   "p": -1,
+   "psrc": "lv100",
+   "pre": [
+    "탕약은 카운트다운 약 1초 전에 먹어요.",
+    "「파열 사격」 칸에서 매의 눈 효과가 떠 있으면 「찬란한 화살」로 바꿔 써요.",
+    "「절대음감」은 시상이 3개 모일 때마다 써요. 마지막 칸은 강화가 끝나기 전에 남은 시상을 쓰는 자리예요."
+   ],
+   "loop": [
+    [
+     "Iron Jaws",
+     "Empyreal Arrow",
+     "Bloodletter"
+    ],
+    "Apex Arrow",
+    "Refulgent Arrow",
+    "Burst Shot",
+    "Burst Shot",
+    "Burst Shot",
+    [
+     "Refulgent Arrow",
+     "Empyreal Arrow",
+     "Bloodletter"
+    ],
+    "Burst Shot",
+    "Burst Shot",
+    "Burst Shot",
+    "Refulgent Arrow",
+    "Burst Shot",
+    [
+     "Burst Shot",
+     "Empyreal Arrow",
+     "Bloodletter"
+    ],
+    "Burst Shot",
+    "Refulgent Arrow",
+    "Burst Shot",
+    "Burst Shot",
+    "Burst Shot"
+   ],
+   "len": 45,
+   "lpre": [
+    "처음에는 「폭풍 화살」과 「맹독 화살」을 먼저 걸고, 그 뒤로는 두 효과가 끝나기 직전에 「굳은 결의」로 이어 줘요.",
+    "「찬란한 화살」은 매의 눈 효과가 떴을 때만 써요. 안 떴으면 「파열 사격」을 써요.",
+    "노래는 「여행신의 무곡」 → 「현인의 담시곡」 → 「군신의 찬가」 순서로 2분마다 한 바퀴 돌려요.",
+    "「독사 강습」은 1분마다 돌아오면 바로 써요.",
+    "「정점의 화살」은 영혼의 소리가 80 이상 찼을 때만 써요. 약 1분에 한 번이에요. 안 찼으면 「파열 사격」을 써요."
+   ]
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/ranged/bard/leveling-guide/",
+   "quote": "Levels 56-79 opener 글: Windbite (Bloodletter + The Wanderer’s Minuet) / Venomous Bite (Empyreal Arrow) / Heavy Shot (Battle Voice + Raging Strikes) / … / Iron Jaws / … (Pitch Perfect). \"This opener shell will be the standard all the way through to level 100 … the structure does not change.\" Sidewinder 는 글이 \"including in the opener under buffs\" 라고만 해서 같은 사이트 100레벨 그림의 자리(마구 쏘기를 쓴 화살 바로 뒤)에 넣음. Radiant Finale: \"just fit it into the GCD before Battle Voice + Raging Strikes … including using it with only one coda in the opener\".",
+   "op": [
+    [
+     "Stormbite",
+     "Bloodletter",
+     "the Wanderer's Minuet"
+    ],
+    [
+     "Caustic Bite",
+     "Empyreal Arrow",
+     "Radiant Finale"
+    ],
+    [
+     "Burst Shot",
+     "Battle Voice",
+     "Raging Strikes"
+    ],
+    [
+     "Burst Shot",
+     "Barrage"
+    ],
+    [
+     "Refulgent Arrow",
+     "Sidewinder"
+    ],
+    [
+     "Burst Shot",
+     "Bloodletter"
+    ],
+    [
+     "Burst Shot",
+     "Bloodletter"
+    ],
+    [
+     "Burst Shot",
+     "Empyreal Arrow"
+    ],
+    "Burst Shot",
+    "Iron Jaws",
+    [
+     "Burst Shot",
+     "Pitch Perfect"
+    ]
+   ],
+   "p": -1,
+   "psrc": "lv100",
+   "pre": [
+    "탕약은 카운트다운 약 1초 전에 먹어요.",
+    "「파열 사격」 칸에서 매의 눈 효과가 떠 있으면 「찬란한 화살」로 바꿔 써요.",
+    "「절대음감」은 시상이 3개 모일 때마다 써요. 마지막 칸은 강화가 끝나기 전에 남은 시상을 쓰는 자리예요."
+   ],
+   "loop": [
+    [
+     "Iron Jaws",
+     "Empyreal Arrow",
+     "Bloodletter"
+    ],
+    "Apex Arrow",
+    "Blast Arrow",
+    "Refulgent Arrow",
+    "Burst Shot",
+    "Burst Shot",
+    [
+     "Burst Shot",
+     "Empyreal Arrow",
+     "Bloodletter"
+    ],
+    "Refulgent Arrow",
+    "Burst Shot",
+    "Burst Shot",
+    "Burst Shot",
+    "Refulgent Arrow",
+    [
+     "Burst Shot",
+     "Empyreal Arrow",
+     "Bloodletter"
+    ],
+    "Burst Shot",
+    "Burst Shot",
+    "Refulgent Arrow",
+    "Burst Shot",
+    "Burst Shot"
+   ],
+   "len": 45,
+   "lpre": [
+    "처음에는 「폭풍 화살」과 「맹독 화살」을 먼저 걸고, 그 뒤로는 두 효과가 끝나기 직전에 「굳은 결의」로 이어 줘요.",
+    "「찬란한 화살」은 매의 눈 효과가 떴을 때만 써요. 안 떴으면 「파열 사격」을 써요.",
+    "노래는 「여행신의 무곡」 → 「현인의 담시곡」 → 「군신의 찬가」 순서로 2분마다 한 바퀴 돌려요.",
+    "「독사 강습」은 1분마다 돌아오면 바로 써요.",
+    "「정점의 화살」은 영혼의 소리가 80 이상 찼을 때만 써요. 약 1분에 한 번이에요. 안 찼으면 「파열 사격」을 써요.",
+    "「정점의 화살」을 영혼의 소리 80 이상으로 쏘면 같은 버튼이 돌풍 화살로 바뀌어요. 이어서 눌러요."
+   ]
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/ranged/bard/openers/",
+   "quote": "Openers 페이지 「2.49 Standard Opener (comfy)」 그림(standard249-opener-2.png, 7.05)을 그대로 옮김: -0.7 Gemdraught / Stormbite (Heartbreak Shot, The Wanderer’s Minuet) / Caustic Bite (Empyreal Arrow, Radiant Finale) / Burst Shot (Battle Voice, Raging Strikes) / Burst Shot (Barrage) / Refulgent Arrow (Sidewinder) / Radiant Encore / Resonant Arrow / Refulgent Arrow (Empyreal Arrow) / Burst Shot / Iron Jaws / Burst Shot (Pitch Perfect). 기본 콤보는 Basic Guide: MB 약 43초 → AP, Apex · Blast Arrow 는 MB 중간(21-19초 남았을 때), Sidewinder 는 MB 중간, Empyreal Arrow 15초마다, Refulgent Arrow 자리는 예시.",
+   "op": [
+    [
+     "Stormbite",
+     "Heartbreak Shot",
+     "the Wanderer's Minuet"
+    ],
+    [
+     "Caustic Bite",
+     "Empyreal Arrow",
+     "Radiant Finale"
+    ],
+    [
+     "Burst Shot",
+     "Battle Voice",
+     "Raging Strikes"
+    ],
+    [
+     "Burst Shot",
+     "Barrage"
+    ],
+    [
+     "Refulgent Arrow",
+     "Sidewinder"
+    ],
+    "Radiant Encore",
+    "Resonant Arrow",
+    [
+     "Refulgent Arrow",
+     "Empyreal Arrow"
+    ],
+    "Burst Shot",
+    "Iron Jaws",
+    [
+     "Burst Shot",
+     "Pitch Perfect"
+    ]
+   ],
+   "p": -1,
+   "psrc": "src",
+   "pre": [
+    "탕약은 카운트다운 약 1초 전에 먹어요.",
+    "첫 기술은 카운트다운이 0이 되는 순간에 써요.",
+    "「마구 쏘기」 바로 다음 칸은 꼭 「찬란한 화살」이에요. 다른 「파열 사격」 칸은 매의 눈 효과가 뜨면 「찬란한 화살」로 바꿔 써요.",
+    "「절대음감」은 시상이 3개 모일 때마다 써요. 마지막 칸은 강화가 끝나기 전에 남은 시상을 쓰는 자리예요."
+   ],
+   "loop": [
+    [
+     "Iron Jaws",
+     "Mage's Ballad",
+     "Empyreal Arrow"
+    ],
+    [
+     "Burst Shot",
+     "Heartbreak Shot"
+    ],
+    "Refulgent Arrow",
+    [
+     "Burst Shot",
+     "Heartbreak Shot"
+    ],
+    "Burst Shot",
+    [
+     "Refulgent Arrow",
+     "Heartbreak Shot"
+    ],
+    [
+     "Burst Shot",
+     "Empyreal Arrow"
+    ],
+    [
+     "Burst Shot",
+     "Sidewinder",
+     "Heartbreak Shot"
+    ],
+    "Refulgent Arrow",
+    [
+     "Burst Shot",
+     "Heartbreak Shot"
+    ],
+    "Apex Arrow",
+    [
+     "Blast Arrow",
+     "Heartbreak Shot"
+    ],
+    [
+     "Burst Shot",
+     "Empyreal Arrow"
+    ],
+    [
+     "Refulgent Arrow",
+     "Heartbreak Shot"
+    ],
+    "Burst Shot",
+    [
+     "Burst Shot",
+     "Heartbreak Shot"
+    ],
+    "Refulgent Arrow",
+    [
+     "Iron Jaws",
+     "Army's Paeon"
+    ],
+    [
+     "Burst Shot",
+     "Empyreal Arrow"
+    ],
+    "Refulgent Arrow",
+    [
+     "Burst Shot",
+     "Heartbreak Shot"
+    ],
+    "Burst Shot",
+    "Refulgent Arrow",
+    "Burst Shot"
+   ],
+   "lpre": [
+    "「여행신의 무곡」이 끝난 뒤, 「현인의 담시곡」부터의 순서예요. 노래는 「여행신의 무곡」 → 「현인의 담시곡」 → 「군신의 찬가」 순서로 2분을 채워요.",
+    "「찬란한 화살」은 매의 눈 효과가 떴을 때만 써요. 안 떴으면 「파열 사격」을 써요.",
+    "「파혈 화살」은 3개가 꽉 차지 않게 그때그때 써요.",
+    "2분마다 「여행신의 무곡」으로 돌아와 「빛신의 종곡」 · 「전장의 노래」 · 「용맹한 사격」을 켜고, 그 안에 「정점의 화살」 · 돌풍 화살 · 「빛신의 앙코르」 · 「공명 화살」을 몰아 써요."
+   ]
+  }
+ },
+ "MCH": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/ranged/machinist/leveling-guide/",
+   "quote": "Level 30: Hot Shot \"should still be used\", Reassemble 은 Clean Shot 과. Level 35: \"Every Hypercharge window you should be getting five Heat Blasts.\" Level 50: Ricochet \"alternating use with Gauss Round\". (한 바퀴 길이는 강렬한 사격 40초 · 열기 50 · 충전지 50 수치로 맞춤)",
+   "loop": [
+    "Hot Shot",
+    "Split Shot",
+    [
+     "Slug Shot",
+     "Reassemble"
+    ],
+    "Clean Shot",
+    "Split Shot",
+    "Slug Shot",
+    "Clean Shot",
+    "Split Shot",
+    "Slug Shot",
+    [
+     "Clean Shot",
+     "Rook Autoturret"
+    ],
+    "Split Shot",
+    "Slug Shot",
+    [
+     "Clean Shot",
+     "Hypercharge"
+    ],
+    [
+     "Heat Blast",
+     "Gauss Round"
+    ],
+    [
+     "Heat Blast",
+     "Ricochet"
+    ],
+    [
+     "Heat Blast",
+     "Gauss Round"
+    ],
+    [
+     "Heat Blast",
+     "Ricochet"
+    ],
+    [
+     "Heat Blast",
+     "Gauss Round"
+    ]
+   ],
+   "len": 40,
+   "lpre": [
+    "「정비」는 돌아올 때마다 「정밀탄」 바로 앞에 써요.",
+    "「과충전」은 열기 50, 「자동포탑 룩」은 충전지 50이 모이면 써요.",
+    "「소이탄」은 꼭 「과충전」과 함께 써요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/ranged/machinist/leveling-guide/",
+   "quote": "Levels 52-60: \"From level 58 until level 90, Drill and Reassemble should always be paired together in single-target encounters.\" Level 35: Hypercharge 마다 Heat Blast 5번. (한 바퀴 길이는 드릴 20초 · 열기 · 충전지 수치로 맞춤)",
+   "loop": [
+    [
+     "Hot Shot",
+     "Reassemble"
+    ],
+    "Drill",
+    "Heated Split Shot",
+    "Heated Slug Shot",
+    "Clean Shot",
+    "Heated Split Shot",
+    "Heated Slug Shot",
+    "Clean Shot",
+    "Heated Split Shot",
+    "Heated Slug Shot",
+    [
+     "Clean Shot",
+     "Rook Autoturret"
+    ],
+    "Drill",
+    "Heated Split Shot",
+    "Heated Slug Shot",
+    [
+     "Clean Shot",
+     "Hypercharge"
+    ],
+    [
+     "Heat Blast",
+     "Gauss Round"
+    ],
+    [
+     "Heat Blast",
+     "Ricochet"
+    ],
+    [
+     "Heat Blast",
+     "Gauss Round"
+    ],
+    [
+     "Heat Blast",
+     "Ricochet"
+    ],
+    [
+     "Heat Blast",
+     "Gauss Round"
+    ]
+   ],
+   "len": 45,
+   "lpre": [
+    "「정비」는 돌아올 때마다 「드릴」 바로 앞에 써요.",
+    "「강렬한 사격」과 「드릴」은 돌아오는 대로 먼저 써요.",
+    "「과충전」은 열기 50, 「자동포탑 룩」은 충전지 50이 모이면 써요.",
+    "「소이탄」은 꼭 「과충전」과 함께 써요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/ranged/machinist/leveling-guide/",
+   "quote": "Level 70 Rotation Differences: \"Hot Shot … should be used on cooldown\", \"Reassemble must be used on Drill\", Rook \"requires a minimum of 50 Battery\". 오프너는 \"4th or 5th GCD openers\" 를 권한다고만 하고 순서가 없음. (한 바퀴 길이는 드릴 20초 · 열기 · 충전지 수치로 맞춤)",
+   "loop": [
+    [
+     "Hot Shot",
+     "Reassemble"
+    ],
+    "Drill",
+    "Heated Split Shot",
+    "Heated Slug Shot",
+    "Heated Clean Shot",
+    "Heated Split Shot",
+    "Heated Slug Shot",
+    "Heated Clean Shot",
+    "Heated Split Shot",
+    "Heated Slug Shot",
+    [
+     "Heated Clean Shot",
+     "Rook Autoturret"
+    ],
+    "Drill",
+    "Heated Split Shot",
+    "Heated Slug Shot",
+    [
+     "Heated Clean Shot",
+     "Hypercharge"
+    ],
+    [
+     "Blazing Shot",
+     "Gauss Round"
+    ],
+    [
+     "Blazing Shot",
+     "Ricochet"
+    ],
+    [
+     "Blazing Shot",
+     "Gauss Round"
+    ],
+    [
+     "Blazing Shot",
+     "Ricochet"
+    ],
+    [
+     "Blazing Shot",
+     "Gauss Round"
+    ]
+   ],
+   "len": 45,
+   "lpre": [
+    "「정비」는 돌아올 때마다 「드릴」 바로 앞에 써요.",
+    "「강렬한 사격」과 「드릴」은 돌아오는 대로 먼저 써요.",
+    "「과충전」은 열기 50, 「자동포탑 룩」은 충전지 50이 모이면 써요.",
+    "2분마다 「열기 조절」로 「과충전」을 준비하고, 「소이탄」을 함께 써요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/ranged/machinist/leveling-guide/",
+   "quote": "Levels 70-80: Hot Shot → Air Anchor(\"same action as before\"), Rook → Queen. Level 80 Rotation Differences: Reassemble 1 charge, \"mostly on Drill\". 80레벨 오프너 그림은 5.58 것이라 쓰지 않음. (한 바퀴 길이는 드릴 20초 · 열기 · 충전지 수치로 맞춤)",
+   "loop": [
+    [
+     "Air Anchor",
+     "Reassemble"
+    ],
+    "Drill",
+    "Heated Split Shot",
+    "Heated Slug Shot",
+    "Heated Clean Shot",
+    "Heated Split Shot",
+    "Heated Slug Shot",
+    "Heated Clean Shot",
+    "Heated Split Shot",
+    "Heated Slug Shot",
+    [
+     "Heated Clean Shot",
+     "Automaton Queen"
+    ],
+    "Drill",
+    "Heated Split Shot",
+    "Heated Slug Shot",
+    [
+     "Heated Clean Shot",
+     "Hypercharge"
+    ],
+    [
+     "Blazing Shot",
+     "Gauss Round"
+    ],
+    [
+     "Blazing Shot",
+     "Ricochet"
+    ],
+    [
+     "Blazing Shot",
+     "Gauss Round"
+    ],
+    [
+     "Blazing Shot",
+     "Ricochet"
+    ],
+    [
+     "Blazing Shot",
+     "Gauss Round"
+    ]
+   ],
+   "len": 45,
+   "lpre": [
+    "「정비」는 돌아올 때마다 「드릴」 바로 앞에 써요.",
+    "「사슬닻」과 「드릴」은 돌아오는 대로 먼저 써요.",
+    "「과충전」은 열기 50, 「자동인형 퀸」은 충전지 50이 모이면 써요.",
+    "2분마다 「열기 조절」로 「과충전」을 준비하고, 「소이탄」을 함께 써요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/ranged/machinist/leveling-guide/",
+   "quote": "Level 90 Rotation Differences: \"we recommend the Delayed Tools Opener … Below is the standard opener you’ll want to use at level 90.\" (그림 hgjl3f8.png 을 그대로 옮김. 그림의 Heatblast 는 68레벨부터 Blazing Shot 으로 바뀌는 버튼이라 그 이름으로 적음) 기본 콤보는 도구 재사용 시간(20 · 40 · 60초)에 맞춰 폄(딱 떨어지는 한 바퀴가 아니라 초는 안 적음).",
+   "op": [
+    [
+     "Heated Split Shot",
+     "Gauss Round",
+     "Ricochet"
+    ],
+    [
+     "Drill",
+     "Barrel Stabilizer"
+    ],
+    [
+     "Heated Slug Shot",
+     "Ricochet"
+    ],
+    [
+     "Heated Clean Shot",
+     "Reassemble",
+     "Gauss Round"
+    ],
+    [
+     "Air Anchor",
+     "Reassemble",
+     "Wildfire"
+    ],
+    [
+     "Chain Saw",
+     "Automaton Queen",
+     "Hypercharge"
+    ],
+    [
+     "Blazing Shot",
+     "Ricochet"
+    ],
+    [
+     "Blazing Shot",
+     "Gauss Round"
+    ],
+    [
+     "Blazing Shot",
+     "Ricochet"
+    ],
+    [
+     "Blazing Shot",
+     "Gauss Round"
+    ],
+    [
+     "Blazing Shot",
+     "Ricochet"
+    ],
+    "Drill"
+   ],
+   "p": -1,
+   "psrc": "src",
+   "pre": [
+    "탕약은 카운트다운 약 2초에 먹어요.",
+    "「정비」 두 번은 「사슬닻」과 「회전톱」 바로 앞에 하나씩 써요.",
+    "「소이탄」을 쓴 뒤 10초 동안 무기 기술 6번을 맞히면 크게 터져요. 그래서 「과충전」과 이어서 써요."
+   ],
+   "loop": [
+    [
+     "Air Anchor",
+     "Reassemble"
+    ],
+    "Drill",
+    [
+     "Chain Saw",
+     "Automaton Queen"
+    ],
+    "Heated Split Shot",
+    "Heated Slug Shot",
+    "Heated Clean Shot",
+    "Heated Split Shot",
+    "Heated Slug Shot",
+    "Heated Clean Shot",
+    "Drill",
+    "Heated Split Shot",
+    "Heated Slug Shot",
+    "Heated Clean Shot",
+    "Heated Split Shot",
+    "Heated Slug Shot",
+    "Heated Clean Shot",
+    "Air Anchor",
+    [
+     "Drill",
+     "Hypercharge"
+    ],
+    [
+     "Blazing Shot",
+     "Gauss Round"
+    ],
+    [
+     "Blazing Shot",
+     "Ricochet"
+    ],
+    [
+     "Blazing Shot",
+     "Gauss Round"
+    ],
+    [
+     "Blazing Shot",
+     "Ricochet"
+    ],
+    [
+     "Blazing Shot",
+     "Gauss Round"
+    ],
+    "Heated Split Shot",
+    "Heated Slug Shot",
+    "Heated Clean Shot"
+   ],
+   "lpre": [
+    "「회전톱」은 1분, 「사슬닻」은 40초, 「드릴」은 20초마다 돌아와요. 돌아오는 대로 먼저 쓰고, 아직이면 기본 콤보를 이어 가요.",
+    "「정비」는 돌아올 때마다 「드릴」 · 「사슬닻」 · 「회전톱」 가운데 하나 바로 앞에 써요.",
+    "「과충전」은 열기 50이 모이면 써요.",
+    "「자동인형 퀸」은 1분에 한 번만 불러요.",
+    "2분마다 「열기 조절」로 「과충전」을 준비하고, 「소이탄」을 함께 써요.",
+    "표를 다 쓴 뒤에는 돌아온 도구를 먼저 쓰고, 없으면 기본 콤보를 이어 가요."
+   ]
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/ranged/machinist/openers/",
+   "quote": "Openers 페이지 Standard Opener (AA) 그림(machinist-standard-opener-aa-6-.png)을 그대로 옮김: -5 Reassemble, -2 Gemdraught, Air Anchor (Checkmate, Double Check) … Full Metal Field (Double Check, Hypercharge), Blazing Shot x5, Drill, Heated combo. 기본 콤보는 Basic Guide: 도구는 돌아오는 대로 · 첫 퀸 50, 다음 퀸 60 · Drill 은 2개가 차지 않게. 재사용 시간에 맞춰 폄(40초와 1분이 섞여 딱 떨어지는 한 바퀴가 아니라 초는 안 적음).",
+   "op": [
+    [
+     "Air Anchor",
+     "Checkmate",
+     "Double Check"
+    ],
+    [
+     "Drill",
+     "Barrel Stabilizer"
+    ],
+    "Chain Saw",
+    [
+     "Excavator",
+     "Automaton Queen",
+     "Reassemble"
+    ],
+    [
+     "Drill",
+     "Checkmate",
+     "Wildfire"
+    ],
+    [
+     "Full Metal Field",
+     "Double Check",
+     "Hypercharge"
+    ],
+    [
+     "Blazing Shot",
+     "Checkmate"
+    ],
+    [
+     "Blazing Shot",
+     "Double Check"
+    ],
+    [
+     "Blazing Shot",
+     "Checkmate"
+    ],
+    [
+     "Blazing Shot",
+     "Double Check"
+    ],
+    [
+     "Blazing Shot",
+     "Checkmate"
+    ],
+    [
+     "Drill",
+     "Double Check",
+     "Checkmate"
+    ],
+    [
+     "Heated Split Shot",
+     "Double Check"
+    ],
+    "Heated Slug Shot",
+    "Heated Clean Shot"
+   ],
+   "p": -1,
+   "psrc": "src",
+   "pre": [
+    "카운트다운 약 5초에 「정비」를 써요. 첫 「사슬닻」이 반드시 극대화 직격으로 맞아요.",
+    "탕약은 카운트다운 약 2초에 먹어요.",
+    "「회전톱」을 쓰면 같은 버튼이 굴삭기로 바뀌어요.",
+    "「소이탄」을 쓴 뒤 10초 동안 무기 기술 6번을 맞혀야 해요. 「전탄발사」와 「맹염탄」 5번이 그 6번이에요."
+   ],
+   "loop": [
+    [
+     "Air Anchor",
+     "Reassemble"
+    ],
+    [
+     "Drill",
+     "Checkmate"
+    ],
+    [
+     "Chain Saw",
+     "Automaton Queen"
+    ],
+    [
+     "Excavator",
+     "Double Check"
+    ],
+    "Heated Split Shot",
+    "Heated Slug Shot",
+    "Heated Clean Shot",
+    [
+     "Heated Split Shot",
+     "Checkmate"
+    ],
+    "Heated Slug Shot",
+    "Heated Clean Shot",
+    [
+     "Drill",
+     "Double Check"
+    ],
+    "Heated Split Shot",
+    "Heated Slug Shot",
+    [
+     "Heated Clean Shot",
+     "Automaton Queen"
+    ],
+    [
+     "Heated Split Shot",
+     "Checkmate"
+    ],
+    "Heated Slug Shot",
+    "Heated Clean Shot",
+    "Air Anchor",
+    [
+     "Drill",
+     "Hypercharge"
+    ],
+    [
+     "Blazing Shot",
+     "Double Check"
+    ],
+    [
+     "Blazing Shot",
+     "Checkmate"
+    ],
+    [
+     "Blazing Shot",
+     "Double Check"
+    ],
+    [
+     "Blazing Shot",
+     "Checkmate"
+    ],
+    [
+     "Blazing Shot",
+     "Double Check"
+    ]
+   ],
+   "lpre": [
+    "「드릴」은 20초, 「사슬닻」은 40초, 「회전톱」은 1분마다 돌아와요. 돌아오는 대로 기본 콤보보다 먼저 써요.",
+    "「정비」는 「드릴」 · 「사슬닻」 · 「회전톱」 · 굴삭기 가운데 하나 바로 앞에 써요.",
+    "「과충전」은 열기 50, 「자동인형 퀸」은 충전지 50이 모이면 써요. 둘 다 100을 넘기지 않아요.",
+    "2분마다 「열기 조절」과 「소이탄」을 쓰고, 「전탄발사」와 「과충전」을 이어서 써요.",
+    "표를 다 쓴 뒤에는 돌아온 도구를 먼저 쓰고, 없으면 기본 콤보를 이어 가요."
+   ]
+  }
+ },
+ "DNC": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/ranged/dancer/leveling-guide/",
+   "quote": "General Dancer Rotation: \"Keep Standard Step off cooldown\", \"1-3-2-4 order (Cascade → (Reverse Cascade if proc’ed) → Fountain → (Fountainfall if proc’ed) → repeat…)\". (정석 무도 30초에 맞춰 폄, 반짝이는 기술 자리는 예시) Levels 1-59: 배운 기술만으로 같은 순서.",
+   "loop": [
+    "Standard Step",
+    "Standard Finish",
+    "Cascade",
+    "Reverse Cascade",
+    "Fountain",
+    "Fountainfall",
+    "Cascade",
+    [
+     "Reverse Cascade",
+     "Fan Dance"
+    ],
+    "Fountain",
+    "Fountainfall",
+    "Cascade",
+    "Fountain"
+   ],
+   "len": 30,
+   "lpre": [
+    "「정석 무도」를 누르면 발 동작 2개가 나와요. 나온 순서대로 누르고 같은 버튼으로 정석 마무리를 해요.",
+    "「리버스 캐스케이드」와 「파운틴 폴」은 버튼이 반짝일 때만 써요. 안 반짝이면 「캐스케이드」 → 「파운틴」을 이어 가요.",
+    "「부채춤: 발단」은 환상부채가 있을 때 써요. 4개가 꽉 차면 반짝이는 기술보다 먼저 써요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/ranged/dancer/leveling-guide/",
+   "quote": "General Dancer Rotation: \"Keep Standard Step off cooldown\", \"1-3-2-4 order (Cascade → (Reverse Cascade if proc’ed) → Fountain → (Fountainfall if proc’ed) → repeat…)\". (정석 무도 30초에 맞춰 폄, 반짝이는 기술 자리는 예시) Level 60: Closed Position 만 늘고 순서는 같음.",
+   "loop": [
+    "Standard Step",
+    "Standard Finish",
+    "Cascade",
+    "Reverse Cascade",
+    "Fountain",
+    "Fountainfall",
+    "Cascade",
+    [
+     "Reverse Cascade",
+     "Fan Dance"
+    ],
+    "Fountain",
+    "Fountainfall",
+    "Cascade",
+    "Fountain"
+   ],
+   "len": 30,
+   "lpre": [
+    "「정석 무도」를 누르면 발 동작 2개가 나와요. 나온 순서대로 누르고 같은 버튼으로 정석 마무리를 해요.",
+    "「리버스 캐스케이드」와 「파운틴 폴」은 버튼이 반짝일 때만 써요. 안 반짝이면 「캐스케이드」 → 「파운틴」을 이어 가요.",
+    "「부채춤: 발단」은 환상부채가 있을 때 써요. 4개가 꽉 차면 반짝이는 기술보다 먼저 써요.",
+    "「마주서기」로 춤 상대를 정해 둬요. 보통 공격을 맡은 파티원에게 걸어요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/ranged/dancer/leveling-guide/",
+   "quote": "General Dancer Rotation: \"Keep Standard Step off cooldown\", \"1-3-2-4 order (Cascade → (Reverse Cascade if proc’ed) → Fountain → (Fountainfall if proc’ed) → repeat…)\". (정석 무도 30초에 맞춰 폄, 반짝이는 기술 자리는 예시) Level 66: Fan Dance III before Fan Dance. Level 70: \"weave Devilment right after using Technical Finish\".",
+   "loop": [
+    "Standard Step",
+    "Standard Finish",
+    "Cascade",
+    "Reverse Cascade",
+    "Fountain",
+    "Fountainfall",
+    "Cascade",
+    [
+     "Reverse Cascade",
+     "Fan Dance"
+    ],
+    [
+     "Fountain",
+     "Fan Dance III"
+    ],
+    "Fountainfall",
+    "Cascade",
+    "Fountain"
+   ],
+   "len": 30,
+   "lpre": [
+    "「정석 무도」를 누르면 발 동작 2개가 나와요. 나온 순서대로 누르고 같은 버튼으로 정석 마무리를 해요.",
+    "「리버스 캐스케이드」와 「파운틴 폴」은 버튼이 반짝일 때만 써요. 안 반짝이면 「캐스케이드」 → 「파운틴」을 이어 가요.",
+    "「부채춤: 발단」은 환상부채가 있을 때 써요. 4개가 꽉 차면 반짝이는 기술보다 먼저 써요.",
+    "「부채춤: 절정」이 반짝이면 「부채춤: 발단」보다 먼저 써요.",
+    "2분마다 「기교 무도」를 눌러 발 동작 4개를 하고, 기교 마무리 바로 뒤에 「공세의 탱고」를 써요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/ranged/dancer/leveling-guide/",
+   "quote": "General Dancer Rotation: \"Keep Standard Step off cooldown\", \"1-3-2-4 order (Cascade → (Reverse Cascade if proc’ed) → Fountain → (Fountainfall if proc’ed) → repeat…)\". (정석 무도 30초에 맞춰 폄, 반짝이는 기술 자리는 예시) Level 72: Flourish 60 sec, off cooldown. Level 76: Saber Dance when >= 80 esprit.",
+   "loop": [
+    "Standard Step",
+    "Standard Finish",
+    [
+     "Cascade",
+     "Flourish"
+    ],
+    [
+     "Reverse Cascade",
+     "Fan Dance III"
+    ],
+    "Fountainfall",
+    "Fountain",
+    "Fountainfall",
+    "Saber Dance",
+    "Cascade",
+    [
+     "Reverse Cascade",
+     "Fan Dance"
+    ],
+    "Fountain",
+    "Fountainfall",
+    "Standard Step",
+    "Standard Finish",
+    "Cascade",
+    "Reverse Cascade",
+    "Fountain",
+    "Fountainfall",
+    "Saber Dance",
+    "Cascade",
+    [
+     "Reverse Cascade",
+     "Fan Dance"
+    ],
+    "Fountain",
+    "Cascade",
+    "Fountain"
+   ],
+   "len": 60,
+   "lpre": [
+    "「정석 무도」를 누르면 발 동작 2개가 나와요. 나온 순서대로 누르고 같은 버튼으로 정석 마무리를 해요.",
+    "「리버스 캐스케이드」와 「파운틴 폴」은 버튼이 반짝일 때만 써요. 안 반짝이면 「캐스케이드」 → 「파운틴」을 이어 가요.",
+    "「부채춤: 발단」은 환상부채가 있을 때 써요. 4개가 꽉 차면 반짝이는 기술보다 먼저 써요.",
+    "「부채춤: 절정」이 반짝이면 「부채춤: 발단」보다 먼저 써요.",
+    "「검무」는 에스프리 50이 필요해요. 80이 되기 전에 쓰고, 「기교 무도」 직전에는 아껴 둬요.",
+    "「플러리쉬」는 1분마다 써요. 쓰기 전에 「부채춤: 절정」이 남아 있으면 먼저 써요.",
+    "2분마다 「기교 무도」를 눌러 발 동작 4개를 하고, 기교 마무리 바로 뒤에 「공세의 탱고」를 써요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/ranged/dancer/leveling-guide/",
+   "quote": "General Dancer Rotation: \"Keep Standard Step off cooldown\", \"1-3-2-4 order (Cascade → (Reverse Cascade if proc’ed) → Fountain → (Fountainfall if proc’ed) → repeat…)\". (정석 무도 30초에 맞춰 폄, 반짝이는 기술 자리는 예시) Level 72 Flourish · Level 76 Saber Dance · Level 82 Tillana · Level 86 Fan Dance IV · Level 90 Starfall Dance.",
+   "loop": [
+    "Standard Step",
+    "Standard Finish",
+    [
+     "Cascade",
+     "Flourish"
+    ],
+    [
+     "Reverse Cascade",
+     "Fan Dance IV"
+    ],
+    [
+     "Fountainfall",
+     "Fan Dance III"
+    ],
+    "Fountain",
+    "Fountainfall",
+    "Saber Dance",
+    "Cascade",
+    [
+     "Reverse Cascade",
+     "Fan Dance"
+    ],
+    "Fountain",
+    "Fountainfall",
+    "Standard Step",
+    "Standard Finish",
+    "Cascade",
+    "Reverse Cascade",
+    "Fountain",
+    "Fountainfall",
+    "Saber Dance",
+    "Cascade",
+    [
+     "Reverse Cascade",
+     "Fan Dance"
+    ],
+    "Fountain",
+    "Cascade",
+    "Fountain"
+   ],
+   "len": 60,
+   "lpre": [
+    "「정석 무도」를 누르면 발 동작 2개가 나와요. 나온 순서대로 누르고 같은 버튼으로 정석 마무리를 해요.",
+    "「리버스 캐스케이드」와 「파운틴 폴」은 버튼이 반짝일 때만 써요. 안 반짝이면 「캐스케이드」 → 「파운틴」을 이어 가요.",
+    "「부채춤: 발단」은 환상부채가 있을 때 써요. 4개가 꽉 차면 반짝이는 기술보다 먼저 써요.",
+    "「부채춤: 절정」이 반짝이면 「부채춤: 발단」보다 먼저 써요.",
+    "「검무」는 에스프리 50이 필요해요. 80이 되기 전에 쓰고, 「기교 무도」 직전에는 아껴 둬요.",
+    "「플러리쉬」는 1분마다 써요. 쓰기 전에 「부채춤: 절정」이 남아 있으면 먼저 써요.",
+    "2분마다 「기교 무도」를 눌러 발 동작 4개를 하고, 기교 마무리 바로 뒤에 「공세의 탱고」를 써요.",
+    "기교 마무리 뒤에는 같은 버튼이 틸라나로 바뀌어요. 「공세의 탱고」로 생기는 「별똥별 춤」은 20초 안에 써요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/ranged/dancer/openers/",
+   "quote": "Openers 페이지 글과 그림(dt_dnc_opener_full.png, 7.40): -15s Standard Step (Step, Step) / -1s Tincture / Standard Finish / Technical Step (Step x4) / Technical Finish (Devilment) / Tillana (Flourish) / Dance of the Dawn (Fan Dance IV) / Last Dance (Fan Dance III) / Finishing Move / \"Saber / Starfall Dance\"(그림). 여덟째는 에스프리가 없어도 쓸 수 있는 Starfall Dance 로 적음. 그 뒤 4칸은 그림에 \"Priority GCD\" 라고만 있어 뺌. 기본 콤보는 Basic Guide: Standard Step 과 Finishing Move 를 30초마다 번갈아, Last Dance 이어서, Flourish 1분마다.",
+   "op": [
+    "Standard Finish",
+    "Technical Step",
+    [
+     "Technical Finish",
+     "Devilment"
+    ],
+    [
+     "Tillana",
+     "Flourish"
+    ],
+    [
+     "Dance of the Dawn",
+     "Fan Dance IV"
+    ],
+    [
+     "Last Dance",
+     "Fan Dance III"
+    ],
+    "Finishing Move",
+    "Starfall Dance"
+   ],
+   "p": -1,
+   "psrc": "src",
+   "pre": [
+    "전투 전에 「마주서기」로 춤 상대를 정해 둬요.",
+    "카운트다운 약 15초에 「정석 무도」를 누르고 발 동작 2개까지 해 둬요. 마무리는 전투가 시작될 때 해요.",
+    "탕약은 카운트다운 약 1초에 먹어요.",
+    "「기교 무도」 뒤에는 발 동작 4개를 나온 순서대로 눌러요.",
+    "여기까지 쓴 뒤에는 에스프리가 50 이상이면 「검무」, 환상부채가 있으면 「부채춤: 발단」을 먼저 써요. 없으면 「파운틴 폴」 → 「리버스 캐스케이드」 순서예요."
+   ],
+   "loop": [
+    "Standard Step",
+    "Standard Finish",
+    "Last Dance",
+    "Cascade",
+    [
+     "Reverse Cascade",
+     "Fan Dance"
+    ],
+    "Fountain",
+    "Fountainfall",
+    "Saber Dance",
+    "Cascade",
+    [
+     "Reverse Cascade",
+     "Fan Dance"
+    ],
+    [
+     "Fountain",
+     "Flourish"
+    ],
+    [
+     "Fountainfall",
+     "Fan Dance III"
+    ],
+    [
+     "Finishing Move",
+     "Fan Dance IV"
+    ],
+    "Last Dance",
+    "Reverse Cascade",
+    "Fountainfall",
+    "Saber Dance",
+    "Cascade",
+    [
+     "Reverse Cascade",
+     "Fan Dance"
+    ],
+    "Fountain",
+    "Fountainfall",
+    "Saber Dance",
+    "Cascade",
+    "Fountain"
+   ],
+   "len": 60,
+   "lpre": [
+    "「정석 무도」를 누르면 발 동작 2개가 나와요. 나온 순서대로 누르고 같은 버튼으로 정석 마무리를 해요.",
+    "「리버스 캐스케이드」와 「파운틴 폴」은 버튼이 반짝일 때만 써요. 안 반짝이면 「캐스케이드」 → 「파운틴」을 이어 가요.",
+    "「부채춤: 발단」은 환상부채가 있을 때 써요. 4개가 꽉 차면 반짝이는 기술보다 먼저 써요.",
+    "30초마다 「정석 무도」와 마무리 동작을 번갈아 써요. 어느 쪽이든 쓰고 나면 「마지막 춤」을 한 번 쓸 수 있어요.",
+    "「부채춤: 절정」이 반짝이면 「부채춤: 발단」보다 먼저 써요.",
+    "「검무」는 에스프리 50이 필요해요. 80이 되기 전에 쓰고, 「기교 무도」 직전에는 아껴 둬요.",
+    "「플러리쉬」는 1분마다 써요. 쓰기 전에 「부채춤: 절정」이 남아 있으면 먼저 써요.",
+    "2분마다 「기교 무도」를 눌러 발 동작 4개를 하고, 기교 마무리 바로 뒤에 「공세의 탱고」를 써요."
+   ]
+  }
+ },
+ "BLM": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/black-mage/leveling-guide/",
+   "quote": "Single Target Leveling Rotation Levels 35-59: \"Blizzard III > Blizzard > Fire III > Fire spam until low MP > repeat\" (파이어 6번은 MP 소모량으로 셈한 수)",
+   "loop": [
+    "Blizzard III",
+    "Blizzard",
+    "Fire III",
+    "Fire",
+    "Fire",
+    "Fire",
+    "Fire",
+    "Fire",
+    "Fire"
+   ],
+   "len": 23,
+   "lpre": [
+    "「파이어」는 MP가 모자랄 때까지 써요.",
+    "「선더가」는 지속 피해가 3초 이하로 남았을 때만 다시 걸어요.",
+    "「파이가」가 반짝이면 시전 없이 쓸 수 있으니 바로 써요. 시전 중이던 마법은 끊지 않아요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/black-mage/leveling-guide/",
+   "quote": "Single Target Leveling Rotation Levels 60-71: \"Blizzard III > Blizzard IV -> Fire III -> Fire IV x7 > repeat\"",
+   "loop": [
+    "Blizzard III",
+    "Blizzard IV",
+    "Fire III",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV"
+   ],
+   "len": 25,
+   "lpre": [
+    "「선더가」는 지속 피해가 3초 이하로 남았을 때만 다시 걸어요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/black-mage/leveling-guide/",
+   "quote": "Single Target Leveling Rotation Levels 60-71 구간: \"Blizzard III > Blizzard IV -> Fire III -> Fire IV x7 > repeat\", \"At 70-79, use Foul whenever.\"",
+   "loop": [
+    "Blizzard III",
+    "Blizzard IV",
+    "Fire III",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV"
+   ],
+   "len": 25,
+   "lpre": [
+    "「선더쟈」는 지속 피해가 3초 이하로 남았을 때만 다시 걸어요.",
+    "「금지된 언어」는 정해진 자리가 없어요. 넘치기 전에 아무 때나 써요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/black-mage/leveling-guide/",
+   "quote": "Single Target Leveling Rotation Levels 72-89: \"Blizzard III > Blizzard IV > Fire III > Fire IV x7 > Despair > repeat\", 80+ 는 Foul 대신 Xenoglossy",
+   "loop": [
+    "Blizzard III",
+    "Blizzard IV",
+    "Fire III",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    "Despair"
+   ],
+   "len": 28,
+   "lpre": [
+    "「선더쟈」는 지속 피해가 3초 이하로 남았을 때만 다시 걸어요.",
+    "「미지의 언어」는 정해진 자리가 없어요. 시전이 없으니 움직일 때 쓰고, 넘치기 전에 써요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/black-mage/leveling-guide/",
+   "quote": "Single Target Leveling Rotation Level 90-99: \"Blizzard III > Blizzard IV > Paradox > Fire III > Fire IV x3 > Paradox > Fire IV x3 > Despair > repeat\"",
+   "loop": [
+    "Blizzard III",
+    "Blizzard IV",
+    "Paradox",
+    "Fire III",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    "Paradox",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    "Despair"
+   ],
+   "len": 30,
+   "lpre": [
+    "역설은 「블리자드」와 「파이어」 버튼이 바뀌어 나가는 기술이에요. 얼음 상태에서 한 번, 불 상태에서 한 번 써요.",
+    "「블리자가」로 전투를 시작했다면 첫 바퀴에는 얼음 상태의 역설을 쓸 수 없어요.",
+    "「선더쟈」는 지속 피해가 3초 이하로 남았을 때만 다시 걸어요.",
+    "「미지의 언어」는 움직일 때 쓰고, 넘치기 전에 써요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/black-mage/openers/",
+   "quote": "Openers 페이지 Standard \"5+7\" Opener 그림(standard-5-7-opener.png, 7.2)을 그대로 옮김: Fire III / High Thunder (Swiftcast, Amplifier) / Fire IV (Gemdraught, Ley Lines) / Fire IV x4 / Xenoglossy (Manafont) / Fire IV / Flare Star / Fire IV x2 / High Thunder / Fire IV x4 / Flare Star / Despair (Transpose, Triplecast) / Blizzard III / Blizzard IV / Paradox (Transpose) / Paradox / Firestarter(=Fire III). 기본 콤보는 Basic Guide 그림(black-mage-single-target-rotation.png).",
+   "op": [
+    "Fire III",
+    [
+     "High Thunder",
+     "Swiftcast",
+     "Amplifier"
+    ],
+    [
+     "Fire IV",
+     "Ley Lines"
+    ],
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    [
+     "Xenoglossy",
+     "Manafont"
+    ],
+    "Fire IV",
+    "Flare Star",
+    "Fire IV",
+    "Fire IV",
+    "High Thunder",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    "Flare Star",
+    [
+     "Despair",
+     "Transpose",
+     "Triplecast"
+    ],
+    "Blizzard III",
+    "Blizzard IV",
+    [
+     "Paradox",
+     "Transpose"
+    ],
+    "Paradox",
+    "Fire III"
+   ],
+   "p": 2,
+   "psrc": "src",
+   "pre": [
+    "카운트다운 약 4초에 「파이가」 시전을 시작해요.",
+    "탕약은 첫 「파이쟈」 바로 뒤에 먹어요.",
+    "「파이쟈」를 「마나샘」 앞에 5번, 뒤에 7번 써서 「타오르는 별」을 2번 써요."
+   ],
+   "loop": [
+    "Blizzard III",
+    "Blizzard IV",
+    [
+     "Paradox",
+     "Transpose"
+    ],
+    "Fire III",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    "Paradox",
+    "Fire IV",
+    "Fire IV",
+    "Fire IV",
+    "Flare Star",
+    [
+     "Despair",
+     "Transpose",
+     "Swiftcast"
+    ]
+   ],
+   "len": 33,
+   "lpre": [
+    "역설을 불 상태에서 쓰면 다음 「파이가」를 시전 없이 쓸 수 있어요. 그 효과를 다음 바퀴의 「파이가」에 써요.",
+    "맨 끝의 「신속한 마법」은 다음 「블리자가」를 바로 쓰려고 넣는 거예요. 아직이면 「삼연속 마법」을 써요.",
+    "「하이 선더」는 지속 피해가 3초 이하로 남았을 때만 다시 걸어요.",
+    "「미지의 언어」는 움직일 때 쓰고, 넘치기 전에 써요.",
+    "「마나샘」은 「절망」까지 다 쓴 뒤에 써요. 불 상태를 한 번 더 이어 갈 수 있어요."
+   ]
+  }
+ },
+ "SMN": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/summoner/leveling-guide/",
+   "quote": "Quick Rotation Goals Levels 31-50: Aethercharge whenever it becomes available / Ruin II / Summon Ifrit · Titan · Garuda 와 attunement / Energy Drain · Fester. (1분 재사용에 맞춰 폄, 소환 순서는 목록에 적힌 순서)",
+   "loop": [
+    "Aethercharge",
+    [
+     "Ruin II",
+     "Energy Drain"
+    ],
+    [
+     "Ruin II",
+     "Fester"
+    ],
+    [
+     "Ruin II",
+     "Fester"
+    ],
+    "Ruin II",
+    "Ruin II",
+    "Ruin II",
+    "Summon Ifrit",
+    "Ruby Ruin II",
+    "Ruby Ruin II",
+    "Summon Titan",
+    "Topaz Ruin II",
+    "Topaz Ruin II",
+    "Topaz Ruin II",
+    "Topaz Ruin II",
+    "Summon Garuda",
+    "Emerald Ruin II",
+    "Emerald Ruin II",
+    "Emerald Ruin II",
+    "Emerald Ruin II",
+    "Ruin II",
+    "Ruin II",
+    "Ruin II",
+    "Ruin II",
+    "Ruin II"
+   ],
+   "len": 60,
+   "lpre": [
+    "이프리트 · 타이탄 · 가루다를 1분마다 한 번씩 모두 불러요.",
+    "소환수를 부르면 「보석의 빛」 버튼이 그 소환수의 마법으로 바뀌어요. 이프리트는 2번, 타이탄과 가루다는 4번씩 써요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/summoner/leveling-guide/",
+   "quote": "Quick Rotation Goals Levels 51-60: Dreadwyrm Trance whenever it’s available, Astral Impulse / Level 60 Astral Flow = Deathflare. (1분 재사용에 맞춰 폄, 소환 순서는 목록에 적힌 순서)",
+   "loop": [
+    "Dreadwyrm Trance",
+    [
+     "Astral Impulse",
+     "Energy Drain"
+    ],
+    [
+     "Astral Impulse",
+     "Fester"
+    ],
+    [
+     "Astral Impulse",
+     "Fester"
+    ],
+    [
+     "Astral Impulse",
+     "Deathflare"
+    ],
+    "Astral Impulse",
+    "Astral Impulse",
+    "Summon Ifrit",
+    "Ruby Ruin III",
+    "Ruby Ruin III",
+    "Summon Titan",
+    "Topaz Ruin III",
+    "Topaz Ruin III",
+    "Topaz Ruin III",
+    "Topaz Ruin III",
+    "Summon Garuda",
+    "Emerald Ruin III",
+    "Emerald Ruin III",
+    "Emerald Ruin III",
+    "Emerald Ruin III",
+    "Ruin III",
+    "Ruin III",
+    "Ruin III",
+    "Ruin III",
+    "Ruin III"
+   ],
+   "len": 60,
+   "lpre": [
+    "「바하무트 빙의」 동안에는 「루인가」 버튼이 천상의 충격으로, 「천상의 흐름」 버튼이 데스플레어로 바뀌어요.",
+    "이프리트 · 타이탄 · 가루다를 1분마다 한 번씩 모두 불러요.",
+    "소환수를 부르면 「보석의 빛」 버튼이 그 소환수의 마법으로 바뀌어요. 이프리트는 2번, 타이탄과 가루다는 4번씩 써요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/summoner/leveling-guide/",
+   "quote": "Quick Rotation Goals Levels 61-70: Summon Bahamut whenever it is available, Enkindle Bahamut / Ruin IV proc 60초. (1분 재사용에 맞춰 폄, 소환 순서는 목록에 적힌 순서)",
+   "loop": [
+    "Summon Bahamut",
+    [
+     "Astral Impulse",
+     "Energy Drain"
+    ],
+    [
+     "Astral Impulse",
+     "Enkindle Bahamut",
+     "Fester"
+    ],
+    [
+     "Astral Impulse",
+     "Deathflare",
+     "Fester"
+    ],
+    "Astral Impulse",
+    "Astral Impulse",
+    "Astral Impulse",
+    "Summon Ifrit",
+    "Ruby Ruin III",
+    "Ruby Ruin III",
+    "Summon Titan",
+    "Topaz Ruin III",
+    "Topaz Ruin III",
+    "Topaz Ruin III",
+    "Topaz Ruin III",
+    "Summon Garuda",
+    "Emerald Ruin III",
+    "Emerald Ruin III",
+    "Emerald Ruin III",
+    "Emerald Ruin III",
+    "Ruin IV",
+    "Ruin III",
+    "Ruin III",
+    "Ruin III",
+    "Ruin III"
+   ],
+   "len": 60,
+   "lpre": [
+    "「바하무트 소환」 동안에는 「루인가」 버튼이 천상의 충격으로, 「천상의 흐름」 버튼이 데스플레어로 바뀌어요.",
+    "「루인쟈」는 「생명력 흡수」를 쓰면 한 번 쓸 수 있어요. 1분 안에 써요.",
+    "이프리트 · 타이탄 · 가루다를 1분마다 한 번씩 모두 불러요.",
+    "소환수를 부르면 「보석의 빛」 버튼이 그 소환수의 마법으로 바뀌어요. 이프리트는 2번, 타이탄과 가루다는 4번씩 써요.",
+    "「타오르는 빛」은 2분마다 쓰는 파티 강화예요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/summoner/leveling-guide/",
+   "quote": "Quick Rotation Goals Levels 71-80: Summon Bahamut / Summon Phoenix whenever it’s available, Enkindle / Level 72 Rite. (1분 재사용에 맞춰 폄, 소환 순서는 목록에 적힌 순서)",
+   "loop": [
+    "Summon Bahamut",
+    [
+     "Astral Impulse",
+     "Energy Drain"
+    ],
+    [
+     "Astral Impulse",
+     "Enkindle Bahamut",
+     "Fester"
+    ],
+    [
+     "Astral Impulse",
+     "Deathflare",
+     "Fester"
+    ],
+    "Astral Impulse",
+    "Astral Impulse",
+    "Astral Impulse",
+    "Summon Ifrit",
+    "Ruby Rite",
+    "Ruby Rite",
+    "Summon Titan",
+    "Topaz Rite",
+    "Topaz Rite",
+    "Topaz Rite",
+    "Topaz Rite",
+    "Summon Garuda",
+    "Emerald Rite",
+    "Emerald Rite",
+    "Emerald Rite",
+    "Emerald Rite",
+    "Ruin IV",
+    "Ruin III",
+    "Ruin III",
+    "Ruin III",
+    "Ruin III"
+   ],
+   "len": 60,
+   "lpre": [
+    "「바하무트 소환」 동안에는 「루인가」 버튼이 천상의 충격으로, 「천상의 흐름」 버튼이 데스플레어로 바뀌어요.",
+    "「바하무트 소환」은 1분마다 피닉스 소환과 번갈아 나와요. 피닉스 때는 천상의 충격 대신 영검의 불꽃, 「바하무트 점화」 대신 피닉스 점화를 써요.",
+    "「루인쟈」는 「생명력 흡수」를 쓰면 한 번 쓸 수 있어요. 1분 안에 써요.",
+    "이프리트 · 타이탄 · 가루다를 1분마다 한 번씩 모두 불러요.",
+    "소환수를 부르면 「보석의 빛」 버튼이 그 소환수의 마법으로 바뀌어요. 이프리트는 2번, 타이탄과 가루다는 4번씩 써요.",
+    "「타오르는 빛」은 2분마다 쓰는 파티 강화예요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/summoner/openers/",
+   "quote": "Openers 페이지 Lv. 90 Opener 그림(summoner-endwalker-general-opener.png, Dawntrail Patch 7.0)을 그대로 옮김: -1.5 Ruin III / Summon Bahamut (Tincture) / Astral Impulse (Searing Light) … Summon Titan II / Topaz Rite x4 (Mountain Buster) / Summon Garuda II (Swiftcast) / Slipstream. 그림의 Akh Morn 은 누르는 기술 Enkindle Bahamut 로 적음. 기본 콤보는 Leveling Levels 81-90 Quick Rotation Goals 를 오프너 순서에 이어 1분으로 폄.",
+   "op": [
+    "Ruin III",
+    "Summon Bahamut",
+    [
+     "Astral Impulse",
+     "Searing Light"
+    ],
+    "Astral Impulse",
+    [
+     "Astral Impulse",
+     "Energy Drain"
+    ],
+    [
+     "Astral Impulse",
+     "Enkindle Bahamut",
+     "Fester"
+    ],
+    [
+     "Astral Impulse",
+     "Deathflare",
+     "Fester"
+    ],
+    "Astral Impulse",
+    "Summon Titan II",
+    [
+     "Topaz Rite",
+     "Mountain Buster"
+    ],
+    [
+     "Topaz Rite",
+     "Mountain Buster"
+    ],
+    [
+     "Topaz Rite",
+     "Mountain Buster"
+    ],
+    [
+     "Topaz Rite",
+     "Mountain Buster"
+    ],
+    [
+     "Summon Garuda II",
+     "Swiftcast"
+    ],
+    "Slipstream"
+   ],
+   "p": 1,
+   "psrc": "src",
+   "pre": [
+    "카운트다운 약 1.5초에 「루인가」 시전을 시작해요.",
+    "탕약은 「바하무트 소환」 바로 뒤에 먹어요.",
+    "산 쪼개기 · 반동 기류 · 진홍 회오리 → 진홍빛 일격은 모두 「천상의 흐름」 버튼이 바뀌어 나가는 기술이에요."
+   ],
+   "loop": [
+    "Summon Bahamut",
+    "Astral Impulse",
+    "Astral Impulse",
+    [
+     "Astral Impulse",
+     "Energy Drain"
+    ],
+    [
+     "Astral Impulse",
+     "Enkindle Bahamut",
+     "Fester"
+    ],
+    [
+     "Astral Impulse",
+     "Deathflare",
+     "Fester"
+    ],
+    "Astral Impulse",
+    "Summon Titan II",
+    [
+     "Topaz Rite",
+     "Mountain Buster"
+    ],
+    [
+     "Topaz Rite",
+     "Mountain Buster"
+    ],
+    [
+     "Topaz Rite",
+     "Mountain Buster"
+    ],
+    [
+     "Topaz Rite",
+     "Mountain Buster"
+    ],
+    [
+     "Summon Garuda II",
+     "Swiftcast"
+    ],
+    "Slipstream",
+    "Emerald Rite",
+    "Emerald Rite",
+    "Emerald Rite",
+    "Emerald Rite",
+    "Summon Ifrit II",
+    "Crimson Cyclone",
+    "Crimson Strike",
+    "Ruby Rite",
+    "Ruby Rite",
+    "Ruin IV",
+    "Ruin III"
+   ],
+   "len": 60,
+   "lpre": [
+    "「바하무트 소환」 동안에는 「루인가」 버튼이 천상의 충격으로, 「천상의 흐름」 버튼이 데스플레어로 바뀌어요.",
+    "「바하무트 소환」은 1분마다 피닉스 소환과 번갈아 나와요. 피닉스 때는 천상의 충격 대신 영검의 불꽃, 「바하무트 점화」 대신 피닉스 점화를 써요.",
+    "산 쪼개기 · 반동 기류 · 진홍 회오리 → 진홍빛 일격은 모두 「천상의 흐름」 버튼이 바뀌어 나가는 기술이에요.",
+    "「루인쟈」는 「생명력 흡수」를 쓰면 한 번 쓸 수 있어요. 1분 안에 써요.",
+    "「타오르는 빛」은 2분마다 「바하무트 소환」과 함께 써요."
+   ]
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/summoner/openers/",
+   "quote": "Openers 페이지 Lv. 100 General Opener 그림(summoner-dawntrail-general-opener.png, 7.5)을 그대로 옮김: -1.5 Ruin III / Summon Solar Bahamut (Tincture) / Umbral Impulse (Searing Light) … / Summon Titan II / Topaz Rite x4 / Summon Garuda II (Swiftcast) / Slipstream. 기본 콤보는 Basic Guide: Solar Bahamut → 소환수 셋 + 루인 2번 → Bahamut 또는 Phoenix → 소환수 셋 + 루인 2번.",
+   "op": [
+    "Ruin III",
+    "Summon Solar Bahamut",
+    [
+     "Umbral Impulse",
+     "Searing Light"
+    ],
+    "Umbral Impulse",
+    [
+     "Umbral Impulse",
+     "Energy Drain"
+    ],
+    [
+     "Umbral Impulse",
+     "Enkindle Solar Bahamut",
+     "Necrotize"
+    ],
+    [
+     "Umbral Impulse",
+     "Sunflare",
+     "Necrotize"
+    ],
+    [
+     "Umbral Impulse",
+     "Searing Flash"
+    ],
+    "Summon Titan II",
+    [
+     "Topaz Rite",
+     "Mountain Buster"
+    ],
+    [
+     "Topaz Rite",
+     "Mountain Buster"
+    ],
+    [
+     "Topaz Rite",
+     "Mountain Buster"
+    ],
+    [
+     "Topaz Rite",
+     "Mountain Buster"
+    ],
+    [
+     "Summon Garuda II",
+     "Swiftcast"
+    ],
+    "Slipstream"
+   ],
+   "p": 1,
+   "psrc": "src",
+   "pre": [
+    "카운트다운 약 1.5초에 「루인가」 시전을 시작해요.",
+    "탕약은 솔 바하무트 소환 바로 뒤에 먹어요.",
+    "산 쪼개기 · 반동 기류 · 진홍 회오리 → 진홍빛 일격은 모두 「천상의 흐름」 버튼이 바뀌어 나가는 기술이에요."
+   ],
+   "loop": [
+    "Summon Solar Bahamut",
+    [
+     "Umbral Impulse",
+     "Searing Light"
+    ],
+    "Umbral Impulse",
+    [
+     "Umbral Impulse",
+     "Energy Drain"
+    ],
+    [
+     "Umbral Impulse",
+     "Enkindle Solar Bahamut",
+     "Necrotize"
+    ],
+    [
+     "Umbral Impulse",
+     "Sunflare",
+     "Necrotize"
+    ],
+    [
+     "Umbral Impulse",
+     "Searing Flash"
+    ],
+    "Summon Titan II",
+    [
+     "Topaz Rite",
+     "Mountain Buster"
+    ],
+    [
+     "Topaz Rite",
+     "Mountain Buster"
+    ],
+    [
+     "Topaz Rite",
+     "Mountain Buster"
+    ],
+    [
+     "Topaz Rite",
+     "Mountain Buster"
+    ],
+    [
+     "Summon Garuda II",
+     "Swiftcast"
+    ],
+    "Slipstream",
+    "Emerald Rite",
+    "Emerald Rite",
+    "Emerald Rite",
+    "Emerald Rite",
+    "Summon Ifrit II",
+    "Crimson Cyclone",
+    "Crimson Strike",
+    "Ruby Rite",
+    "Ruby Rite",
+    "Ruin IV",
+    "Ruin III",
+    "Summon Bahamut",
+    "Astral Impulse",
+    "Astral Impulse",
+    [
+     "Astral Impulse",
+     "Energy Drain"
+    ],
+    [
+     "Astral Impulse",
+     "Enkindle Bahamut",
+     "Necrotize"
+    ],
+    [
+     "Astral Impulse",
+     "Deathflare",
+     "Necrotize"
+    ],
+    "Astral Impulse",
+    "Summon Titan II",
+    [
+     "Topaz Rite",
+     "Mountain Buster"
+    ],
+    [
+     "Topaz Rite",
+     "Mountain Buster"
+    ],
+    [
+     "Topaz Rite",
+     "Mountain Buster"
+    ],
+    [
+     "Topaz Rite",
+     "Mountain Buster"
+    ],
+    [
+     "Summon Garuda II",
+     "Swiftcast"
+    ],
+    "Slipstream",
+    "Emerald Rite",
+    "Emerald Rite",
+    "Emerald Rite",
+    "Emerald Rite",
+    "Summon Ifrit II",
+    "Crimson Cyclone",
+    "Crimson Strike",
+    "Ruby Rite",
+    "Ruby Rite",
+    "Ruin IV",
+    "Ruin III"
+   ],
+   "len": 120,
+   "lpre": [
+    "솔 바하무트 소환은 2분마다 나와요. 그 사이 1분에는 「바하무트 소환」과 피닉스 소환이 번갈아 나와요.",
+    "산 쪼개기 · 반동 기류 · 진홍 회오리 → 진홍빛 일격은 모두 「천상의 흐름」 버튼이 바뀌어 나가는 기술이에요.",
+    "「루인쟈」는 1분에 한 번, 바하무트나 피닉스가 없을 때 써요.",
+    "솔 바하무트 소환 뒤에는 파티를 회복하는 「태양의 빛」도 한 번 쓸 수 있어요."
+   ]
+  }
+ },
+ "RDM": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/red-mage/leveling-guide/",
+   "quote": "Levels 18-50: \"Use Jolt to dualcast Verthunder or Veraero. Alternate\" / Verfire · Verstone \"in place of Jolt\" / \"When at 50|50 Mana or above, use E. Riposte > E. Zwerchhau > E. Redoublement.\" (마나 50까지 몇 번 되풀이하는지는 그때그때 달라 한 바퀴 시간은 적지 않음)",
+   "loop": [
+    "Jolt",
+    [
+     "Verthunder",
+     "Fleche"
+    ],
+    "Verfire",
+    "Veraero",
+    "Verstone",
+    "Verthunder",
+    "Jolt",
+    "Veraero",
+    "Enchanted Riposte",
+    [
+     "Enchanted Zwerchhau",
+     "Engagement"
+    ],
+    [
+     "Enchanted Redoublement",
+     "Corps-a-corps"
+    ]
+   ],
+   "lpre": [
+    "흰 마나와 검은 마나가 둘 다 50이 될 때까지 앞의 8칸을 되풀이하고, 50이 되면 칼 콤보를 써요.",
+    "「버파이어」와 「버스톤」은 반짝일 때만 써요. 안 반짝이면 그 칸에 「졸트」를 써요.",
+    "칼 콤보는 꼭 마나가 모인 뒤에 써요. 그래야 인리포스트 → 인츠베르크하우 → 인르두블망으로 나가요.",
+    "「가속화」는 돌아오는 대로 「버선더」나 「버에어로」 앞에 써요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/red-mage/leveling-guide/",
+   "quote": "Level 60 Rotations Single Target: \"Cast Jolt into Verthunder/Veraero\" / \"Verfire/Verstone in place of Jolt\" / \"Spend mana (50|50) on your melee combo\" (마나 50까지 몇 번 되풀이하는지는 그때그때 달라 한 바퀴 시간은 적지 않음)",
+   "loop": [
+    "Jolt",
+    [
+     "Verthunder",
+     "Fleche"
+    ],
+    "Verfire",
+    [
+     "Veraero",
+     "Contre Sixte"
+    ],
+    "Verstone",
+    "Verthunder",
+    "Jolt",
+    "Veraero",
+    "Enchanted Riposte",
+    [
+     "Enchanted Zwerchhau",
+     "Engagement"
+    ],
+    [
+     "Enchanted Redoublement",
+     "Corps-a-corps"
+    ]
+   ],
+   "lpre": [
+    "흰 마나와 검은 마나가 둘 다 50이 될 때까지 앞의 8칸을 되풀이하고, 50이 되면 칼 콤보를 써요.",
+    "「버파이어」와 「버스톤」은 반짝일 때만 써요. 안 반짝이면 그 칸에 「졸트」를 써요.",
+    "칼 콤보는 꼭 마나가 모인 뒤에 써요. 그래야 인리포스트 → 인츠베르크하우 → 인르두블망으로 나가요.",
+    "「가속화」와 「신속한 마법」은 돌아오는 대로 써서 시전이 긴 마법을 바로 내보내요.",
+    "「성원」은 2분마다 써요. 「마나 증량」은 마나 없이 칼 콤보를 한 번 더 쓰게 해 줘요. 칼 콤보 도중에는 쓰지 않아요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/red-mage/leveling-guide/",
+   "quote": "Level 70 Rotations Single Target: \"Cast Jolt II into Verthunder/Veraero\" / \"melee combo > Verholy/Verflare\" / \"Use the spell of your lower mana\" (마나 50까지 몇 번 되풀이하는지는 그때그때 달라 한 바퀴 시간은 적지 않음)",
+   "loop": [
+    "Jolt II",
+    [
+     "Verthunder",
+     "Fleche"
+    ],
+    "Verfire",
+    [
+     "Veraero",
+     "Contre Sixte"
+    ],
+    "Verstone",
+    "Verthunder",
+    "Jolt II",
+    "Veraero",
+    "Enchanted Riposte",
+    [
+     "Enchanted Zwerchhau",
+     "Engagement"
+    ],
+    [
+     "Enchanted Redoublement",
+     "Corps-a-corps"
+    ],
+    "Verflare"
+   ],
+   "lpre": [
+    "흰 마나와 검은 마나가 둘 다 50이 될 때까지 앞의 8칸을 되풀이하고, 50이 되면 칼 콤보를 써요.",
+    "「버파이어」와 「버스톤」은 반짝일 때만 써요. 안 반짝이면 그 칸에 「졸트라」를 써요.",
+    "칼 콤보는 꼭 마나가 모인 뒤에 써요. 그래야 인리포스트 → 인츠베르크하우 → 인르두블망으로 나가요.",
+    "칼 콤보 뒤에는 버플레어나 버홀리를 써요. 검은 마나가 적으면 버플레어, 흰 마나가 적으면 버홀리예요.",
+    "「가속화」와 「신속한 마법」은 돌아오는 대로 써서 시전이 긴 마법을 바로 내보내요.",
+    "「성원」은 2분마다 써요. 「마나 증량」은 마나 없이 칼 콤보를 한 번 더 쓰게 해 줘요. 칼 콤보 도중에는 쓰지 않아요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/red-mage/leveling-guide/",
+   "quote": "Level 80 Rotations Single Target: \"melee combo > finishers\" (Verflare/Verholy → Scorch) (마나 50까지 몇 번 되풀이하는지는 그때그때 달라 한 바퀴 시간은 적지 않음)",
+   "loop": [
+    "Jolt II",
+    [
+     "Verthunder",
+     "Fleche"
+    ],
+    "Verfire",
+    [
+     "Veraero",
+     "Contre Sixte"
+    ],
+    "Verstone",
+    "Verthunder",
+    "Jolt II",
+    "Veraero",
+    "Enchanted Riposte",
+    [
+     "Enchanted Zwerchhau",
+     "Engagement"
+    ],
+    [
+     "Enchanted Redoublement",
+     "Corps-a-corps"
+    ],
+    "Verflare",
+    "Scorch"
+   ],
+   "lpre": [
+    "흰 마나와 검은 마나가 둘 다 50이 될 때까지 앞의 8칸을 되풀이하고, 50이 되면 칼 콤보를 써요.",
+    "「버파이어」와 「버스톤」은 반짝일 때만 써요. 안 반짝이면 그 칸에 「졸트라」를 써요.",
+    "칼 콤보는 꼭 마나가 모인 뒤에 써요. 그래야 인리포스트 → 인츠베르크하우 → 인르두블망으로 나가요.",
+    "칼 콤보 뒤에는 버플레어나 버홀리를 써요. 검은 마나가 적으면 버플레어, 흰 마나가 적으면 버홀리예요.",
+    "「가속화」와 「신속한 마법」은 돌아오는 대로 써서 시전이 긴 마법을 바로 내보내요.",
+    "「성원」은 2분마다 써요. 「마나 증량」은 마나 없이 칼 콤보를 한 번 더 쓰게 해 줘요. 칼 콤보 도중에는 쓰지 않아요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/red-mage/leveling-guide/",
+   "quote": "Level 90 Rotations Single Target: \"Cast Jolt III into Verthunder III/Veraero III\" / \"melee combo > finishers\" (Verflare/Verholy → Scorch → Resolution) (마나 50까지 몇 번 되풀이하는지는 그때그때 달라 한 바퀴 시간은 적지 않음)",
+   "loop": [
+    "Jolt III",
+    [
+     "Verthunder III",
+     "Fleche"
+    ],
+    "Verfire",
+    [
+     "Veraero III",
+     "Contre Sixte"
+    ],
+    "Verstone",
+    "Verthunder III",
+    "Jolt III",
+    "Veraero III",
+    "Enchanted Riposte",
+    [
+     "Enchanted Zwerchhau",
+     "Engagement"
+    ],
+    [
+     "Enchanted Redoublement",
+     "Corps-a-corps"
+    ],
+    "Verflare",
+    "Scorch",
+    "Resolution"
+   ],
+   "lpre": [
+    "흰 마나와 검은 마나가 둘 다 50이 될 때까지 앞의 8칸을 되풀이하고, 50이 되면 칼 콤보를 써요.",
+    "「버파이어」와 「버스톤」은 반짝일 때만 써요. 안 반짝이면 그 칸에 「졸트가」를 써요.",
+    "칼 콤보는 꼭 마나가 모인 뒤에 써요. 그래야 인리포스트 → 인츠베르크하우 → 인르두블망으로 나가요.",
+    "칼 콤보 뒤에는 버플레어나 버홀리를 써요. 검은 마나가 적으면 버플레어, 흰 마나가 적으면 버홀리예요.",
+    "「가속화」와 「신속한 마법」은 돌아오는 대로 써서 시전이 긴 마법을 바로 내보내요.",
+    "「성원」은 2분마다 써요. 「마나 증량」은 마나 없이 칼 콤보를 한 번 더 쓰게 해 줘요. 칼 콤보 도중에는 쓰지 않아요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/red-mage/openers/",
+   "quote": "Openers 페이지 Standard Opener 그림(rdm_dt_opener1.png)을 그대로 옮김: -5 Veraero III / Verthunder III (Swiftcast, Tincture) / Verthunder III (Fleche, Acceleration) / Verthunder III (Embolden, Manafication) / E. Riposte (Contre Sixte) / E. Zwerchhau (Engagement) / E. Redoublement (Corps-a-corps) / Verholy (Vice of Thorns) / Scorch (Engagement, Corps-a-corps) / Resolution (Prefulgence) / Grand Impact (Acceleration) / Verfire / Grand Impact / Verthunder III (Fleche) / … 기본 콤보는 Basic Guide 의 Generating Mana · Spending Mana 표와 \"Acceleration: Use 1 charge on cooldown\". (마나 50까지 몇 번 되풀이하는지는 그때그때 달라 한 바퀴 시간은 적지 않음)",
+   "op": [
+    "Veraero III",
+    [
+     "Verthunder III",
+     "Swiftcast"
+    ],
+    [
+     "Verthunder III",
+     "Fleche",
+     "Acceleration"
+    ],
+    [
+     "Verthunder III",
+     "Embolden",
+     "Manafication"
+    ],
+    [
+     "Enchanted Riposte",
+     "Contre Sixte"
+    ],
+    [
+     "Enchanted Zwerchhau",
+     "Engagement"
+    ],
+    [
+     "Enchanted Redoublement",
+     "Corps-a-corps"
+    ],
+    [
+     "Verholy",
+     "Vice of Thorns"
+    ],
+    [
+     "Scorch",
+     "Engagement",
+     "Corps-a-corps"
+    ],
+    [
+     "Resolution",
+     "Prefulgence"
+    ],
+    [
+     "Grand Impact",
+     "Acceleration"
+    ],
+    "Verfire",
+    "Grand Impact",
+    [
+     "Verthunder III",
+     "Fleche"
+    ],
+    "Veraero III",
+    "Verfire",
+    "Verthunder III",
+    "Verstone",
+    [
+     "Veraero III",
+     "Swiftcast"
+    ],
+    [
+     "Veraero III",
+     "Contre Sixte"
+    ]
+   ],
+   "p": 1,
+   "psrc": "src",
+   "pre": [
+    "카운트다운 약 5초에 「버에어로가」 시전을 시작해요.",
+    "탕약은 첫 「버선더가」 바로 뒤, 「신속한 마법」과 함께 먹어요.",
+    "「마나 증량」 덕분에 마나가 없어도 칼 콤보를 바로 쓸 수 있어요."
+   ],
+   "loop": [
+    "Jolt III",
+    [
+     "Verthunder III",
+     "Fleche"
+    ],
+    "Verfire",
+    [
+     "Veraero III",
+     "Contre Sixte"
+    ],
+    "Verstone",
+    [
+     "Veraero III",
+     "Acceleration"
+    ],
+    "Verthunder III",
+    "Grand Impact",
+    "Enchanted Riposte",
+    [
+     "Enchanted Zwerchhau",
+     "Engagement"
+    ],
+    [
+     "Enchanted Redoublement",
+     "Corps-a-corps"
+    ],
+    "Verholy",
+    "Scorch",
+    "Resolution"
+   ],
+   "lpre": [
+    "흰 마나와 검은 마나가 둘 다 50이 될 때까지 앞의 8칸을 되풀이하고, 50이 되면 칼 콤보를 써요.",
+    "「버파이어」와 「버스톤」은 반짝일 때만 써요. 안 반짝이면 그 칸에 「졸트가」를 써요.",
+    "칼 콤보는 꼭 마나가 모인 뒤에 써요. 그래야 인리포스트 → 인츠베르크하우 → 인르두블망으로 나가요.",
+    "칼 콤보 뒤에는 버플레어나 버홀리를 써요. 검은 마나가 적으면 버플레어, 흰 마나가 적으면 버홀리예요.",
+    "「가속화」를 쓰면 시전이 긴 마법 하나를 바로 쓰고, 이어서 노블 임팩트도 쓸 수 있어요.",
+    "「성원」은 2분마다 써요. 「마나 증량」은 마나 없이 칼 콤보를 한 번 더 쓰게 해 줘요. 칼 콤보 도중에는 쓰지 않아요.",
+    "「회오리 찔레」와 「적색 광채」는 「성원」이 켜져 있을 때 써요."
+   ]
+  }
+ },
+ "PCT": {
+  "50": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/pictomancer/leveling-guide/",
+   "quote": "Level 50-60: \"Hammer Motif/Striking Muse should be used on cooldown\" / Level 30-50: creature Muses \"do not let them overcap\" / Fire in Red · Aero in Green · Water in Blue (순서는 같은 글 AoE 칸과 Basic Guide \"Fire in Red > Aero in Green > Water in Blue\"). (무기 구현 1분 · 동물 구현 40초 · 팔레트 50에 맞춰 폄)",
+   "loop": [
+    [
+     "Pom Motif",
+     "Pom Muse"
+    ],
+    [
+     "Hammer Motif",
+     "Striking Muse"
+    ],
+    "Hammer Stamp",
+    "Hammer Stamp",
+    "Hammer Stamp",
+    "Fire in Red",
+    "Aero in Green",
+    "Water in Blue",
+    "Fire in Red",
+    "Aero in Green",
+    "Water in Blue",
+    "Fire in Red",
+    "Aero in Green",
+    "Water in Blue",
+    [
+     "Wing Motif",
+     "Winged Muse",
+     "Mog of the Ages"
+    ],
+    "Fire in Red",
+    "Aero in Green",
+    "Water in Blue",
+    "Fire in Red",
+    "Aero in Green",
+    "Water in Blue",
+    "Fire in Red",
+    "Aero in Green",
+    "Water in Blue"
+   ],
+   "len": 65,
+   "lpre": [
+    "「레드 파이어」 → 그린 에어로 → 블루 워터는 같은 버튼을 3번 이어 누르는 거예요.",
+    "그림은 폼폼 그림과 날개 그림을 번갈아 그려요. 날개 구현을 쓰면 「모그리 격류」를 쓸 수 있어요.",
+    "「동물 구현」과 「무기 구현」은 돌아왔을 때만 써요. 아직이면 그림을 미루고 색 마법을 이어 가요.",
+    "적이 잠깐 사라졌을 때 그림을 미리 그려 둬요.",
+    "「망치 찍기」는 한 번 준비하면 3번까지 쓸 수 있어요. 86레벨 전에는 같은 기술을 3번 이어서 쓰는 게 맞아요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "60": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/pictomancer/leveling-guide/",
+   "quote": "Level 60-70: \"Use Blizzard in Cyan -> Stone in Yellow -> Thunder in Magenta when you have time to stand still\". 앞 구간(50-60)의 망치 · 동물은 그대로. (무기 구현 1분 · 동물 구현 40초 · 팔레트 50에 맞춰 폄)",
+   "loop": [
+    [
+     "Pom Motif",
+     "Pom Muse"
+    ],
+    [
+     "Hammer Motif",
+     "Striking Muse"
+    ],
+    "Hammer Stamp",
+    "Hammer Stamp",
+    "Hammer Stamp",
+    "Fire in Red",
+    "Aero in Green",
+    "Water in Blue",
+    "Fire in Red",
+    "Aero in Green",
+    [
+     "Water in Blue",
+     "Subtractive Palette"
+    ],
+    "Blizzard in Cyan",
+    "Stone in Yellow",
+    "Thunder in Magenta",
+    [
+     "Wing Motif",
+     "Winged Muse",
+     "Mog of the Ages"
+    ],
+    "Fire in Red",
+    "Aero in Green",
+    "Water in Blue",
+    "Fire in Red",
+    "Aero in Green",
+    [
+     "Water in Blue",
+     "Subtractive Palette"
+    ],
+    "Blizzard in Cyan",
+    "Stone in Yellow",
+    "Thunder in Magenta"
+   ],
+   "len": 70,
+   "lpre": [
+    "「레드 파이어」 → 그린 에어로 → 블루 워터는 같은 버튼을 3번 이어 누르는 거예요.",
+    "그림은 폼폼 그림과 날개 그림을 번갈아 그려요. 날개 구현을 쓰면 「모그리 격류」를 쓸 수 있어요.",
+    "「동물 구현」과 「무기 구현」은 돌아왔을 때만 써요. 아직이면 그림을 미루고 색 마법을 이어 가요.",
+    "적이 잠깐 사라졌을 때 그림을 미리 그려 둬요.",
+    "「색빼기」는 팔레트 50에서 써요. 그러면 「시안 블리자드」 → 옐로 스톤 → 마젠타 선더를 쓸 수 있어요.",
+    "「망치 찍기」는 한 번 준비하면 3번까지 쓸 수 있어요. 86레벨 전에는 같은 기술을 3번 이어서 쓰는 게 맞아요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "70": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/pictomancer/leveling-guide/",
+   "quote": "Level 70-80: \"Use Starry Muse during your opener, then on cooldown … Prepare a Muse before buffs, then hardcast another inside\" (순서로 적힌 오프너는 없음). 색 마법은 60-70 구간. (무기 구현 1분 · 동물 구현 40초 · 팔레트 50에 맞춰 폄)",
+   "loop": [
+    [
+     "Pom Motif",
+     "Pom Muse"
+    ],
+    [
+     "Hammer Motif",
+     "Striking Muse"
+    ],
+    "Hammer Stamp",
+    "Hammer Stamp",
+    "Hammer Stamp",
+    "Fire in Red",
+    "Aero in Green",
+    "Water in Blue",
+    "Fire in Red",
+    "Aero in Green",
+    [
+     "Water in Blue",
+     "Subtractive Palette"
+    ],
+    "Blizzard in Cyan",
+    "Stone in Yellow",
+    "Thunder in Magenta",
+    [
+     "Wing Motif",
+     "Winged Muse",
+     "Mog of the Ages"
+    ],
+    "Fire in Red",
+    "Aero in Green",
+    "Water in Blue",
+    "Fire in Red",
+    "Aero in Green",
+    [
+     "Water in Blue",
+     "Subtractive Palette"
+    ],
+    "Blizzard in Cyan",
+    "Stone in Yellow",
+    "Thunder in Magenta"
+   ],
+   "len": 70,
+   "lpre": [
+    "「레드 파이어」 → 그린 에어로 → 블루 워터는 같은 버튼을 3번 이어 누르는 거예요.",
+    "그림은 폼폼 그림과 날개 그림을 번갈아 그려요. 날개 구현을 쓰면 「모그리 격류」를 쓸 수 있어요.",
+    "「동물 구현」과 「무기 구현」은 돌아왔을 때만 써요. 아직이면 그림을 미루고 색 마법을 이어 가요.",
+    "적이 잠깐 사라졌을 때 그림을 미리 그려 둬요.",
+    "「색빼기」는 팔레트 50에서 써요. 그러면 「시안 블리자드」 → 옐로 스톤 → 마젠타 선더를 쓸 수 있어요.",
+    "「망치 찍기」는 한 번 준비하면 3번까지 쓸 수 있어요. 86레벨 전에는 같은 기술을 3번 이어서 쓰는 게 맞아요.",
+    "하늘 구현은 전투를 시작할 때 쓰고, 그 뒤로는 2분마다 돌아오는 대로 써요. 그 전에 그림을 준비해 두면 강화 안에 「모그리 격류」를 넣을 수 있어요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "80": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/pictomancer/leveling-guide/",
+   "quote": "Level 80-90: \"Use Holy in White for extra movement, and put extras into your Starry Muse\". 색 마법은 60-70 구간. (무기 구현 1분 · 동물 구현 40초 · 팔레트 50에 맞춰 폄)",
+   "loop": [
+    [
+     "Pom Motif",
+     "Pom Muse"
+    ],
+    [
+     "Hammer Motif",
+     "Striking Muse"
+    ],
+    "Hammer Stamp",
+    "Hammer Stamp",
+    "Hammer Stamp",
+    "Fire in Red",
+    "Aero in Green",
+    "Water in Blue",
+    "Fire in Red",
+    "Aero in Green",
+    [
+     "Water in Blue",
+     "Subtractive Palette"
+    ],
+    "Blizzard in Cyan",
+    "Stone in Yellow",
+    "Thunder in Magenta",
+    [
+     "Wing Motif",
+     "Winged Muse",
+     "Mog of the Ages"
+    ],
+    "Fire in Red",
+    "Aero in Green",
+    "Water in Blue",
+    "Fire in Red",
+    "Aero in Green",
+    [
+     "Water in Blue",
+     "Subtractive Palette"
+    ],
+    "Blizzard in Cyan",
+    "Stone in Yellow",
+    "Thunder in Magenta"
+   ],
+   "len": 70,
+   "lpre": [
+    "「레드 파이어」 → 그린 에어로 → 블루 워터는 같은 버튼을 3번 이어 누르는 거예요.",
+    "그림은 폼폼 그림과 날개 그림을 번갈아 그려요. 날개 구현을 쓰면 「모그리 격류」를 쓸 수 있어요.",
+    "「동물 구현」과 「무기 구현」은 돌아왔을 때만 써요. 아직이면 그림을 미루고 색 마법을 이어 가요.",
+    "적이 잠깐 사라졌을 때 그림을 미리 그려 둬요.",
+    "「색빼기」는 팔레트 50에서 써요. 그러면 「시안 블리자드」 → 옐로 스톤 → 마젠타 선더를 쓸 수 있어요.",
+    "「망치 찍기」는 한 번 준비하면 3번까지 쓸 수 있어요. 86레벨 전에는 같은 기술을 3번 이어서 쓰는 게 맞아요.",
+    "하늘 구현은 전투를 시작할 때 쓰고, 그 뒤로는 2분마다 돌아오는 대로 써요. 그 전에 그림을 준비해 두면 강화 안에 「모그리 격류」를 넣을 수 있어요.",
+    "「화이트 홀리」는 움직일 때 쓰고, 남는 것은 하늘 구현 동안 써요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "90": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/pictomancer/leveling-guide/",
+   "quote": "Level 90-92: \"Use Comet In Black after subtractive Palette.\" 나머지는 앞 구간 그대로. Hammer Stamp > Hammer Brush > Polishing Hammer 는 Basic Guide. (무기 구현 1분 · 동물 구현 40초 · 팔레트 50에 맞춰 폄)",
+   "loop": [
+    [
+     "Pom Motif",
+     "Pom Muse"
+    ],
+    [
+     "Hammer Motif",
+     "Striking Muse"
+    ],
+    "Hammer Stamp",
+    "Hammer Brush",
+    "Polishing Hammer",
+    "Fire in Red",
+    "Aero in Green",
+    "Water in Blue",
+    "Fire in Red",
+    "Aero in Green",
+    [
+     "Water in Blue",
+     "Subtractive Palette"
+    ],
+    "Blizzard in Cyan",
+    "Stone in Yellow",
+    "Thunder in Magenta",
+    "Comet in Black",
+    [
+     "Wing Motif",
+     "Winged Muse",
+     "Mog of the Ages"
+    ],
+    "Fire in Red",
+    "Aero in Green",
+    "Water in Blue",
+    "Fire in Red",
+    "Aero in Green",
+    [
+     "Water in Blue",
+     "Subtractive Palette"
+    ],
+    "Blizzard in Cyan",
+    "Stone in Yellow",
+    "Thunder in Magenta",
+    "Comet in Black"
+   ],
+   "len": 76,
+   "lpre": [
+    "「레드 파이어」 → 그린 에어로 → 블루 워터는 같은 버튼을 3번 이어 누르는 거예요.",
+    "그림은 폼폼 그림과 날개 그림을 번갈아 그려요. 날개 구현을 쓰면 「모그리 격류」를 쓸 수 있어요.",
+    "「동물 구현」과 「무기 구현」은 돌아왔을 때만 써요. 아직이면 그림을 미루고 색 마법을 이어 가요.",
+    "적이 잠깐 사라졌을 때 그림을 미리 그려 둬요.",
+    "「색빼기」는 팔레트 50에서 써요. 그러면 「시안 블리자드」 → 옐로 스톤 → 마젠타 선더를 쓸 수 있어요.",
+    "「블랙 코멧」은 「색빼기」를 쓸 때마다 한 번 쓸 수 있어요.",
+    "하늘 구현은 전투를 시작할 때 쓰고, 그 뒤로는 2분마다 돌아오는 대로 써요. 그 전에 그림을 준비해 두면 강화 안에 「모그리 격류」를 넣을 수 있어요.",
+    "「화이트 홀리」는 움직일 때 쓰고, 남는 것은 하늘 구현 동안 써요."
+   ],
+   "no": "이 레벨은 정해진 오프너 자료가 없어요. 아래 기본 콤보부터 시작하면 돼요."
+  },
+  "100": {
+   "src": "https://www.thebalanceffxiv.com/jobs/casters/pictomancer/openers/",
+   "quote": "Openers 페이지 2nd GCD Starry Opener 그림(pictomancer_2nd_gcd_starry_opener.png, 7.2, \"The standard opener for the majority of encounters\")을 그대로 옮김: -4.5 Rainbow Drip / (Gemdraught, Pom Muse, Striking Muse) / Wing Motif (Starry Muse) / Hammer Stamp (Subtractive Palette) / Cyan / Yellow / Magenta / Comet in Black (Winged Muse, Mog of the Ages) / Star Prism / Hammer Brush / Polishing Hammer / Rainbow Drip / Fire in Red (Swiftcast) / Aero in Green. 기본 콤보는 Basic Guide(동물 순서 Pom > Wing > Claw > Maw)로 오프너 다음 차례인 Claw · Maw 를 적음. (무기 구현 1분 · 동물 구현 40초 · 팔레트 50에 맞춰 폄)",
+   "op": [
+    [
+     "Rainbow Drip",
+     "Pom Muse",
+     "Striking Muse"
+    ],
+    [
+     "Wing Motif",
+     "Starry Muse"
+    ],
+    [
+     "Hammer Stamp",
+     "Subtractive Palette"
+    ],
+    "Blizzard in Cyan",
+    "Stone in Yellow",
+    "Thunder in Magenta",
+    [
+     "Comet in Black",
+     "Winged Muse",
+     "Mog of the Ages"
+    ],
+    "Star Prism",
+    "Hammer Brush",
+    "Polishing Hammer",
+    "Rainbow Drip",
+    [
+     "Fire in Red",
+     "Swiftcast"
+    ],
+    "Aero in Green"
+   ],
+   "p": 0,
+   "psrc": "src",
+   "pre": [
+    "전투 전에 폼폼 그림 · 망치 그림 · 하늘 그림을 모두 그려 둬요. 전투 밖에서는 바로 그려져요.",
+    "카운트다운 약 4.5초에 「무지개 빛방울」 시전을 시작해요.",
+    "탕약은 「무지개 빛방울」이 나간 바로 뒤에 먹어요.",
+    "하늘 구현을 쓰면 팔레트가 없어도 「색빼기」를 한 번 쓸 수 있어요."
+   ],
+   "loop": [
+    [
+     "Claw Motif",
+     "Clawed Muse"
+    ],
+    [
+     "Hammer Motif",
+     "Striking Muse"
+    ],
+    "Hammer Stamp",
+    "Hammer Brush",
+    "Polishing Hammer",
+    "Fire in Red",
+    "Aero in Green",
+    "Water in Blue",
+    "Fire in Red",
+    "Aero in Green",
+    [
+     "Water in Blue",
+     "Subtractive Palette"
+    ],
+    "Blizzard in Cyan",
+    "Stone in Yellow",
+    "Thunder in Magenta",
+    "Comet in Black",
+    [
+     "Maw Motif",
+     "Fanged Muse",
+     "Retribution of the Madeen"
+    ],
+    "Fire in Red",
+    "Aero in Green",
+    "Water in Blue",
+    "Fire in Red",
+    "Aero in Green",
+    [
+     "Water in Blue",
+     "Subtractive Palette"
+    ],
+    "Blizzard in Cyan",
+    "Stone in Yellow",
+    "Thunder in Magenta",
+    "Comet in Black"
+   ],
+   "len": 76,
+   "lpre": [
+    "오프너에서 폼폼과 날개를 썼으니 다음은 발톱과 송곳니 차례예요. 그림은 폼폼 그림 → 날개 그림 → 발톱 그림 → 송곳니 그림 순서로 돌아가요.",
+    "「동물 구현」과 「무기 구현」은 돌아왔을 때만 써요. 아직이면 그림을 미루고 색 마법을 이어 가요.",
+    "「색빼기」는 팔레트 50에서 써요. 그러면 「시안 블리자드」 → 옐로 스톤 → 마젠타 선더를 쓸 수 있어요.",
+    "「블랙 코멧」은 「색빼기」를 쓸 때마다 한 번 쓸 수 있어요.",
+    "「화이트 홀리」는 움직일 때 써요.",
+    "2분마다 하늘 구현을 쓰기 전에 하늘 그림과 망치 그림, 동물 그림을 미리 그려 둬요. 「모그리 격류」나 마딘의 응징도 그때까지 아껴 둬요."
+   ]
+  }
+ }
+}

@@ -108,7 +108,7 @@
     return `<div class="ln${seq.some(([x]) => x.length > 6) ? ' wd' : ''}">${pre}${seq.map(([x, os], i) => cell(i, (P && i === pt ? POT : '') + (os || []).map(o => icon(M[o], 'ic o')).join(''), icon(M[x], 'ic g'), esc(x), i + 1 + '번째',
       (P && i >= pt && i <= z ? ' p' + (i === pt ? ' p0' : '') + (i === z ? ' p1' : '') : '') + (B && i >= B[0] && i <= B[1] ? ' bu' : ''))).join('')}</div>`;
   }
-  const CY = (g, lv) => lv === '100' ? { op: g.opener && g.opener.seq ? g.opener : null, loop: g.loop && g.loop.seq && g.loop.seq.length ? g.loop : null } : (g.rot && g.rot[lv]) || {}; // 레벨별 순서 { op: { seq, p, pre }, loop: { seq, len }, no: '오프너가 따로 없는 까닭' }
+  const CY = (g, lv) => lv === '100' ? { no: g.opener && g.opener.no, op: g.opener && g.opener.seq && g.opener.seq.length ? g.opener : null, loop: g.loop && g.loop.seq && g.loop.seq.length ? g.loop : null } : (g.rot && g.rot[lv]) || {}; // 레벨별 순서 { op: { seq, p, pre }, loop: { seq, len }, no: '오프너가 따로 없는 까닭' }
   function cycleV(g, M) {
     if (!g) return `<section class="card pad"><p class="mut">딜사이클은 곧 채워집니다.</p></section>`;
     const t = CY(g, S.lv), full = S.lv === '100', op = t.op, lp = t.loop, tip = full ? [] : (g.lv && g.lv[S.lv]) || [], can = op && op.p != null;

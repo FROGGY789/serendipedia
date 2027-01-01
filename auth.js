@@ -801,6 +801,7 @@ ul.ja-pts{margin:6px 0 0;padding-left:18px;color:#3d3760;line-height:1.7;font-si
       ['FF Logs', 'https://www.fflogs.com/', '전투 기록 · 점수 기준'],
       ['cactbot', 'https://github.com/OverlayPlugin/cactbot', '기믹 시각 · 기술 번호'],
       ['OverlayPlugin', 'https://github.com/OverlayPlugin/OverlayPlugin', '실시간 전투 기록 받기'],
+      ['The Balance', 'https://www.thebalanceffxiv.com/', '직업별 오프너 · 레벨별 딜사이클'],
       ['xivanalysis', 'https://xivanalysis.com/', '직업별 점검 항목 참고']]],
     ['🎣 채집 · 낚시 · 먼바다', [
       ['FFXIV Fish Tracker', 'https://github.com/icykoneko/ff14-fish-tracker-app', '낚시 시간 · 날씨 계산'],
