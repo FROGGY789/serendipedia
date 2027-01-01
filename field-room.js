@@ -1,7 +1,7 @@
 /* 🤝 특수필드 · 에우레카 「에우레카 레이더」 — 같은 인스턴스에 있는 사람들이 한 방에서 마물 나온 때를 같이 적음. field.js 가 처음 열 때만 받아 부름
  *   window.JamFieldRoom.mount(el, ctx) / off() — ctx = { D, okAt, wAt, isNight, areasOf, hm, mins, pct, patch, can, esc, BASE, VER, MAPURL, again }
  *   실시간: live.js 의 JamRT.open('/eu?r=코드') ↔ live/src/index.js Eu (로그인 표는 안 보냄 · 가입 없이 씀)
- *     → { t:'hi', u, n, p } · { t:'ck', f, m? } · { t:'un', f } · { t:'undo', i } · { t:'at', f }   ← all · who · op · at · no · gone
+ *     → { t:'hi', u, n, p } · { t:'ck', f, m? } · { t:'un', f } · { t:'undo', i } · { t:'at', f } · { t:'rs' } 초기화   ← all · who · op · at · no · gone
  *   시각은 모두 서버 시계(skew) · 방 자료는 서버에만 있고 닫히는 때 지워짐
  *   목록(A): 2시간 + 날씨 + 밤을 합쳐 먼저 부를 수 있는 순서 · 지도(B): 사진 둘레 고리 = 남은 시간. 체크해도 줄은 잠깐 제자리에 있다가 부드럽게 옮겨 감 (레벨 순이면 안 움직임)
  *   저장(이 브라우저): jamkeon.euroom = { r 코드, p 비밀번호, end } · jamkeon.euroom.me = { u 브라우저 번호, n 이름, v 보기, o 순서 }
@@ -42,11 +42,11 @@
     rt = window.JamRT.open('/eu?r=' + r, { anon: 1, up: hi, on: recv, down: b => { on = false; sent = 0; if (ph === 'wait' && !b && ++fails >= 4) { leave(true); msg = '실시간 서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.'; draw(); return; } draw(); } });
   }
   const hi = () => rt && rt.send({ t: 'hi', u: M.u, n: nick() });
-  function leave(quiet) { bar(''); if (rt) { const x = rt; rt = null; x.close(); } on = false; ph = 'out'; R = null; who = []; me = -1; sel = 0; ord = []; rows.clear(); lastV = ''; sent = 0; if (!quiet) { ls(K1, null); draw(); } }
+  function leave(quiet) { bar(''); if (rt) { const x = rt; rt = null; x.close(); } on = false; ph = 'out'; R = null; who = []; me = -1; sel = 0; rq = 0; ord = []; rows.clear(); lastV = ''; sent = 0; if (!quiet) { ls(K1, null); draw(); } }
   function recv(j) {
     if (j.now) skew = j.now - Date.now();
-    if (j.t === 'gone') { const was = ph === 'in' || (ls(K1) || {}).r === code; leave(true); ls(K1, null); msg = was ? '방이 닫혔어요. 방은 만든 지 3시간이 지나면 저절로 닫혀요.' : '그런 방이 없어요. 코드를 잘못 쳤거나 이미 닫힌 방이에요.'; return draw(); }
-    if (j.t === 'all') { const f = ph !== 'in'; R = j.r; who = j.who; me = j.me; on = true; ph = 'in'; F.jn = 0; F.c = ''; ls(K1, { r: R.r, end: R.end }); bar(link().slice(link().indexOf('#'))); if (f) { ord = []; hold = 0; au = 1; } return draw(); }
+    if (j.t === 'gone') { const was = ph === 'in' || (ls(K1) || {}).r === code; leave(true); ls(K1, null); msg = was ? '방이 닫혔어요. 방은 만들거나 초기화한 지 3시간이 지나면 저절로 닫혀요.' : '그런 방이 없어요. 코드를 잘못 쳤거나 이미 닫힌 방이에요.'; return draw(); }
+    if (j.t === 'all') { const f = ph !== 'in'; R = j.r; who = j.who; me = j.me; on = true; ph = 'in'; F.jn = 0; F.c = ''; ls(K1, { r: R.r, end: R.end }); bar(link().slice(link().indexOf('#'))); if (f) { ord = []; hold = 0; au = 1; } if (j.rs) { sel = 0; ord = []; hold = 0; sent = 0; rq = 0; toast(j.rk === me ? '방을 초기화했어요.' : `${j.rs} 님이 방을 초기화했어요.`); } return draw(); }
     if (!R) { if (j.t === 'no') bad(j.e); return; }
     if (j.t === 'who') who = j.who;
     else if (j.t === 'at') { const x = who.find(q => q.k === j.k); if (x) x.f = j.f; }
@@ -192,7 +192,8 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
     return `<div class="df"><div class="dl"><b class="nw">남은 시간</b><span class="nw tn">${C.hm(a)}에 나옴</span></div>${b(-5)}${b(-1)}<label class="di"><input data-ri="m" data-f="${f}" value="${v}" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="남은 시간 (분)"><i>분</i></label>${b(1)}${b(5)}</div>`;
   }
   const setLeft = (f, v) => { const e = R && R.d[f]; if (!e) return; const m = 120 - Math.max(1, Math.min(120, v)); if (v !== lm(e[0], now())) op({ t: 'ck', f, m }, f, now() - m * 60000); };
-  const top = () => `<h2 class="nw">${E(Z().short)} 방</h2><b class="code">${R.r}</b><span class="sb nw tn">${C.hm(R.end)}에 닫혀요</span>${on ? '' : '<span class="vo nw">다시 잇는 중</span>'}<button type="button" class="b" data-rc="code">방 코드 복사</button><button type="button" class="b k" data-rc="link">초대 링크 복사</button><button type="button" class="b" data-rout>방 나가기</button>`;
+  let rq = 0, rqT = 0; // 초기화를 한 번 더 묻는 중
+  const top = () => `<h2 class="nw">${E(Z().short)} 방</h2><b class="code">${R.r}</b><span class="sb nw tn">${C.hm(R.end)}에 닫혀요</span>${on ? '' : '<span class="vo nw">다시 잇는 중</span>'}<button type="button" class="b" data-rc="code">방 코드 복사</button><button type="button" class="b k" data-rc="link">초대 링크 복사</button>${rq ? '<span class="rq"><b class="nw">체크를 모두 지울까요?</b><button type="button" class="b dg0" data-rrs="1">모두 지우기</button><button type="button" class="b" data-rrs="">그만두기</button></span>' : '<button type="button" class="b" data-rrs="q">초기화</button>'}<button type="button" class="b" data-rout>방 나가기</button>`;
   const put = (k, h) => { const e = el.querySelector(`[data-r2="${k}"]`); if (!e || e._h === h) return; const a = document.activeElement, v = a && a.dataset && a.dataset.ri && e.contains(a) ? a.value : null; if (e.firstChild) C.patch(e, h); else e.innerHTML = h; e._h = h; for (const i of e.querySelectorAll('[data-ri="m"]')) if (i !== a) i.value = i.defaultValue; if (v != null) { const i = e.querySelector(`[data-ri="${a.dataset.ri}"]`); if (i && i !== document.activeElement) { i.value = v; i.focus(); } } };
   function draw() {
     if (!el || !el.isConnected) return;
@@ -254,6 +255,7 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
     if (d.rl != null) { msg = ''; return leave(); }
     if (!R) return;
     if (d.rout != null) { leave(true); { const q = el.closest('.jb'); if (q) q.scrollTop = 0; } return draw(); } // 방은 그대로 두고 첫 화면으로 (첫 화면에 돌아가기 단추가 남음)
+    if (d.rrs != null) { clearTimeout(rqT); rq = d.rrs === 'q' ? 1 : 0; if (rq) rqT = setTimeout(() => { rq = 0; draw(); }, 10000); if (d.rrs === '1') op({ t: 'rs' }); draw(); const n = el.querySelector(rq ? '[data-rrs=""]' : '[data-rrs="q"]'); if (n) n.focus({ preventScroll: true }); return; }
     if (d.rk) { const f = +d.rk, x = nx(nmOf(f), now()); if (x.cd) return op({ t: 'un', f }, f, 0); sel = f; return op({ t: 'ck', f }, f, now()); } // 체크하면 오른쪽에 그 마물 → 남은 시간을 바로 고칠 수 있게
     if (d.rm) { const e = R.d[+d.f]; return e ? setLeft(+d.f, lm(e[0], now()) + +d.rm) : 0; }
     if (d.rs) { const f = +d.rs, row = b.closest('.rl'); hold = Math.max(hold, Date.now() + 3000); if (sel === f) see(!RMQ.matches); else { sel = f; draw(); } at(sel); if (row && SMQ.matches) el.querySelector('.sg').scrollIntoView({ block: 'start', behavior: RMQ.matches ? 'auto' : 'smooth' }); return; }
@@ -371,6 +373,8 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
 @media(max-width:1060px){.jfr.ld0{--S:480px;--p0:28px}.jfr .hr0{flex-direction:column;height:auto;gap:8px;border-radius:0;overflow:visible}.jfr .dr,.jfr .dr.on{flex:none;height:88px;border-radius:20px;transition:height .5s cubic-bezier(.3,.8,.3,1)}.jfr .dr.on{height:466px}.jfr .p0{padding:2px}.jfr .tt,.jfr .on .tt{left:18px;top:13px}.jfr .tt h2{font-size:26px;line-height:36px}.jfr .on .tt h2{font-size:32px;line-height:42px}.jfr .w0,.jfr .on .w0{left:auto;right:18px;bottom:auto;top:20px;text-align:right;font-size:14px;line-height:24px}.jfr .fm.fm{left:10px;right:10px;bottom:10px;padding:14px 16px;grid-template-columns:auto minmax(0,1fr);gap:10px}.jfr .fm .sl0,.jfr .fm.jn label,.jfr .fm.jn .ci0{grid-column:1/-1}.jfr .fm.jn .in0{order:-1}.jfr .fm.jn label,.jfr .fm.jn .ci0{order:-2}.jfr .fm.jn label{margin-bottom:-4px}.jfr .bt0{flex-direction:column;align-items:stretch;gap:12px}.jfr .nr0 input{flex:1;width:auto;min-width:0}}
 @media(max-width:640px){.jfr .lh h1{font-size:26px;line-height:38px}.jfr .lk1.lk1{width:40px;padding:0}.jfr .lk1.lk1 svg{left:10px}.jfr .lk1 span{display:none}.jfr .n1{display:none!important}.jfr .w0{top:31px!important}.jfr .ld{font-size:14.5px;line-height:22px;margin-bottom:12px}.jfr .bk0{flex-wrap:wrap;gap:4px 12px}}
 @media(prefers-reduced-motion:reduce){.jfr *{animation:none!important;transition:none!important}}
+.jfr .rq{display:inline-flex;align-items:center;gap:8px;padding:0 0 0 12px}.jfr .rq b{font-size:14px;font-weight:700;padding-top:1.5px}.jfr .rt .b.dg0.dg0{background:#c8372d;color:#fff}.jfr .rt .b.dg0.dg0:hover{background:#a92b22}
+@media(max-width:1060px){.jfr .rt .code{flex:1 0 100%}.jfr .rt .b{flex:1 1 40%}.jfr .rt .rq{order:3;flex:1 0 100%;padding:0;flex-wrap:wrap}.jfr .rt .rq b{flex:1 0 100%;text-align:center}}
 @media(min-width:1061px){.jfr .b,.jfr .mk0{padding-top:1.25px}.jfr .bk1{padding-top:1.5px}}@media(min-width:1061px) and (min-resolution:.86dppx) and (max-resolution:.95dppx){.jfr .mk0{padding-top:.5px}}
 `;
   window.JamFieldRoom = { mount, off };
