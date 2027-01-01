@@ -399,6 +399,9 @@
       if (RZ) { const holder = (dn, t, x, y) => { let best = null, bd = 1e9; for (const p of PL) for (const d of (p.dbf || [])) if (d.n === dn && (d.b || []).some(q => q[0] - 500 <= t && t <= q[1] + 1500)) { const q = at(pos[p.id], t), dd = q && x != null ? Math.hypot(q[1] - x, q[2] - y) : 0; if (dd < bd) { bd = dd; best = p; } } return best; }; // 둘이 같이 받았으면 도우미 자리에서 가까운 사람
         (sum.er || []).forEach(r => { const sh = RZ[r[1]]; if (!sh || !sh.dbf || r._db) return; const h = holder(sh.dbf, r[0], r[3], r[4]); if (!h) return; const q = at(pos[h.id], r[0]); if (q) { r[3] = q[1]; r[4] = q[2]; r._db = 1; r._dbH = String(h.id); } });
         (sum.ec || []).forEach(c => { const sh = RZ[c[1]]; if (!sh || !sh.dbf || c._db) return; const h = holder(sh.dbf, c[0] + (c[3] || 0), c[4], c[5]); if (!h) return; c[7] = c[7] || h.id; c._db = 1; }); } } catch (e) {}
+    // 모양표에 from 이 있는 기술: 내려오는 순간의 자리가 늦게 찍힘 → 같은 시전자가 15초 안에 쓴 다음 기술(from = 기술 번호)의 자리로 옮김
+    (sum.er || []).forEach(r => { if (r._fr || r[8] == null) return; let sh = null; try { sh = shapeOf(r[1], true, !!r[6], r[8]); } catch (e) {} if (!sh || !sh.from) return;
+      const q = sum.er.find(o => o[2] === r[2] && o[0] > r[0] && o[0] - r[0] < 15000 && String(o[8]).toUpperCase() === sh.from); if (q) { r[3] = q[3]; r[4] = q[4]; r[5] = q[5]; r._fr = 1; } });
     // 바위폭탄처럼 아무도 안 때린 쫄은 적 목록에 빠져 있음 → 폭발·착지 기술을 쓴 대상이면 폭탄으로 채워 넣음
     const en0 = (sum.enemies || []).slice(), have = new Set(en0.map(e => String(e.id))), bombNm = (en0.find(e => /폭탄|bomb/i.test(e.name || '')) || {}).name || '폭탄';
     if (en0.some(e => /폭탄|bomb/i.test(e.name || ''))) [...(sum.ec || []), ...(sum.er || [])].forEach(c => { const id = String(c[2]); if (!have.has(id) && pos[id] && /폭발|충격|burst|impact/i.test(c[1] || '')) { have.add(id); en0.push({ id, name: bombNm, boss: false, max: 0 }); } });
@@ -422,7 +425,8 @@
     let cx = qs(all, q => q[1]), cy = qs(all, q => q[2]);
     if (!all.length) { cx = median(pts.map(q => q[1])); cy = median(pts.map(q => q[2])); }
     // 게임 전투판은 거의 다 (0,0) 또는 (100,100) 이 정가운데 → 가까우면 그 점으로 맞춤 (파티가 한쪽에 몰려 다녀도 판이 안 쏠리게)
-    { const C = [[0, 0], [100, 100]].map(q => [q, Math.hypot(q[0] - cx, q[1] - cy)]).sort((a, b) => a[1] - b[1])[0]; if (C[1] < 15) { cx = C[0][0]; cy = C[0][1]; } }
+    { const IS = /극 비스마르크|limitless blue \(extreme\)/i.test((sum.zone && sum.zone.name) || CURZ || '') ? [[-15, 0]] : [[0, 0], [100, 100]]; // 극 비스마르크: 떠 있는 섬의 정가운데가 (-15, 0) (섬 한가운데서 터지는 기술의 자리)
+      const C = IS.map(q => [q, Math.hypot(q[0] - cx, q[1] - cy)]).sort((a, b) => a[1] - b[1])[0]; if (C[1] < 15) { cx = C[0][0]; cy = C[0][1]; } }
     const dists = PL.flatMap(p => pos[p.id].map(q => Math.hypot(q[1] - cx, q[2] - cy))).sort((a, b) => a - b);
     const eR = (sum.ec || []).filter(c => c[9]).map(c => Math.hypot(c[4] - cx, c[5] - cy)).sort((a, b) => a - b), eMax = eR.length ? eR[Math.floor(eR.length * 0.98)] : 0;
     let R = Math.max(18, Math.min(50, Math.max((dists[Math.floor(dists.length * 0.98)] || 20) * 1.08, (dists[Math.floor(dists.length * 0.995)] || 0) + 1.5, eMax + 3))); // 탱커가 판 끝에 서 있어도 안 잘리게
@@ -913,7 +917,7 @@
         const c = D.ec[i]; if (c[0] > t) break; const end = c[0] + (c[3] || 0); if (t > end || !c[3]) continue;
         const u = (t - c[0]) / c[3], tg = c[7] ? posAt2(c[7], t) : null, me = c[9] ? null : posAt2(c[2], t), sh = fanW(c[1], c[0] + (c[3] || 0), shapeOf(c[1], isHelper(c[2]), !!c[7], c[8]));
         const cx0 = me || [c[4], c[5]], [x, y] = tg && (sh.k === 'tgt' || sh.dbf || sh.ct || (sh.at && Math.hypot(tg[0] - cx0[0], tg[1] - cx0[1]) > sh.r)) ? tg : cx0, hd0 = c[9] ? c[6] : me ? me[2] : c[6], hd = sh.aim && tg && Math.hypot(tg[0] - x, tg[1] - y) > 0.3 ? Math.atan2(tg[0] - x, tg[1] - y) : sh.aim ? aimH(D, c[1], end, x, y, hd0) : hd0;
-        if (zonesOn && sh.k !== 'none' && !((sh.k === 'c' || sh.k === 'donut') && isHelper(c[2]) && !(sh.ct && tg) && parked(D.ec, i, 0, 4, 5, 9))) {
+        if (zonesOn && sh.k !== 'none' && !(sh.atOnly && !tg) && !((sh.k === 'c' || sh.k === 'donut') && isHelper(c[2]) && !(sh.ct && tg) && parked(D.ec, i, 0, 4, 5, 9))) {
           const lk = c[1] + '@' + Math.round(c[0] / 400), first = !labeled.has(lk); labeled.add(lk);
           const isBombCaster = D.EN.some(e => e.id === c[2] && /폭탄|bomb/i.test(e.name || '')); fillZone(sh, x, y, sh.k === 'tgt' ? 0 : hd, sh.k === 'tgt' ? 'tgt' : 'cast', u, isBombCaster ? '' : first ? `${/^unknown_/.test(c[1]) ? '' : LB(c[1]) + ' '}${((end - t) / 1000).toFixed(1)}` : '', end - firstEnd > 400, { n: c[1], end, tg: c[7], later: end - firstEnd > 400 });
         }
@@ -975,6 +979,7 @@
         const raidN = n => { const M = window.JAM_MECH; try { return !!(M && M.nature && M.nature(CURZ, n, {}).k === 'raid'); } catch (e) { return false; } };
         const bigN = n => { const M = window.JAM_MECH; if (!D.syn) return false; try { return !!(M && M.nature && M.nature(CURZ, n, {}).k === 'raid'); } catch (e) { return false; } };
         const spot0 = (n, sh, sx0, sy0, tg, th, src) => { if (/천지\s?붕괴|heavensfall/i.test(n) && /침공편\s*\(?4|turn 9/i.test(CURZ)) return [D.cx, D.cy, 4]; // 침공편 4 천지붕괴: 정가운데 막대 하나가 꿍
+          if (sh.atOnly) { const p = tg ? posAt2(tg, th) : null; return p ? [p[0], p[1], sh.r] : null; } // 터지는 자리가 기록에 없는 장판: 맞은 사람 자리에만
           if (sh.k === 'c' || sh.k === 'tgt') { const p = sh.k === 'tgt' && tg ? posAt2(tg, th) : null; return p ? [p[0], p[1], sh.r] : [sx0, sy0, sh.r]; }
           // 전원이 맞는 낙하(침공편 4 천지 붕괴 등): 사람마다 떨어뜨리지 않고 떨어지는 지점 한 곳에 큰 덩어리 하나
           if (tg && !(D.boss && src === D.boss.id) && raidN(n)) return [sx0, sy0, 8];
