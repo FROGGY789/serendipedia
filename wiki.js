@@ -252,6 +252,15 @@
   const when = t => { const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? F.lt(t) : `${d.getMonth() + 1}월 ${d.getDate()}일`; };
   const clock = (T, up, x) => `<div class="jwk-ck"><p><b class="${x.w.open ? 'op' : ''}">${x.w.open ? '지금 열려 있어요' : F.lt(x.w.a) + '에 열려요'}</b><span data-lf="${x.w.open ? x.w.b : x.w.a}">${F.left((x.w.open ? x.w.b : x.w.a) - Date.now())}</span><span>${x.w.open ? '남음' : '뒤'}</span></p><div class="bar" role="img" aria-label="에오르제아 시간 ${T.join('시, ')}시에 열려요">${T.flatMap(h => h + up > 24 ? [[h, 24], [0, h + up - 24]] : [[h, h + up]]).map(([a, b]) => `<i style="left:${a / 24 * 100}%;width:${(b - a) / 24 * 100}%"></i>`).join('')}<u style="left:${F.etNow(Date.now()) / 24 * 100}%"></u></div><div class="tk">${[0, 6, 12, 18, 24].map(h => `<span style="left:${h / 24 * 100}%">${h}시</span>`).join('')}</div></div>`;
 
+  // 분해: 이 템을 분해하면 나오는 것 · 이 템이 나오는 분해 템 (desyd.json · tools/desy-build.py · 아이템을 열었을 때만 받음 · 누르면 제작 도우미의 분해 사전)
+  let DY = null, dyT = 0; const DJ = ['목수', '대장장이', '갑주제작사', '보석공예가', '가죽공예가', '재봉사', '연금술사', '요리사'];
+  const desyF = () => { if (DY) return DY; if (!dyT || dyT < 0 && Date.now() + dyT > 5e3) { dyT = 1; fetch('./data/craft/desyd.json?v=' + VER).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { let p = 0, l = 0; d.M = new Map(); d.i.forEach((x, n) => { p += x; l += d.l[n]; d.M.set(p, [+d.j[n], l]); }); d.B = new Map(); ['O', 'R'].forEach((k, n) => { for (const i in d[k]) for (const r of d[k][i]) { let b = d.B.get(r); if (!b) d.B.set(r, b = [[], []]); if (!n || !b[0].includes(+i)) b[n].push(+i); } }); DY = d; redraw(); }, () => { dyT = -Date.now(); redraw(); }); } return null; };
+  function desyH(id) {
+    if (!can('gath.desy')) return ''; const d = desyF(); if (!d) return ''; let h = ''; const m = d.M.get(id), o = d.O[id] || [], L = [...o.map(i => [i, '나올 수 있음']), ...(d.R[id] || []).filter(i => !o.includes(i)).map(i => [i, '만드는 재료'])].filter(x => itm(x[0])), tl = (i, t) => `<li><button type="button" data-i="${i}" title="${esc(`${nm(i)} · ${t}`)}">${pic(i, 44)}<span><b>${esc(nm(i))}</b><small>${t}</small></span></button></li>`, all = k => `<div class="jwk-al">${btn(`data-dy="${k}"`, '분해 사전에서 보기', 'o')}</div>`;
+    if (m) h += `<section data-s="dy">${hh('분해하면 나오는 것', `${DJ[m[0]]} · 템렙 ${m[1]}`)}${L.length ? `<ul class="jwk-gr fs">${L.map(x => tl(x[0], x[1])).join('')}</ul>${all('d')}` : '<p style="margin:0;color:var(--sub)">분해는 되는데, 뭐가 나오는지는 아직 알려지지 않았어요</p>'}</section>`;
+    const b = d.B.get(id), G = b ? [...b[0], ...b[1]].filter(i => itm(i)) : [], n = PH.matches ? 6 : 10; if (G.length) h += `<section data-s="dg">${hh('분해해서 얻기', num(G.length) + '가지')}<ul class="jwk-gr fs">${G.slice(0, n).map(i => tl(i, `${DJ[d.M.get(i)[0]]} · 템렙 ${d.M.get(i)[1]}`)).join('')}</ul>${all('g')}</section>`;
+    return h;
+  }
   // 이어지는 화면: 채집 · 제작 도우미는 find.js 의 갈 곳, 나머지는 pg.json · 공략 · 마물은 드랍 자료 · 못 보는 게시판은 뺌
   const PN = { 'gath.timed': '시간제 채집', 'gath.fish': '낚시 도감', 'book.gather': '채집수첩', 'book.craft': '제작수첩', 'gath.craft': '제작 도우미' }; let PGS = [];
   function pageH(id) {
@@ -327,7 +336,7 @@
     const n = $('.jwk-st input'); if (n && document.activeElement !== n) n.value = st.n;
     // 값이 필요한 것: 이 아이템 + 고른 직업의 재료
     const ids = R.t ? [] : [id]; (R.r ? R.r[ri()].i : []).forEach((x, k) => { if (k % 2) return; const r = rec(x); if (r && !r.t) ids.push(x); }); want(ids, 60);
-    build(id, R); const fs = fishH(id, R), top = X.K[R.c] === '낚시용 미끼'; put($('.jwk-p'), 'p', pageH(id)); put($('.jwk-w'), 'w', waysH(id, R, st.n)); put($('.jwk-b'), 'b', top ? fs : ''); $$cols(); put($('.jwk-u'), 'u', (top ? '' : fs) + useH(id));
+    build(id, R); const fs = fishH(id, R), top = X.K[R.c] === '낚시용 미끼'; put($('.jwk-p'), 'p', pageH(id)); put($('.jwk-w'), 'w', waysH(id, R, st.n)); put($('.jwk-b'), 'b', top ? fs : ''); $$cols(); put($('.jwk-u'), 'u', (top ? '' : fs) + useH(id) + desyH(id));
   }
   // 두 줄로 나눠 놓기: 앞에서부터 짧은 쪽에 넣어 빈 자리가 안 남게 (폰 · 하나뿐일 때는 한 줄)
   function $$cols() {
@@ -367,6 +376,7 @@
     if ((x = t('[data-q]'))) { setN(st.n + +x.dataset.q); const i = $('.jwk-st input'); if (i) i.value = st.n; return; }
     if (t('[data-al]')) { F.alarm(st.i); redraw(); return; }
     if (t('[data-add]')) { const o = { item: st.i, n: st.n }; if (st.n < 2) delete o.n; window.JamHub.open('craft', o); return; } // 제작 도우미가 JamCraftHelp.ask(item, n) 로 받음
+    if ((x = t('[data-dy]'))) { window.JamHub.open('craft', { tab: 'desy', it: st.i, get: x.dataset.dy === 'g' }); return; }
     if ((x = t('[data-to]'))) { toSec(x.dataset.to); return; }
     if ((x = t('[data-go]'))) { if (x.dataset.go === 'mkt') window.JamHub.open('market', { go: 'price', data: { id: st.i, n: nm(st.i) } }); else window.JamHub.open('quest', { tab: 'tribe', tribe: +x.dataset.t }); return; }
     if ((x = t('[data-re]'))) { PC.forEach((c, k) => { if (c.er) PC.delete(k); }); if (x.dataset.re === '2') { F.boot(); loadIx().catch(() => {}); HC = {}; } redraw(); return; }
