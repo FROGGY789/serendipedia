@@ -12,6 +12,8 @@ export const euDue = (r, here, idle = 1800000) => here || r.c > 1 || !r.last ? r
 // 지역마다 있는 돌발 번호 (data/field/eureka.json 과 같음 — 시험이 맞춰 봄)
 export const EU_NM = [[1328, 1348], [1351, 1369], [1388, 1404], [1412, 1424]];
 const okF = (r, f) => Number.isInteger(f) && f >= EU_NM[r.z][0] && f <= EU_NM[r.z][1];
+// 방 초기화: 체크와 기록을 모두 지우고 3시간도 처음부터 (코드 · 지역 · 사람은 그대로) · 일 번호는 이어 가서 지우기 전 일은 못 되돌림
+export const euReset = (r, now) => { r.d = {}; r.log = []; r.c++; r.at = now; r.end = now + 10800000; return r; };
 /* j: { t:'ck', f, m? 몇 분 전 } · { t:'un', f } · { t:'undo', i } → { f } 또는 { e } */
 export function euOp(r, j, who, now) {
   const put = (f, a, v) => { const L = { i: r.c++, f, a, n: who.n, k: who.k, t: now, p: r.d[f] || null }; if (v) r.d[f] = [v, who.n, who.k, L.i]; else delete r.d[f]; r.log.unshift(L); if (r.log.length > LOG) r.log.length = LOG; return { f }; };

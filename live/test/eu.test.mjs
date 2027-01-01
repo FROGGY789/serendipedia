@@ -1,7 +1,7 @@
 /* 에우레카 같이 체크하는 방 시험 — node live/test/eu.test.mjs [http://127.0.0.1:8799]
  * 주소가 없으면 규칙만, 있으면 wrangler dev 로 띄운 서버에 여러 명이 동시에 붙어 봄 (Node 22 의 WebSocket 은 Origin 을 못 넣어서 작은 손님을 직접 씀) */
 import fs from 'node:fs'; import net from 'node:net'; import crypto from 'node:crypto';
-import { euNew, euOp, euDue, euName, euCode, EU_NM } from '../src/eu.js';
+import { euNew, euOp, euReset, euDue, euName, euCode, EU_NM } from '../src/eu.js';
 let ok = 0, ng = 0; const T = (c, m, x) => { if (c) ok++; else { ng++; console.log('✗', m, x === undefined ? '' : JSON.stringify(x)); } };
 const Z = JSON.parse(fs.readFileSync(new URL('../../data/field/eureka.json', import.meta.url))).zones;
 Z.forEach((z, i) => { const F = z.nms.map(n => n.fate); T(Math.min(...F) === EU_NM[i][0] && Math.max(...F) === EU_NM[i][1], z.key + ' 돌발 번호 범위', EU_NM[i]); });
@@ -9,6 +9,7 @@ Z.forEach((z, i) => { const F = z.nms.map(n => n.fate); T(Math.min(...F) === EU_
   T(euOp(r, { t: 'ck', f: 1328 }, a, t).f === 1328 && r.d[1328][0] === t && r.d[1328][1] === '루나', '체크'); T(euOp(r, { t: 'ck', f: 1328 }, b, t + 50).e === 'done' && r.d[1328][1] === '루나', '동시에 체크하면 먼저 온 사람');
   T(euOp(r, { t: 'ck', f: 1328, m: 30 }, b, t).f && r.d[1328][0] === t - 18e5, '시각 고치기'); T(euOp(r, { t: 'undo', i: 1 }, a, t).e === 'old', '뒤에 고친 것이 있으면 못 되돌림'); T(euOp(r, { t: 'undo', i: 2 }, a, t).f && r.d[1328][0] === t && r.log.length === 1, '되돌리기');
   T(euOp(r, { t: 'un', f: 1328 }, a, t).f && !r.d[1328], '풀기'); T(euOp(r, { t: 'undo', i: r.log[0].i }, a, t).f && r.d[1328][0] === t, '푼 것 되돌리기'); T(euOp(r, { t: 'ck', f: 1328 }, a, t + 72e5).f, '2시간 지나면 다시 체크');
+  { const q = euNew('K7Q2M', 0, 5, 5 + 108e5); euOp(q, { t: 'ck', f: 1328 }, a, t); euReset(q, t + 9); T(!Object.keys(q.d).length && !q.log.length && q.r === 'K7Q2M' && q.z === 0 && q.end === t + 9 + 108e5 && euOp(q, { t: 'undo', i: 1 }, a, t).e === 'old' && euDue(q, 0) === q.end, '초기화: 체크만 지우고 코드는 그대로'); }
   for (const j of [{ t: 'ck', f: 1412 }, { t: 'ck', f: '1328' }, { t: 'ck', f: 1330, m: 120 }, { t: 'ck', f: 1330, m: -1 }, { t: 'ck', f: 1330, m: 1.5 }, { t: 'un', f: 1331 }, { t: 'x' }, { t: 'undo' }]) T(euOp(r, j, a, t).e, '이상한 값', j);
   for (let i = 0; i < 60; i++) euOp(r, { t: 'ck', f: 1330, m: i }, a, t); T(r.log.length === 24, '기록은 24개까지');
   T(euName(' <b>루나\n\u200b모모&키키보리하루 ') === 'b루나 모모키키', '이름 다듬기', euName(' <b>루나\n\u200b모모&키키보리하루 ')); T(euName(3) === '' && euName('   ') === '', '빈 이름'); T(euCode(' k7q2m ') === 'K7Q2M' && !euCode('K0Q2M') && !euCode('K7Q2') && !euCode(null), '코드'); }
@@ -42,6 +43,7 @@ C.send({ t: 'ck', f: 1343 }); await wait(80); T(B.in.some(m => m.t === 'op' && m
   A.send({ t: 'undo', i: A.last('op').log[0].i }); await wait(80); T(B.last('op').a === 'undo' && B.last('op').d === null && B.last('op').f === 1344, '되돌리기가 모두에게');
   const L = []; for (let i = 0; i < 20; i++) { const n = D.in.length, t = performance.now(); A.send({ t: 'ck', f: 1345, m: i }); while (D.in.length === n) await wait(1); L.push(performance.now() - t); } L.sort((a, b) => a - b); console.log('다른 사람 화면까지', L[10].toFixed(1) + 'ms');
   await Promise.all(Array.from({ length: 30 }, (_, i) => (i % 2 ? A : B).send({ t: 'ck', f: 1328 + (i % 15) + (i % 15 ? 1 : 0), m: i }))); await wait(400); const E = await join(r, '보리'); T(JSON.stringify(E.last('all').r.d) === JSON.stringify((await join(r, '하루')).last('all').r.d) && Object.keys(E.last('all').r.d).length >= 15, '한꺼번에 고쳐도 모두 남음');
+  { const n0 = Object.keys(E.last('all').r.d).length; E.send({ t: 'rs' }); await wait(150); const z = A.last('all'), e = E.last('all'); T(n0 > 0 && !Object.keys(z.r.d).length && !z.r.log.length && z.r.r === r && z.rs === '보리' && z.me === A.in.find(m => m.t === 'all').me && e.rk === e.me && z.r.end - Date.now() > 179 * 6e4, '방 초기화: 모두에게 · 코드 그대로', z); A.send({ t: 'ck', f: 1330 }); await wait(100); T(E.last('op').f === 1330 && Object.keys((await join(r, '나중')).last('all').r.d).join() === '1330', '초기화 뒤 다시 체크 · 나중에 온 사람도 같음'); }
   for (const m of ['{{{', 'x'.repeat(5000), 'null', '[]', '{"t":"ck","f":"<b>"}', '{"t":"at","f":-4}', '{"t":"hi","u":"<x>"}']) A.send(m); await wait(150); T(!A.closed, '이상한 말에도 안 끊김');
   B.end(); await wait(150); T(!A.last('who').who.some(x => x.n === '모모'), '나가면 명단에서 빠짐');
   for (let i = 0; i < 170; i++) E.send({ t: 'at', f: i % 2 ? 1328 : 0 }); await wait(400); T(E.closed, '너무 많이 보내면 끊음');
