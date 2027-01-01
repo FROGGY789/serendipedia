@@ -1,7 +1,7 @@
 /* 🤝 특수필드 · 에우레카 「에우레카 레이더」 — 같은 인스턴스에 있는 사람들이 한 방에서 마물 나온 때를 같이 적음. field.js 가 처음 열 때만 받아 부름
  *   window.JamFieldRoom.mount(el, ctx) / off() — ctx = { D, okAt, wAt, isNight, areasOf, hm, mins, pct, patch, can, esc, BASE, VER, MAPURL, again }
  *   실시간: live.js 의 JamRT.open('/eu?r=코드') ↔ live/src/index.js Eu (로그인 표는 안 보냄 · 가입 없이 씀)
- *     → { t:'hi', u, n, p } · { t:'ck', f, m? } · { t:'un', f } · { t:'undo', i } · { t:'at', f } · { t:'rs' } 초기화   ← all · who · op · at · no · gone
+ *     → { t:'hi', u, n, p } · { t:'ck', f, m? } · { t:'un', f } · { t:'undo', i } · { t:'rs' } 초기화   ← all · who · op · no · gone
  *   시각은 모두 서버 시계(skew) · 방 자료는 서버에만 있고 닫히는 때 지워짐
  *   목록(A): 2시간 + 날씨 + 밤을 합쳐 먼저 부를 수 있는 순서 · 지도(B): 사진 둘레 고리 = 남은 시간. 체크해도 줄은 잠깐 제자리에 있다가 부드럽게 옮겨 감 (레벨 순이면 안 움직임)
  *   저장(이 브라우저): jamkeon.euroom = { r 코드, p 비밀번호, end } · jamkeon.euroom.me = { u 브라우저 번호, n 이름, v 보기, o 순서 }
@@ -15,7 +15,7 @@
   let C = null, el = null, css = null, rt = null, tm = 0;
   let ph = 'out', R = null, who = [], me = -1, skew = 0, on = false, fails = 0, code = ''; // ph: out 들어가기 · wait 잇는 중 · in 방 안
   let msg = '', F = { z: 0, c: '', jn: 0, busy: 0 }, sel = 0, tb = 0, au = 0; // F = 들어가기 칸
-  let ord = [], grp = {}, hold = 0, mv = 0, rows = new Map(), lastV = '', foc = 0, focT = 0, sent = 0;
+  let ord = [], grp = {}, hold = 0, mv = 0, rows = new Map(), lastV = '';
   const E = s => C.esc(s), now = () => Date.now() + skew;
   const M = (() => { const o = ls(K2) || {}; if (!/^[a-z0-9]{10,24}$/.test(o.u || '')) o.u = [...crypto.getRandomValues(new Uint8Array(14))].map(b => (b % 36).toString(36)).join(''); return Object.assign({ n: '', o: 't' }, o); })();
   const keepM = () => ls(K2, M), col = k => window.JamRT ? window.JamRT.color(k) : '#6d4fe0';
@@ -39,17 +39,16 @@
     link2(r);
   }
   function link2(r) {
-    rt = window.JamRT.open('/eu?r=' + r, { anon: 1, up: hi, on: recv, down: b => { on = false; sent = 0; if (ph === 'wait' && !b && ++fails >= 4) { leave(true); msg = '실시간 서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.'; draw(); return; } draw(); } });
+    rt = window.JamRT.open('/eu?r=' + r, { anon: 1, up: hi, on: recv, down: b => { on = false; if (ph === 'wait' && !b && ++fails >= 4) { leave(true); msg = '실시간 서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.'; draw(); return; } draw(); } });
   }
   const hi = () => rt && rt.send({ t: 'hi', u: M.u, n: nick() });
-  function leave(quiet) { bar(''); if (rt) { const x = rt; rt = null; x.close(); } on = false; ph = 'out'; R = null; who = []; me = -1; sel = 0; rq = 0; ord = []; rows.clear(); lastV = ''; sent = 0; if (!quiet) { ls(K1, null); draw(); } }
+  function leave(quiet) { bar(''); if (rt) { const x = rt; rt = null; x.close(); } on = false; ph = 'out'; R = null; who = []; me = -1; sel = 0; rq = 0; ord = []; rows.clear(); lastV = ''; if (!quiet) { ls(K1, null); draw(); } }
   function recv(j) {
     if (j.now) skew = j.now - Date.now();
     if (j.t === 'gone') { const was = ph === 'in' || (ls(K1) || {}).r === code; leave(true); ls(K1, null); msg = was ? '방이 닫혔어요. 방은 만들거나 초기화한 지 3시간이 지나면 저절로 닫혀요.' : '그런 방이 없어요. 코드를 잘못 쳤거나 이미 닫힌 방이에요.'; return draw(); }
-    if (j.t === 'all') { const f = ph !== 'in'; R = j.r; who = j.who; me = j.me; on = true; ph = 'in'; F.jn = 0; F.c = ''; ls(K1, { r: R.r, end: R.end }); bar(link().slice(link().indexOf('#'))); if (f) { ord = []; hold = 0; au = 1; } if (j.rs) { sel = 0; ord = []; hold = 0; sent = 0; rq = 0; toast(j.rk === me ? '방을 초기화했어요.' : `${j.rs} 님이 방을 초기화했어요.`); } return draw(); }
+    if (j.t === 'all') { const f = ph !== 'in'; R = j.r; who = j.who; me = j.me; on = true; ph = 'in'; F.jn = 0; F.c = ''; ls(K1, { r: R.r, end: R.end }); bar(link().slice(link().indexOf('#'))); if (f) { ord = []; hold = 0; au = 1; } if (j.rs) { sel = 0; ord = []; hold = 0; rq = 0; toast(j.rk === me ? '방을 초기화했어요.' : `${j.rs} 님이 방을 초기화했어요.`); } return draw(); }
     if (!R) { if (j.t === 'no') bad(j.e); return; }
     if (j.t === 'who') who = j.who;
-    else if (j.t === 'at') { const x = who.find(q => q.k === j.k); if (x) x.f = j.f; }
     else if (j.t === 'op') { if (j.d) R.d[j.f] = j.d; else delete R.d[j.f]; hold = Date.now() + 5000; }
     else if (j.t === 'no') { if (j.d) R.d = j.d; bad(j.e); }
     draw();
@@ -97,26 +96,23 @@
   const CK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.500 10.300l3.700 3.700 7.300-8"/></svg>', XX = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>';
   const trg = n => n.trig && n.trig.ko ? n.trig : null, xyT = a => `${(+a[0]).toFixed(1)}, ${(+a[1]).toFixed(1)}`;
   const sh = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return m >= 60 ? Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') : m + '분'; };
-  function tag(f) { // 그 줄을 보고 있는 사람
-    const o = who.filter(q => q.f === f && q.k !== me); return o.length ? { k: o[0].k, h: `<em class="tg">${E(o[0].n)}${o.length > 1 ? ` 외 ${o.length - 1}명` : ''}</em>` } : null;
-  }
   const GN = ['지금 갈 수 있는 곳', '날씨 · 밤을 기다려요', '2시간 기다려요', '이번에는 다시 안 나와요'];
   const KING = new Set([1329, 1364, 1404, 1423]), CROWN = '<svg class="kg" viewBox="0 0 20 16" role="img" aria-label="지역 왕 마물"><path d="M2.600 14.500 1 4.200l5 3.600L10 1l4 6.800 5-3.600-1.600 10.300z"/></svg>'; // 지역 왕 마물 (고대무기 재료)
   const cond = n => [...n.w, ...(n.night ? ['밤'] : [])].join(' · ');
   const ems = v => [...v].reduce((a, c) => a + (/[가-힣]/.test(c) ? .9 : .34), 0), nf = (v, k) => { const b = 15 * (1 + (+document.documentElement.dataset.fs || 0) * .13), z = (LW - 146 - (k ? 23 : 0)) / ems(v); return SMQ.matches || z >= b ? '' : ` style="font-size:${z.toFixed(1)}px"`; }; // 긴 이름은 한 줄에 들어오게 살짝 작게
   function rowIn(x, t) {
-    const n = x.n, g = tag(n.fate), s = sel === n.fate, q = trg(n), no = x.at >= R.end, e = R.d[n.fate], d = !!x.cd;
+    const n = x.n, s = sel === n.fate, q = trg(n), no = x.at >= R.end, e = R.d[n.fate], d = !!x.cd;
 const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class="l3 tn">${lbar(x.from, x.until, t)}<b>${left(x.until, t)} 남음</b></span>` : M.o === 'lv' ? '<span class="l3"><b>지금 가능</b></span>' : '' : `<span class="l3 tn"><b>${left(x.at, t)} 후</b>${!cdw && cond(n) ? `<em>${E(cond(n))}</em>` : ''}</span>`;
-    return { c: `rr${KING.has(n.fate) ? ' kng' : ''} g${x.g}${g ? ' lv' : ''}${s ? ' sel' : ''}`, u: g ? col(g.k) : '', h: `${g ? g.h : ''}<button type="button" class="rb" data-rs="${n.fate}" aria-pressed="${s}"><i class="lvl tn">${n.lv0}</i>${pic(n, 's', 38)}<span class="nm"><b${nf(n.ko, KING.has(n.fate))}>${KING.has(n.fate) ? CROWN : ''}${E(n.ko)}</b>${tm}</span></button><button type="button" class="rk${d ? ' on' : ''}" data-rk="${n.fate}" aria-pressed="${d}" aria-label="${E(n.ko)} ${d ? '체크 풀기' : '나왔어요'}"${d ? ` style="--u:${col(e[2])}"` : ''}>${d ? CK : ''}</button>` };
+    return { c: `rr${KING.has(n.fate) ? ' kng' : ''} g${x.g}${s ? ' sel' : ''}`, h: `<button type="button" class="rb" data-rs="${n.fate}" aria-pressed="${s}"><i class="lvl tn">${n.lv0}</i>${pic(n, 's', 38)}<span class="nm"><b${nf(n.ko, KING.has(n.fate))}>${KING.has(n.fate) ? CROWN : ''}${E(n.ko)}</b>${tm}</span></button><button type="button" class="rk${d ? ' on' : ''}" data-rk="${n.fate}" aria-pressed="${d}" aria-label="${E(n.ko)} ${d ? '체크 풀기' : '나왔어요'}"${d ? ` style="--u:${col(e[2])}"` : ''}>${d ? CK : ''}</button>` };
   }
   function list(O) {
     const h = el.querySelector('[data-r2="list"]'); if (!h) return; const old = new Map(), I = []; let g = -1;
     O.L.forEach(x => { if (M.o !== 'lv' && x.g !== g) { g = x.g; I.push({ f: 'h' + g, c: 'hh', u: '', h: `<h3>${GN[g]}</h3><span class="sb nw">${O.L.filter(y => y.g === g).length}마리</span>` }); } I.push(Object.assign({ f: x.n.fate }, rowIn(x, O.t))); });
     const cur = [...h.children].map(c => c.dataset.f), nxt = I.map(x => '' + x.f), move = cur.length && cur.join() !== nxt.join();
     if (move && !RMQ.matches) for (const c of h.children) old.set(c, c.getBoundingClientRect().top);
-    I.forEach((r, i) => { const key = r.c + r.u + r.h; let e = rows.get(r.f);
+    I.forEach((r, i) => { const key = r.c + r.h; let e = rows.get(r.f);
       if (!e) { e = document.createElement('div'); e.dataset.f = r.f; rows.set(r.f, e); }
-      if (e._k !== key) { e.className = r.c; if (r.u) e.style.setProperty('--u', r.u); else e.style.removeProperty('--u'); if (e.firstChild) C.patch(e, r.h); else e.innerHTML = r.h; e._k = key; }
+      if (e._k !== key) { e.className = r.c; if (e.firstChild) C.patch(e, r.h); else e.innerHTML = r.h; e._k = key; }
       if (h.children[i] !== e) h.insertBefore(e, h.children[i] || null); });
     while (h.children.length > I.length) h.lastChild.remove();
     old.forEach((y, c) => { if (!c.isConnected) return; const d = (y - c.getBoundingClientRect().top) / ZM; if (d && c.animate) c.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.3,.8,.3,1)' }); });
@@ -163,12 +159,12 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
         const w = wd(p.ae.ko) + 18, h = 22; let lb = ''; if (!sm) for (const c of ['', 'up', 'sdr', 'sdl']) { const x0 = c === 'sdr' ? p.a + p.s / 2 + 3 : c === 'sdl' ? p.a - p.s / 2 - 3 - w : p.a - w / 2, y0 = c === 'up' ? p.b - p.s / 2 - h - 2 : c ? p.b - h / 2 : p.b + p.s / 2 + 2, q = [x0, y0, x0 + w, y0 + h]; if (hit(q, p) || q[2] > g.r - 4 && p.a < g.r || q[0] < g.l + 4 && p.a > g.l || q[3] > g.H - 4) continue; box.push([...q, p]); lb = `<b class="${c}">${E(p.ae.ko)}</b>`; break; }
         return `<span class="ae0" role="img" aria-label="에테라이트 ${E(p.ae.ko)}" style="${mv(p)}"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13.5"/><path d="M15 5l5 6.500v7L15 25l-5-6.500v-7z"/><path class="s" d="M15 5v20M10 11.500l5 2.500 5-2.500"/></svg>${lb}</span>`; }
       if (p.z) return `<span class="zp" style="${mv(p)}">${pic(S.n, 't')}</span>`;
-      const x = p.x, n = x.n, t = tag(n.fate), lf = Math.max(0, x.at - O.t), no = x.at >= R.end, pr = x.go ? 100 : Math.max(3, 100 - Math.min(1, lf / CD) * 100), on = p.w === 0; let lb = '';
+      const x = p.x, n = x.n, lf = Math.max(0, x.at - O.t), no = x.at >= R.end, pr = x.go ? 100 : Math.max(3, 100 - Math.min(1, lf / CD) * 100), on = p.w === 0; let lb = '';
       if (!on && !(sm && !x.go)) { // 이름표: 아래 → 위 → 짧게(시간만) → 없음 (다른 사진 · 이름표를 가리면 안 붙임)
         const tm = no ? '끝' : x.go ? '지금' : left(x.at, O.t) + ' 후', full = sm ? '' : x.go ? n.ko : n.ko + ' ' + tm, h = sm ? 18 : 22, sh1 = x.go ? '' : tm;
         for (const [s, up] of [[full, 0], [full, 1], [sh1, 0], [sh1, 1]]) { if (!s) continue; const w = wd(s) / 2 + 9, y = up ? p.b - p.s / 2 - h + ov : p.b + p.s / 2 - ov, r = [p.a - w, y, p.a + w, y + h]; if (hit(r, p) || (!sm && (r[2] > g.r - 4 && p.a < g.r || r[0] < g.l + 4 && p.a > g.l || r[3] > g.H - 4))) continue; box.push([...r, p]); lb = `<b class="tn${up ? ' up' : ''}">${s !== full ? tm : x.go ? E(n.ko) : `${E(n.ko)} <u>${tm}</u>`}</b>`; break; }
       }
-      return `<button type="button" class="pn g${x.g}${x.go ? ' go' : ''}${on ? ' sel' : ''}" data-rs="${n.fate}" aria-label="${E(n.ko)} ${E(why(x, O.t)[0])}" style="${mv(p)};--p:${pr.toFixed(0)}%${t ? ';--u:' + col(t.k) : ''}"><span class="rg">${pic(n, 's')}</span>${KING.has(n.fate) ? CROWN : ''}${lb}${t ? t.h : ''}</button>`; }).join('');
+      return `<button type="button" class="pn g${x.g}${x.go ? ' go' : ''}${on ? ' sel' : ''}" data-rs="${n.fate}" aria-label="${E(n.ko)} ${E(why(x, O.t)[0])}" style="${mv(p)};--p:${pr.toFixed(0)}%"><span class="rg">${pic(n, 's')}</span>${KING.has(n.fate) ? CROWN : ''}${lb}</button>`; }).join('');
   }
   function wxs(t) { // 지금 날씨 → 다음에 바뀌는 날씨 둘 → 밤
     const z = Z(), s = Math.floor(t / P) * P, L = [], c = C.wAt(z, t); let i = 1; while (i < 60 && C.wAt(z, s + i * P) === c) i++; let a = s; for (let q = 0; q < 60 && C.wAt(z, a - P) === c; q++) a -= P; L.push(`<span class="on"><b>${E(c)}</b>${left(s + i * P, t)} 남음${lbar(a, s + i * P, t)}</span>`);
@@ -258,10 +254,10 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
     if (d.rrs != null) { clearTimeout(rqT); rq = d.rrs === 'q' ? 1 : 0; if (rq) rqT = setTimeout(() => { rq = 0; draw(); }, 10000); if (d.rrs === '1') op({ t: 'rs' }); draw(); const n = el.querySelector(rq ? '[data-rrs=""]' : '[data-rrs="q"]'); if (n) n.focus({ preventScroll: true }); return; }
     if (d.rk) { const f = +d.rk, x = nx(nmOf(f), now()); if (x.cd) return op({ t: 'un', f }, f, 0); sel = f; return op({ t: 'ck', f }, f, now()); } // 체크하면 오른쪽에 그 마물 → 남은 시간을 바로 고칠 수 있게
     if (d.rm) { const e = R.d[+d.f]; return e ? setLeft(+d.f, lm(e[0], now()) + +d.rm) : 0; }
-    if (d.rs) { const f = +d.rs, row = b.closest('.rl'); hold = Math.max(hold, Date.now() + 3000); if (sel === f) see(!RMQ.matches); else { sel = f; draw(); } at(sel); if (row && SMQ.matches) el.querySelector('.sg').scrollIntoView({ block: 'start', behavior: RMQ.matches ? 'auto' : 'smooth' }); return; }
+    if (d.rs) { const f = +d.rs, row = b.closest('.rl'); hold = Math.max(hold, Date.now() + 3000); if (sel === f) see(!RMQ.matches); else { sel = f; draw(); } if (row && SMQ.matches) el.querySelector('.sg').scrollIntoView({ block: 'start', behavior: RMQ.matches ? 'auto' : 'smooth' }); return; }
     if (d.rtb) { tb = +d.rtb; draw(); const q = el.querySelector('.dg .pbd'); if (q) q.scrollTop = 0; return; }
     if (d.rall != null) { const m = el.querySelector('.rmap'); if (m && window.JamPZ) window.JamPZ.set(m, 1, 0, 0, true); return; } // 고른 마물은 그대로 두고 지도만 끝까지 축소
-    if (d.rx != null) { sel = 0; draw(); return at(0); }
+    if (d.rx != null) { sel = 0; return draw(); }
     if (d.ro) { M.o = d.ro; keepM(); hold = 0; mv = 0; ord = []; return draw(); }
     if (d.rc) return copy(d.rc === 'code' ? R.r : link(), b);
   }
@@ -278,10 +274,9 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
     if (k === 'mk') make();
     else if (k === 'jn') { if (F.c.length === 5) join(F.c); }
   }
-  // 내가 보고 있는 줄을 다른 사람에게 (마우스를 올린 줄 · 폰은 누른 줄 · 25초 가만히 있으면 끔)
-  function at(f) { clearTimeout(focT); const go = () => { if (sent !== f && on && rt && rt.send({ t: 'at', f })) sent = f; }; f ? go() : (focT = setTimeout(go, 700)); if (f) focT = setTimeout(() => { foc = 0; at(0); }, 25000); }
-  function move(e) { if (e.pointerType !== 'mouse') return; const r = e.target.closest('.rl .rr,.pn'), f = r ? +(r.dataset.f || r.dataset.rs) : 0; if (e.target.closest('.rl')) mv = Date.now(); if (f !== foc) { foc = f; clearTimeout(focT); focT = setTimeout(() => at(f || sel), 160); } }
-  function out() { foc = 0; mv = 0; at(sel); }
+  // 목록 위에 마우스가 있는 동안에는 줄 순서를 안 바꿈
+  function move(e) { if (e.pointerType === 'mouse' && e.target.closest('.rl')) mv = Date.now(); }
+  function out() { mv = 0; }
   // 창이 넓으면 화면을 꽉 채우고 글씨 · 사진 · 단추를 통째로 키움 (zoom) · 지도 높이는 창 아래 끝까지 (좁은 화면은 그대로)
   let ZM = 1;
   function big() {
@@ -302,7 +297,7 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
     const h = ph === 'out' && !msg && location.hash.match(/^#eu=(.+)$/i), q = h && parse(h[1]); if (q) return join(q); // 뒤로 가기로 그 방 주소에 돌아왔을 때 · 나머지는 늘 첫 화면부터
     draw();
   }
-  function off() { if (!el) return; { const q = el.closest('.jfd'); if (q) q.classList.remove('land'); } clearInterval(tm); clearTimeout(focT); removeEventListener('resize', rez); document.removeEventListener('keydown', esc1); leave(true); msg = ''; el = null; }
+  function off() { if (!el) return; { const q = el.closest('.jfd'); if (q) q.classList.remove('land'); } clearInterval(tm); removeEventListener('resize', rez); document.removeEventListener('keydown', esc1); leave(true); msg = ''; el = null; }
 
   const CSS = `
 .jfr{--gk:#127a4b;color:var(--tx);font-size:14.5px;line-height:22px;word-break:keep-all}.jfr .nw{white-space:nowrap}.jfr .tn{font-variant-numeric:tabular-nums}.jfr h2{margin:0;font-size:20px;line-height:28px;font-weight:700;letter-spacing:-.01em}.jfr h3{margin:0 0 6px;font-size:16px;line-height:24px;font-weight:700}.jfr p{margin:0}.jfr .sb{color:var(--sub);font-size:13.5px}.jfr small{font-size:13px;line-height:19px}
@@ -323,13 +318,13 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
 .jfr .wx{position:absolute;z-index:8;top:14px;right:calc(var(--fr,0px) + 14px);display:flex;flex-direction:column;gap:2px;padding:5px;border-radius:14px;background:var(--in);box-shadow:0 4px 16px #2b1e0533}.jfr .wx span{padding:0 12px;height:34px;line-height:34px;border-radius:10px;font-size:14px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}.jfr .wx span{position:relative;display:flex;justify-content:space-between;gap:12px}.jfr .wx .br{position:absolute;left:12px;right:12px;bottom:3px;height:3px}.jfr .wx b{color:var(--tx);font-weight:700}.jfr .wx .on{background:var(--acb)}.jfr .wx .nt b{color:var(--act)}
 .jfr .lp{position:absolute;z-index:9;left:14px;top:14px;bottom:14px;width:var(--lw,340px);display:flex;flex-direction:column;background:var(--in);border-radius:18px;overflow:hidden;box-shadow:0 8px 30px #2b1e0540}.jfr .od{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:2px;margin:10px 10px 0;padding:3px;border-radius:11px;background:var(--soft)}.jfr .od button{all:unset;cursor:pointer;box-sizing:border-box;height:30px;line-height:30px;text-align:center;border-radius:9px;font-size:13.5px;font-weight:650;color:var(--sub);white-space:nowrap}.jfr .od .on{background:var(--in);color:var(--tx);box-shadow:0 1px 4px #281e501f}
 .jfr .rl{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 6px 14px;scrollbar-width:thin}.jfr .hh{display:flex;align-items:baseline;justify-content:space-between;padding:12px 10px 2px}.jfr .hh h3{margin:0;font:700 19px/28px "Gowun Batang",serif;letter-spacing:-.03em;white-space:nowrap}
-.jfr .rr{position:relative;display:flex;align-items:center;gap:8px;min-height:50px;padding:5px 8px;box-sizing:border-box;border-radius:12px;transition:background .15s}.jfr .rr:hover{background:var(--soft)}.jfr .rr.sel{background:var(--okb)}.jfr .rr.lv{z-index:2;box-shadow:inset 0 0 0 2px var(--u)}.jfr .rb{all:unset;cursor:pointer;flex:1;min-width:0;display:flex;align-items:center;gap:8px}.jfr .rb:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:10px}
+.jfr .rr{position:relative;display:flex;align-items:center;gap:8px;min-height:50px;padding:5px 8px;box-sizing:border-box;border-radius:12px;transition:background .15s}.jfr .rr:hover{background:var(--soft)}.jfr .rr.sel{background:var(--okb)}.jfr .rb{all:unset;cursor:pointer;flex:1;min-width:0;display:flex;align-items:center;gap:8px}.jfr .rb:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:10px}
 .jfr .ri{display:block;object-fit:cover;flex:none}.jfr i.n0{background:linear-gradient(140deg,#4a4170,#1c1730)}.jfr .rr .ri{width:38px;height:38px;border-radius:10px}.jfr .lvl{flex:none;width:28px;height:22px;line-height:22px;border-radius:7px;background:var(--soft);color:var(--tx);font-size:12.5px;font-weight:750;font-style:normal;text-align:center}.jfr .rr.sel .lvl{background:var(--in)}.jfr .rr :is(b,small){display:block;white-space:nowrap}.jfr .rr .nm{flex:1;min-width:0}.jfr .rr .nm :is(b,small){overflow:hidden;text-overflow:ellipsis}.jfr .rr b{font-size:15px;line-height:22px;font-weight:650}.jfr .rr small{color:var(--sub);letter-spacing:-.035em}.jfr .rr .nm b{letter-spacing:-.025em}.jfr .br.lo+b{color:var(--wt)!important}.jfr .l3{display:flex;align-items:center;gap:7px;height:20px;white-space:nowrap}.jfr .l3 .br{flex:1;max-width:96px}.jfr .rr .l3 b{flex:none;font-size:13px;line-height:20px;font-weight:700;overflow:visible;color:var(--act)}.jfr .rr.g0 .l3 b{color:var(--okt)}.jfr .rr.g2 .l3 b{color:var(--sub)}.jfr .l3 em{font-style:normal;font-size:13px;line-height:20px;color:var(--sub)}
 .jfr .br{display:block;height:6px;border-radius:3px;background:#1e8a5a2e;overflow:hidden}.jfr .br i{display:block;height:100%;border-radius:3px;background:#1f9d63;transition:width .6s}.jfr .br.lo{background:#d9770630}.jfr .br.lo i{background:#e08a1e}
 .jfr .bl{display:flex;align-items:center;gap:8px;margin-top:9px;height:20px;line-height:20px;font-size:13px;white-space:nowrap}.jfr .bl .br{flex:1}.jfr .bl b{font-weight:700}.jfr .bl span{color:var(--sub)}
 .jfr .rr:is(.g2,.g3) .ri{filter:grayscale(.6);opacity:.85}.jfr .rr.g3{opacity:.7}
 .jfr .rk{all:unset;box-sizing:border-box;cursor:pointer;width:28px;height:28px;border-radius:9px;border:2px solid #b9b2d2;display:block;flex:none;position:relative;transition:transform .12s,background .15s}.jfr .rk:after{content:"";position:absolute;inset:-9px}.jfr .rk:not(.on):hover{border-color:var(--ac);background:var(--acb)}.jfr .rk:active{transform:scale(.9)}.jfr .rk.on{background:var(--u);border-color:var(--u)}.jfr .rk svg{display:block;width:100%;height:100%}.jfr .rk path{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18;animation:jfrc .28s ease-out}@keyframes jfrc{from{stroke-dashoffset:18}}.jfr .rk:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.jfr .tg{position:absolute;z-index:4;left:8px;top:-8px;height:20px;line-height:20px;padding:0 8px;border-radius:6px 6px 6px 0;background:var(--u);color:#fff;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none}
+
 .jfr .dg{position:absolute;z-index:9;right:14px;top:14px;max-height:calc(100% - 28px);width:var(--dw,350px);display:flex;flex-direction:column;background:var(--in);border-radius:18px;overflow:hidden;box-shadow:0 8px 30px #2b1e0540}.jfr .dg[hidden]{display:none}.jfr .dg>.x{position:absolute;z-index:3;right:12px;top:12px;background:#14102299}.jfr .dg>.x svg{stroke:#fff}.jfr .dg>.x:hover{background:#141022e0}
 .jfr .two{flex:0 3 310px;min-height:256px;display:grid;grid-template-rows:minmax(0,1.15fr) minmax(0,1fr);gap:3px}.jfr .two.one{flex-basis:180px;min-height:140px;grid-template-rows:minmax(0,1fr)}.jfr .f{position:relative;overflow:hidden;background:#17142b}.jfr .f .ri{position:absolute;inset:0;width:100%;height:100%;object-position:50% 35%}.jfr .ov{position:absolute;left:0;right:0;bottom:0;padding:46px 18px 12px;background:linear-gradient(#0000,#0c0819e6);color:#fff}.jfr .f2 .ov{padding-top:30px}.jfr .ov b,.jfr .ov small{display:block}.jfr .ov small{color:#f1edff}.jfr .h1{font:700 var(--fz,25px)/33px "Gowun Batang",serif;letter-spacing:-.03em;white-space:nowrap}.jfr .h2{font-size:18px;line-height:26px;font-weight:700}
 .jfr .cp{position:absolute;z-index:1;left:14px;top:14px;height:26px;line-height:26px;padding:0 10px;border-radius:8px;background:#5a35c9;color:#fff;font-size:13px;font-weight:700;white-space:nowrap}.jfr .cs{display:flex;gap:6px;flex-wrap:wrap}.jfr .cs span{height:26px;line-height:26px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:700;white-space:nowrap}.jfr .ov .cs{margin-top:6px}.jfr .ov .cs span{background:#ffffff33;padding:0 8px;letter-spacing:-.02em}.jfr .pi span{height:28px;line-height:28px;border-radius:14px;padding:0 11px;background:var(--soft);color:var(--tx)}.jfr .pi .ok{background:var(--okb);color:var(--okt)}.jfr .pi .ac{background:var(--acb);color:var(--act)}.jfr .pi .wo{background:var(--wb);color:var(--wt)}
@@ -341,7 +336,7 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
 .jfr .pn,.jfr .zp{position:absolute;transform:translate(-50%,-50%);width:var(--s);height:var(--s)}.jfr .pn{all:unset;cursor:pointer;position:absolute;transform:translate(-50%,-50%);width:var(--s);height:var(--s);z-index:2}.jfr .rg{display:block;width:100%;height:100%;box-sizing:border-box;border-radius:50%;padding:max(3px,calc(var(--s) * .08));background:conic-gradient(#7d7690 var(--p),#ffffffd0 0);box-shadow:0 3px 10px #2b1e0566}.jfr .rg .ri,.jfr .zp .ri{width:100%;height:100%;border-radius:50%}.jfr .pn.g0 .rg{background:#21b573}.jfr .pn.g1 .rg{background:#7a5be0}.jfr .pn:is(.g2,.g3):not(.sel) .ri{filter:grayscale(.75) brightness(1.06);opacity:.85}.jfr .pn.go{z-index:3}.jfr .pn.sel{z-index:6}.jfr .pn.sel .rg{padding:4px;box-shadow:0 0 0 4px #fff,0 6px 18px #2b1e0590}.jfr .pn:focus-visible .rg{outline:3px solid #6d4fe0;outline-offset:2px}
 .jfr .pn b{position:absolute;left:50%;bottom:var(--lo,-18px);transform:translateX(-50%);height:22px;line-height:22px;padding:0 8px;border-radius:7px;background:#fffffff2;color:#1d1930;font-size:12.5px;font-weight:650;white-space:nowrap;box-shadow:0 1px 4px #2b1e0540}.jfr .ae0{position:absolute;transform:translate(-50%,-50%);width:var(--s);height:var(--s);z-index:2;pointer-events:none}.jfr .ae0 svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 4px #2b1e0566)}.jfr .ae0 circle{fill:#1f63cf;stroke:#fff;stroke-width:2.4}.jfr .ae0 path{fill:#cfe9ff}.jfr .ae0 .s{fill:none;stroke:#1f63cf;stroke-width:1.1;stroke-linejoin:round}.jfr .ae0 b{position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);height:22px;line-height:22px;padding:0 8px;border-radius:7px;background:#1f63cf;color:#fff;font-size:12.5px;font-weight:650;white-space:nowrap;box-shadow:0 1px 4px #2b1e0540}.jfr .ae0 b.up{top:auto;bottom:calc(100% + 2px)}.jfr .ae0 b.sdr{top:50%;left:calc(100% + 3px);transform:translateY(-50%)}.jfr .ae0 b.sdl{top:50%;left:auto;right:calc(100% + 3px);transform:translateY(-50%)}
 .jfr .kg{fill:#f0b429;stroke:#8a5a00;stroke-width:1.3;stroke-linejoin:round}.jfr .rr .kg{width:18px;height:15px;margin-right:5px;vertical-align:-2px}.jfr .rr.kng .lvl{background:#8a5a00;color:#fff}.jfr .pn .kg{position:absolute;left:50%;top:-11px;width:24px;height:19px;transform:translateX(-50%);filter:drop-shadow(0 1px 2px #2b1e0580)}.jfr .pn.sel .kg{top:-19px;width:32px;height:26px}
-.jfr .pn b.up{bottom:auto;top:var(--lo,-18px)}.jfr .pn b u{text-decoration:none;font-weight:750}.jfr .pn.g1 b u{color:#5a35c9}.jfr .pn.go b{background:#16804f;color:#fff}.jfr .pn .tg{left:70%;top:-8px;z-index:5}.jfr .pn:has(.tg){z-index:7}.jfr .pn:has(.tg) .rg{box-shadow:0 0 0 3px var(--u),0 3px 10px #2b1e0566}
+.jfr .pn b.up{bottom:auto;top:var(--lo,-18px)}.jfr .pn b u{text-decoration:none;font-weight:750}.jfr .pn.g1 b u{color:#5a35c9}.jfr .pn.go b{background:#16804f;color:#fff}
 .jfr .ta{position:absolute;transform:translate(-50%,-50%);min-width:80px;aspect-ratio:1/1;box-sizing:border-box;border-radius:50%;background:#d8263f3d;border:2.5px dashed #d8263f;pointer-events:none;z-index:1}.jfr .zp{z-index:5;border-radius:50%;box-shadow:0 0 0 3px #d8263f,0 3px 10px #2b1e0570;pointer-events:none}
 .jfr .pl0{position:absolute;width:0;height:0;pointer-events:none;z-index:1}.jfr .pl0:before{content:"";position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--q,#221c3c);box-shadow:0 0 0 1.5px #fff}.jfr .pl0 i{position:absolute;left:0;top:-1px;height:2px;background:var(--q,#221c3c);transform-origin:0 1px;box-shadow:0 0 0 .5px #ffffffb0}.jfr .pl0.z{--q:#d8263f}
 .jfr .pr input{all:unset;box-sizing:border-box;height:46px;line-height:46px;border-radius:12px;background:var(--soft);padding:0 16px;font-size:16px;color:var(--tx);cursor:text}.jfr ::placeholder{color:var(--sub);opacity:.75}

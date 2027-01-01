@@ -38,7 +38,7 @@ if (process.argv[2]) {
   A.send({ t: 'ck', f: 1342 }); await wait(100); T(C.last('op').f === 1342 && C.last('op').d[1] === '루나' && D.last('op'), '체크가 모두에게');
 C.send({ t: 'ck', f: 1343 }); await wait(80); T(B.in.some(m => m.t === 'op' && m.f === 1343), '코드로 들어온 사람도 체크'); C.send({ t: 'un', f: 1343 }); await wait(80);
   A.send({ t: 'ck', f: 1344 }); B.send({ t: 'ck', f: 1344 }); await wait(120); const nb = [A, B].filter(x => x.last('no')); T(nb.length === 1 && nb[0].last('no').e === 'done', '동시에 체크하면 하나만');
-  B.send({ t: 'at', f: 1342 }); await wait(80); T(A.last('at').f === 1342 && A.last('at').k === B.last('all').me, '보고 있는 줄');
+  B.send({ t: 'at', f: 1342 }); await wait(80); T(!A.last('at') && A.in.every(m => !m.who || m.who.every(x => x.f === undefined)), '누가 어디를 보는지는 안 알림');
   const Two = await join(r, '루나', '', 'lunalunaluna1'); T(B.last('who').who.length === 4, '같은 브라우저 창 둘은 한 사람', B.last('who')); Two.end(); await wait(100);
   A.send({ t: 'undo', i: A.last('op').log[0].i }); await wait(80); T(B.last('op').a === 'undo' && B.last('op').d === null && B.last('op').f === 1344, '되돌리기가 모두에게');
   const L = []; for (let i = 0; i < 20; i++) { const n = D.in.length, t = performance.now(); A.send({ t: 'ck', f: 1345, m: i }); while (D.in.length === n) await wait(1); L.push(performance.now() - t); } L.sort((a, b) => a - b); console.log('다른 사람 화면까지', L[10].toFixed(1) + 'ms');
