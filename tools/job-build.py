@@ -7,9 +7,13 @@ def rows(f):
 JOBS = {'PLD':(19,1),'WAR':(21,3),'DRK':(32,0),'GNB':(37,0),'WHM':(24,6),'SCH':(28,26),'AST':(33,0),'SGE':(40,0),
         'MNK':(20,2),'DRG':(22,4),'NIN':(30,29),'SAM':(34,0),'RPR':(39,0),'VPR':(41,0),'BRD':(23,5),'MCH':(31,0),'DNC':(38,0),
         'BLM':(25,7),'SMN':(27,26),'RDM':(35,0),'PCT':(42,0)}
+def josa(t):  # <13>…</13> 은 앞 낱말 받침에 따라 고르는 조사(와/과 · 를/을). 끝 두 글자가 [받침 없음, 받침 있음]
+    t = re.sub(r'<13>([0-9A-F]+)</13>', lambda m: '\x01' + ''.join(bytes.fromhex(x).decode('utf8', 'ignore') for x in re.findall(r'FF04(E[0-9A-F]{5})', m.group(1))[-2:]) + '\x02', t or '')
+    return t
+def pick(t): return re.sub('(.)\x01(.)(.)\x02', lambda m: m.group(1) + (m.group(3) if '가' <= m.group(1) <= '힣' and (ord(m.group(1)) - 0xAC00) % 28 else m.group(2)), t)
 def clean(t):
     # 색 태그 내용은 버리고, <If(...)>참<Else/>거짓</If> 은 「레벨 100 · 그 직업」 기준으로 참 쪽만 남김
-    t = re.sub(r'<UI(Foreground|Glow)>[^<]*</UI(Foreground|Glow)>', '', t or '')
+    t = re.sub(r'<UI(Foreground|Glow)>[^<]*</UI(Foreground|Glow)>', '', josa(t))
     out, i, stack = [], 0, []   # stack: 지금 if 안에서 참 쪽인지
     for m in re.finditer(r'<If\([^>]*\)>|<Else/>|</If>|<[^>]+>', t):
         if all(stack): out.append(t[i:m.start()])
@@ -20,7 +24,7 @@ def clean(t):
         i = m.end()
     if all(stack): out.append(t[i:])
     t = ''.join(out).replace('\r', '')
-    return re.sub(r'\n{3,}', '\n\n', t).strip()
+    return pick(re.sub(r'\n{3,}', '\n\n', t).strip())
 hT, RT = rows('ActionTransient'); DESC = {r[0]: clean(r[hT['Description']]) for r in RT}
 h, R = rows('Action')
 # Action.csv 머리줄은 15번째 칸부터 한 칸씩 밀려 있어 번호로 읽음 (스톤·신성한 축복·신속한 마법으로 맞춤)

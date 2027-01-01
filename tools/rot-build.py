@@ -6,8 +6,12 @@ import csv, json, os, re, sys
 csv.field_size_limit(10 ** 9)
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rd = lambda p: list(csv.reader(open(p, encoding='utf-8-sig')))[3:]
+def josa(t):  # <13>…</13> 은 앞 낱말 받침에 따라 고르는 조사(와/과 · 를/을). 끝 두 글자가 [받침 없음, 받침 있음]
+    t = re.sub(r'<13>([0-9A-F]+)</13>', lambda m: '\x01' + ''.join(bytes.fromhex(x).decode('utf8', 'ignore') for x in re.findall(r'FF04(E[0-9A-F]{5})', m.group(1))[-2:]) + '\x02', t or '')
+    return t
+def pick(t): return re.sub('(.)\x01(.)(.)\x02', lambda m: m.group(1) + (m.group(3) if '가' <= m.group(1) <= '힣' and (ord(m.group(1)) - 0xAC00) % 28 else m.group(2)), t)
 def clean(t):  # job-build.py 의 clean 과 같은 규칙 (레벨 100 기준 글만 남김)
-    t = re.sub(r'<UI(Foreground|Glow)>[^<]*</UI(Foreground|Glow)>', '', t or ''); out, i, st = [], 0, []
+    t = re.sub(r'<UI(Foreground|Glow)>[^<]*</UI(Foreground|Glow)>', '', josa(t)); out, i, st = [], 0, []
     for m in re.finditer(r'<If\([^>]*\)>|<Else/>|</If>|<[^>]+>', t):
         if all(st): out.append(t[i:m.start()])
         g = m.group(0)
@@ -16,7 +20,7 @@ def clean(t):  # job-build.py 의 clean 과 같은 규칙 (레벨 100 기준 글
         elif g == '</If>' and st: st.pop()
         i = m.end()
     if all(st): out.append(t[i:])
-    return re.sub(r'\n{3,}', '\n\n', ''.join(out).replace('\r', '')).strip()
+    return pick(re.sub(r'\n{3,}', '\n\n', ''.join(out).replace('\r', '')).strip())
 def main():
     ko = {r[0]: r for r in rd(sys.argv[1])}; DS = {r[0]: clean(r[1]) for r in rd(os.path.join(os.path.dirname(sys.argv[1]), 'ko-ActionTransient.csv')) if len(r) > 1}; en = {}; XT = {}
     # 버튼이 바뀌어 나가는 기술(운증용변 · 염원의 검 …)은 직업 칸이 비어 skills.json 에 없다 → 진짜 이름 · 그림으로 x 에 따로 넣는다

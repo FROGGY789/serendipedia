@@ -6,7 +6,7 @@
  */
 (function () {
   'use strict';
-  const V = '20270122j';
+  const V = '20270122k';
   const ICO = n => { const s = String(n).padStart(6, '0'); return `https://v2.xivapi.com/api/asset?format=png&path=ui/icon/${s.slice(0, 3)}000/${s}_hr1.tex`; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const JOBS = [
@@ -18,7 +18,7 @@
   ]; // 아이콘 순서: 방어 → 근거리 → 원거리 → 마법 → 회복
   const JN = {}; const JR = {}; JOBS.forEach(([r, , L]) => L.forEach(([a, n]) => { JN[a] = n; JR[a] = r; }));
   const TABS = [['lec', '학개론'], ['about', '직업 이해'], ['cycle', '딜사이클'], ['skill', '스킬 설명'], ['miss', '자주 하는 실수']];
-  const LEC = ['PLD', 'WAR', 'DRK', 'GNB', 'MNK', 'SMN', 'RDM', 'PCT', 'WHM', 'SCH', 'AST', 'SGE']; // 「○○학개론」이 있는 직업 (job-lec.js · data/job/lec)
+  const LEC = ['PLD', 'WAR', 'DRK', 'GNB', 'MNK', 'SMN', 'RDM', 'PCT', 'WHM', 'SCH', 'AST', 'SGE', 'BRD', 'MCH', 'DNC', 'BLM']; // 「○○학개론」이 있는 직업 (job-lec.js · data/job/lec)
   const LVS = ['50', '60', '70', '80', '90', '100'];
   const STAR = [['easy', '난이도'], ['move', '이동'], ['burst', '폭딜'], ['util', '보조']];
   // 난이도: 데이터는 「쉬움」 별(많을수록 쉬움) → 화면은 많을수록 어려움으로 뒤집어 보여 줌
