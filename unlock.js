@@ -236,7 +236,7 @@
       for (let i = 0; i + qa.length <= na.length && at < 0; i++) { let ok = true; for (let j = 0; j < qa.length; j++) if (qa[j] !== na[i + j] && qa[j] !== ca[i + j]) { ok = false; break; } if (ok) at = i; }
       if (at >= 0) out.push([at, e.d]);
     }
-    return out.sort((a, b) => (a[0] ? 1 : 0) - (b[0] ? 1 : 0)).slice(0, 8).map(e => e[1]);
+    return out.sort((a, b) => (a[0] ? 1 : 0) - (b[0] ? 1 : 0)).map(e => e[1]);
   }
   function route(id) {
     const d = byId.get(id), q0 = d && d[6] && D.Q[d[6]] ? d[6] : 0;
@@ -490,7 +490,7 @@
       return;
     }
   }
-  function drawGoBox() { const bx = body && body.querySelector('[data-ugbox]'); if (bx) bx.innerHTML = goBoxHtml(); }
+  function drawGoBox() { const bx = body && body.querySelector('[data-ugbox]'); if (!bx) return; bx.innerHTML = goBoxHtml(); const u = bx.querySelector('.ugx'), o = u && S.gi && u.querySelector('.on'); if (o) u.scrollTop = o.offsetTop - u.clientHeight / 2 + 16; } // 화살표로 옮기면 고른 줄이 보이게
   function onInput(ev) {
     if (ev.target.matches('[data-uq]')) { S.q = ev.target.value; clearTimeout(qT); qT = setTimeout(() => { S.open = 0; drawList(); }, 120); }
     else if (ev.target.matches('[data-ugq]')) { S.gq = ev.target.value; S.gi = 0; clearTimeout(gT); gT = setTimeout(drawGoBox, 80); }
@@ -548,10 +548,10 @@
 .jul .uem{padding:30px;text-align:center;color:var(--u-sub)}.jul .usen{height:1px}
 .jul .uft{margin:14px 2px 4px;font-size:11.5px;color:var(--u-sub)}
 /* 가고 싶은 곳 · 보기 전환 */
-.jul .ugw{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-bottom:10px;padding:10px 12px;border-radius:14px;background:var(--u-glass);border:1px solid var(--u-line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.jul .ugw{position:relative;z-index:6;display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-bottom:10px;padding:10px 12px;border-radius:14px;background:var(--u-glass);border:1px solid var(--u-line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .jul .ugtl{font-size:13.5px;font-weight:800;white-space:nowrap}
 .jul .ugf{position:relative;flex:1;min-width:200px;max-width:460px;display:flex}.jul .ugf .uq{max-width:none}
-.jul .ugx{position:absolute;left:0;right:0;top:36px;z-index:30;background:var(--u-card);border:1px solid var(--u-line);border-radius:12px;box-shadow:0 12px 28px rgba(40,30,90,.18);padding:4px;max-height:320px;overflow:auto;min-width:max-content}
+.jul .ugx{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--u-card);border:1px solid var(--u-line);border-radius:12px;box-shadow:0 12px 28px rgba(40,30,90,.18);padding:4px;max-height:320px;overflow:auto;overscroll-behavior:contain;min-width:max-content}
 .jul .ugi{display:flex;align-items:center;gap:8px;width:100%;height:34px;padding:0 10px;border:0;border-radius:8px;background:none;font:inherit;color:inherit;font-size:13px;text-align:left;cursor:pointer;white-space:nowrap;box-sizing:border-box}.jul .ugi.on,.jul .ugi:hover{background:var(--u-ac)}.jul .ugi b{font-weight:700}.jul .ugi span{margin-left:auto;padding-left:14px;font-size:11.5px;color:var(--u-sub)}.jul .ugi .udot{position:static;flex:none;width:10px;height:10px;border-width:0;background:var(--lc)}
 .jul .ugz{padding:10px;font-size:12.5px;color:var(--u-sub);white-space:nowrap}
 .jul .usg{display:inline-flex;gap:4px;margin-left:auto}
