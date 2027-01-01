@@ -49,5 +49,8 @@ for ab, (jid, pid) in JOBS.items():
     TR[ab] = sorted([{'i': int(r[0]), 'n': r[1], 'ic': int(r[2] or 0), 'lv': int(r[6] or 0), 'd': TD.get(r[0], '')}
                      for r in R2 if r[1] and r[4].isdigit() and int(r[4]) in (jid, pid or -9) and r[6].isdigit() and int(r[6]) > 0],
                     key=lambda a: (a['lv'], a['i']))
-json.dump({'v': 1, 'a': out, 't': TR}, open('/home/user/FFXIV_JAMKEON/data/job/skills.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+# 역할 공용 기술(신속한 마법 · 진북 …): 아이콘 800번대만 = 전투 직업 것
+ROLE = [{'i': int(r[0]), 'n': r[1], 'ic': int(r[3]), 'lv': int(r[13]), 'k': CAT.get(r[4], 'o'), 'r': int(r[I_RECAST] or 0) / 10, 'd': DESC.get(r[0], '')}
+        for r in R if r[I_ROLE] == 'True' and r[I_LV].isdigit() and int(r[I_LV]) > 0 and 800 <= int(r[I_ICON] or 0) < 1000 and r[I_PVP] != 'True']
+json.dump({'v': 1, 'a': out, 't': TR, 'r': ROLE}, open('/home/user/FFXIV_JAMKEON/data/job/skills.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 for ab in out: print(ab, len(out[ab]), len(TR[ab]), [a['n'] for a in out[ab][:5]])

@@ -18,24 +18,25 @@
   ]; // 아이콘 순서: 방어 → 근거리 → 원거리 → 마법 → 회복
   const JN = {}; const JR = {}; JOBS.forEach(([r, , L]) => L.forEach(([a, n]) => { JN[a] = n; JR[a] = r; }));
   const TABS = [['about', '직업 이해'], ['cycle', '딜사이클'], ['skill', '스킬 설명'], ['miss', '자주 하는 실수']];
-  const LVS = ['100', '90', '80', '70', '60', '50'];
+  const LVS = ['50', '60', '70', '80', '90', '100'];
   const STAR = [['easy', '난이도'], ['move', '이동'], ['burst', '폭딜'], ['util', '보조']];
   // 난이도: 데이터는 「쉬움」 별(많을수록 쉬움) → 화면은 많을수록 어려움으로 뒤집어 보여 줌
   const starN = (g, k) => { const v = g.stars[k] || 0; return k === 'easy' ? (v ? 6 - v : 0) : v; };
   const RING = ['#5b6cf0', '#9a6bf0', '#2fae7a', '#e3a21a', '#e0607e', '#2a9fd4', '#8a8698'];
   const LS = 'jamkeon.job';
-  let host = null, root = null, SK = null, GD = null, dP = null, onJob = null, S = { j: 'WHM', tab: 'about', lv: '100', sl: '전체', open: {} };
+  let host = null, root = null, SK = null, GD = null, dP = null, onJob = null, S = { j: 'WHM', tab: 'about', lv: '100', pot: true, sl: '전체', open: {} };
   try { Object.assign(S, JSON.parse(localStorage.getItem(LS) || '{}'), { open: {} }); } catch (e) {}
   if (!JN[S.j]) S.j = 'WHM';
+  if (!LVS.includes(S.lv)) S.lv = '100';
   const mk = (s, o) => window.JamLink ? window.JamLink.mask(s, o) : o || s; // 링크로 와서 잠깐 고른 직업 · 레벨은 저장에 안 남김 (link.js)
-  const keep = () => { try { localStorage.setItem(LS, JSON.stringify(mk(S, { j: S.j, tab: S.tab, lv: S.lv, sl: S.sl }))); } catch (e) {} };
+  const keep = () => { try { localStorage.setItem(LS, JSON.stringify(mk(S, { j: S.j, tab: S.tab, lv: S.lv, pot: S.pot, sl: S.sl }))); } catch (e) {} };
 
   function data() {
     const g = f => fetch(`./data/job/${f}.json?v=${V}`).then(r => r.ok ? r.json() : null).catch(() => null);
     return dP || (dP = Promise.all([g('skills'), g('guide')]).then(([a, b]) => { SK = a; GD = b; if (!a) dP = null; return a; }));
   }
   const skills = j => (SK && SK.a[j]) || [];
-  const byName = j => { const m = {}; skills(j).forEach(a => { m[a.n] = a; }); return m; };
+  const byName = j => { const m = {}; ((SK && SK.r) || []).concat(skills(j)).forEach(a => { m[a.n] = a; }); return m; };
   const G = j => (GD && GD.j && GD.j[j]) || null;
 
   // 「기술」 → 밑줄 + 마우스 올리면 아이콘·설명 (말풍선)
@@ -96,24 +97,31 @@
     const i = seq.findIndex(([, os]) => (os || []).some(o => { const a = M[o]; return a && a.r >= 60 && /증가/.test(a.d || ''); }));
     return i < 0 ? null : [i, Math.min(seq.length - 1, i + 7)];
   }
-  function lane(seq, M) {
+  const POT = '<span class="ic o pt" role="img" aria-label="탕약" title="탕약"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v5l-5 9a3 3 0 0 0 2.6 4.5h8.8A3 3 0 0 0 19 17l-5-9V3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.4 15h9.2l1.5 2.8a1.7 1.7 0 0 1-1.5 2.5H7.4a1.7 1.7 0 0 1-1.5-2.5z" fill="currentColor"/></svg></span>';
+  // 한 줄 시간표: 큰 그림 = GCD, 그 오른쪽 위 작은 그림 = 사이에 끼우는 능력 기술. pt = 탕약을 먹는 칸(-1 = 전투 시작 전) · 없으면 안 그림
+  const PN = 12; // 탕약 30초 ÷ GCD 2.5초
+  function lane(seq, M, pt) {
     if (!seq || !seq.length) return '';
-    const B = burstAt(seq, M);
-    const cols = seq.map(([x, os], i) => `<div class="col${B && i >= B[0] && i <= B[1] ? ' bu' + (i === B[0] ? ' b0' : '') + (i === B[1] ? ' b1' : '') : ''}"><span class="no">${B && i === B[0] ? '<em class="nw">강화 구간</em>' : i + 1}</span>${icon(M[x], 'ic g')}<span class="cap nw">${esc(x)}</span><div class="og">${(os || []).map(o => icon(M[o], 'ic o')).join('')}</div></div>`).join('');
-    return `<div class="tl"><div class="lb"><b class="nw">GCD</b><b class="nw o">능력 기술</b></div><div class="tls">${cols}</div></div>`;
+    const B = burstAt(seq, M), P = pt != null, z = P ? Math.min(seq.length - 1, pt + PN) : -2;
+    const cell = (i, top, big, nm, no, c) => `<div class="c${c}"><div class="ow" style="--n:${(top.match(/class="ic/g) || []).length}">${top}</div>${big}<b class="n nw">${nm}</b><small class="k nw">${no}</small></div>`;
+    const pre = P && pt < 0 ? cell(-1, '', POT.replace('ic o pt', 'ic g pt'), '탕약', '시작 전', ' p p0 pre') : '';
+    return `<div class="ln${seq.some(([x]) => x.length > 6) ? ' wd' : ''}">${pre}${seq.map(([x, os], i) => cell(i, (P && i === pt ? POT : '') + (os || []).map(o => icon(M[o], 'ic o')).join(''), icon(M[x], 'ic g'), esc(x), i + 1 + '번째',
+      (P && i >= pt && i <= z ? ' p' + (i === pt ? ' p0' : '') + (i === z ? ' p1' : '') : '') + (B && i >= B[0] && i <= B[1] ? ' bu' : ''))).join('')}</div>`;
   }
+  const CY = (g, lv) => lv === '100' ? { op: g.opener && g.opener.seq ? g.opener : null, loop: g.loop && g.loop.seq && g.loop.seq.length ? g.loop : null } : (g.rot && g.rot[lv]) || {}; // 레벨별 순서 { op: { seq, p, pre }, loop: { seq, len }, no: '오프너가 따로 없는 까닭' }
   function cycleV(g, M) {
     if (!g) return `<section class="card pad"><p class="mut">딜사이클은 곧 채워집니다.</p></section>`;
-    const lvp = `<div class="lvp">${LVS.map(l => `<button type="button" data-jl="${l}" class="pill b${S.lv === l ? ' on' : ''}" aria-pressed="${S.lv === l}">Lv ${l}</button>`).join('')}</div>`;
-    if (S.lv !== '100') {
-      const L = (g.lv && g.lv[S.lv]) || [];
-      return `${lvp}<section class="card pad"><h3>레벨 ${S.lv} 에서 (레벨 싱크 콘텐츠)</h3>${L.length ? `<ol class="pr">${L.map(x => `<li>${tipify(x, M)}</li>`).join('')}</ol>` : '<p class="mut">이 레벨의 요령은 아직 없어요.</p>'}</section>`;
-    }
-    const op = g.opener || {};
-    return `${lvp}<section class="card pad"><h3>시작 순서 (오프너)</h3>${(op.pre || []).length ? `<ul class="pre">${op.pre.map(x => `<li>${tipify(x, M)}</li>`).join('')}</ul>` : ''}${lane(op.seq, M)}<div class="lgd"><span><i class="g"></i>네모 = 2.5초마다 누르는 기본 기술(GCD)</span><span><i class="o"></i>작은 네모 = 그 사이에 끼워 넣는 능력 기술</span><span><i class="b"></i>점선 = 강화가 켜진 시간, 센 기술을 여기에 몰아요</span></div></section>
-      ${(g.prio || []).length ? `<section class="card pad"><h3>평소 우선순위 (위에서부터)</h3><ol class="pr">${g.prio.map(x => `<li>${tipify(x, M)}</li>`).join('')}</ol></section>` : ''}
-      ${g.loop && g.loop.seq && g.loop.seq.length ? `<section class="card pad"><h3>${g.loop.len >= 120 ? '2분' : '1분'} 한 바퀴</h3>${lane(g.loop.seq, M)}</section>` : ''}
-      ${(g.move || []).length ? `<section class="card pad"><h3>🏃 움직일 때</h3><ul class="pre">${g.move.map(x => `<li>${tipify(x, M)}</li>`).join('')}</ul></section>` : ''}`;
+    const t = CY(g, S.lv), full = S.lv === '100', op = t.op, lp = t.loop, tip = full ? [] : (g.lv && g.lv[S.lv]) || [], can = op && op.p != null;
+    const ul = (L, c) => L && L.length ? `<ul class="${c || 'pre'}">${L.map(x => `<li>${tipify(x, M)}</li>`).join('')}</ul>` : '';
+    const B = op && burstAt(op.seq, M);
+    return `<div class="cyb"><div class="seg">${LVS.map(l => `<button type="button" data-jl="${l}" class="${S.lv === l ? 'on' : ''}" aria-pressed="${S.lv === l}">Lv ${l}</button>`).join('')}</div>
+      ${can ? `<button type="button" class="psw${S.pot ? ' on' : ''}" data-jp="1" role="switch" aria-checked="${!!S.pot}"><i></i><span class="nw">탕약 먹기</span></button>` : ''}</div>
+      <section class="card pad"><h3>오프너</h3>${op ? `${lane(op.seq, M, can && S.pot ? op.p : null)}
+        <div class="lgd"><span><i class="g"></i>큰 그림 = 기본 기술(GCD)</span><span><i class="o"></i>작은 그림 = 사이에 끼우는 능력 기술</span>${can && S.pot ? '<span><i class="p"></i>탕약 효과 30초</span>' : ''}${B ? '<span><i class="b"></i>강화가 켜진 시간</span>' : ''}</div>${ul((op.pre || []).filter(x => S.pot || !/탕약/.test(x)), 'pre top')}${can && S.pot && op.pi ? '<p class="mut sm">탕약 자리는 100레벨 오프너를 기준으로 표시했어요.</p>' : ''}` : `<p class="mut">${esc(t.no || '이 레벨의 오프너는 아직 확인하지 못했어요.')}</p>`}</section>
+      <section class="card pad"><h3>기본 콤보${lp && lp.len ? `<small class="mut">${lp.len >= 120 ? '2분' : lp.len >= 55 ? '1분' : lp.len + '초'} 한 바퀴</small>` : ''}</h3>${lp ? lane(lp.seq, M) + ul(lp.pre, 'pre top') : '<p class="mut">이 레벨의 순서는 아직 확인하지 못했어요.</p>'}</section>
+      ${tip.length ? `<section class="card pad"><h3>레벨 ${S.lv} 요령</h3>${ul(tip, 'pr')}</section>` : ''}
+      ${full && (g.prio || []).length ? `<section class="card pad"><h3>평소 우선순위 (위에서부터)</h3><ol class="pr">${g.prio.map(x => `<li>${tipify(x, M)}</li>`).join('')}</ol></section>` : ''}
+      ${(g.move || []).length && full ? `<section class="card pad"><h3>움직일 때</h3>${ul(g.move)}</section>` : ''}`;
   }
   const SLV = ['전체', '1~50', '51~70', '71~90', '91~100'];
   const inLv = (lv, b) => { if (b === '전체') return true; const [a, z] = b.split('~').map(Number); return lv >= a && lv <= z; };
@@ -145,6 +153,7 @@
     if (b.dataset.jj) { S.j = b.dataset.jj; S.open = {}; keep(); draw(); if (onJob) try { onJob(S.j); } catch (er) {} return; }
     if (b.dataset.jt) { S.tab = b.dataset.jt; keep(); draw(); return; }
     if (b.dataset.jl) { S.lv = b.dataset.jl; keep(); draw(); return; }
+    if (b.dataset.jp) { S.pot = !S.pot; keep(); draw(); return; }
     if (b.dataset.js) { S.sl = b.dataset.js; keep(); draw(); return; }
     if (b.dataset.jo) { // 펼침은 다시 그리지 않고 부드럽게
       const id = b.dataset.jo, w = b.parentNode, op = !w.classList.contains('op');
@@ -220,13 +229,20 @@
 .jjb .seg:has(>.sld) button,.jjb .lvp:has(>.sld) button,.jjb .pk:has(>.sld) .jb{position:relative;z-index:1}.jjb .seg>.sld~button.on.on,.jjb .lvp>.sld~button.on.on{background:transparent;box-shadow:none}
 .jjb .pk>.sld{background:transparent;box-shadow:0 0 0 2.5px var(--rc),0 10px 24px -14px var(--rc)}.jjb .pk>.sld~.pg .jb.on{box-shadow:0 8px 20px -16px #2a2a6a}.jjb .pk>.sld~.pg .jb.on:hover{transform:none}
 .jjb .sld-go{animation:jjbSl .28s ease}.jjb .jb.sld-go{animation:none}@keyframes jjbSl{from{color:var(--pillt)}}@media(prefers-reduced-motion:reduce){.jjb .sld{transition:none}.jjb .sld-go{animation:none}}
-.jjb .tl{display:flex;gap:10px;background:var(--th);border-radius:16px;padding:12px 14px}
-.jjb .tl .lb{display:flex;flex-direction:column;justify-content:flex-start;gap:0;padding-top:22px;font-size:12px;color:var(--sub)}.jjb .tl .lb b{height:40px;line-height:40px;margin-bottom:28px}.jjb .tl .lb b.o{margin:0}
-.jjb .tls{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-.jjb .col{display:flex;flex-direction:column;align-items:center;gap:4px;width:54px;flex:none}
-.jjb .col .no{font-size:11px;color:var(--sub);height:14px;line-height:14px}
-.jjb .col .cap{font-size:10.5px;color:var(--sub);max-width:54px;overflow:hidden;text-overflow:ellipsis;height:14px;line-height:14px}
-.jjb .og{display:flex;flex-direction:column;gap:4px;min-height:34px}
+.jjb .cyb{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin:0 0 14px}.jjb .cyb .seg{margin:0}
+.jjb .psw{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:9px;height:42px;line-height:42px;padding:.5px 16px 0 10px;border-radius:999px;background:var(--pill);color:var(--pillt);font-size:14px;font-weight:800;cursor:pointer;transition:background .25s,color .25s}
+.jjb .psw i{position:relative;width:42px;height:24px;border-radius:99px;background:#b9b4c9;transition:background .25s;flex:none}.jjb .psw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.3,.9,.35,1)}
+.jjb .psw.on{background:var(--pb);color:var(--pt)}.jjb .psw.on i{background:#e8801f}.jjb .psw.on i::after{transform:translateX(18px)}.jjb .psw:focus-visible{box-shadow:0 0 0 2.5px var(--pri)}
+.jjb{--pb:#ffe9cf;--pt:#8a3f00}@media(prefers-color-scheme:dark){.jjb{--pb:#43301c;--pt:#ffc58a}}
+.jjb .ln{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));row-gap:14px;overflow-x:clip}
+.jjb .ln .c{position:relative;z-index:0;min-width:0;padding:6px 0 8px 8px}.jjb .ln .ow{display:flex;gap:4px;height:38px;padding-left:max(0px,min(58px,calc(100% - var(--n)*38px)))}
+.jjb .ln .ow:has(>:nth-child(3)){gap:2px}.jjb .ln .ow:has(>:nth-child(3)) .ic.o{width:32px;height:32px}.jjb .ln .ic.g{position:relative;z-index:1;display:flex;width:62px;height:62px;border-radius:14px;box-shadow:0 8px 16px -8px #2a1f5566}.jjb .ln .ic.o{position:relative;z-index:1;width:34px;height:34px;border-radius:9px}
+.jjb .ln .c::before{content:"";position:absolute;left:70px;right:-8px;top:74px;height:3px;background:var(--line)}.jjb .ln .c:last-child::before{display:none}
+.jjb .ln .n{display:block;margin-top:8px;font-size:13px;font-weight:750;overflow:hidden;text-overflow:ellipsis}.jjb .ln .k{display:block;font-size:11.5px;color:var(--sub)}
+.jjb .ln .p{background:var(--pb)}.jjb .ln .p0{border-radius:16px 0 0 16px}.jjb .ln .p1{border-radius:0 16px 16px 0}.jjb .ln .p0.p1{border-radius:16px}.jjb .ln .p0:not(.pre){background:none}.jjb .ln .p0:not(.pre)::after{content:"";position:absolute;z-index:-1;left:66px;right:0;top:0;bottom:0;background:var(--pb);border-radius:14px 0 0 14px}
+.jjb .ln .p::before{background:#e8801f55}.jjb .ln .pt{align-items:center;justify-content:center;display:inline-flex;background:#e8801f!important;color:#fff}.jjb .ln .pt svg{width:62%;height:62%}
+.jjb .ln .bu .k::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#8b6cf0}
+.jjb .pre.top{margin-top:12px}
 .jjb .ic{width:40px;height:40px;border-radius:9px;flex:none;object-fit:cover;background:var(--pill)}
 .jjb .ic.o{width:32px;height:32px;border-radius:8px}
 .jjb .pr,.jjb .pre,.jjb .ms{margin:0;padding-left:22px;font-size:14.5px;line-height:1.8}.jjb .pr li,.jjb .pre li,.jjb .ms li{margin:3px 0}
@@ -252,12 +268,9 @@
 .jjb .kc{display:flex;gap:10px;background:var(--th);border-radius:14px;padding:12px}.jjb .kc b{font-size:14px}.jjb .kc p{margin:3px 0 6px;font-size:13px;line-height:1.6}
 .jjb .kc .wh{display:block;font-size:12.5px;line-height:1.55;background:#efeaff;color:#4a33b8;border-radius:10px;padding:6.25px 9px 5.75px}
 @media(prefers-color-scheme:dark){.jjb .kc .wh{background:#2b2550;color:#c9bcff}}
-.jjb .col.bu{background:#ffb84d22;border-top:2px dashed #e39a1f;border-bottom:2px dashed #e39a1f;padding:2px 0;margin:-4px -4px;padding-left:4px;padding-right:4px}
-.jjb .col.b0{border-left:2px dashed #e39a1f;border-radius:12px 0 0 12px}.jjb .col.b1{border-right:2px dashed #e39a1f;border-radius:0 12px 12px 0}
-.jjb .col .no em{font-style:normal;font-size:10.5px;font-weight:800;color:#b36f00}
 .jjb .lgd{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:12.5px;color:var(--sub)}.jjb .lgd span{display:inline-flex;align-items:center;gap:6px}
-.jjb .lgd i{width:14px;height:14px;border-radius:4px;background:#5b6cf0}.jjb .lgd i.o{width:11px;height:11px;background:#9a6bf0}.jjb .lgd i.b{background:#ffb84d33;border:1.5px dashed #e39a1f}
-@media(max-width:760px){.jjb .sum1{grid-template-columns:1fr}.jjb .hero{grid-template-columns:1fr;gap:14px}.jjb .ringw{justify-content:center}.jjb .ring{width:140px;height:140px}.jjb .ring>div{width:92px;height:92px}.jjb .pad{padding:16px}.jjb .skd p{padding-left:14px}.jjb .sk .tip{max-width:240px}}
+.jjb .lgd i{width:14px;height:14px;border-radius:4px;background:#5b6cf0}.jjb .lgd i.o{width:11px;height:11px;background:#9a6bf0}.jjb .lgd i.b{height:3px;background:#8b6cf0}.jjb .lgd i.p{background:var(--pb);box-shadow:inset 0 0 0 1.5px #e8801f}
+@media(max-width:760px){.jjb .ln{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));row-gap:10px}.jjb .ln .c{padding-left:4px}.jjb .ln .ow{padding-left:max(0px,min(42px,calc(100% - var(--n)*28px)));height:30px;gap:2px}.jjb .ln.wd{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}.jjb .ln .ic.g{width:48px;height:48px;border-radius:12px}.jjb .ln .ic.o{width:26px;height:26px;border-radius:7px}.jjb .ln .ow:has(>:nth-child(3)) .ic.o{width:23px;height:23px}.jjb .ln .c::before{left:54px;right:-4px;top:59px}.jjb .ln .p0:not(.pre)::after{left:46px}.jjb .ln .n{font-size:11.5px}.jjb .sum1{grid-template-columns:1fr}.jjb .hero{grid-template-columns:1fr;gap:14px}.jjb .ringw{justify-content:center}.jjb .ring{width:140px;height:140px}.jjb .ring>div{width:92px;height:92px}.jjb .pad{padding:16px}.jjb .skd p{padding-left:14px}.jjb .sk .tip{max-width:240px}}
 @media(prefers-reduced-motion:reduce){.jjb *{transition:none!important}}`;
   window.JamJob = { mount, unmount, at: () => root ? [S.j, S.tab] : [] };
 })();
