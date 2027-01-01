@@ -75,7 +75,7 @@
     if (k === 'gath.craftsync') return 'h'; // 워커를 다시 올리기 전: 제작 도우미 리스트는 이 브라우저에만 저장
     if (k === 'gath.oach') return can('gath.ocean'); // 워커를 다시 올리기 전에는 「먼바다 낚시」 권한을 따라가요
     if (k === 'book.hunt' && 'book.sslog' in P) return P['book.sslog']; // 워커를 다시 올리기 전에는 「탐험수첩」 권한을 따라가요
-    if (k === 'etc.phr' || k === 'etc.spot') return can('etc'); // 워커를 다시 올리기 전에는 「기타」 권한을 따라가요
+    if (k === 'etc.phr' || k === 'etc.spot' || k === 'etc.look') return can('etc'); // 워커를 다시 올리기 전에는 「기타」 권한을 따라가요
     if (k === 'etc.macro' || k === 'etc') return 'gear.macro' in P ? P['gear.macro'] : 'book.macro' in P ? P['book.macro'] : 'v'; // 워커를 다시 올리기 전에는 직업(수첩)에 있던 「매크로」 권한을 따라가요
     if (k === 'book.card') return can('book.coll'); // 워커를 다시 올리기 전에는 「수집 도감」 권한을 따라가요
     if ((k === 'book.craft' || k === 'book.gather' && !(k in P) || k === 'book.coll') && 'book.sslog' in P) return P['book.sslog']; // 워커를 다시 올리기 전: 제작수첩 · 수집 도감은 탐험수첩 권한을 따라가요
@@ -198,7 +198,7 @@
     ['find', '.jh-card[data-go="find"],.jnav button[data-go="find"],.jh-find'],
     ['hw', '.jh-card[data-go="hw"],.jnav button[data-go="hw"],.jpip'], ['hw.fc', '.jhw .seg [data-tab="fc"]'],
     ['album', '.jh-card[data-go="album"],.jnav button[data-go="album"]'], // 앨범 안쪽(앙케이트 · 롤링페이퍼 · 적기)은 서버가 준 can 값으로 album.js 가 가림
-    ['etc', '.jh-card[data-go="etc"],.jnav button[data-go="etc"]'], ['etc.macro', '.jet .seg [data-et="macro"]'], ['etc.dye', '.jet .seg [data-et="dye"]'], ['etc.phr', '.jet .seg [data-et="phr"]'], ['etc.spot', '.jet .seg [data-et="spot"]'],
+    ['etc', '.jh-card[data-go="etc"],.jnav button[data-go="etc"]'], ['etc.macro', '.jet .seg [data-et="macro"]'], ['etc.dye', '.jet .seg [data-et="dye"]'], ['etc.phr', '.jet .seg [data-et="phr"]'], ['etc.spot', '.jet .seg [data-et="spot"]'], ['etc.look', '.jet .seg [data-et="look"]'],
     ['field', '.jh-card[data-go="field"],.jnav button[data-go="field"]'], ['field.eureka', '.jfd [data-ft="eureka"]'], ['field.bz', '.jfd [data-ft="bz"]'], ['field.cr', '.jfd [data-ft="cr"]'], ['field.dd', '.jfd [data-ft="dd"]'], ['field.room', '.jfd [data-rmt]'],
     ['gear', '.jh-card[data-go="gear"],.jnav button[data-go="gear"]'], ['gear.calc', '.jgr .seg [data-gt="calc"]'], ['gear.bis', '.jgr .bisurl'],
     ['sub.route', '.jsb .seg [data-tab="route"]'], ['sub.make', '.jsb .seg [data-tab="make"]'], ['sub.alarm', '.jsb [data-a="al"]'],
@@ -1072,6 +1072,7 @@ ul.ja-pts{margin:6px 0 0;padding-left:18px;color:#3d3760;line-height:1.7;font-si
     // 제작 도우미 리스트 (본인 것만 · 권한 gath.craftsync)
     dyeGet: () => api('GET', '/api/dye'), dyeSave: d => api('PUT', '/api/dye', d),
     phrGet: () => api('GET', '/api/phr'), phrSave: d => api('PUT', '/api/phr', d), // 내 상용구 (본인 것만)
+    lookGet: () => api('GET', '/api/look'), lookSave: d => api('PUT', '/api/look', d), // 룩템 내 코디 (본인 것만)
     msqGet: () => api('GET', '/api/msq'), msqSave: d => api('PUT', '/api/msq', d), // 메인퀘스트 어디까지 했는지 (본인 것만)
     craftGet: () => api('GET', '/api/craftlist'), craftSave: d => api('PUT', '/api/craftlist', d),
     // 매크로 책 100칸 × 2 (본인 것만 · 권한 book.sync)

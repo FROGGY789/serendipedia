@@ -24,7 +24,7 @@ export const SERVERS = ['모그리', '초코보', '카벙클', '톤베리', '펜
 export const JOBS = ['목수', '대장장이', '갑주제작', '보석공예', '가죽공예', '재봉사', '연금술사', '요리사', '광부', '원예가', '어부'];
 const LV = ['h', 'v', 'w'];
 // 무거운 개인 기록(업적 체크)은 /api/me · /api/prefs 응답에서 뺌 — 따로 /api/ach 로만 주고받음
-const slimPrefs = p => { const o = Object.assign({}, p); delete o.dy; delete o.dyt; delete o.ph; delete o.pht; delete o.ms; delete o.mst; delete o.bk; delete o.bkt; delete o.ach; delete o.achf; delete o.acht; delete o.gc; delete o.gl; delete o.gt; delete o.gh; delete o.qr; delete o.qm; delete o.qt; delete o.gm; delete o.gr; delete o.gmt; delete o.sb; delete o.sbt; delete o.fe; delete o.fet; delete o.mh; delete o.mht; delete o.hp; delete o.hd; delete o.ht; delete o.hc; delete o.ho; delete o.mb; delete o.mbt; delete o.cl; delete o.clt; return o; };
+const slimPrefs = p => { const o = Object.assign({}, p); delete o.dy; delete o.dyt; delete o.ph; delete o.pht; delete o.lk; delete o.lkt; delete o.ms; delete o.mst; delete o.bk; delete o.bkt; delete o.ach; delete o.achf; delete o.acht; delete o.gc; delete o.gl; delete o.gt; delete o.gh; delete o.qr; delete o.qm; delete o.qt; delete o.gm; delete o.gr; delete o.gmt; delete o.sb; delete o.sbt; delete o.fe; delete o.fet; delete o.mh; delete o.mht; delete o.hp; delete o.hd; delete o.ht; delete o.hc; delete o.ho; delete o.mb; delete o.mbt; delete o.cl; delete o.clt; return o; };
 
 /* 메뉴 · 탭 하나하나 (관리 화면의 권한 표 순서 그대로)
  * g: 큰 메뉴(묶음) · p: 위 칸(바꾸면 아래 칸이 같이 바뀜) · d: [수호자, 공대원, 공대장] 기본값 (h 숨김 · v 보기 · w 쓰기)
@@ -135,7 +135,8 @@ export const PERMS = [
   { k: 'etc.dye', p: 'etc', t: '초코보 염색 도우미', d: ['v', 'v', 'v'] },
   { k: 'etc.phr', p: 'etc', t: '상용구 사전', d: ['v', 'v', 'v'] },
   { k: 'etc.spot', p: 'etc', t: '포토 스팟', d: ['v', 'v', 'v'] },
-  { k: 'etc.sync', p: 'etc', t: '초코보 염색 · 내 상용구 계정에 저장', d: ['w', 'w', 'w'] },
+  { k: 'etc.look', p: 'etc', t: '룩템', d: ['v', 'v', 'v'] },
+  { k: 'etc.sync', p: 'etc', t: '초코보 염색 · 내 상용구 · 내 코디 계정에 저장', d: ['w', 'w', 'w'] },
   // 숙제 (2027-01 추가) — 저장된 표에 이 키가 없으면 아래 기본값. 고른 숙제·체크는 prefs.hp · prefs.hd (본인 것만 · /api/me 에는 안 실음)
   { k: 'hw', g: 1, t: '숙제' },
   { k: 'hw.view', p: 'hw', t: '숙제 보기 (이 브라우저에 체크)', d: ['v', 'v', 'v'] },
@@ -733,6 +734,21 @@ const routes = {
     if (!d || typeof d !== 'object' || Array.isArray(d) || Object.keys(d).some(k => !['l', 'u'].includes(k)) || !Array.isArray(d.l) || d.l.length > 300 || !d.l.every(x => typeof x === 'string' && /^[A-Za-z]{1,20}\d{1,7}$/.test(x)) || new Set(d.l).size !== d.l.length || !Number.isInteger(d.u) || d.u < 0 || d.u > 1e14) throw new HttpError(400, 'bad_input', '상용구 기록 모양이 이상해요');
     if ((j.s || 0) !== (p.pht || 0)) return { x: 1, d: p.ph || null, t: p.pht || 0 };
     p.ph = { l: d.l, u: d.u }; p.pht = Math.max(Date.now(), (p.pht || 0) + 1); await putPrefs(env, u, p); return { t: p.pht };
+  },
+  /* 룩템 내 코디 (본인 것만 · 권한 etc.sync = 쓰기) — prefs.lk = { l: [[이름 20자, 직업 0~39, [머리, 몸, 손, 다리, 발 템 번호(0 = 빈 칸)]] …] 30개까지, u 고친 때 } · prefs.lkt = 저장한 때 · s 는 초코보 염색과 같은 약속 */
+  'GET /api/look': async (env, req) => {
+    const u = await auth(env, req), P = await permsOf(env, u);
+    if (P['etc.sync'] !== 'w' || P['etc.look'] === 'h') throw new HttpError(403, 'forbidden', '권한이 없어요');
+    const p = parseJ(u.prefs, {}); return { d: p.lk || null, t: p.lkt || 0 };
+  },
+  'PUT /api/look': async (env, req) => {
+    const u = await auth(env, req), P = await permsOf(env, u);
+    if (P['etc.sync'] !== 'w' || P['etc.look'] === 'h') throw new HttpError(403, 'forbidden', '권한이 없어요');
+    const j = await body(req), p = parseJ(u.prefs, {}), d = j.d, int = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
+    const row = x => Array.isArray(x) && x.length === 3 && typeof x[0] === 'string' && x[0].length >= 1 && x[0].length <= 20 && !/[\u0000-\u001f<>]/.test(x[0]) && int(x[1], 0, 39) && Array.isArray(x[2]) && x[2].length === 5 && x[2].every(n => int(n, 0, 9999999));
+    if (!d || typeof d !== 'object' || Array.isArray(d) || Object.keys(d).some(k => !['l', 'u'].includes(k)) || !Array.isArray(d.l) || d.l.length > 30 || !d.l.every(row) || !int(d.u, 0, 1e14)) throw new HttpError(400, 'bad_input', '코디 기록 모양이 이상해요');
+    if ((j.s || 0) !== (p.lkt || 0)) return { x: 1, d: p.lk || null, t: p.lkt || 0 };
+    p.lk = { l: d.l, u: d.u }; p.lkt = Math.max(Date.now(), (p.lkt || 0) + 1); await putPrefs(env, u, p); return { t: p.lkt };
   },
   /* 메인퀘스트 (본인 것만 · 권한 quest.sync = 쓰기) — prefs.ms = { c 시작 도시 0~3, q 마지막으로 마친 퀘스트 번호(0 = 아직), h 스포일러 가리기 0|1, u 고친 때 } · prefs.mst = 저장한 때 · s 는 초코보 염색과 같은 약속 */
   'GET /api/msq': async (env, req) => {

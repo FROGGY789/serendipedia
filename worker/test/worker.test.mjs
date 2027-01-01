@@ -401,6 +401,7 @@ let MT = li.j.token;
 
 for (const [nm, url, key, pk, D, E, bad] of [
   ['내 상용구', '/api/phr', 'etc.phr', 'ph', { l: ['Action16158', 'c611'], u: 5 }, { l: [], u: 6 }, [null, [], { l: 'a', u: 1 }, { l: ['<b>'], u: 1 }, { l: ['c1', 'c1'], u: 1 }, { l: Array.from({ length: 301 }, (_, i) => 'c' + i), u: 1 }, { l: [], u: -1 }, { l: [], u: 1, z: 1 }]],
+  ['내 코디', '/api/look', 'etc.look', 'lk', { l: [['첫 코디', 15, [0, 11217, 0, 3122, 0]]], u: 5 }, { l: [], u: 6 }, [null, [], { l: 'a', u: 1 }, { l: [['', 1, [0, 0, 0, 0, 0]]], u: 1 }, { l: [['<b>', 1, [0, 0, 0, 0, 0]]], u: 1 }, { l: [['가', 40, [0, 0, 0, 0, 0]]], u: 1 }, { l: [['가', 1, [0, 0, 0, 0]]], u: 1 }, { l: [['가', 1, [0, 0, -1, 0, 0]]], u: 1 }, { l: Array.from({ length: 31 }, () => ['가', 1, [0, 0, 0, 0, 0]]), u: 1 }, { l: [], u: -1 }, { l: [], u: 1, z: 1 }]],
   ['메인퀘스트', '/api/msq', 'quest.msq', 'ms', { c: 1, q: 66211, h: 1, u: 5 }, { c: 2, q: 0, h: 0, u: 6 }, [null, [], { c: 4, q: 0, h: 0, u: 1 }, { c: 1, q: 5, h: 0, u: 1 }, { c: 1, q: 0, h: 2, u: 1 }, { c: 1, q: 0, h: 0 }, { c: 1, q: 0, h: 0, u: 1, z: 1 }]]]) {
   const g0 = (await call('GET', url, null, OT)).j; ok(g0.t === 0 && g0.d === null, nm + ': 처음엔 빔');
   const r = await call('PUT', url, { d: D, s: 0 }, OT), g = (await call('GET', url, null, OT)).j; ok(r.s === 200 && g.t === r.j.t && JSON.stringify(g.d) === JSON.stringify(D), nm + ': 저장하고 다시 받음');
