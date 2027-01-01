@@ -151,7 +151,7 @@ export class Lobby extends Room {
 
 /* ---------- 연말 앨범: 서로의 커서 · 새 글 신호 (내용은 저장하지 않음) · 형광펜 색 자리 (이것만 저장) ----------
  * 색 하나에 한 사람 · 한 사람에 색 하나. 나가도 남아 있고, 그 사람이 풀거나 다른 색으로 옮겨야 비워짐 */
-const PENS = 16; // album.js 의 PENC 개수와 같게
+const PENS = 20; // album.js 의 PENC 개수와 같게
 export class Album extends Room {
   constructor(ctx, env) { super(ctx, env); this.sql = ctx.storage.sql; this.sql.exec('CREATE TABLE IF NOT EXISTS pen (k INTEGER PRIMARY KEY, i INTEGER NOT NULL UNIQUE, n TEXT NOT NULL)'); }
   pens() { return [...this.sql.exec('SELECT k, i, n FROM pen ORDER BY k')].map(r => [r.k, r.i, r.n]); }
