@@ -4,6 +4,8 @@
  *   처음 들어오면 전체 목록에서 「내 숙제」를 고름 → 다음부터는 고른 것만, 초기화 시각별로 묶어 보여 줌
  *   저장: 로그인 + hw.sync 면 계정(/api/hw · 본인 것만), 아니면 이 브라우저(localStorage 'jamkeon.hw')
  *     서버 모양: p = 고른 id 쉼표 · d = 'id:분:횟수' 쉼표 (분 = 2020-01-01 UTC 부터 지난 분 · 36진수)
+ *       (이벤트를 내 숙제에서 빼면 p 에 'evx_<이벤트 id>')
+ *   이벤트: data/hw/events.json (tools/event-build.py · 이틀에 한 번) — 시작일이 되면 1회용으로 저절로 뜨고, 끝나면 사라짐
  *       c = 내가 넣은 숙제 [[id, 종류(d 일일 · w 주간 · t 타이머 · o 1회용), 이름, 아이콘 키?, 마감(분)?]]
  */
 (() => {
@@ -25,8 +27,12 @@
   const cOk = c => Array.isArray(c) ? c.filter(x => Array.isArray(x) && /^u_[a-z0-9]{1,10}$/.test(x[0]) && ['d', 'w', 't', 'o'].includes(x[1]) && typeof x[2] === 'string' && x[2].trim() && x[2].length <= 30 && !/[<>]/.test(x[2])).slice(0, 40).map(cFix) : [];
   const UHRS = [1, 2, 4, 8, 12, 18, 24, 48];
   // 1회용(k:'o'): 초기화가 없는 묶음 'one' — 체크하면 끝 · 끝낸 날(다음 일일 초기화까지)만 「내 숙제」에 남음
+  // 지금 하는 이벤트 → 숙제 한 줄 (e: [{ id, n 이름, s 시작, e 끝, w: [{ z 지역, npc, x, y }], lv, g, tip }] · 시각은 한국 시간)
+  const evT = x => Date.parse(String(x).replace(' ', 'T') + ':00+09:00');
+  function evNow() { const now = Date.now(); return (D.E || []).filter(x => evT(x.s) <= now && now <= evT(x.e) + 59999).map(x => ({ id: x.id, n: x.n, r: 'one', c: 'ev', ev: 1, ui: 'gift', def: true, ti: x.ti, lv: x.lv, g: x.g, tip: x.tip, w: (x.w || [])[0], ws: x.w || [], du: Math.floor((evT(x.e) + 6e4 - EP) / 60e3) })); }
+  const evOff = id => !!(S.p && S.p.includes('evx_' + id));
   function mergeC() { if (!D || !S) return; D.B = D.B || D.T; D.R.one = D.R.one || { t: '한 번만 하는 숙제', k: 'o' };
-    D.T = D.B.concat(S.c.map(([id, k, n, ui, du]) => Object.assign({ id, n, r: k === 'w' ? 'w' : k === 't' ? 'tv' : k === 'o' ? 'one' : 'd', c: 'my', u: k }, ui ? { ui } : {}, du ? { du } : {}, k === 't' ? { hrs: UHRS } : {}))); }
+    D.T = D.B.concat(evNow(), S.c.map(([id, k, n, ui, du]) => Object.assign({ id, n, r: k === 'w' ? 'w' : k === 't' ? 'tv' : k === 'o' ? 'one' : 'd', c: 'my', u: k }, ui ? { ui } : {}, du ? { du } : {}, k === 't' ? { hrs: UHRS } : {}))); }
   function keep() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} rate(); }
   // 위쪽 숙제 아이콘에 차오르는 물 높이: 체크한 만큼 0~1 (여러 번 하는 숙제는 한 번마다 조금씩) · 고른 숙제가 없으면 -1
   let rate0 = null;
@@ -123,17 +129,18 @@
   const hhmm = R => R.k === 'o' ? '한 번만' : R.k === 't' ? `한 뒤 ${R.hr}시간마다` : `${R.k === 'w' ? '일월화수목금토'[R.dow] + '요일 ' : '매일 '}${R.h < 12 ? '오전' : '오후'} ${R.h % 12 || 12}시${R.m ? ' ' + R.m + '분' : ''}`;
 
   /* ---------- 그리기 ---------- */
-  const isOne = t => t.u === 'o';
+  const isOne = t => t.u === 'o' || !!t.ev;
   // 끝낸 1회용: 체크한 날이 지나면(일일 초기화) 「내 숙제」 · 남은 개수에서 빠짐 — 「숙제 고르기」의 「끝낸 1회용」에는 남음
-  const oneFin = t => isOne(t) && !!S.d[t.id];
-  const oneGone = t => oneFin(t) && EP + S.d[t.id][0] * 60e3 < lastReset('d', Date.now());
-  const mine = () => D.T.filter(t => S.p && S.p.includes(t.id) && !oneGone(t));
+  const oneFin = t => t.u === 'o' && !!S.d[t.id];
+  const oneGone = t => isOne(t) && !!S.d[t.id] && EP + S.d[t.id][0] * 60e3 < lastReset('d', Date.now());
+  const mine = () => D.T.filter(t => S.p && (t.ev ? !evOff(t.id) : S.p.includes(t.id)) && !oneGone(t));
   // 1회용 줄의 작은 글: 끝냄 · 마감까지 남은 시간 · 마감 지남
   function oneSub(t, dn, now) {
     if (dn) return '끝냄 · 다음 날 목록에서 빠져요';
+    const at = t.ev ? t.w ? `<span class="evw"><span>📍 ${esc(t.w.z)} · ${esc(t.w.npc)}</span><em class="xy">X ${t.w.x} Y ${t.w.y}</em>${t.ws.length > 1 ? `<em>외 ${t.ws.length - 1}곳</em>` : ''}</span>` : '<span class="evw">🎉 이벤트</span>' : '';
     if (!t.du) return '⭐ 내가 넣은 숙제 · 한 번만';
     const ms = EP + t.du * 60e3 - now;
-    return ms > 0 ? `<span class="tl du" data-du="${esc(t.id)}">⏳ 마감까지 ${left(ms)}</span>` : '<span class="ov">⚠️ 마감 지남</span>';
+    return at + (ms > 0 ? `<span class="tl du" data-du="${esc(t.id)}">⏳ 마감까지 ${left(ms)}</span>` : '<span class="ov">⚠️ 마감 지남</span>');
   }
   /* 내가 넣은 숙제 아이콘 — 직접 그린 줄 그림(24칸) · 키: [이름, 바탕색, 그림] */
   const UP = (d, w) => `<path d="${d}"${w ? ` stroke-width="${w}"` : ''}/>`, UC = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`, UR = (x, y, w, h, r) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
@@ -217,6 +224,7 @@
       ${S.p && S.p.length ? `<div class="sum">${ring(p)}<div class="st"><b>오늘 숙제 ${dl.length}개 중 ${dd}개</b><span>이번 주 ${wk.length}개 중 ${wd}개</span></div></div>` : ''}
       <div class="seg" role="tablist" aria-label="숙제 보기"><button type="button" data-tab="mine" class="${tab === 'mine' ? 'on' : ''}" role="tab" aria-selected="${tab === 'mine'}"><span>✅</span>내 숙제</button><button type="button" data-tab="pick" class="${tab === 'pick' ? 'on' : ''}" role="tab" aria-selected="${tab === 'pick'}"><span>📝</span>숙제 고르기</button>${fcOk() ? `<button type="button" data-tab="fc" class="${tab === 'fc' ? 'on' : ''}" role="tab" aria-selected="${tab === 'fc'}"><span>👗</span>패션체크</button>` : ''}</div>`;
   }
+  const evDay = t => { const d = new Date(EP + t.du * 60e3 - 6e4 + KST); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${d.getUTCHours()}시 ${String(d.getUTCMinutes()).padStart(2, '0')}분`; };
   function row(t) {
     const n = doneN(t), c = t.cnt || 1, dn = n >= c, op = open === t.id;
     return `<div class="it${dn ? ' d' : ''}${op ? ' op' : ''}${isOne(t) ? ' o1' : ''}" data-id="${esc(t.id)}">
@@ -224,7 +232,7 @@
       ${t.ic ? `<img class="ic" src="${ICO(t.ic)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : (uicS(t, 'ic') || `<span class="ic${t.u ? ' ui' : ''}">${t.u ? '⭐' : ''}</span>`)}
       <button type="button" class="nm" data-op="${esc(t.id)}" aria-expanded="${op}"><b>${esc(t.n)}</b><small>${tLeft(t, Date.now()) > 0 ? `<span class="tl" data-tl="${esc(t.id)}">⏳ ${left(tLeft(t, Date.now()))} 뒤 다시</span>` : (isOne(t) ? oneSub(t, dn, Date.now()) : t.u ? '⭐ 내가 넣은 숙제' : where(t) || esc(t.g || ''))}</small></button>
       ${c > 1 ? `<button type="button" class="pl cn${dn ? ' ok' : ''}" data-inc="${esc(t.id)}" aria-label="${esc(t.n)} ${n}/${c}번 · 한 번 더">${n}/${c}</button>` : ''}
-      <div class="mo"><div>${t.lv ? `<p><b>조건</b>${esc(t.lv)}</p>` : ''}${t.g ? `<p><b>보상</b>${esc(t.g)}</p>` : ''}${t.tip ? `<p><b>요령</b>${esc(t.tip)}</p>` : ''}${c > 1 && n ? `<p><button type="button" class="lnk" data-rs="${esc(t.id)}">체크 지우기</button></p>` : ''}</div></div>
+      <div class="mo"><div>${t.ev ? `${t.ti ? `<p><b>이름</b>${esc(t.ti)}</p>` : ''}<p><b>기간</b>${evDay(t)}까지</p>${t.ws.length ? `<p><b>시작</b><span class="evl">${t.ws.map(w => `<span>${where({ w })}</span>`).join('')}</span></p>` : ''}` : ''}${t.lv ? `<p><b>조건</b>${esc(t.lv)}</p>` : ''}${t.g ? `<p><b>보상</b>${esc(t.g)}</p>` : ''}${t.tip ? `<p><b>요령</b>${esc(t.tip)}</p>` : ''}${c > 1 && n ? `<p><button type="button" class="lnk" data-rs="${esc(t.id)}">체크 지우기</button></p>` : ''}${t.ev ? `<p><button type="button" class="lnk" data-evx="${esc(t.id)}">내 숙제에서 빼기</button></p>` : ''}</div></div>
       ${ask === t.id ? `<div class="ask"><b>몇 시간 뒤에 끝나요?</b><div>${t.hrs.map(h => `<button type="button" class="hb" data-hr="${h}">${h >= 24 && h % 24 === 0 ? h / 24 + '일' : h + '시간'}</button>`).join('')}<label><input type="number" min="1" max="999" inputmode="numeric" placeholder="직접" aria-label="직접 넣기 (시간)">시간</label><button type="button" class="hb ok" data-hr="0">확인</button><button type="button" class="lnk" data-ask0="1">취소</button></div></div>` : ''}</div>`;
   }
   function mineView() {
@@ -238,13 +246,13 @@
   }
   const oneCd = L => { const n = L.filter(t => !isDone(t)).length; return n ? `${n}개 남았어요` : '모두 끝냈어요'; };
   // 분류 색 (퀘스트판 카드 띠 · 넣은 카드 테두리 · 버튼)
-  const CC = { my: '#0ea5e9', rl: '#6366f1', qs: '#f59e0b', gs: '#ec4899', hu: '#ef4444', wk: '#10b981', rd: '#8b5cf6' };
+  const CC = { my: '#0ea5e9', rl: '#6366f1', qs: '#f59e0b', gs: '#ec4899', hu: '#ef4444', wk: '#10b981', rd: '#8b5cf6', ev: '#e11d48' };
   function pcard(t, on) {
     const c = D.C.find(x => x[0] === t.c) || ['', '', ''], R = D.R[t.r];
-    const rw = (t.g || '').split(/\s*·\s*/).filter(Boolean), ui = t.u && t.ui && UI[t.ui];
+    const rw = (t.g || '').split(/\s*·\s*/).filter(Boolean), ui = (t.u || t.ev) && t.ui && UI[t.ui];
     return `<div class="cc${on ? ' on' : ''}" style="--c:${CC[t.c] || '#6366f1'}">
       <div class="top"><span>${esc(c[2])} ${esc(c[1])}</span><span class="pl ${R.k === 'w' ? 'wkp' : R.k === 'o' ? 'onp' : 'dlp'}">${R.k === 'w' ? '주간' : R.k === 'o' ? '1회용' : '일일'}</span></div>
-      <div class="mid">${t.ic ? `<img src="${ICO(t.ic)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : t.u ? `<button type="button" class="noi${ui ? ' uic' : ''}" data-ei="${esc(t.id)}" aria-haspopup="dialog" aria-label="${esc(t.n)} 아이콘 바꾸기" title="아이콘 바꾸기"${ui ? ` style="--u:${ui[1]}"` : ''}>${ui ? usvg(t.ui) : '📋'}</button>` : '<span class="noi">📋</span>'}<div><b>${esc(t.n)}</b><small>${t.u ? `⭐ 내가 넣은 숙제 · ${t.u === 't' ? '끝나는 시간을 골라요' : hhmm(R)}${t.du ? (EP + t.du * 60e3 > Date.now() ? ` · <span class="nw">마감까지 ${left(EP + t.du * 60e3 - Date.now())}</span>` : ' · <span class="ov nw">마감 지남</span>') : ''}` : where(t)}</small></div></div>
+      <div class="mid">${t.ic ? `<img src="${ICO(t.ic)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : t.u ? `<button type="button" class="noi${ui ? ' uic' : ''}" data-ei="${esc(t.id)}" aria-haspopup="dialog" aria-label="${esc(t.n)} 아이콘 바꾸기" title="아이콘 바꾸기"${ui ? ` style="--u:${ui[1]}"` : ''}>${ui ? usvg(t.ui) : '📋'}</button>` : ui ? `<span class="noi uic" style="--u:${ui[1]}">${usvg(t.ui)}</span>` : '<span class="noi">📋</span>'}<div><b>${esc(t.n)}</b><small>${t.u ? `⭐ 내가 넣은 숙제 · ${t.u === 't' ? '끝나는 시간을 골라요' : hhmm(R)}${t.du ? (EP + t.du * 60e3 > Date.now() ? ` · <span class="nw">마감까지 ${left(EP + t.du * 60e3 - Date.now())}</span>` : ' · <span class="ov nw">마감 지남</span>') : ''}` : where(t)}</small></div></div>
       <div class="tg2">${t.cnt > 1 ? `<span class="pl n">${R.k === 'w' ? '주' : '하루'} ${t.cnt}번</span>` : ''}${t.def ? '<span class="pl rc">추천</span>' : ''}${t.lv ? `<span class="lv">🔓 ${esc(t.lv)}</span>` : ''}</div>
       ${rw.length ? `<div class="rw"><em>보상</em>${rw.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
       ${t.tip ? `<p class="tip">💡 ${esc(t.tip)}</p>` : ''}
@@ -281,7 +289,7 @@
     mergeC();
     if (tab === 'fc' && !fcOk()) tab = 'mine';
     if (S.p == null && tab === 'mine') tab = 'pick';
-    if (tab === 'pick' && !pick) pick = S.p == null ? D.T.filter(t => t.def).map(t => t.id) : S.p.slice();
+    if (tab === 'pick' && !pick) pick = S.p == null || (S.p.length && S.p.every(x => x.startsWith('evx_'))) ? D.T.filter(t => t.def && !(t.ev && evOff(t.id))).map(t => t.id) : S.p.filter(x => !x.startsWith('evx_')).concat(D.T.filter(t => t.ev && !evOff(t.id)).map(t => t.id));
     root.innerHTML = `<div class="jhw">${head()}${tab === 'fc' ? fcView() : tab === 'pick' ? pickView() : mineView()}</div>`;
     badge(); if (tab === 'fc' && F.st === 2 && F.wk && F.meta) mpLoad();
   }
@@ -315,6 +323,7 @@
     if (b.dataset.inc) { const t = D.T.find(x => x.id === b.dataset.inc); if (!t) return; const n = doneN(t), c = t.cnt || 1;
       if (n >= c) delete S.d[t.id]; else S.d[t.id] = [valid(t.id) ? S.d[t.id][0] : Math.floor((Date.now() - EP) / 60e3), n + 1];
       save(); soft(t); return; }
+    if (b.dataset.evx) { const k = 'evx_' + b.dataset.evx; if (!S.p) S.p = []; if (!S.p.includes(k)) S.p.push(k); delete S.d[b.dataset.evx]; open = null; save(); draw(); return; }
     if (b.dataset.rs) { delete S.d[b.dataset.rs]; save(); draw(); return; }
     if (b.dataset.op) { open = open === b.dataset.op ? null : b.dataset.op; root.querySelectorAll('.it').forEach(e => { const on = e.dataset.id === open; e.classList.toggle('op', on); const nm = e.querySelector('.nm'); if (nm) nm.setAttribute('aria-expanded', on); }); return; }
     if (b.dataset.pt) { pk = b.dataset.pt; addP = null; draw(); return; }
@@ -332,7 +341,7 @@
       const card = b.closest('.cc'); card.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.textContent = on ? '✓ 내 숙제에 넣음' : '+ 내 숙제에 넣기'; counts(); return; }
     if (b.dataset.pa) { const a = b.dataset.pa, inTab = t => D.R[t.r] && KD(t) === pk && !oneFin(t);
       if (a === 'def') pick = D.T.filter(t => t.def).map(t => t.id); else if (a === 'all') pick = [...new Set(pick.concat(D.T.filter(inTab).map(t => t.id)))]; else if (a === 'none') pick = pick.filter(id => { const t = D.T.find(x => x.id === id); return t && !inTab(t); });
-      else if (a === 'ok') { S.p = D.T.filter(t => pick.includes(t.id)).map(t => t.id); pick = null; tab = 'mine'; addP = null; save(); }
+      else if (a === 'ok') { S.p = D.T.filter(t => t.ev ? !pick.includes(t.id) : pick.includes(t.id)).map(t => t.ev ? 'evx_' + t.id : t.id); pick = null; tab = 'mine'; addP = null; save(); }
       draw(); }
   }
   // 체크만 바뀐 경우: 화면을 다시 그리지 않고 고칠 곳만 바꿈 (취소선·퍼센트 원이 부드럽게 움직이게)
@@ -614,7 +623,7 @@
     return false;
   }
 
-  function data() { return dLoad || (dLoad = fetch('./data/hw/tasks.json?v=' + VER).then(r => { if (!r.ok) throw new Error('숙제 목록을 못 받았어요'); return r.json(); }).then(j => { D = j; rate(); return j; }).catch(e => { dLoad = null; throw e; })); }
+  function data() { return dLoad || (dLoad = fetch('./data/hw/tasks.json?v=' + VER).then(r => { if (!r.ok) throw new Error('숙제 목록을 못 받았어요'); return r.json(); }).then(j => fetch('./data/hw/events.json?v=' + VER).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(e => { j.E = Array.isArray(e.e) ? e.e : []; j.C.unshift(['ev', '이벤트', '🎉']); D = j; rate(); return j; })).catch(e => { dLoad = null; throw e; })); }
 
   const CSS = `
 .jhw-host{background:radial-gradient(60% 50% at 0% 0%,#fff1d6,transparent 70%),radial-gradient(50% 50% at 100% 10%,#e3f1ff,transparent 70%),#f6f5f8!important}
@@ -666,7 +675,7 @@
 .jhw .nm b{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:flex-start;max-width:100%;background:linear-gradient(#b8b4c6,#b8b4c6) 0 56%/0% 1.6px no-repeat;transition:background-size .45s cubic-bezier(.4,0,.2,1),color .35s}
 .jhw .nm small{color:var(--sub);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jhw .ic.ui{display:inline-flex;align-items:center;justify-content:center;font-size:17px;background:#e0f2fe}
-.jhw .xy{font-variant-numeric:tabular-nums}
+.jhw .xy{font-variant-numeric:tabular-nums}.jhw .nm .evw{display:flex;gap:6px}.jhw .evw>span{min-width:0;overflow:hidden;text-overflow:ellipsis}.jhw .evw em{font-style:normal;flex:none}.jhw .cc .xy{display:inline-block;white-space:nowrap}.jhw .evl{display:flex;flex-direction:column;gap:2px}.jhw .evl>span{white-space:nowrap}
 .jhw .d .nm b{color:#9a96aa;font-weight:450;background-size:100% 1.6px}
 .jhw.jhw .cn{border:0;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:22px;line-height:22px;padding:1px 10px 0;border-radius:11px;font-size:12px;font-weight:700;white-space:nowrap;background:#f0eef6;color:var(--sub);font-variant-numeric:tabular-nums;cursor:pointer;transition:background .2s}.jhw .cn:hover{background:#e4e0ef}.jhw .cn.ok{background:var(--okb);color:var(--ok)}
 .jhw .mo{grid-column:3/-1;display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
@@ -715,7 +724,7 @@
 .jhw .cc .cb{display:flex;justify-content:center;gap:16px;margin:-4px 0 10px}.jhw .cc .cb .del{margin:0}
 /* 카드 아이콘을 누르면 아이콘 고르기 (내가 넣은 숙제만) */
 .jhw .cc button.noi{all:unset;box-sizing:border-box;width:56px;height:56px;flex:none;display:flex;align-items:center;justify-content:center;font-size:30px;background:#f6f4fb;border-radius:12px;cursor:pointer;position:relative;transition:transform .2s}
-.jhw .cc button.noi.uic{background:var(--u);color:#fff}.jhw .cc button.noi:hover{transform:scale(1.05)}
+.jhw .cc .noi.uic,.jhw .cc button.noi.uic{background:var(--u);color:#fff}.jhw .cc button.noi:hover{transform:scale(1.05)}
 .jhw .cc button.noi::after{content:"";position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236b6585' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l.6-2.6L10.2 3.8l2 2L6.6 11.4z'/%3E%3C/svg%3E") center/14px no-repeat;box-shadow:0 0 0 1px var(--line)}
 .jhw .icb{all:unset;box-sizing:border-box;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 12px 0 5px;border:1px solid var(--line,#e6e2ef);border-radius:12px;cursor:pointer;white-space:nowrap;word-break:keep-all;transition:border-color .15s}.jhw .icb:hover{border-color:#0ea5e9}.jhw .icb:focus-visible{outline:2px solid #0ea5e9;outline-offset:2px}
 .jhw .icb span{width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;line-height:1}.jhw .icb .no{background:rgba(120,110,150,.12)}.jhw .icb b{font-size:13px;line-height:40px;padding-top:1.6px;font-weight:600}.jhw .icb i{width:7px;height:7px;margin:-4px 2px 0 2px;border:solid var(--sub);border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}
@@ -827,7 +836,7 @@
 .jhw .cc{background:#1f1d28;border-color:#34313f}.jhw .cc .top{background:color-mix(in srgb,var(--c) 22%,#1f1d28);color:color-mix(in srgb,var(--c) 55%,#fff)}.jhw .cc .rw span,.jhw .cc .noi{background:#2a2734}.jhw .cc .tip{color:#c9c5d8}.jhw .cc .put{background:#1f1d28;border-color:#4a4660}.jhw .n{background:#2a2734}.jhw .rc{background:#173a28;color:#4ade80}.jhw .seg.sub .c{background:#ffffff1a}
 .jhw .pkf{background:#1f1d28f0}
 .jhw .af input,.jhw .ak button{background:#1f1d28;border-color:#3a3650;color:var(--ink)}.jhw .ak button.on{background:var(--c);border-color:var(--c);color:#fff}
-.jhw .cc button.noi{background:#2a2734}.jhw .cc button.noi.uic{background:var(--u)}.jhw .cc button.noi::after{background-color:#eceaf3}
+.jhw .cc button.noi{background:#2a2734}.jhw .cc .noi.uic,.jhw .cc button.noi.uic{background:var(--u)}.jhw .cc button.noi::after{background-color:#eceaf3}
 .jhw .o1f{background:#1f1d288c;border-color:#4a4660}.jhw .o1b{background:#2a2734;border-color:#3a3650}.jhw .ov{color:#f87171}.jhw .cc.add{border-color:color-mix(in srgb,var(--c) 40%,#1f1d28)}
 .jhw .ask{background:#2e2614;border-color:#5a4a1e}.jhw .hb,.jhw .ask input{background:#1f1d28;border-color:#5a4a1e;color:var(--ink)}.jhw .hb.ok{background:#eceaf3;color:#15141b}
 .jhw .k-shop{background:#0c3a52;color:#7dd3fc}.jhw .k-craft{background:#3a2e12;color:#fcd34d}.jhw .k-exch{background:#2e2452;color:#c4b5fd}.jhw .k-loot{background:#45191b;color:#fca5a5}.jhw .k-ev{background:#4a1a35;color:#f9a8d4}.jhw .k-q{background:#12393a;color:#5eead4}.jhw .k-pay{background:#43230f;color:#fdba74}.jhw .k-mb{background:#173a28;color:#86efac}.jhw .k-etc{background:#2a2734}
@@ -874,7 +883,7 @@
     const ks = Object.keys(G).sort((a, b) => (D.R[a].k === 'w') - (D.R[b].k === 'w') || nextReset(a, now) - nextReset(b, now));
     const it = t => { const n = doneN(t), c = t.cnt || 1, d = n >= c, tl = tLeft(t, now);
       const due = isOne(t) && !d && t.du ? EP + t.du * 60e3 - now : 0;
-      return `<div class="it${d ? ' d' : ''}" data-ui="${esc(t.ui || '')}"><button type="button" class="ck" data-ck="${esc(t.id)}" aria-pressed="${d}" aria-label="${esc(t.n)} ${d ? '완료 취소' : '완료'}"><i></i></button>${t.ic ? `<img class="ic" src="${ICO(t.ic)}" alt="" onerror="this.style.visibility='hidden'">` : (uicS(t, 'ic') || (t.u ? '<span class="ic ui">⭐</span>' : '<span class="ic"></span>'))}<div class="nm"><b>${esc(t.n)}</b>${tl > 0 ? `<small>⏳ ${left(tl)} 뒤 다시</small>` : isOne(t) && d ? '<small>끝냄</small>' : due > 0 ? `<small>⏳ 마감까지 ${left(due)}</small>` : due < 0 ? '<small class="ov">⚠️ 마감 지남</small>' : ''}</div>${c > 1 ? `<button type="button" class="cn" data-inc="${esc(t.id)}">${n}/${c}</button>` : '<span></span>'}
+      return `<div class="it${d ? ' d' : ''}" data-ui="${esc(t.ui || '')}"><button type="button" class="ck" data-ck="${esc(t.id)}" aria-pressed="${d}" aria-label="${esc(t.n)} ${d ? '완료 취소' : '완료'}"><i></i></button>${t.ic ? `<img class="ic" src="${ICO(t.ic)}" alt="" onerror="this.style.visibility='hidden'">` : (uicS(t, 'ic') || (t.u ? '<span class="ic ui">⭐</span>' : '<span class="ic"></span>'))}<div class="nm"><b>${esc(t.n)}</b>${tl > 0 ? `<small>⏳ ${left(tl)} 뒤 다시</small>` : isOne(t) && d ? '<small>끝냄</small>' : due > 0 ? `<small>${t.ev && t.w ? `📍 X ${t.w.x} Y ${t.w.y} · ${esc(t.w.z)}` : `⏳ 마감까지 ${left(due)}`}</small>` : due < 0 ? '<small class="ov">⚠️ 마감 지남</small>' : ''}</div>${c > 1 ? `<button type="button" class="cn" data-inc="${esc(t.id)}">${n}/${c}</button>` : '<span></span>'}
         ${pAsk === t.id ? `<div class="ask">${t.hrs.map(h => `<button type="button" class="hb" data-hr="${h}">${h >= 24 && h % 24 === 0 ? h / 24 + '일' : h + '시간'}</button>`).join('')}</div>` : ''}</div>`; };
     return `<div class="top"><b>✅ 내 숙제</b><span class="n">${dn} / ${M.length} 완료</span><button type="button" class="x" aria-label="숙제 패널 닫기">✕</button></div><div class="bar"><i style="width:${(dn / M.length * 100).toFixed(1)}%"></i></div>
       ${ks.map(k => { const R = D.R[k]; return `<div class="g"><h3><span>${esc(R.t || hhmm(R))}</span><span>${R.k === 't' || R.k === 'o' ? '' : '초기화까지 ' + left(nextReset(k, now) - now)}</span></h3>${G[k].map(it).join('')}</div>`; }).join('')}`;
