@@ -156,6 +156,7 @@ export const PERMS = [
   { k: 'album.sv', p: 'album', t: '앙케이트 결과 보기', d: ['h', 'h', 'h', 'v'] },
   { k: 'album.rp', p: 'album', t: '롤링페이퍼 보기', d: ['h', 'h', 'h', 'v'] },
   { k: 'album.ev', p: 'album', t: '연표에 행사 적기 · 사진 붙이기', d: ['h', 'h', 'h'] },
+  { k: 'album.open', p: 'album', t: '어워드 열기 (복권 긁기 · 상 열기 — 모두의 화면에서 같이 열림)', d: ['h', 'h', 'h'] },
   { k: 'album.edit', p: 'album', t: '숫자 · 앙케이트 · 롤링페이퍼 넣기', d: ['h', 'h', 'h'] },
 
   { k: 'admin', g: 1, t: '관리' },
@@ -479,7 +480,11 @@ function albKeep(v, old) {
   if (S.size) for (const x of v.aw) for (const e of x.r) { const s = S.get(x.q + '\n' + e.w); if (s) { e.s = s; e.c = e.c.filter(t => !s.includes(t)); } }
   return v;
 }
-// 어워드: 볼 수 있는 사람은 상을 다 받음 · 무엇을 열었는지는 각자 브라우저에만 남음 (남의 화면은 그대로)
+// 어워드: 관리자가 연 상만 모두에게 보임 · 아직 안 연 상은 받은 사람 · 표 · 글을 빼고 보냄 (x: 1) — 넣는 사람(album.edit)에게만 다 보냄
+const albKeys = (sv, aw) => [...((sv && sv.aw) || []).map(x => 's:' + x.q), ...((aw && aw.t) || []).flatMap(x => ['t:' + x.i, 'u:' + x.i]), ...((aw && aw.r) || []).map(x => 'r:' + x.i)];
+const albOp = v => Array.isArray(v) ? v.filter(x => typeof x === 'string') : [];
+const albVeilS = (sv, op) => sv && { ...sv, aw: (sv.aw || []).map(x => op.includes('s:' + x.q) ? x : { q: x.q, h: x.h, x: 1, r: [] }) };
+const albVeilA = (aw, op) => { const f = (L, p) => (L || []).map(x => op.includes(p + x.i) ? x : { i: x.i, q: x.q, ...(x.k ? { k: x.k } : {}), ...(p === 't:' && x.d && op.includes('u:' + x.i) ? { d: x.d } : {}), x: 1 }); return aw && { t: f(aw.t, 't:'), r: f(aw.r, 'r:'), s: aw.s || [] }; };
 const albGet = async (env, y, k) => await getSetting(env, `alb:${y}:${k}`);
 async function albPut(env, y, k, v) {
   if (JSON.stringify(v).length > ALB_MAX[k]) throw new HttpError(413, 'too_big', '내용이 너무 많아요');
@@ -831,10 +836,10 @@ const routes = {
   /* 연말 앨범 — 한 해를 한 번에 읽기 (못 보는 칸은 서버에서 뺌) · 사진은 번호만 (한 장씩 따로 받음) */
   'GET /api/album': async (env, req, url) => {
     const { P, u } = await albAuth(env, req, 'album.view'), y = albY(url.searchParams.get('y')), ix = await getSetting(env, 'alb:ix');
-    const all = P['album.edit'] === 'w', see = k => P['album.' + k] !== 'h' || all, sv = see('sv') ? await albShow(env, await albGet(env, y, 'sv'), all, u.nick) : null, aw = see('sv') ? await albGet(env, y, 'aw') : null;
+    const all = P['album.edit'] === 'w', see = k => P['album.' + k] !== 'h' || all, sv = see('sv') ? await albShow(env, await albGet(env, y, 'sv'), all, u.nick) : null, aw = see('sv') ? await albGet(env, y, 'aw') : null, ks = albKeys(sv, aw), op = albOp(await albGet(env, y, 'op')).filter(k => ks.includes(k));
     return { y, years: Array.isArray(ix) ? ix : [], ev: await albGet(env, y, 'ev') || [], st: await albGet(env, y, 'st') || [], pb: await albGet(env, y, 'pb') || [], mb: await albGet(env, y, 'mb') || await getSetting(env, 'alb:mb') || [],
-      sv, aw, pub: await albPub(env) ? 1 : 0, rp: see('rp') ? await albGet(env, y, 'rp') : null, zo: 2, tk: 1, pc: 1, sk: 1, fl: ((await getSetting(env, `alb:sn:${y}:${u.id}`)) || {}).n || 0, // fl = 내가 누른 눈송이 (sk = 셀 수 있음) · pc = 의견을 받은 사람만 보게 할 수 있음 · tk = 단톡방 대화 앎 · zo = 사진 크기 저장할 수 있음 (2 = 사진마다)
-      can: { ev: P['album.ev'] === 'w' ? 1 : 0, edit: all ? 1 : 0, sv: see('sv') ? 1 : 0, rp: see('rp') ? 1 : 0 } };
+      sv: all ? sv : albVeilS(sv, op), aw: all ? aw : albVeilA(aw, op), op, rt: 1, pub: await albPub(env) ? 1 : 0, rp: see('rp') ? await albGet(env, y, 'rp') : null, zo: 2, tk: 1, pc: 1, sk: 1, fl: ((await getSetting(env, `alb:sn:${y}:${u.id}`)) || {}).n || 0, // fl = 내가 누른 눈송이 (sk = 셀 수 있음) · pc = 의견을 받은 사람만 보게 할 수 있음 · tk = 단톡방 대화 앎 · zo = 사진 크기 저장할 수 있음 (2 = 사진마다)
+      can: { ev: P['album.ev'] === 'w' ? 1 : 0, edit: all ? 1 : 0, open: P['album.open'] === 'w' ? 1 : 0, sv: see('sv') ? 1 : 0, rp: see('rp') ? 1 : 0 } };
   },
   'PUT /api/album': async (env, req) => {
     const { u } = await albAuth(env, req, 'album.edit', 'w');
@@ -844,6 +849,12 @@ const routes = {
     await albPut(env, y, j.k, v); if (j.k === 'mb') await putSetting(env, 'alb:mb', v); // 다음 해는 이 명단으로 시작
     if (j.k === 'pb') { const now2 = new Set(v.map(x => x.p)); await albSweep(env, old.filter(x => !now2.has(x)), y); }
     return { v: j.k === 'sv' ? await albShow(env, v, true, u.nick) : v };
+  },
+  // 어워드 열기 (관리자만 · 모두의 화면에 같이): v 1 = 엶 · 0 = 다시 덮음 (k 가 '*' 이면 모두, 't*' 처럼 쓰면 그 부만 다시 덮음) · 연 순서대로 담아 둠
+  'POST /api/album/open': async (env, req) => {
+    const { P, u } = await albAuth(env, req, 'album.open', 'w'), j = await body(req), y = albY(j.y), all = P['album.edit'] === 'w', sv = await albGet(env, y, 'sv'), aw = await albGet(env, y, 'aw'), ks = albKeys(sv, aw);
+    let op = albOp(await albGet(env, y, 'op')).filter(k => ks.includes(k)); if (j.k === '*' && j.v === 0) op = []; else if (/^[str]\*$/.test(j.k) && j.v === 0) op = op.filter(k => k[0] !== j.k[0] && !(j.k[0] === 't' && k[0] === 'u')); else { if (typeof j.k !== 'string' || !ks.includes(j.k) || (j.v !== 0 && j.v !== 1)) albBad('없는 상이에요'); op = op.filter(k => k !== j.k); if (j.v) op.push(j.k); }
+    await putSetting(env, `alb:${y}:op`, op); const sh = await albShow(env, sv, all, u.nick); return { y, op, sv: all ? sh : albVeilS(sh, op), aw: all ? aw : albVeilA(aw, op) };
   },
   // 눈송이 누른 수: 자기 것에만 더함 · 사람마다 몇 개인지는 넣는 사람만 봄 (t = 처음 100개가 된 때)
   // 상자는 가장 먼저 100개를 채운 한 명에게만 (alb:sw = 그 사람 · 해와 상관없이 하나 · 넣는 사람은 자리를 차지하지 않음) → win 1 | 0
@@ -984,7 +995,7 @@ const routes = {
   },
   /* 실시간 서버(live/)와 화면이 물어보는 곳: 나는 누구 · 우리 부대 · 제작 표 권한 (부대원 별명은 같은 부대이고 권한이 있을 때만) */
   'GET /api/live': async (env, req) => {
-    const u = await auth(env, req), P = await permsOf(env, u), mk = P['sub.make'] || 'h', alb = P['album.ev'] === 'w' || P['album.edit'] === 'w' ? 'w' : P['album.view'] !== 'h' ? 'v' : 'h', me = { id: u.id, nick: u.nick, owner: u.is_owner ? 1 : 0 };
+    const u = await auth(env, req), P = await permsOf(env, u), mk = P['sub.make'] || 'h', alb = P['album.ev'] === 'w' || P['album.edit'] === 'w' || P['album.open'] === 'w' ? 'w' : P['album.view'] !== 'h' ? 'v' : 'h', me = { id: u.id, nick: u.nick, owner: u.is_owner ? 1 : 0 };
     const F = mk === 'h' ? null : (await fcsOf(env)).find(f => f.members.includes(u.id));
     if (!F) return { u: me, make: mk, alb, fc: null };
     const L = F.members.length ? (await env.DB.prepare(`SELECT id, nick FROM users WHERE id IN (${F.members.map(() => '?').join(',')})`).bind(...F.members).all()).results : [];
