@@ -2,12 +2,23 @@
 #   자료: tools/data/rot-src.json  { 직업: { "70": { "src": 주소, "op": [...], "p": 탕약을 먹는 칸(0부터 · -1 = 시작 전), "psrc": "src"(그 레벨 자료에 적힘)|"lv100"(100레벨 오프너 기준), "pre": [...], "loop": [...], "len": 초, "no": "..." } } }
 #   순서는 영문 기술 이름: "Gekko" = GCD, ["Kasha", "Ikishoten"] = GCD + 사이에 끼우는 기술. 이름은 게임 데이터 번호로 한섭 이름에 맞춘다.
 #   그 레벨에 아직 못 배우는 기술 · 모르는 이름이 있으면 멈춘다 (지어내지 않기)
-import csv, json, os, sys
+import csv, json, os, re, sys
 csv.field_size_limit(10 ** 9)
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rd = lambda p: list(csv.reader(open(p, encoding='utf-8-sig')))[3:]
+def clean(t):  # job-build.py 의 clean 과 같은 규칙 (레벨 100 기준 글만 남김)
+    t = re.sub(r'<UI(Foreground|Glow)>[^<]*</UI(Foreground|Glow)>', '', t or ''); out, i, st = [], 0, []
+    for m in re.finditer(r'<If\([^>]*\)>|<Else/>|</If>|<[^>]+>', t):
+        if all(st): out.append(t[i:m.start()])
+        g = m.group(0)
+        if g.startswith('<If('): st.append(True)
+        elif g == '<Else/>' and st: st[-1] = False
+        elif g == '</If>' and st: st.pop()
+        i = m.end()
+    if all(st): out.append(t[i:])
+    return re.sub(r'\n{3,}', '\n\n', ''.join(out).replace('\r', '')).strip()
 def main():
-    ko = {r[0]: r for r in rd(sys.argv[1])}; en = {}; XT = {}
+    ko = {r[0]: r for r in rd(sys.argv[1])}; DS = {r[0]: clean(r[1]) for r in rd(os.path.join(os.path.dirname(sys.argv[1]), 'ko-ActionTransient.csv')) if len(r) > 1}; en = {}; XT = {}
     # 버튼이 바뀌어 나가는 기술(운증용변 · 염원의 검 …)은 직업 칸이 비어 skills.json 에 없다 → 진짜 이름 · 그림으로 x 에 따로 넣는다
     pve = lambda i: i in ko and ko[i][1] and ko[i][57] != 'True' and ko[i][11] != '36' and ko[i][4] in ('2', '3', '4') and ko[i][13].isdigit() and int(ko[i][13]) > 0 and int(ko[i][3] or 0) not in (0, 405)
     SK = json.load(open(R + '/data/job/skills.json', encoding='utf8')); G = json.load(open(R + '/data/job/guide.json', encoding='utf8'))
@@ -19,7 +30,7 @@ def main():
         def one(n, lv):
             ids = [int(i) for i in en.get(n.lower(), [])]; hit = [M[i] for i in ids if i in M]
             if not hit:
-                hit = [{'i': int(i), 'n': ko[i][1], 'ic': int(ko[i][3]), 'lv': int(ko[i][13]), 'k': 'o' if ko[i][4] == '4' else 'g', 'r': int(ko[i][41] or 0) / 10, 'd': ''} for i in en.get(n.lower(), []) if pve(i)]
+                hit = [{'i': int(i), 'n': ko[i][1], 'ic': int(ko[i][3]), 'lv': int(ko[i][13]), 'k': 'o' if ko[i][4] == '4' else 'g', 'r': int(ko[i][41] or 0) / 10, 'd': DS.get(i, '')} for i in en.get(n.lower(), []) if pve(i)]
                 if hit: XT.setdefault(j, {})[hit[0]['i']] = hit[0]
             if not hit: bad.append((j, lv, n, '이름 모름', ids[:4])); return n
             if hit[0]['lv'] > int(lv): bad.append((j, lv, n, hit[0]['n'], 'Lv %d 에 배움' % hit[0]['lv']))

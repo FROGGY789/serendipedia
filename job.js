@@ -6,7 +6,7 @@
  */
 (function () {
   'use strict';
-  const V = '20270122g';
+  const V = '20270122i';
   const ICO = n => { const s = String(n).padStart(6, '0'); return `https://v2.xivapi.com/api/asset?format=png&path=ui/icon/${s.slice(0, 3)}000/${s}_hr1.tex`; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const JOBS = [
@@ -48,6 +48,20 @@
     });
   }
   const short = d => { const s = String(d || '').split('\n')[0]; return s.length > 80 ? s.slice(0, 78) + '…' : s; };
+  // 딜사이클의 작은 그림: 손을 대면(폰은 누르면) 짧은 설명. 말풍선은 하나만 만들어 옮겨 쓴다
+  const gist = d => String(d || '').split('\n').map(x => x.trim()).filter(Boolean).filter((x, i) => !i || /^(위력|추가 효과|지속시간|발동 조건|소비)/.test(x)).slice(0, 4);
+  const ogc = (a, n) => a ? `<button type="button" class="ic o og" data-og="${esc(n)}" aria-label="${esc(a.n)}"><img src="${ICO(a.ic)}" alt="" loading="lazy"></button>` : '<span class="ic o ph"></span>';
+  let ogT = null, ogB = null;
+  function ogHide() { if (ogT) ogT.remove(); ogT = ogB = null; }
+  function ogShow(b) {
+    if (b === ogB) return; ogHide(); const n = b.dataset.og, a = n === '탕약' ? { n: '탕약', d: '30초 동안 힘 · 민첩 같은 주능력치가 올라요.\n재사용 대기가 길어서 버프가 겹치는 때에 맞춰 먹어요.' } : byName(S.j)[n]; if (!a) return;
+    const L = n === '탕약' ? a.d.split('\n') : gist(a.d), t = document.createElement('div'); t.className = 'ogt'; t.setAttribute('role', 'tooltip');
+    t.innerHTML = `<b>${esc(a.n)}</b>${a.r ? `<small>재사용 ${+a.r}초</small>` : ''}${L.map(x => `<p>${esc(x)}</p>`).join('')}`; root.appendChild(t);
+    const R = root.getBoundingClientRect(), q = b.getBoundingClientRect(), k = R.width / root.offsetWidth || 1, w = t.offsetWidth, h = t.offsetHeight, mx = (q.left + q.width / 2 - R.left) / k;
+    const x = Math.max(4, Math.min(root.offsetWidth - w - 4, mx - w / 2)), up = q.top - h * k - 16 > 0;
+    t.style.cssText = `left:${x}px;top:${up ? (q.top - R.top) / k - h - 9 : (q.bottom - R.top) / k + 9}px;--ax:${mx - x}px`; t.classList.add(up ? 'up' : 'dn'); ogT = t; ogB = b;
+  }
+  const ogOn = e => { const b = e.target.closest && e.target.closest('[data-og]'); if (b) ogShow(b); else if (ogB) ogHide(); };
   const icon = (a, cls) => a ? `<img class="${cls || 'ic'}" src="${ICO(a.ic)}" alt="${esc(a.n)}" title="${esc(a.n)}" loading="lazy" width="40" height="40">` : `<span class="${cls || 'ic'} ph"></span>`;
 
   // 원그래프: 딜사이클(한 바퀴)에서 버튼 몇 번 누르는지 세어 비율로
@@ -98,7 +112,7 @@
     const i = seq.findIndex(([, os]) => (os || []).some(o => { const a = M[o]; return a && a.r >= 60 && /증가/.test(a.d || ''); }));
     return i < 0 ? null : [i, Math.min(seq.length - 1, i + 7)];
   }
-  const POT = '<span class="ic o pt" role="img" aria-label="탕약" title="탕약"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v5l-5 9a3 3 0 0 0 2.6 4.5h8.8A3 3 0 0 0 19 17l-5-9V3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.4 15h9.2l1.5 2.8a1.7 1.7 0 0 1-1.5 2.5H7.4a1.7 1.7 0 0 1-1.5-2.5z" fill="currentColor"/></svg></span>';
+  const POT = '<button type="button" class="ic o pt" data-og="탕약" aria-label="탕약"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v5l-5 9a3 3 0 0 0 2.6 4.5h8.8A3 3 0 0 0 19 17l-5-9V3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.4 15h9.2l1.5 2.8a1.7 1.7 0 0 1-1.5 2.5H7.4a1.7 1.7 0 0 1-1.5-2.5z" fill="currentColor"/></svg></button>';
   // 한 줄 시간표: 큰 그림 = GCD, 그 오른쪽 위 작은 그림 = 사이에 끼우는 능력 기술. pt = 탕약을 먹는 칸(-1 = 전투 시작 전) · 없으면 안 그림
   const PN = 12; // 탕약 30초 ÷ GCD 2.5초
   function lane(seq, M, pt) {
@@ -106,7 +120,7 @@
     const B = burstAt(seq, M), P = pt != null, z = P ? Math.min(seq.length - 1, pt + PN) : -2;
     const cell = (i, top, big, nm, no, c) => `<div class="c${c}"><div class="ow" style="--n:${(top.match(/class="ic/g) || []).length}">${top}</div>${big}<b class="n nw">${nm}</b><small class="k nw">${no}</small></div>`;
     const pre = P && pt < 0 ? cell(-1, '', POT.replace('ic o pt', 'ic g pt'), '탕약', '시작 전', ' p p0 pre') : '';
-    return `<div class="ln${seq.some(([x]) => x.length > 6) ? ' wd' : ''}">${pre}${seq.map(([x, os], i) => cell(i, (P && i === pt ? POT : '') + (os || []).map(o => icon(M[o], 'ic o')).join(''), icon(M[x], 'ic g'), esc(x), i + 1 + '번째',
+    return `<div class="ln${seq.some(([x]) => x.length > 6) ? ' wd' : ''}">${pre}${seq.map(([x, os], i) => cell(i, (P && i === pt ? POT : '') + (os || []).map(o => ogc(M[o], o)).join(''), icon(M[x], 'ic g'), esc(x), i + 1 + '번째',
       (P && i >= pt && i <= z ? ' p' + (i === pt ? ' p0' : '') + (i === z ? ' p1' : '') : '') + (B && i >= B[0] && i <= B[1] ? ' bu' : ''))).join('')}</div>`;
   }
   const CY = (g, lv) => lv === '100' ? { no: g.opener && g.opener.no, op: g.opener && g.opener.seq && g.opener.seq.length ? g.opener : null, loop: g.loop && g.loop.seq && g.loop.seq.length ? g.loop : null } : (g.rot && g.rot[lv]) || {}; // 레벨별 순서 { op: { seq, p, pre }, loop: { seq, len }, no: '오프너가 따로 없는 까닭' }
@@ -156,7 +170,7 @@
     const g = G(S.j), M = byName(S.j);
     if (S.tab === 'lec' && !LEC.includes(S.j)) S.tab = 'about';
     const body = S.tab === 'lec' ? lecV() : S.tab === 'about' ? aboutV(g, M) : S.tab === 'cycle' ? cycleV(g, M) : S.tab === 'skill' ? skillV() : missV(g, M);
-    const y = window.scrollY;
+    const y = window.scrollY; ogHide();
     root.innerHTML = picker() + hero(g, M) + tabs() + `<div class="body">${body}</div>`;
     if (window.JamGearSlide) window.JamGearSlide(root);
     window.scrollTo(0, y);
@@ -182,7 +196,7 @@
     host = el; host.innerHTML = '<div class="jjb-host"></div>';
     const sh = host.firstChild.attachShadow({ mode: 'open' });
     sh.innerHTML = `<style>:host{display:block}${CSS}</style><div class="jjb"></div>`;
-    root = sh.lastChild; root.addEventListener('click', onClick);
+    root = sh.lastChild; root.addEventListener('click', onClick); ['pointerover', 'focusin', 'click'].forEach(k => root.addEventListener(k, ogOn)); root.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') ogHide(); });
     draw(); data().then(() => { draw(); openAt(); });
   }
   // 통합검색 등에서 바로 올 때 (약속: hub.js 의 JamHub.open)
@@ -200,6 +214,12 @@
 .jjb{font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;--ink:#221d3d;--sub:#6b6585;--line:#e7e3f3;--card:#ffffffd0;--bd:#fff;--pill:#f1eff8;--pillt:#4b4760;--pri:#6d4fe0;--th:#faf9fd;color:var(--ink);word-break:keep-all}
 @media(prefers-color-scheme:dark){.jjb{--ink:#eceaf3;--sub:#a09cb0;--line:#34313f;--card:#1f1d28d8;--bd:#34313f;--pill:#2a2734;--pillt:#c9c5d8;--th:#23212d}}
 .jjb .nw{white-space:nowrap;word-break:keep-all}
+.jjb{position:relative}:where(.jjb button.ic){all:unset;box-sizing:border-box;cursor:help}.jjb .ln button.og img{display:block;width:100%;height:100%;border-radius:inherit}.jjb .ln button.ic.o:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.jjb .ogt{position:absolute;z-index:40;width:max-content;max-width:min(300px,calc(100% - 8px));box-sizing:border-box;padding:11px 14px;border-radius:14px;background:#fffffff2;color:#221d3d;border:1px solid #fff;box-shadow:0 14px 34px -12px #2a2a6a99;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);pointer-events:none;font-size:13px;line-height:1.5;animation:ogt .16s ease-out}
+.jjb .ogt b{font-size:14px;font-weight:800;white-space:nowrap}.jjb .ogt small{margin-left:8px;font-size:12px;color:#6b6585;white-space:nowrap}.jjb .ogt p{margin:3px 0 0}
+.jjb .ogt::after{content:"";position:absolute;left:var(--ax);width:10px;height:10px;margin-left:-5px;background:inherit;transform:rotate(45deg)}.jjb .ogt.up::after{bottom:-5px}.jjb .ogt.dn::after{top:-5px}
+@keyframes ogt{from{opacity:0;transform:translateY(4px)}}@media(prefers-reduced-motion:reduce){.jjb .ogt{animation:none}}
+@media(prefers-color-scheme:dark){.jjb .ogt{background:#2a2734f2;color:#eceaf3;border-color:#3a3646}.jjb .ogt small{color:#a09cb0}}
 .jjb .tmp{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:13px;color:var(--sub)}.jjb .pill.tg{background:#fff1d6;color:#9a6b00;flex:none}
 @media(prefers-color-scheme:dark){.jjb .pill.tg{background:#3a3016;color:#ffd56b}}
 .jjb .card{background:var(--card);border:1px solid var(--bd);border-radius:22px;box-shadow:0 18px 44px -30px #2a2a6a88;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);margin-bottom:14px}
