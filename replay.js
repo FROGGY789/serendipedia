@@ -390,6 +390,8 @@
   }
   function prep(sum, zone0) {
     try { if (window.JamActFight && window.JamActFight.clean) window.JamActFight.clean(sum); } catch (e) { } // 요정·힐러 기술은 사망 원인·피격에서 뺌
+    // 이름이 안 온 기술(unknown_13bc)에 이름 붙이기 (모양표 JAM_RNAME: 기술 번호 → 같은 기믹 이름 · 확인한 것만)
+    try { const RN = window.JAM_RNAME && sum.zone && window.JAM_RNAME[sum.zone.name]; if (RN) [[sum.ec, 8], [sum.er, 8]].forEach(([L, k]) => (L || []).forEach(c => { if (/^unknown_/.test(c[1] || '') && RN[String(c[k]).toUpperCase()]) c[1] = RN[String(c[k]).toUpperCase()]; })); } catch (e) {}
     const pos = sum.pos || {}, PL = (sum.players || []).filter(p => pos[p.id] && pos[p.id].length);
     if (!PL.length) return null;
     // 모양표에 dbf 가 있는 기술(열풍처럼 디버프 받은 사람 몸에서 터지는 것): 도우미 위치가 늦게 찍히므로 그 시각 디버프 가진 사람 자리로 옮김
@@ -913,7 +915,7 @@
         const cx0 = me || [c[4], c[5]], [x, y] = tg && (sh.k === 'tgt' || sh.dbf || sh.ct || (sh.at && Math.hypot(tg[0] - cx0[0], tg[1] - cx0[1]) > sh.r)) ? tg : cx0, hd0 = c[9] ? c[6] : me ? me[2] : c[6], hd = sh.aim && tg && Math.hypot(tg[0] - x, tg[1] - y) > 0.3 ? Math.atan2(tg[0] - x, tg[1] - y) : sh.aim ? aimH(D, c[1], end, x, y, hd0) : hd0;
         if (zonesOn && sh.k !== 'none' && !((sh.k === 'c' || sh.k === 'donut') && isHelper(c[2]) && !(sh.ct && tg) && parked(D.ec, i, 0, 4, 5, 9))) {
           const lk = c[1] + '@' + Math.round(c[0] / 400), first = !labeled.has(lk); labeled.add(lk);
-          const isBombCaster = D.EN.some(e => e.id === c[2] && /폭탄|bomb/i.test(e.name || '')); fillZone(sh, x, y, sh.k === 'tgt' ? 0 : hd, sh.k === 'tgt' ? 'tgt' : 'cast', u, isBombCaster ? '' : first ? `${LB(c[1])} ${((end - t) / 1000).toFixed(1)}` : '', end - firstEnd > 400, { n: c[1], end, tg: c[7], later: end - firstEnd > 400 });
+          const isBombCaster = D.EN.some(e => e.id === c[2] && /폭탄|bomb/i.test(e.name || '')); fillZone(sh, x, y, sh.k === 'tgt' ? 0 : hd, sh.k === 'tgt' ? 'tgt' : 'cast', u, isBombCaster ? '' : first ? `${/^unknown_/.test(c[1]) ? '' : LB(c[1]) + ' '}${((end - t) / 1000).toFixed(1)}` : '', end - firstEnd > 400, { n: c[1], end, tg: c[7], later: end - firstEnd > 400 });
         }
         // 쫄(메라시디아의 유령 등)이 쓰는 기술은 보스 시전바에 올리지 않음 (바닥 장판·이름은 그대로)
         const addC = D.boss && c[2] !== D.boss.id && D.EN.some(e => e.id === c[2] && !e.boss && (e.max || 0) < (D.boss.max || 0) * 0.3); // 체력이 보스의 30% 미만인 쫄만 (보스 둘 전투는 그대로)
@@ -925,9 +927,9 @@
           const [sx, sy] = toS(r[3], r[4]), k = KK(); ctx.globalAlpha = 1 - age / 900; ctx.strokeStyle = '#ffcf99'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(sx, sy, (1.2 + age / 900 * 1.8) * k, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; continue; }
         if (D.bh && D.bh.length && /^(초신성|만유인력|super ?nova|universal gravitation)$/i.test(r[1])) continue; // 블랙홀로 그림(SC.bh)
         const sh = fanW(r[1], r[0], shapeOf(r[1], isHelper(r[2]), !!r[6], r[8])); if (sh.k === 'none') continue;
-        if ((sh.k === 'c' || sh.k === 'donut') && isHelper(r[2]) && !(sh.ct && r.ct) && parked(D.er, i, 0, 3, 4, 7)) continue; // ct: 도우미는 한자리에 서 있어도 터지는 자리(시전 대상)를 앎
+        if ((sh.k === 'c' || sh.k === 'donut') && isHelper(r[2]) && !(sh.ct && r.ct) && !(sh.atOnly && (r[6] || (r.T && r.T.length))) && parked(D.er, i, 0, 3, 4, 7)) continue; // ct: 도우미는 한자리에 서 있어도 터지는 자리(시전 대상)를 앎
         ctx.globalAlpha = 1 - age / 900;
-        atSpots(sh, r).forEach(([x, y, tid], j) => fillZone(sh, x, y, sh.aim ? aimH(D, r[1], r[0], x, y, r[5]) : r[5], 'hit', 1, age < 500 && !j ? LB(r[1]) : '', false, { n: r[1], at: r[0], tg: tid, syn: D.syn })); ctx.globalAlpha = 1;
+        atSpots(sh, r).forEach(([x, y, tid], j) => fillZone(sh, x, y, sh.aim ? aimH(D, r[1], r[0], x, y, r[5]) : r[5], 'hit', 1, age < 500 && !j && !/^unknown_/.test(r[1]) ? LB(r[1]) : '', false, { n: r[1], at: r[0], tg: tid, syn: D.syn })); ctx.globalAlpha = 1;
       }
       // 전체 공격(바닥 장판 없음 · 거의 모두가 같이 맞음): 시전 중엔 판 테두리가 차오르고, 맞는 순간 판 전체가 번쩍 + 가운데서 고리가 퍼짐
       SC.rw = []; SC.rwc = null;
