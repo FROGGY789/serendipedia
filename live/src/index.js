@@ -9,7 +9,7 @@
  *  쉬는 연결은 잠재워 둠 (Hibernation) — 'ping' 에는 깨지 않고 'pong' */
 import { DurableObject } from 'cloudflare:workers';
 import { smNew, smOp, smInt } from './core.js';
-import { euNew, euOp, euDue, euName, euCode, EU_CODE, EU_PID } from './eu.js';
+import { euNew, euOp, euReset, euDue, euName, euCode, EU_CODE, EU_PID } from './eu.js';
 
 const okOrigin = o => !!o && (/^https:\/\/(froggy789\.github\.io|(www\.)?serendipedia\.com)$/i.test(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o));
 const J = JSON.stringify;
@@ -203,6 +203,10 @@ export class Eu extends Room {
     }
     if (!at.ok) return;
     if (j.t === 'at') { const f = smInt(j.f, 0, 9999) ? j.f : 0; if (f !== (at.f || 0)) { at.f = f; ws.serializeAttachment(at); this.all({ t: 'at', k: at.k, f }, ws); } return; }
+    if (j.t === 'rs') { // 방 초기화 (모두 지우기) → 모두에게 새 방 상태 · rs = 누른 사람
+      const now = Date.now(); euReset(this.r, now); for (const [w, a] of this.socks()) { a.f = 0; w.serializeAttachment(a); } const who = this.who(), v = this.view(); for (const [w, a] of this.socks()) send(w, { t: 'all', now, me: a.k, w: a.w, r: v, who, rs: at.n, rk: at.k });
+      await this.ctx.storage.put('r', this.r); await this.ctx.storage.setAlarm(euDue(this.r, 1, this.idle)); return;
+    }
     if (j.t !== 'ck' && j.t !== 'un' && j.t !== 'undo') return;
     const now = Date.now(), r = euOp(this.r, j, { n: at.n, k: at.k }, now); if (r.e) return send(ws, { t: 'no', e: r.e, now, d: this.r.d, log: this.r.log });
     this.all({ t: 'op', now, f: r.f, d: this.r.d[r.f] || null, log: this.r.log, k: at.k, a: j.t }); // 먼저 모두에게 (저장은 이어서 · 저장이 끝나야 실제로 나감)
