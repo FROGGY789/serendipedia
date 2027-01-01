@@ -8,7 +8,7 @@
  *   - 링크로 와서 고른 직업 · 레벨은 저장에 안 남김: 화면이 저장할 때 mask() 를 지나감 */
 (() => {
   if (window.JamLink) return;
-  const M = { quest: 'JamQuest', gear: 'JamGear', field: 'JamField', gath: 'JamGath', mob: 'JamMob', book: 'JamBook', ach: 'JamAch', sub: 'JamSub', hw: 'JamHw', etc: 'JamEtc', market: 'JamMarket', find: 'JamWiki' };
+  const M = { quest: 'JamQuest', gear: 'JamGear', field: 'JamField', gath: 'JamGath', mob: 'JamMob', book: 'JamBook', ach: 'JamAch', sub: 'JamSub', hw: 'JamHw', etc: 'JamEtc', market: 'JamMarket', find: 'JamWiki', craft: 'JamCraftHelp' };
   // 탭 → 권한 칸 ('' = 따로 없음)
   const T = {
     quest: { relic: 'quest.relic', tool: 'quest.tool', ult: 'quest.ult', jobgear: 'quest.jobgear', bq: 'quest.bq', unlock: 'quest.unlock', msq: 'quest.msq', tribe: 'quest.tribe', dol: 'quest.dol' },
@@ -17,6 +17,7 @@
     gath: { now: 'gath.timed', all: 'gath.timed', fav: 'gath.timed', log: 'gath.fish', crystal: 'gath.crystal', dmc: 'gath.dmc', ocean: 'gath.ocean', intu: 'gath.intu' },
     mob: { find: 'mob.find', ab: 'mob.find', s: 'mob.hunt', fate: 'mob.zone' },
     book: { sslog: 'book.sslog', hunt: 'book.hunt', craft: 'book.craft', gather: 'book.gather', coll: 'book.coll', card: 'book.card' },
+    craft: { desy: 'gath.desy' },
     sub: { sea: '', route: 'sub.route', price: '', make: 'sub.make' },
     hw: { mine: '', pick: '', fc: 'hw.fc' },
     etc: { macro: 'etc.macro', dye: 'etc.dye', tmap: 'tmap', wx: 'gath.wx', phr: 'etc.phr', spot: 'etc.spot', look: 'etc.look' },
@@ -56,6 +57,7 @@
     } else if (k === 'gath') { const n = num(b); if (n) { if (a === 'intu') o.fish = n; else if (n >= 2000000) { o.tab = 'all'; o.item = n - 2000000; } else o.id = n; } }
     else if (k === 'mob') { if (a === 'find' && num(b)) o.mob = num(b); else if (a === 's' && num(b)) o.mob = num(b); else if ((a === 'ab' || a === 'fate') && key(b)) { o.zone = num(b) || b; if (num(c)) o.fate = num(c); } }
     else if (k === 'book') { if (a === 'coll') { const t = { mount: 'm', minion: 'c', orch: 'o' }; if (b && own(t, b)) { o.t = t[b]; if (num(c)) o.id = num(c); } } else if (a === 'sslog' || a === 'card') { if (num(b)) o.id = num(b); } }
+    else if (k === 'craft') { const j = ['CRP', 'BSM', 'ARM', 'GSM', 'LTW', 'WVR', 'ALC', 'CUL'].indexOf(b); if (j >= 0) o.job = j; else if (b === 'rank' || b === 'dic') o.sub = b; else if ((b === 'd' || b === 'g') && num(c)) { o.it = num(c); o.get = b === 'g'; } }
     else if (k === 'sub') { if (a === 'sea' && num(b)) o.pt = num(b); }
     else if (k === 'etc') { if ((a === 'spot' || a === 'look') && key(b)) o.id = b; }
     return o;

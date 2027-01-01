@@ -67,6 +67,7 @@ export const PERMS = [
   { k: 'gath.intu', p: 'gath', t: '직감 낚시', d: ['v', 'v', 'v'] },
   { k: 'gath.wx', p: 'gath', t: '날씨 (기타 화면에 있음)', d: ['v', 'v', 'v'] },
   { k: 'gath.craft', p: 'gath', t: '제작 도우미', d: ['v', 'v', 'v'] },
+  { k: 'gath.desy', p: 'gath', t: '분해 가이드 (제작 도우미에 있음)', d: ['v', 'v', 'v'] },
   { k: 'gath.craftsync', p: 'gath', t: '제작 도우미 리스트 계정에 저장', d: ['w', 'w', 'w'] },
   { k: 'gath.sync', p: 'gath', t: '도감 체크 계정에 저장 (낚시 · 광부 · 원예)', d: ['w', 'w', 'w'] },
   // 보물지도 (2026-12 추가) — 채집 도우미처럼 저장된 표에 이 키가 없으면 아래 기본값을 씀. DB 바꿀 것 없음

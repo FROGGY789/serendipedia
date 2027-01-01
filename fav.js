@@ -10,7 +10,7 @@
   const T = { quest: { relic: '고대무기', tool: '채집 제작 전설도구', ult: '절 무기', jobgear: '잡룩', bq: '중요 퀘스트', unlock: '콘텐츠 해금', msq: '메인퀘스트', tribe: '우호부족', dol: '채집·제작 퀘스트' },
     gear: { guide: '직업 가이드', bis: 'BiS', calc: '계산표', cmp: '비교', lect: '강의' }, field: { dd: '딥던전', eureka: '에우레카', bz: '보즈야', cr: '초승달' },
     gath: { now: '시간제', all: '전체 목록', log: '낚시 도감', fav: '채집 즐겨찾기', crystal: '크리스탈 루트', dmc: '암흑물질', ocean: '먼바다 낚시', intu: '직감 낚시' }, mob: { find: '마물 검색', ab: 'A·B급', s: 'S급 소환', fate: '돌발' },
-    book: { sslog: '탐험수첩', hunt: '토벌수첩', craft: '제작수첩', gather: '채집수첩', coll: '수집 도감', card: '카드첩' }, sub: { sea: '해역 정보', route: '잠수함 루트', price: '잠수함 시세', make: '잠수함 제작' }, hw: { mine: '내 숙제', pick: '숙제 고르기', fc: '패션체크' },
+    book: { sslog: '탐험수첩', hunt: '토벌수첩', craft: '제작수첩', gather: '채집수첩', coll: '수집 도감', card: '카드첩' }, craft: { desy: '분해 가이드' }, sub: { sea: '해역 정보', route: '잠수함 루트', price: '잠수함 시세', make: '잠수함 제작' }, hw: { mine: '내 숙제', pick: '숙제 고르기', fc: '패션체크' },
     etc: { macro: '매크로', dye: '초코보 염색', tmap: '보물지도', wx: '날씨/시간', phr: '상용구 사전', spot: '포토 스팟', look: '룩템' },
     market: { price: '시세 검색', craft: '제작 수익', gather: '채집 수익', exchange: '화폐 교환', track: '재료 트래킹', cart: '장바구니', fav: '장터 즐겨찾기', fc: '우리 부대', set: '장터 설정' } };
   const JB = { PLD: '나이트', WAR: '전사', DRK: '암흑기사', GNB: '건브레이커', WHM: '백마도사', SCH: '학자', AST: '점성술사', SGE: '현자', MNK: '몽크', DRG: '용기사', NIN: '닌자', SAM: '사무라이', RPR: '리퍼', VPR: '바이퍼', BRD: '음유시인', MCH: '기공사', DNC: '무도가', BLM: '흑마도사', SMN: '소환사', RDM: '적마도사', PCT: '픽토맨서', BLU: '청마도사' };
@@ -54,6 +54,7 @@
     if (k === 'sub') return tx(`[data-x="p${q1(b)}"] .c-n`);
     if (k === 'mob') return a === 'find' ? tx('.jmb .pnl h2,.jmb .pnl h3,.jmb .pnl .nm') : a === 's' ? tx(`[data-smob="${q1(b)}"] .nm`) : c ? tx(`[data-fid="${q1(c)}"] b,[data-fate="${q1(c)}"] b`) : tx('.jmb-host h2,.jb h2') + (a === 'ab' ? ' A·B급' : ' 돌발');
     if (k === 'book') return a === 'coll' ? c ? b === 'orch' ? tx(`[data-cid="${q1(c)}"]`) : tx('.mq-dlg') : { mount: '탈것 도감', minion: '꼬마 친구 도감', orch: '오케스트리온 도감' }[b] || '' : '';
+    if (k === 'craft') return window.JamCraftDesy ? { d: 1, g: 1 }[b] ? window.JamCraftDesy.name() + (b === 'd' ? ' 분해' : ' 얻기') : b === 'rank' ? '분해 시세 랭킹' : '분해 가이드' : '';
     if (k === 'etc') return a === 'spot' ? ln(`[data-s="${q1(b)}"]`, 99) || [...document.querySelectorAll('.jspv.on h2')].filter(see).map(e => e.textContent.trim())[0] || '' : a === 'look' ? tx('.c.on[data-i]>b') : '';
     return '';
   }

@@ -71,6 +71,7 @@
     if (k === 'gath.wx' && 'gath.timed' in P) return P['gath.timed']; // 워커를 다시 올리기 전에는 「시간제 채집」 권한을 따라가요
     if (k === 'gath.intu' && 'gath.fish' in P) return P['gath.fish']; // 워커를 다시 올리기 전에는 「도감 (낚시)」 권한을 따라가요
     if (k === 'gath.craft') return 'gath.timed' in P ? P['gath.timed'] : 'v'; // 워커를 다시 올리기 전에는 「시간제 채집」 권한을 따라가요
+    if (k === 'gath.desy') return can('gath.craft'); // 워커를 다시 올리기 전에는 「제작 도우미」 권한을 따라가요
     if (k === 'etc.sync') return 'h'; // 워커를 다시 올리기 전: 초코보 염색은 이 브라우저에만 저장
     if (k === 'gath.craftsync') return 'h'; // 워커를 다시 올리기 전: 제작 도우미 리스트는 이 브라우저에만 저장
     if (k === 'gath.oach') return can('gath.ocean'); // 워커를 다시 올리기 전에는 「먼바다 낚시」 권한을 따라가요
@@ -220,7 +221,7 @@
     // 채집 도우미 탭 (.jgt 안만 · 장터 .jmk 탭과 이름이 겹쳐요)
     ['gath.timed', '.jgt .seg [data-tab="now"],.jgt .seg [data-tab="all"],.jgt .seg [data-tab="fav"]'], ['gath.alarm', '.jbell'],
     ['gath.fish', '.jgt .seg [data-tab="log"],.jgo .odx'], ['gath.crystal', '.jgt .seg [data-tab="crystal"]'], ['gath.dmc', '.jgt .seg [data-tab="dmc"]'], ['gath.ocean', '.jgt .seg [data-tab="ocean"],.jgt .seg .osub'], ['gath.oach', '.jgt .seg [data-osub="ach"]'],
-    ['gath.craft', '.jh-card[data-go="craft"],.jnav button[data-go="craft"]'],
+    ['gath.craft', '.jh-card[data-go="craft"],.jnav button[data-go="craft"]'], ['gath.desy', '.jcsw [data-csw="desy"]'],
     ['gath.intu', '.jgt .seg [data-tab="intu"],.jgt .fz-igo,.jgi-flo'],
     // 보물지도 탭 (.jtm 안만)
     ['tmap.gath', '.jtm .seg [data-tab="gath"]'], ['tmap.spot', '.jtm .seg [data-tab="spot"]'], ['tmap.kind', '.jtm .seg [data-tab="kind"]'], ['tmap.reward', '.jtm .seg [data-tab="reward"]'], ['tmap.ach', '.jtm .seg [data-tab="ach"]'],

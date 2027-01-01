@@ -21,6 +21,8 @@
   const WAYS = ['shop', 'mkt', 'get', 'craft'], WN = { shop: '상점에서 사기', mkt: '장터에서 사기', get: '구하기', craft: '직접 만들기' };
 
   const css = `
+.jcsw{display:flex;gap:3px;width:max-content;max-width:100%;padding:4px;margin:0 0 14px;border-radius:99px;background:#ffffffb0;box-shadow:0 1px 6px #2a204012}.jcsw button{display:flex;align-items:center;gap:7px;height:38px;line-height:38px;padding:1.5px 18px 0!important;border:0;border-radius:99px;background:none;font-weight:700;font-size:15.5px;color:#6b6585!important;white-space:nowrap;cursor:pointer}.jcsw button.on{background:#6d4fe0!important;color:#fff!important}.jcsw i{font-style:normal;margin-top:-1px}
+@media(prefers-color-scheme:dark){.jch-host{background:#15141b!important}.jcsw{background:#1f1d28}.jcsw button{color:#a9a5ba!important}.jcsw button.on{background:#7a5cf0!important;color:#fff!important}}
 .jch{--ink:#221d3d;--sub:#6b6585;--mute:#8a84a3;--fa:#8a84a3;--line:#e9e5f4;--ln2:#f1eef8;--pri:#6d4fe0;--pri2:#5a3fd0;--ac2:#efedff;--acl:#d6cffc;--ok:#16a36a;--ok2:#0e7f52;--okb:#effaf4;--card:#fff;--soft:#f4f2fa;--sgb:#ebe7f6;--time:#c93a70;--timeb:#fdeaf1;--trk:#e3def0;--ring:#c8c1e0;--fr:#0b655a;--pin:#221d3d;--dk:#221d3d;
 --c-shop:#a86500;--c-mkt:#2f6fc4;--c-get:#1c8a55;--c-craft:#6d4fe0;--b-shop:#fff3df;--b-mkt:#e6f0fc;--b-get:#e3f6ec;--b-craft:#efedff;--l-shop:#ecc98a;--l-mkt:#a3c6f0;--l-get:#8fd3b0;--l-craft:#c9bdf6;--wgb:#f1faf5;--wcb:#f6f3ff;--e:cubic-bezier(.3,.8,.3,1);
 color:var(--ink);max-width:1632px;margin:0 auto;padding:72px 36px 110px;font:500 14px/20px "Pretendard Variable",Pretendard,system-ui,sans-serif;word-break:keep-all}
@@ -329,7 +331,7 @@ color:var(--ink);max-width:1632px;margin:0 auto;padding:72px 36px 110px;font:500
   }
   function shell() {
     const art = window.JamHub && window.JamHub.art ? window.JamHub.art('craft', '_h') : '';
-    root.innerHTML = `<div class="top">${art ? `<span class="bdg" aria-hidden="true">${art}</span>` : ''}<h1>제작 도우미</h1><div class="lts" role="group" aria-label="리스트"></div><div class="note" role="status"></div></div><div class="step" role="group" aria-label="순서">${[['담기', 'data-bk="top"'], ['고르기', 'data-bk="mat"'], ['출발', 'data-st']].map(([t, d], i) => `${i ? '<u></u>' : ''}<button type="button" class="s" ${d}><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 12.3l3.3 3.4 6.3-7.2" pathLength="1"/></svg><em>${i + 1}</em></i><b>${t}</b><small></small></button>`).join('')}<button type="button" class="lk" data-all hidden></button></div><div class="askw"></div>
+    root.innerHTML = `${sw('craft')}<div class="top">${art ? `<span class="bdg" aria-hidden="true">${art}</span>` : ''}<h1>제작 도우미</h1><div class="lts" role="group" aria-label="리스트"></div><div class="note" role="status"></div></div><div class="step" role="group" aria-label="순서">${[['담기', 'data-bk="top"'], ['고르기', 'data-bk="mat"'], ['출발', 'data-st']].map(([t, d], i) => `${i ? '<u></u>' : ''}<button type="button" class="s" ${d}><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 12.3l3.3 3.4 6.3-7.2" pathLength="1"/></svg><em>${i + 1}</em></i><b>${t}</b><small></small></button>`).join('')}<button type="button" class="lk" data-all hidden></button></div><div class="askw"></div>
       <div class="v1"><section class="card band"><div class="ad"><div class="sb">${MAG}<input type="search" placeholder="만들 물건 이름 · 초성도 돼요" aria-label="만들 물건 찾기" autocomplete="off" role="combobox" aria-expanded="false"><div class="sr" hidden role="listbox"></div></div></div><ul class="its"></ul><div class="smb" hidden></div></section>
       <div class="ri"></div><div class="dock" hidden><div><b><span class="pf"></span><span class="tot n">0</span>길</b><small class="k"></small></div><button type="button" class="btn" data-st>출발하기</button></div></div>
       <div class="v2" hidden></div><div class="toast" role="status" aria-live="polite"></div>`;
@@ -670,13 +672,28 @@ color:var(--ink);max-width:1632px;margin:0 auto;padding:72px 36px 110px;font:500
   function tickT() { if (!root || !root.isConnected || !root.offsetParent) return; $$('[data-tw]').forEach(e => { const [h, u, k] = e.dataset.tw.split('|'), t = twS([h.split('.').map(Number), +u], k); if (e.textContent !== t) { e.textContent = t; if (e.classList.contains('tag')) { const o = /^지금/.test(t); e.classList.toggle('ok', o); e.classList.toggle('t', !o); } } }); if (S.go && T && !all && $('.grl')) { rail(); noteP(); } const et = $('[data-et]'); if (et) et.textContent = '지금 ET ' + etT(Date.now() / EM % 1440); }
   function start() { draw(); loadIdx().then(() => { ldS = ''; if (root) { redraw(); } }, () => { ldS = 'er'; draw(); }); }
   const onAuth = () => { if (root && (AU() ? String(AU().user.id) !== S.u || syS === 'lo' : syS !== 'lo')) pull(); }, onVis = () => { if (document.visibilityState === 'visible' && root && AU() && syS !== 'wt') pull(); };
+  // 위쪽 「제작 도우미 | 분해 가이드」 · 분해 가이드(craft-desy.js)는 처음 누를 때 받음
+  const okD = () => { const A = window.JamAuth; return !(A && A.active) || A.can('gath.desy') !== 'h'; };
+  const sw = k => okD() ? `<div class="jcsw" role="tablist" aria-label="제작 도우미 화면">${[['craft', '🔨', '제작 도우미'], ['desy', '🧪', '분해 가이드']].map(t => `<button type="button" role="tab" data-csw="${t[0]}" aria-selected="${t[0] === k}"${t[0] === k ? ' class="on"' : ''}><i aria-hidden="true">${t[1]}</i>${t[2]}</button>`).join('')}</div>` : '';
+  let host = null, tabNow = 'craft', dsP = null;
+  const onSw = e => { const b = e.target.closest && e.target.closest('[data-csw]'); if (b && b.dataset.csw !== tabNow) { e.stopPropagation(); mount(host, { tab: b.dataset.csw }); top0(); } };
+  function toDesy(o) {
+    addCss(); unmount0(); tabNow = 'desy'; const h = host; if (!h.querySelector(':scope>.jdz')) h.innerHTML = '<div class="jdz"></div>';
+    (window.JamCraftDesy ? Promise.resolve() : dsP || (dsP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = './craft-desy.js?v=' + VER; s.onload = ok; s.onerror = no; document.head.appendChild(s); }))).then(() => { if (host === h && tabNow === 'desy') window.JamCraftDesy.mount(h, o); }, () => { dsP = null; if (tabNow === 'desy') { mount(h, { tab: 'craft' }); toast('분해 가이드를 못 받았어요. 다시 눌러 주세요'); } });
+  }
+  // 권한이 없으면 제작 도우미로 · 그냥 들어오면 마지막에 보던 쪽
   function mount(h, o) {
-    addCss(); let el = h.querySelector(':scope>.jch'); if (!el) { h.innerHTML = ''; el = document.createElement('div'); el.className = 'jch'; h.appendChild(el); } o = o || takeAt(); if (root !== el) { unmount(); root = el; rdS(); shell(); el.onclick = click; el.onchange = change; el.onkeydown = key; ['jmz', 'pointermove', 'pointerup'].forEach(k => el.addEventListener(k, onZ, { passive: true })); el.addEventListener('focusout', e => { if (e.target.matches && e.target.matches('[data-ren]')) { ren = false; setTimeout(() => root && tabs(), 0); } }); iv = setInterval(tickT, 20000); addEventListener('jam:auth', onAuth); document.addEventListener('visibilitychange', onVis); T = null; start(); pull(); }
+    if (host !== h) { host = h; h.addEventListener('click', onSw, true); } o = o || takeAt(); const t = (o ? o.tab || 'craft' : tabNow) === 'desy' && okD() ? 'desy' : 'craft';
+    if (t === 'desy') return toDesy(o); if (tabNow === 'desy' && window.JamCraftDesy) window.JamCraftDesy.unmount(); tabNow = 'craft'; mount0(h, o);
+  }
+  function unmount() { if (tabNow === 'desy' && window.JamCraftDesy) window.JamCraftDesy.unmount(); unmount0(); }
+  function mount0(h, o) {
+    addCss(); let el = h.querySelector(':scope>.jch'); if (!el) { h.innerHTML = ''; el = document.createElement('div'); el.className = 'jch'; h.appendChild(el); } if (root !== el) { unmount0(); root = el; rdS(); shell(); el.onclick = click; el.onchange = change; el.onkeydown = key; ['jmz', 'pointermove', 'pointerup'].forEach(k => el.addEventListener(k, onZ, { passive: true })); el.addEventListener('focusout', e => { if (e.target.matches && e.target.matches('[data-ren]')) { ren = false; setTimeout(() => root && tabs(), 0); } }); iv = setInterval(tickT, 20000); addEventListener('jam:auth', onAuth); document.addEventListener('visibilitychange', onVis); T = null; start(); pull(); }
     if (o && o.item) askItem(o.item, o.n); else if (o && o.list) takeList(o.list);
   }
   // 다른 화면에서 { k:'craft', item } 으로 부름 → 넣을지 묻는 모습으로 · { k:'craft', list: { n: 이름, it: [[물건, 개수] …], one 개수 = 만드는 횟수, w { 재료: 방법 }, ck { 구한 재료: 1 } } } → 늘 새 리스트로 (있던 리스트는 안 건드림 · 똑같이 보낸 것이 있으면 그것을 엶)
   function takeAt() { const a = window.JamOpenAt; if (!a || a.k !== 'craft') return null; window.JamOpenAt = null; return a; }
-  addEventListener('jam:openat', () => { if (!root || !root.isConnected) return; const a = takeAt(); if (a && a.item) askItem(a.item, a.n); else if (a && a.list) takeList(a.list); });
+  addEventListener('jam:openat', () => { const w = window.JamOpenAt; if (host && host.isConnected && !host.hidden && w && w.k === 'craft' && (w.tab === 'desy' || tabNow === 'desy')) { mount(host, takeAt()); return; } if (!root || !root.isConnected) return; const a = takeAt(); if (a && a.item) askItem(a.item, a.n); else if (a && a.list) takeList(a.list); });
   function takeList(o) {
     askId = 0; menu = ren = false;
     loadIdx().then(() => o.one ? ensure(o.it.map(x => +x[0]).filter(i => POS.has(i))) : 0).then(() => { // one = 개수가 「만드는 횟수」
@@ -697,6 +714,6 @@ color:var(--ink);max-width:1632px;margin:0 auto;padding:72px 36px 110px;font:500
     try { const g = k => JSON.parse(localStorage.getItem(k) || 'null') || {}, A = g('jamkeon.craft.sent'), M = g('jamkeon.craft.made'); let n = 0; it.forEach(([i]) => (A[i] || []).forEach(([r, j]) => { M[r] = j; n++; })); if (n) localStorage.setItem('jamkeon.craft.made', JSON.stringify(M)); return n; } catch (e) { return 0; }
   }
   function askItem(id, n) { const q0 = Math.min(MAXN, Math.max(1, +n || 1)); askId = +id || 0; askQ = q0; S.go = 0; if (IDX) { draw(); if (POS.has(askId)) ensure([askId]).then(() => { if (askId === +id && askQ === 1 && !n && PD[id].r.y > 1) { askQ = PD[id].r.y; ask(); } }, () => {}); } top0(); }
-  function unmount() { if (!root) return; if (syT && syS === 'wt') { clearTimeout(syT); send(); } clearInterval(iv); clearTimeout(ckT); clearTimeout(prT); treeOff(); if (RO) RO.disconnect(); removeEventListener('jam:auth', onAuth); document.removeEventListener('visibilitychange', onVis); root.onclick = root.onchange = root.onkeydown = null; root.innerHTML = ''; root = null; prBusy = false; menu = ren = false; }
-  window.JamCraftHelp = { mount, unmount, ask: askItem, _t: { loadIdx, ensure, plan, closure, setPrice: (id, v) => PC.set(mkScope().key + '|' + id, { t: Date.now(), v }) } };
+  function unmount0() { if (!root) return; if (syT && syS === 'wt') { clearTimeout(syT); send(); } clearInterval(iv); clearTimeout(ckT); clearTimeout(prT); treeOff(); if (RO) RO.disconnect(); removeEventListener('jam:auth', onAuth); document.removeEventListener('visibilitychange', onVis); root.onclick = root.onchange = root.onkeydown = null; root.innerHTML = ''; root = null; prBusy = false; menu = ren = false; }
+  window.JamCraftHelp = { mount, unmount, sw, at: () => tabNow === 'desy' ? window.JamCraftDesy ? ['desy', ...window.JamCraftDesy.at()] : null : [], ask: (i, n) => { if (tabNow === 'desy' && host) mount(host, { item: i, n }); else askItem(i, n); }, _t: { loadIdx, ensure, plan, closure, setPrice: (id, v) => PC.set(mkScope().key + '|' + id, { t: Date.now(), v }) } };
 })();
