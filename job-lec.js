@@ -17,7 +17,7 @@
  */
 (function () {
   'use strict';
-  const V = '20270122j', LS = 'jamkeon.joblec';
+  const V = '20270122k', LS = 'jamkeon.joblec';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ICO = n => { const s = String(n).padStart(6, '0'); return `https://v2.xivapi.com/api/asset?format=png&path=ui/icon/${s.slice(0, 3)}000/${s}_hr1.tex`; };
   const memo = {}; let ov = null;
