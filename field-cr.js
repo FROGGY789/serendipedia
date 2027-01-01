@@ -53,12 +53,7 @@
     for (let i = 1; i < 2400; i++) if (ok(s + i * H)) return { next: s + i * H };
     return {};
   }
-  function strip(z, now) {
-    const s = Math.floor(now / C.P) * C.P, nt = night(now); let cells = '';
-    for (let i = 0; i < 8; i++) { const m = s + i * C.P, w = C.wAt(z, m), who = z.mobs.find(o => o.w === w); cells += `<div class="wc${i === 0 ? ' cur' : ''}"${who ? ` title="${E(who.n)}"` : ''}><b class="nw">${WX[w] || ''} ${E(w)}</b><small class="nw">${i === 0 ? '지금' : C.hm(m)}</small></div>`; }
-    return `<div class="clk"><div class="cl"><b>${String(C.etH(now)).padStart(2, '0')}:${String(C.etM(now)).padStart(2, '0')}</b><span class="nw">에오르제아 시간</span></div>${nt ? pill('warn', '🌙 밤 마물 시간') : pill('wx', '☀️ 낮')}</div>
-      <div class="wbox"><div class="wt"><b class="nw">${E(z.name)} 날씨</b><span class="ka">한 칸 = 실제 23분 20초 · 망자는 22시~4시에만 나와요</span></div><div class="wl">${cells}</div></div>`;
-  }
+  const strip = (z, now) => C.strip1(z, now, { wx: WX, nt: night(now), who: w => (z.mobs.find(o => o.w === w) || {}).n });
 
   /* ---------- 목록 ---------- */
   const lv = m => m.l[0] === m.l[1] ? m.l[0] : m.l[0] + '~' + m.l[1];
@@ -75,12 +70,12 @@
     const head = `<div class="lh"><span class="ord crk" role="tablist">${['c', 'f', 'm'].map(k => `<button type="button" role="tab" aria-selected="${b.k === k}" class="${b.k === k ? 'on' : ''}" data-rk="${k}">${nm[k]} ${(k === 'c' ? z.ces : k === 'f' ? z.fates : z.mobs).length}</button>`).join('')}</span></div>`
       + (b.k === 'm' ? `<div class="bands crbd"><button type="button" class="lvb${b.bd < 0 ? ' on' : ''}" data-rbd="-1">전체</button>${BN[b.z].map((t, i) => `<button type="button" class="lvb${b.bd === i ? ' on' : ''}" data-rbd="${i}">${t}</button>`).join('')}</div>` : '');
     if (!L.length) return head + '<div class="none">찾는 것이 없어요</div>';
-    return head + L.map(e => {
+    return head + '<div class="its g2">' + L.map(e => {
       let l, r2;
       if (e.k === 'm') { l = `<span class="lvn crlv">${lv(e)}</span>`; r2 = el(e.e) + cond(e) + (e.w || e.night ? C.stPill(stat(z, e, now), now) : '') + (e.ce ? pill('ac', '비상 조우를 불러요') : ''); }
       else { l = `<span class="lvn ${e.k === 'c' ? 'crc' : e.pot ? 'crp' : 'crf'}">${e.no}</span>`; r2 = el(e.w) + (e.k === 'c' ? (e.sp ? pill('', e.sp[1] + ' 잡기') : pill('', '저절로 열려요')) + (D.shard[e.key] ? pill('ok', '소울 샤드 ' + D.shard[e.key].n) : '') : e.pot ? pill('ac', '30분마다') : ''); }
       return `<div class="it${b.s === e.key ? ' sel' : ''}"><button type="button" class="ib" data-rs="${e.key}"><span class="r1">${l}<span class="nmn">${E(title(e))}</span></span>${r2 ? `<span class="r2">${r2}</span>` : ''}</button></div>`;
-    }).join('');
+    }).join('') + '</div>';
   }
 
   /* ---------- 지도 ---------- */
@@ -104,14 +99,10 @@
     if (sel && sel.x && here(sel.u)) h += `<span class="mk tl" style="${at(sel.x, sel.y)}">${E(title(sel))}</span>`;
     return h + '</div><span class="mmsg">지도 불러오는 중…</span></div>';
   }
-  const LEG = { ae: ['에테라이트', 'sw-ae'], c: ['비상 조우', 'crsw crc'], f: ['돌발 임무', 'crsw crf'], p: ['마법 항아리', 'crsw crp'], m: ['마물 (숫자 = 레벨)', 'crsw crm'], box: ['은색 상자', 'crsw crbx s'], b2: ['청동 상자', 'crsw crbx'], pot: ['항아리 상자', 'crsw crpt p0'], lo: ['탐사 지점', 'crsw crlo'] };
-  function mapCard(z, now) {
-    const b = B(), sel = find(z, b.s), L = b.L, lg = ['ae', 'c', 'f', 'p', 'm', 'box', 'b2', 'pot', 'lo'].filter(k => (k === 'p' ? L.f : k === 'b2' ? L.box : L[k]));
-    return `<div class="mbar"><span class="pl wt2 nw">${E(b.u ? z.under : z.name)}</span><span class="pl wt2">지식 레벨 ${z.lv}</span><span class="pl wt2">지금 ${E(C.wAt(z, now))}</span>${z.map2 ? `<span class="ord cru"><button type="button" class="${b.u ? '' : 'on'}" data-ru="0">지상</button><button type="button" class="${b.u ? 'on' : ''}" data-ru="1">${E(z.under)}</button></span>` : ''}</div>
-      <div class="mrow me"><div class="mbox">${mapHtml(z)}</div>${sel ? popHtml(z, sel, now) : '<div class="phint">목록이나 지도에서 번호를 누르면 여기에 여는 법 · 요령 · 받는 것이 나와요.<br><br>파란 마름모는 에테라이트예요. 가까이 가면 바로 쓸 수 있게 되고, 레벨은 상관없어요.</div>'}</div>
-      <div class="mleg">${lg.map(k => `<span><i class="${LEG[k][1]}"></i>${LEG[k][0]}</span>`).join('')}${L.car ? '<span>🥕 당근 자리</span>' : ''}<span>🗼 포크 타워</span></div>
-      <div class="crnp"><div class="cap">거점에 있는 사람 (누르면 지도에서 보여요)</div>${z.npcs.map((n, i) => `<button type="button" class="crnb${b.s === 'n' + i ? ' on' : ''}" data-rs="n${i}"><b class="nw">${E(n[0])}</b><span>${E(n[1])}</span>${xy(n[2], n[3])}</button>`).join('')}</div>`;
-  }
+  const LAY = [['c', '비상 조우', '<i class="crsw crc"></i>'], ['f', '돌발 임무', '<i class="crsw crf"></i>'], ['m', '마물', '<i class="crsw crm"></i>'], ['ae', '에테라이트', '<i class="sw-ae"></i>'], ['np', '거점 사람', '<i class="sw-tr"></i>'], ['box', '보물상자', '<i class="crsw crbx s"></i><i class="crsw crbx"></i>'], ['car', '당근', '<i class="emo">🥕</i>'], ['pot', '항아리 상자', '<i class="crsw crpt p0"></i>'], ['lo', '탐사 지점', '<i class="crsw crlo"></i>']];
+  const mapCard = z => { const b = B(); return `<div class="mbox">${mapHtml(z)}</div>${z.map2 ? `<div class="mtop"><span class="ord cru"><button type="button" class="${b.u ? '' : 'on'}" data-ru="0">지상</button><button type="button" class="${b.u ? 'on' : ''}" data-ru="1">${E(z.under)}</button></span></div>` : ''}${C.mlay(LAY.map(([k, t, i]) => `<button type="button" class="lay${b.L[k] ? '' : ' off'}" data-rl="${k}" aria-pressed="${!!b.L[k]}">${i}<span class="nw">${t}</span></button>`).join(''))}`; };
+  const dtHtml = (z, now) => { const e = find(z, B().s); return e ? popHtml(z, e, now) : '<div class="phint">목록이나 지도에서 번호를 누르면 여는 법 · 요령 · 받는 것이 여기에 나와요</div>'; };
+  const npHtml = z => `<div class="crnp">${z.npcs.map((n, i) => `<button type="button" class="crnb${B().s === 'n' + i ? ' on' : ''}" data-rs="n${i}"><b class="nw">${E(n[0])}</b><span>${E(n[1])}</span>${xy(n[2], n[3])}</button>`).join('')}</div>`;
   // 생김새 사진 (assets/crmob/<마물 이름 번호>.webp) — 없으면 아무것도 안 넣음
   const phFig = (l, c) => l && l.length ? `<div class="${c}">${l.map(p => `<figure><img src="${C.BASE}assets/crmob/${p[0]}.webp?v=${C.VER}" alt="${E(p[1])} 생김새" loading="lazy" draggable="false"><figcaption>${E(p[2] || p[1])}</figcaption></figure>`).join('')}</div>` : '';
   const iti = (o, n) => `<span class="crit"><img src="${ICO(o.ic)}" alt="" loading="lazy" width="24" height="24"><span>${E(o.n)}${n > 1 ? ' ' + n + '개' : ''}</span></span>`;
@@ -126,7 +117,7 @@
   }
   // 설명 칸: 여는 법 · 요령 · 받는 것 탭 (모양은 field.js peHtml — 에우레카와 같음)
   function popHtml(z, e, now) {
-    const b = B(), pc = e.x ? ` data-px="${C.pct(e.x, z)}" data-py="${C.pct(e.y, z)}"` : '', go = o => C.peHtml(Object.assign({ n: title(e), pc, x: 'data-rx', tabs: [] }, o));
+    const b = B(), go = o => C.peHtml(Object.assign({ n: title(e), x: 'data-rx', tabs: [] }, o));
     if (e.k === 'n') return go({ sub: ['거점에 있는 사람'], pills: xy(e.x, e.y), top: `<p>${E(e.t)}</p>` });
     if (e.k === 'l') return go({ no: `<span class="lvn crlo">${e.i}</span>`, sub: ['탐사 지점'], pills: xy(e.x, e.y) + (e.u ? pill('', '지하') : ''), top: `<p>가까이 가서 조사하면 탐사기록 ${e.i}번이 채워져요.</p><div class="rw"><button type="button" class="ck${b.nt[e.i] ? ' on' : ''}" data-rn="${e.i}" aria-pressed="${!!b.nt[e.i]}" aria-label="모음">${b.nt[e.i] ? '✓' : ''}</button><span class="nw">${b.nt[e.i] ? '모았어요' : '아직 안 모았어요'}</span></div>` });
     if (e.k === 'm') {
@@ -145,12 +136,7 @@
   }
   const AG = { 눈: '앞을 지나가면 봐요. 뒤로 돌아가세요.', 소리: '뛰면 들어요. 가까이서는 걸으세요.', 가까이: '가까이 가면 바로 덤벼요.', 마법: '가까이서 마법을 쓰면 덤벼요.', '소리 · 피': '뛰는 소리와 HP가 낮은 사람에게 덤벼요.' };
 
-  function sideHtml(z, now) {
-    const b = B(), n = { ae: z.camps.length, np: z.npcs.length, c: z.ces.length, f: z.fates.length, m: z.mobs.filter(m => m.x).length, box: z.box.length, car: z.car.length, pot: Object.values(z.pot).reduce((a, l) => a + l.length, 0), lo: z.lore.length }, nm = { ae: '에테라이트', np: '거점 사람', c: '비상 조우', f: '돌발 임무', m: '마물', box: '보물상자', car: '당근', pot: '항아리 상자', lo: '탐사 지점' };
-    return `<input class="srch" type="search" data-rq placeholder="보스 · 마물 · 약점 · 기록 이름" value="${E(Q)}" aria-label="초승달 섬에서 찾기">
-      <div class="lays">${LK.map(k => `<button type="button" class="lay${b.L[k] ? '' : ' off'}" data-rl="${k}" aria-pressed="${!!b.L[k]}"><span class="ck${b.L[k] ? ' on' : ''}">${b.L[k] ? '✓' : ''}</span><span class="nw">${nm[k]}</span><em>${n[k]}</em></button>`).join('')}</div>
-      <div class="lst" data-r="list">${listHtml(z, now)}</div>`;
-  }
+  const sideHtml = (z, now) => `<input class="srch" type="search" data-rq placeholder="보스 · 마물 · 약점 · 기록 찾기" value="${E(Q)}" aria-label="초승달 섬에서 찾기"><div class="lst" data-r="list">${listHtml(z, now)}</div>`;
 
   /* ---------- 처음 가면 · 알아 두기 ---------- */
   const kv = (a, t) => `<div class="kv"><span class="pl ac">${a}</span><span>${t}</span></div>`;
@@ -173,7 +159,7 @@
     const a4 = kv('은색 · 청동', '섬 곳곳에 있고 사람마다 따로 열어요. 비상 조우나 돌발 임무가 끝나면 다시 차요.') + kv('당근', '상자에서 가끔 재물당근이 나와요. 갉아 먹은 당근 자리에서 쓰면 토끼가 나와 황금 상자를 줘요.') + kv('마법 항아리', '두 자리에서 30분마다 번갈아 나와요. 끝난 뒤 묻힌 상자를 찾아요. 한 번에 20명까지 받아요.');
     const a5 = kv('쾌청 10%', '초승달 봄') + kv('흐림 15%', '초승달 드루바') + kv('비 10%', '초승달 무스') + kv('환영 15%', '초승달 미믹') + kv('환시 5%', '초승달 광대') + kv('맑음 45%', '날씨 마물이 없어요.') + kv('신기루', '포크 타워가 열릴 때만 오는 날씨예요.') + '<p class="note">날씨 마물은 금화(북부는 백금화)를 더 많이 줘요. 망자는 에오르제아 22시부터 4시까지만 나와요.</p>';
     const a6 = '<ul class="ul"><li>지식 크리스탈 효과를 안 받고 나가요. 30분마다 다시 걸어야 해요.</li><li>레벨이 낮은데 길 한가운데로 뛰어요. 소리를 듣는 마물 옆에서는 걸으세요.</li><li>파란 원 끝에 서 있다가 닫히는 순간 밀려나요. 안쪽에 서 있으세요.</li><li>잡을 자꾸 바꿔 경험치가 흩어져요. 하나씩 통달하는 편이 빨라요.</li><li>은화가 가득 찬 채로 계속 모아요. 거점에 들를 때마다 쓰세요.</li><li>힘의 탑에서 도적보다 앞서 걸어요. 함정을 밟으면 살릴 기회가 줄어요.</li><li>쓰러지자마자 돌아가요. 잠깐 기다리면 되살려 주는 사람이 많아요.</li></ul>';
-    return C.acc('cr-in', '🚪 들어가기 · 규칙', a1, true) + C.acc('cr-lv', '📈 지식 레벨', a2, true) + C.acc('cr-ce', '🔥 비상 조우', a3) + C.acc('cr-bx', '🎁 상자 · 당근 · 항아리', a4) + C.acc('cr-wx', '🌦️ 날씨와 밤 마물', a5) + C.acc('cr-no', '⚠️ 자주 하는 실수', a6);
+    return C.box('🚪 들어가기 · 규칙', a1) + C.box('📈 지식 레벨', a2) + C.box('🔥 비상 조우', a3) + C.box('🎁 상자 · 당근 · 항아리', a4) + C.box('🌦️ 날씨와 밤 마물', a5) + C.box('⚠️ 자주 하는 실수', a6);
   }
 
   /* ---------- 서포트 잡 ---------- */
@@ -231,23 +217,21 @@
   }
 
   /* ---------- 전체 ---------- */
+  // 넓은 화면: 처음에는 목록 맨 위 것을 펴 둠 (닫으면 그대로 닫힘)
+  const auto = z => { const b = B(), e = innerWidth > 1100 && !b.s && !b.cl && rows(z)[0]; if (e) { b.s = e.key; b.au = 1; } };
   function html(now) {
     if (!D) { data(); return `<div class="card"><div class="none">${err ? err + ' <button type="button" class="bt gh" data-rre>다시 받기</button>' : '초승달 자료 받는 중…'}</div></div>`; }
     const b = B(), z = zone(); if (b.s && !find(z, b.s)) b.s = '';
-    return `<div class="crx"><div class="lecbar"><div><b class="nw">🌙 초승달 섬이 처음이라면</b><span class="sub">${LECT}</span></div><button type="button" class="lecgo" data-crlec="1">📖 강의 시작</button></div>
-      <div class="zbar crz" role="tablist" aria-label="초승달 구역">${D.zones.map((x, i) => `<button type="button" role="tab" aria-selected="${!b.bx && i === b.z}" class="zt${!b.bx && i === b.z ? ' on' : ''}" data-rz="${i}"><span class="nw">${E(x.name)}</span><i>레벨 ${x.lv}</i></button>`).join('')}<button type="button" role="tab" aria-selected="${!!b.bx}" class="zt${b.bx ? ' on' : ''}" data-rzx><span class="nw">상자 확률</span></button></div>${b.bx ? '<div data-bxx="cr"><div class="card"><div class="none">상자 확률 화면 받는 중…</div></div></div>' : `
-      <div class="card now" data-r="strip">${strip(z, now)}</div>
-      <div class="grid"><div class="card side">${sideHtml(z, now)}</div><div class="card mapc" data-r="map">${mapCard(z, now)}</div></div>
-      <div class="row2"><div class="card"><h3 class="nw h3l">🧭 처음 가면 이 순서로${lz('first', '그림으로 보기')}</h3>${firstHtml()}</div><div class="card"><h3 class="nw">📘 알아 두기</h3>${knowHtml()}</div></div>
-      <div class="card ba" data-r="job">${jobHtml()}</div>
-      <div class="card ba"><h3 class="nw">📜 퀘스트 순서</h3><div class="crqg" data-r="quest">${questHtml()}</div></div>
-      <div class="card ba" data-r="raid">${raidHtml()}</div>
-      <div class="card ba">${shopHtml()}</div>
-      <div class="card ba" data-r="note">${noteHtml()}</div>
-      <div class="card ba crrel"><div><h3 class="nw">🗡️ 팬텀 웨폰</h3><p>초승달 섬을 돌면 함께 만들 수 있는 유물 무기예요. 돌발 임무와 비상 조우에서 나오는 데미아트마가 재료예요. 단계마다 모을 것은 퀘스트 페이지에 정리해 두었어요.</p></div><button type="button" class="bt" data-rgq>유물 무기 보러 가기</button></div>`}</div>`;
+    const bar = `<div class="zbar crz" role="tablist" aria-label="초승달 구역">${D.zones.map((x, i) => `<button type="button" role="tab" aria-selected="${!b.bx && i === b.z}" class="zt${!b.bx && i === b.z ? ' on' : ''}" data-rz="${i}"><span class="nw">${E(x.name)}</span><i>레벨 ${x.lv}</i></button>`).join('')}<button type="button" role="tab" aria-selected="${!!b.bx}" class="zt${b.bx ? ' on' : ''}" data-rzx><span class="nw">상자 확률</span></button></div>`;
+    if (b.bx) return `<div class="crx"><div class="fxt">${bar}</div><div data-bxx="cr"><div class="card"><div class="none">상자 확률 화면 받는 중…</div></div></div></div>`;
+    auto(z);
+    return `<div class="crx">${C.shell({ bar, strip: strip(z, now), map: mapCard(z), T: [['ls', '🔥', '교전 · 마물', C.lsHtml(sideHtml(z, now), dtHtml(z, now))],
+      ['kn', '📘', '알아 두기', `<h3 class="nw h3l">🧭 처음 가면 이 순서로${lz('first', '그림으로 보기')}</h3>${firstHtml()}${C.two(knowHtml())}${C.box('⛺ 거점에 있는 사람 (누르면 지도에 보여요)', npHtml(z))}`],
+      ['job', '🎽', '서포트 잡', `<div data-r="job">${jobHtml()}</div>`],
+      ['q', '📜', '퀘스트', `<div class="crqg" data-r="quest">${questHtml()}</div>${C.box('🗡️ 팬텀 웨폰', '<p>초승달 섬을 돌면서 함께 만드는 유물 무기예요. 재료인 데미아트마는 돌발 임무와 비상 조우에서 나와요. 단계마다 모을 것은 퀘스트 페이지에 있어요.</p><button type="button" class="bt" data-rgq>유물 무기 보러 가기</button>')}`],
+      ['raid', '🗼', '포크 타워', `<div data-r="raid">${raidHtml()}</div>`], ['shop', '🪙', '장비', shopHtml()], ['note', '📖', '탐사기록', `<div data-r="note">${noteHtml()}</div>`]] })}</div>`;
   }
   /* 📖 입문 강의 — field-crdeck.js 를 누를 때만 받아 옴 · data-crlec: 처음 열 장 또는 부 이름 */
-  const LECT = '10부 57장 · 그림을 넘기면서 하나씩 따라가는 첫 탐사';
   const lz = (n, t) => `<button type="button" class="lecz" data-crlec="${n}">📖 ${t}</button>`;
   let dkP = null;
   function deckJs() {
@@ -267,24 +251,27 @@
     const r = C.root(); if (!r || !D) return; const z = zone();
     const st = r.querySelector('[data-r="strip"]'), ls = r.querySelector('[data-r="list"]'), mp = r.querySelector('[data-r="map"]');
     if (st) C.patch(st, strip(z, now)); if (ls) C.patch(ls, listHtml(z, now));
-    if (mp) { const p = mp.querySelector('.pop'), sc = p ? p.scrollTop : 0; C.patch(mp, mapCard(z, now)); const p2 = mp.querySelector('.pop'); if (p2) p2.scrollTop = sc; C.wire(); }
+    const dt = r.querySelector('[data-r="dt"]'); if (dt) C.patch(dt, dtHtml(z, now));
+    if (mp) { C.patch(mp, mapCard(z)); C.wire(); }
   }
   // 고른 것 · 켠 것이 바뀌면 지도 표시만 새로 (그림은 그대로)
   function redo() {
     const r = C.root(), z = zone(), now = Date.now(); if (!r) return;
-    const sd = r.querySelector('.side'); if (sd) { const l = sd.querySelector('.lst'), y = l ? l.scrollTop : 0; sd.innerHTML = sideHtml(z, now); const n = sd.querySelector('.lst'); if (n) n.scrollTop = y; C.slide(); }
+    const sd = r.querySelector('.side'); if (sd) { const y = sd.scrollTop; sd.innerHTML = sideHtml(z, now); sd.scrollTop = y; }
+    const dt = r.querySelector('[data-r="dt"]'); if (dt) { dt.innerHTML = dtHtml(z, now); dt.scrollTop = 0; } C.slide();
+    r.querySelectorAll('.crnb').forEach(e => e.classList.toggle('on', e.dataset.rs === B().s));
     const mp = r.querySelector('[data-r="map"]'); if (!mp) return;
-    const img = mp.querySelector('.map img'); mp.innerHTML = mapCard(z, now);
+    const img = mp.querySelector('.map img'); mp.innerHTML = mapCard(z);
     const n = mp.querySelector('.map img'); if (img && n && img.getAttribute('src') === n.getAttribute('src')) { n.replaceWith(img); mp.querySelector('.map').classList.add('ok'); }
     C.wire();
   }
   function select(key, from) {
-    const b = B(), z = zone(); b.s = b.s === key && from === 'pin' ? '' : key;
+    const b = B(), z = zone(); b.s = b.s === key && from === 'pin' ? '' : key; b.au = 0; b.cl = b.s ? 0 : 1;
     const e = find(z, b.s); if (e && z.map2) b.u = e.u ? 1 : 0;
     if (e && 'cfm'.includes(e.k) && from !== 'list') { if (b.k !== e.k) b.k = e.k; if (e.k === 'm' && !inBand(e, b)) b.bd = -1; }
-    C.save(); redo();
-    const r = C.root(), it = r.querySelector('.it.sel'), ls = r.querySelector('.side .lst');
-    if (e && from !== 'list' && it && ls && ls.scrollHeight > ls.clientHeight) ls.scrollTop = it.offsetTop - ls.offsetTop - 80;
+    C.save(); if (e && e.k !== 'n') C.pane('ls'); redo();
+    const r = C.root(), it = r.querySelector('.it.sel'), ls = r.querySelector('.side');
+    if (e && from !== 'list' && it && ls) { const q = it.getBoundingClientRect(), w = ls.getBoundingClientRect(); if (q.top < w.top + 110 || q.bottom > w.bottom) ls.scrollTop += q.top - w.top - 130; }
     if (e && e.k === 'n' && window.JamPZ && window.JamPZ.set) { const m = r.querySelector('.map'), x = C.pct(e.x, z) / 100, y = C.pct(e.y, z) / 100, k = 5; if (m) window.JamPZ.set(m, k, x * k - .5, y * k - .5); }
     const mc = r.querySelector('.mapc'), q = mc && mc.getBoundingClientRect(); if (e && from !== 'pin' && q && (q.top < 0 || q.top > innerHeight * .5)) mc.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -296,15 +283,15 @@
     if (d.rre != null) { data(); C.draw(); return true; }
     if (!D) return false;
     if (d.rzx != null) { s.bx = 1; s.s = ''; C.save(); C.draw(); return true; }
-    if (d.rz != null) { s.bx = 0; s.z = +d.rz; s.u = 0; s.s = ''; s.bd = -1; Q = ''; C.save(); C.draw(); return true; }
+    if (d.rz != null) { s.bx = s.cl = s.au = 0; s.z = +d.rz; s.u = 0; s.s = ''; s.bd = -1; Q = ''; C.save(); C.draw(); return true; }
     if (d.ru != null) { s.u = +d.ru; const e = find(zone(), s.s); if (e && !!e.u !== !!s.u) s.s = ''; if (s.u) s.L.m = 1; C.save(); redo(); return true; }
     if (d.rs) { select(d.rs, b.classList.contains('nm') ? 'pin' : b.classList.contains('ib') ? 'list' : 'link'); return true; }
     if (d.rgo) { goKey(d.rgo); return true; }
-    if (d.rx != null) { s.s = ''; C.save(); redo(); return true; }
-    if (d.rk) { s.k = d.rk; s.s = ''; s.L[d.rk] = 1; C.save(); redo(); return true; }
+    if (d.rx != null) { s.s = ''; s.cl = 1; s.au = 0; C.save(); redo(); return true; }
+    if (d.rk) { s.k = d.rk; s.s = ''; s.L[d.rk] = 1; auto(zone()); C.save(); redo(); return true; }
     if (d.rl) { s.L[d.rl] = s.L[d.rl] ? 0 : 1; C.save(); redo(); return true; }
     if (d.rbd != null) { s.bd = +d.rbd; s.L.m = 1; C.save(); redo(); return true; }
-    if (d.rj != null) { s.j = +d.rj; C.save(); part('job', jobHtml()); const r = C.root(), e = b.classList.contains('crjb') ? (innerWidth <= 900 ? r.querySelector('.crjd') : null) : r.querySelector('[data-r="job"] .crjd'); if (e) { const q = e.getBoundingClientRect(); if (q.top < 0 || q.top > innerHeight * .6) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return true; }
+    if (d.rj != null) { s.j = +d.rj; C.save(); part('job', jobHtml()); C.pane('job'); const r = C.root(), e = b.classList.contains('crjb') ? (innerWidth <= 900 ? r.querySelector('.crjd') : null) : r.querySelector('[data-r="job"] .crjd'); if (e) { const q = e.getBoundingClientRect(); if (q.top < 0 || q.top > innerHeight * .6) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return true; }
     if (d.rjm != null) { if (s.jm[d.rjm]) delete s.jm[d.rjm]; else s.jm[d.rjm] = 1; C.save(); part('job', jobHtml()); return true; }
     if (d.rr != null) { s.r = +d.rr; C.save(); part('raid', raidHtml()); C.slide(); return true; }
     if (d.rqs) { if (s.qs[d.rqs]) delete s.qs[d.rqs]; else s.qs[d.rqs] = 1; C.save(); part('quest', questHtml()); return true; }
@@ -332,7 +319,7 @@
   const CSS = `
 @media(max-width:520px){.jfd .crx .zbar.crz.crz{grid-template-columns:repeat(3,auto)}}
 ${X}.card.ba{margin-top:16px}${X}.pl.pl{height:24px;line-height:24px;font-size:13px;padding:1px 9px 0}${X}.xy.xy{height:22px;line-height:22px;font-size:13px;padding:1.75px 7px 0}@media(min-resolution:1.9dppx){${X}.xy.xy{padding-top:1px}}${X}.wt span,${X}.cl span,${X}.cap,${X}.wc small,${X}.mleg,${X}.lay em,${X}.zt i,${X}.mmsg{font-size:13px}${X}.wc b{font-size:14px}${X}.lvb.lvb{height:30px;line-height:30px;font-size:13.5px}${X}.ord.ord button{height:28px;line-height:28px;font-size:13px;padding:1px 10px 0}
-${X}.lecbar .sub{font-size:14px}${X}.lecz{font-size:13.5px}${X}.card p,${X}.bd,${X}.phint,${X}.none,${X}.step p,${X}.mech,${X}.kv{font-size:14px;line-height:22px}${X}.tip,${X}.note.note{font-size:14px;line-height:22px}${X}.st{font-size:14px}${X}.fk .pl{margin-left:0}${X}.kv .pl{margin-top:-1px}${X}.bd h5{font-size:14px}${X}.phint{line-height:22px}
+${X}.lecz{font-size:13.5px}${X}.card p,${X}.bd,${X}.phint,${X}.none,${X}.step p,${X}.mech,${X}.kv{font-size:14px;line-height:22px}${X}.tip,${X}.note.note{font-size:14px;line-height:22px}${X}.st{font-size:14px}${X}.fk .pl{margin-left:0}${X}.kv .pl{margin-top:-1px}${X}.bd h5{font-size:14px}${X}.phint{line-height:22px}
 ${X}.lvn.lvn{width:30px;height:24px;line-height:24px;font-size:13px;padding-top:1px}${X}.lvn.crlv{width:auto;min-width:30px;padding:1px 6px 0}${X}.r2{padding-left:0}${X}.nmn{font-size:14.5px}${X}.step .dot.dot{font-size:13px;line-height:24px;padding-top:2px}${X}.bt.bt{height:34px;line-height:34px;font-size:14px;padding-top:.5px}${X}.step h4{font-size:15px}
 ${X}.crel{background:color-mix(in srgb,var(--c) 14%,transparent);color:color-mix(in srgb,var(--c) 82%,var(--tx))}
 ${X}.lvn:is(.crc,.crf,.crp,.crlo){color:#fff}${X}.crc{background:#b3324a!important}${X}.crf{background:#2f6fb5!important}${X}.crp{background:#b0561c!important}${X}.crlo{background:#1f7d6c!important}
@@ -341,8 +328,7 @@ ${X}.mk.ar{font-size:12px}${X}.mk.tl{font-size:13px;height:24px;line-height:24px
 ${X}.mk.crbx{width:11px;height:9px;border-radius:2px;background:#a5652f;border:1.5px solid #3b2412;pointer-events:none}${X}.mk.crbx.s{background:#e8eef8;border-color:#44506a}${X}.mk.crca{font-size:14px;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}${X}.mk.crpt{width:10px;height:10px;border-radius:50%;background:#ff7fb0;border:1.5px solid #5c1435;pointer-events:none}${X}.mk.crpt.p1{background:#ffd1e2}
 ${X}.mk.crbig{width:28px;height:28px;border-radius:50%;background:#1d1a2b;font-size:15px;border:2px solid #ffd76a;pointer-events:none}
 ${X}.crsw{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}${X}.crsw.crc,${X}.crsw.crlo{border-radius:3px}${X}.crsw.crm{background:#5b5870}${X}.crsw.crbx{width:13px;height:10px;border-radius:2px;background:#a5652f;border:1.5px solid #3b2412}${X}.crsw.crbx.s{background:#e8eef8;border-color:#44506a}${X}.crsw.crpt{background:#ff7fb0;border:1.5px solid #5c1435}
-${X}.crk{margin:0;width:100%}${X}.ord.crk.crk button{flex:1;height:32px;line-height:32px}${X}.crbd{width:100%;margin-top:4px}${X}.cru{margin-left:auto}
-${X}.side .lst{max-height:590px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}${X}.side .lh{position:sticky;top:0;background:var(--card);z-index:2;padding-top:2px}
+${X}.crk{margin:0}${X}.ord.crk.crk button{flex:1;height:32px;line-height:32px}${X}.crbd{width:100%;margin-top:4px}
 ${X}.crnp{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px;margin-top:14px}${X}.crnp .cap{grid-column:1/-1;margin:0}${X}.crnb{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;padding:8px 11px;border-radius:12px;background:var(--in);border:1px solid var(--ln);font-size:14px;line-height:22px}${X}.crnb span:not(.xy){color:var(--sub);word-break:keep-all;font-size:13px}${X}.crnb .xy{margin-left:auto}${X}.crnb.on{border-color:var(--ac);background:var(--acb)}
 ${X}.ph1 [data-rx]{margin-left:auto}${X}.ph1 b{white-space:normal;line-height:21px}
 ${X}.crln{all:unset;cursor:pointer;color:var(--act);font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ln);word-break:keep-all}${X}.crln:hover{text-decoration-color:currentColor}
@@ -363,7 +349,7 @@ ${X}.crrt{margin-bottom:12px}${X}.crrd{display:grid;grid-template-columns:repeat
 ${X}.crsh{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:5px;margin-bottom:10px}${X}.crsh>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px;border-radius:10px;background:var(--in);border:1px solid var(--ln);min-width:0}${X}.crsh em{font-style:normal;font-weight:800;color:var(--act);font-size:14px}
 ${X}.crnt{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}${X}.crn{display:flex;gap:11px;align-items:flex-start;padding:11px 13px;border-radius:14px;background:var(--in);border:1px solid var(--ln);min-width:0}${X}.crn>div{min-width:0;font-size:14px;line-height:22px;color:var(--sub)}${X}.crn b{color:var(--tx);font-size:14.5px}${X}.crn>div>div{margin-top:5px}${X}.crn.dn{opacity:.62}
 ${X}.crrel{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}${X}.crrel>div{flex:1;min-width:240px}
-@media(max-width:1100px){${X}.side .lst{max-height:520px}${X}.crqg{grid-template-columns:1fr}}
+@media(max-width:1100px){${X}.crqg{grid-template-columns:1fr}}
 @media(max-width:900px){${X}.crjw,${X}.crrd{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){${X}.mk.nm{width:21px;height:21px;font-size:10px}${X}.mk.nm.crm,${X}.mk.nm.crlo{width:18px;height:18px;font-size:9px}${X}.mk.nm.sel.sel{width:28px;height:28px;font-size:12px}${X}.mk.ar{font-size:10px}${X}.mk.crbx{width:8px;height:7px}${X}.mk.crca{font-size:11px}${X}.mk.crpt{width:7px;height:7px}${X}.mk.crbig{width:22px;height:22px;font-size:12px}
 ${X}.crnp,${X}.crnt,${X}.crsh{grid-template-columns:minmax(0,1fr)}${X}.ord.crk.crk button{padding:1px 2px 0;font-size:13px}${X}.crjg{grid-template-columns:repeat(4,minmax(0,1fr))}${X}.crjb{padding:8px 0 7px;font-size:13px;letter-spacing:-.03em}${X}.crhd .lecz{margin-left:0}${X}.crjd{padding:14px 12px}${X}.crrd .ddi{padding:13px 12px}${X}.zt{height:50px}${X}.h3l{flex-wrap:wrap}}
@@ -374,9 +360,9 @@ ${X}.crnp,${X}.crnt,${X}.crsh{grid-template-columns:minmax(0,1fr)}${X}.ord.crk.c
   function openAt() {
     const o = window.JamOpenAt; if (!o || o.k !== 'field' || o.tab !== 'cr' || !D || !C || !C.root() || !C.root().querySelector('[data-r="job"]')) return; window.JamOpenAt = null; const s = B(), fl = q => { const e = C.root().querySelector(q); if (e) window.JamHub.flash(e); };
     if ('cfm'.includes(o.kind || '-')) { s.z = o.z ? 1 : 0; s.u = 0; s.s = ''; s.bd = -1; s.k = o.kind; s.L[o.kind] = 1; Q = ''; C.save(); C.draw(); select(o.kind + o.id, 'link'); setTimeout(() => fl('.it.sel'), 60); }
-    else if (o.kind === 'j') { s.j = +o.id || 0; C.save(); part('job', jobHtml()); fl('[data-r="job"] .crjd'); }
-    else if (o.kind === 'n') { s.nl = 0; part('note', noteHtml()); const b = C.root().querySelector(`[data-r="note"] [data-rn="${+o.id}"]`); if (b) window.JamHub.flash(b.parentNode); }
-    else if (o.kind === 'r') { s.r = Math.max(0, D.raids.findIndex(r => r.n === o.n)); C.save(); part('raid', raidHtml()); C.slide(); fl('[data-r="raid"]'); }
+    else if (o.kind === 'j') { s.j = +o.id || 0; C.save(); C.pane('job'); part('job', jobHtml()); fl('[data-r="job"] .crjd'); }
+    else if (o.kind === 'n') { s.nl = 0; C.pane('note'); part('note', noteHtml()); const b = C.root().querySelector(`[data-r="note"] [data-rn="${+o.id}"]`); if (b) window.JamHub.flash(b.parentNode); }
+    else if (o.kind === 'r') { s.r = Math.max(0, D.raids.findIndex(r => r.n === o.n)); C.save(); C.pane('raid'); part('raid', raidHtml()); C.slide(); fl('[data-r="raid"]'); }
   }
   addEventListener('jam:openat', openAt);
   window.JamFieldCr = { init, html, tick, click, input, spread, openAt };

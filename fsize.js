@@ -83,7 +83,7 @@ html[data-fs] .jbq .bnm.bnm :is(b,.bsb){white-space:normal;overflow:visible}html
 /* 낚시: 제목과 설명이 붙으면 아래로 */
 html[data-fs] .jgt .fz-tlh.fz-tlh{flex-wrap:wrap}
 /* 특수필드 지역 칸 */
-html[data-fs] .jfd .zbar.zbar{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:520px){html[data-fs] .jfd .zbar.zbar{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* 검색 창의 줄 */
 html[data-fs] .jfn .nm.nm{letter-spacing:-.03em}}
 /* 장터 */

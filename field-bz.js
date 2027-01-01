@@ -44,12 +44,7 @@
   const rank = r => `<span class="lvn bzr" style="background:${RC[r]}">${ROM[r]}</span>`;
 
   /* ---------- 지금 띠 ---------- */
-  function strip(z, now) {
-    const s = Math.floor(now / C.P) * C.P, nt = C.isNight(now); let cells = '';
-    for (let i = 0; i < 8; i++) { const m = s + i * C.P, w = C.wAt(z, m); cells += `<div class="wc${i === 0 ? ' cur' : ''}"><b class="nw">${WX[w] || ''} ${E(w)}</b><small class="nw">${i === 0 ? '지금' : C.hm(m)}</small></div>`; }
-    return `<div class="clk"><div class="cl"><b>${String(C.etH(now)).padStart(2, '0')}:${String(C.etM(now)).padStart(2, '0')}</b><span class="nw">에오르제아 시간</span></div>${nt ? pill('warn', '🌙 밤') : pill('wx', '☀️ 낮')}</div>
-      <div class="wbox"><div class="wt"><b class="nw">${E(z.name)} 날씨</b><span class="nw">한 칸 = 실제 23분 20초 · 정령은 날씨, 망자는 밤에만 나와요</span><button type="button" class="wxgo" data-wxgo="z:${z.terr}">더 멀리 보기</button></div><div class="wl">${cells}</div></div>`;
-  }
+  const strip = (z, now) => C.strip1(z, now, { wx: WX, nt: C.isNight(now), go: 'z:' + z.terr });
 
   /* ---------- 목록 ---------- */
   const cond = m => m.w.map(w => pill('wx', w)).join('') + (m.night ? pill('warn', '밤') : '');
@@ -67,14 +62,14 @@
     const head = `<div class="lh"><span class="ord bzk" role="tablist">${['c', 'f', 'm'].map(k => `<button type="button" role="tab" aria-selected="${b.k === k}" class="${b.k === k ? 'on' : ''}" data-bk="${k}">${nm[k]} ${(k === 'c' ? z.ces : k === 'f' ? z.fates : z.mobs).length}</button>`).join('')}</span></div>`;
     if (!L.length) return head + '<div class="none">찾는 것이 없어요</div>';
     let last = 0;
-    return head + L.map(e => {
+    return head + '<div class="its g2">' + L.map(e => {
       const cap = e.a !== last ? `<div class="cap bzcap">${E(z.areas[e.a - 1][0])}</div>` : ''; last = e.a;
       let l, r2 = '';
       if (e.k === 'c') { l = `<span class="lvn bzc${e.duel ? ' du' : ''}">${e.no}</span>`; r2 = (e.duel ? pill('warn', '결투') : '') + tgPill(e); }
       else if (e.k === 'f') { l = `<span class="lvn bzf">${e.site.no}</span>`; r2 = (e.t ? tgPill(e) : pill('', '저절로 열려요')) + (e.nx ? pill('ac', '다음 → ' + title(D.ev[e.nx[0] + e.nx[1]])) : ''); }
       else { const s = e.ml ? null : C.stat(z, { w: e.w, night: e.night }, now); l = rank(e.r); r2 = e.ml ? pill('ac', '잡으면 → ' + title(D.ev[e.nx[0] + e.nx[1]])) : cond(e) + C.stPill(s, now) + e.f.map(f => pill('', '샤드 ' + D.frag[f].n)).join(''); }
       return `${cap}<div class="it${b.s === e.key ? ' sel' : ''}"><button type="button" class="ib" data-bs="${e.key}"><span class="r1">${l}<span class="nmn">${E(title(e))}</span></span>${r2 ? `<span class="r2">${r2}</span>` : ''}</button></div>`;
-    }).join('');
+    }).join('') + '</div>';
   }
   function tgPill(e) { const t = e.t; if (!t) return ''; return t[0] === 'm' ? pill('', t[1] + ' 잡기') : pill('', '앞: ' + title(D.ev[t[0] + t[1]])); }
 
@@ -96,13 +91,10 @@
     if (sel && sel.x) h += `<span class="mk tl" style="${at(sel.x, sel.y)}">${E(title(sel))}</span>`;
     return h + '</div><span class="mmsg">지도 불러오는 중…</span></div>';
   }
-  function mapCard(z, now) {
-    const b = B(), sel = find(z, b.s), lay = [['cp', '거점 ' + z.camps.length, 'sw-ae'], ['f', '돌발 교전', 'bzf'], ['c', '비상 교전', 'bzc'], ['c', '결투', 'bzc du'], ['ml', 'IV군단 무리', 'bzg']];
-    return `<div class="mbar"><span class="pl wt2 nw">${E(z.name)}</span><span class="pl wt2">레지스탕스 랭크 ${z.rk}부터</span><span class="pl wt2">지금 ${E(C.wAt(z, now))}</span></div>
-      <div class="mrow me"><div class="mbox">${mapHtml(z)}</div>${sel ? popHtml(z, sel, now) : '<div class="phint">목록이나 지도에서 번호를 누르면 여기에 부르는 법 · 다음에 열리는 것 · 보상이 나와요.<br><br>파란 마름모는 거점이에요. 거점 사이는 거점의 에테라이트로 오갈 수 있어요.</div>'}</div>
-      <div class="mleg">${lay.map(l => `<span><i class="${l[2] === 'sw-ae' ? 'sw-ae' : 'bzsw ' + l[2]}">${l[2] === 'bzg' ? '⚙' : ''}</i>${l[1]}</span>`).join('')}</div>
-      <div class="bznp"><div class="cap">거점에 있는 사람 (누르면 지도에서 보여요)</div>${z.npcs.map((n, i) => `<button type="button" class="bznb${b.s === 'n' + i ? ' on' : ''}" data-bs="n${i}"><b class="nw">${E(n[0])}</b><span>${E(n[1])}</span>${xy(n[2], n[3])}</button>`).join('')}</div>`;
-  }
+  const LAY = [['c', '비상 교전 · 결투', '<i class="bzsw bzc"></i>'], ['f', '돌발 교전', '<i class="bzsw bzf"></i>'], ['m', '마물', '<i class="bzsw bzg bzn0">Ⅱ</i>'], ['ml', 'IV군단', '<i class="bzsw bzg">⚙</i>'], ['cp', '거점', '<i class="sw-ae"></i>'], ['np', '거점 사람', '<i class="sw-tr"></i>']];
+  const mapCard = z => `<div class="mbox">${mapHtml(z)}</div>${C.mlay(LAY.map(([k, t, i]) => `<button type="button" class="lay${B().L[k] ? '' : ' off'}" data-bl="${k}" aria-pressed="${!!B().L[k]}">${i}<span class="nw">${t}</span></button>`).join(''))}`;
+  const dtHtml = (z, now) => { const e = find(z, B().s); return e ? popHtml(z, e, now) : '<div class="phint">목록이나 지도에서 번호를 누르면 여는 법 · 다음에 열리는 것 · 받는 것이 여기에 나와요</div>'; };
+  const npHtml = z => `<div class="bznp">${z.npcs.map((n, i) => `<button type="button" class="bznb${B().s === 'n' + i ? ' on' : ''}" data-bs="n${i}"><b class="nw">${E(n[0])}</b><span>${E(n[1])}</span>${xy(n[2], n[3])}</button>`).join('')}</div>`;
   // 부르는 순서: 처음(마도 병기 · 저절로) → 돌발 → 비상 → 결투
   function chain(e) {
     let r = e; const up = []; for (let g = 0; g < 6 && r.t; g++) { if (r.t[0] === 'm') { up.unshift({ mob: r.t[1] }); break; } r = D.ev[r.t[0] + r.t[1]]; up.unshift(r); }
@@ -115,7 +107,7 @@
   const phL = l => (l || []).map(p => [`${C.BASE}assets/bzmob/${p[0]}.webp?v=${C.VER}`, p[1]]);
   // 설명 칸: 부르는 법 · 요령 · 받는 것 탭 (모양은 field.js peHtml — 에우레카와 같음)
   function popHtml(z, e, now) {
-    const pc = e.x ? ` data-px="${C.pct(e.x, z)}" data-py="${C.pct(e.y, z)}"` : '', go = o => C.peHtml(Object.assign({ n: title(e), pc, x: 'data-bx', tabs: [] }, o));
+    const go = o => C.peHtml(Object.assign({ n: title(e), x: 'data-bx', tabs: [] }, o));
     const frag = (f, r) => { const o = D.frag[f]; return `<div class="pdr"><span><button type="button" class="bzfr" data-bf="${f}"><img src="${ICO(o.ic)}" alt="" loading="lazy" width="22" height="22"><span class="nw">로스트 샤드: ${E(o.n)}</span></button></span>${r || ''}</div>`; };
     const ar = e.a ? [z.areas[e.a - 1][0]] : [];
     if (e.k === 'n') return go({ sub: ['거점에 있는 사람'], pills: xy(e.x, e.y), top: `<p>${E(e.t)}</p>` });
@@ -138,10 +130,9 @@
   const flow = (L, cur) => `<ol class="bzfl">${L.map(o => o.mob ? `<li><i class="bzsw bzg">⚙</i><span class="ka"><b class="nw">${E(o.mob)}</b> 여러 마리 잡기</span></li>` : `<li class="${o === cur ? 'me' : ''}"><i class="bzsw ${o.k === 'c' ? 'bzc' + (o.duel ? ' du' : '') : 'bzf'}"></i><span class="sub nw">${evName(o)}</span>${o === cur ? `<b class="ka">${E(title(o))}</b>` : `<button type="button" class="bzln" data-bs="${o.key}">${E(title(o))}</button>`}</li>`).join('')}</ol>`;
 
   function sideHtml(z, now) {
-    const b = B(), lay = [['cp', '거점', z.camps.length], ['np', '거점 사람', z.npcs.length], ['c', '비상 교전', z.ces.length], ['f', '돌발 교전', z.fates.length], ['m', '마물', z.mobs.filter(m => m.x).length], ['ml', 'IV군단 무리', z.ml.reduce((a, g) => a + g.length, 0)]];
-    return `<input class="srch" type="search" data-bq placeholder="보스 · 교전 · 마물 · 샤드 이름" value="${E(Q)}" aria-label="보즈야에서 찾기">
-      <div class="lays">${lay.map(([k, t, c]) => `<button type="button" class="lay${b.L[k] ? '' : ' off'}" data-bl="${k}" aria-pressed="${!!b.L[k]}"><span class="ck${b.L[k] ? ' on' : ''}">${b.L[k] ? '✓' : ''}</span><span class="nw">${t}</span><em>${c}</em></button>`).join('')}</div>
-      <div><div class="cap">지역 (숫자 = 들어갈 수 있는 랭크)</div><div class="bands bzar"><button type="button" class="lvb${!b.a ? ' on' : ''}" data-ba2="0">전체</button>${z.areas.map((a, i) => `<button type="button" class="lvb${b.a === i + 1 ? ' on' : ''}" data-ba2="${i + 1}">${E(a[0])} ${a[1]}</button>`).join('')}</div></div>
+    const b = B();
+    return `<input class="srch" type="search" data-bq placeholder="보스 · 교전 · 마물 · 샤드 찾기" value="${E(Q)}" aria-label="보즈야에서 찾기">
+      <div class="bands bzar"><button type="button" class="lvb${!b.a ? ' on' : ''}" data-ba2="0">전체</button>${z.areas.map((a, i) => `<button type="button" class="lvb${b.a === i + 1 ? ' on' : ''}" data-ba2="${i + 1}">${E(a[0])} · 랭크 ${a[1]}</button>`).join('')}</div>
       <div class="lst" data-r="list">${listHtml(z, now)}</div>`;
   }
 
@@ -168,7 +159,7 @@
       + kv('용량', '랭크가 오르면 담을 수 있는 무게가 늘어요. 퀘스트 「로스트 휴대함 확장 계획」을 마치면 10 더 늘어요.') + kv('세트', '자주 쓰는 조합은 로스트 기술 세트로 10개까지 저장해요.');
     const m = D.medal, a5 = `<p>전과 20,000,000을 저항군 의정관 ${xy(35.7, 35.0)}에게 내면 전과 인증서 3개를 받아요. 인증서로 훈장을 올려요. 훈장마다 10단계예요.</p><div class="tw"><table class="tb"><thead><tr><th>훈장</th><th>한 단계마다</th><th>10단계</th></tr></thead><tbody>${m.l.map(r => `<tr><td>${E(r[0])}</td><td>${E(r[1])} +${r[2]}%</td><td>+${r[2] * 10}%</td></tr>`).join('')}</tbody></table></div><p class="note">단계마다 드는 인증서: ${m.cost.join(' · ')} (훈장 하나에 모두 ${m.cost.reduce((a, b) => a + b, 0)}개). 보즈야 안과 군힐드 사원에서만 통해요.</p>`;
     const s = D.shops[0], a6 = `<h5>${E(s.t)}</h5><p>${E(s.n)} · ${E(s.how)}</p><div class="bzsh">${s.l.map(r => `<div>${it(r[1], r[0])}<em class="nw">${r[2]}개</em></div>`).join('')}</div><h5>동전으로 바꾸는 장비</h5><p>저항군 정비병에게 바꿔요.</p>${D.gear.map(g => `<div class="bzge"><b class="nw">${E(g[0])}</b>${it(g[1])}<span>${E(g[2])}</span><span class="sub">${E(g[3])} 나와요.</span></div>`).join('')}`;
-    return C.acc('bz-in', '🚪 들어가기 · 규칙', a1, true) + C.acc('bz-mt', '📈 전과와 랭크', a2, true) + C.acc('bz-ce', '🔥 비상 교전 · 결투', a3) + C.acc('bz-la', '🧩 로스트 기술 쓰는 법', a4) + C.acc('bz-md', '🎖️ 저항군 훈장', a5) + C.acc('bz-sh', '🪙 교환', a6);
+    return C.two(C.box('🚪 들어가기 · 규칙', a1) + C.box('📈 전과와 랭크', a2) + C.box('🔥 비상 교전 · 결투', a3) + C.box('🧩 로스트 기술 쓰는 법', a4) + C.box('🎖️ 저항군 훈장', a5) + C.box('🪙 교환', a6));
   }
 
   /* ---------- 로스트 기술 ---------- */
@@ -217,21 +208,21 @@
   }
 
   /* ---------- 전체 ---------- */
+  // 넓은 화면: 처음에는 목록 맨 위 것을 펴 둠 (닫으면 그대로 닫힘)
+  const auto = z => { const b = B(), e = innerWidth > 1100 && !b.s && !b.cl && rows(z)[0]; if (e) { b.s = e.key; b.au = 1; } };
   function html(now) {
     if (!D) { data(); return `<div class="card"><div class="none">${err ? err + ' <button type="button" class="bt gh" data-bre>다시 받기</button>' : '보즈야 자료 받는 중…'}</div></div>`; }
     const b = B(), z = zone(); if (b.s && !find(z, b.s)) b.s = '';
-    return `${LEC()}<div class="zbar bzz" role="tablist" aria-label="보즈야 구역">${D.zones.map((x, i) => `<button type="button" role="tab" aria-selected="${!b.bx && i === b.z}" class="zt${!b.bx && i === b.z ? ' on' : ''}" data-bz="${i}"><span class="nw">${E(x.name)}</span><i>랭크 ${x.rk}~</i></button>`).join('')}<button type="button" role="tab" aria-selected="${!!b.bx}" class="zt${b.bx ? ' on' : ''}" data-bzx><span class="nw">상자 확률</span></button></div>${b.bx ? '<div data-bxx="bz"><div class="card"><div class="none">상자 확률 화면 받는 중…</div></div></div>' : `
-      <div class="card now" data-r="strip">${strip(z, now)}</div>
-      <div class="grid"><div class="card side">${sideHtml(z, now)}</div><div class="card mapc" data-r="map">${mapCard(z, now)}</div></div>
-      <div class="row2"><div class="card"><div data-r="rank">${RKH}${rankHtml()}</div></div><div class="card"><h3 class="nw">📘 알아 두기</h3>${knowHtml()}</div></div>
-      <div class="card ba"><h3 class="nw">📜 퀘스트 순서</h3><div class="bzqg" data-r="quest">${questHtml()}</div></div>
-      <div class="card ba" data-r="lost">${lostHtml()}</div>
-      <div class="card ba" data-r="note">${noteHtml()}</div>
-      <div class="card ba">${raidHtml()}</div>
-      <div class="card ba bzrel"><div><h3 class="nw">🗡️ 레지스탕스 웨폰</h3><p>보즈야를 돌면 함께 만들 수 있는 유물 무기예요. 단계마다 모을 재료와 모으는 곳은 퀘스트 페이지에 정리해 두었어요.</p></div><button type="button" class="bt" data-bgq>유물 무기 보러 가기</button></div>`}`;
+    const bar = `<div class="zbar bzz" role="tablist" aria-label="보즈야 구역">${D.zones.map((x, i) => `<button type="button" role="tab" aria-selected="${!b.bx && i === b.z}" class="zt${!b.bx && i === b.z ? ' on' : ''}" data-bz="${i}"><span class="nw">${E(x.name)}</span><i>랭크 ${x.rk}~</i></button>`).join('')}<button type="button" role="tab" aria-selected="${!!b.bx}" class="zt${b.bx ? ' on' : ''}" data-bzx><span class="nw">상자 확률</span></button></div>`;
+    if (b.bx) return `<div class="fxt">${bar}</div><div data-bxx="bz"><div class="card"><div class="none">상자 확률 화면 받는 중…</div></div></div>`;
+    auto(z);
+    return C.shell({ bar, strip: strip(z, now), map: mapCard(z), T: [['ls', '⚔️', '교전 · 마물', C.lsHtml(sideHtml(z, now), dtHtml(z, now))],
+      ['rk', '📈', '랭크', `<div data-r="rank">${RKH}${rankHtml()}</div>`],
+      ['q', '📜', '퀘스트', `<div class="bzqg" data-r="quest">${questHtml()}</div>${C.box('🗡️ 레지스탕스 웨폰', '<p>보즈야를 돌면서 함께 만드는 유물 무기예요. 단계마다 모을 재료와 곳은 퀘스트 페이지에 있어요.</p><button type="button" class="bt" data-bgq>유물 무기 보러 가기</button>')}`],
+      ['lost', '🧩', '로스트 기술', `<div data-r="lost">${lostHtml()}</div>`], ['note', '📖', '기록장', `<div data-r="note">${noteHtml()}</div>`], ['raid', '🏰', '큰 전투', raidHtml()],
+      ['kn', '📘', '알아 두기', knowHtml() + C.box('⛺ 거점에 있는 사람 (누르면 지도에 보여요)', npHtml(z))]] });
   }
   /* 📖 입문 강의 PPT (47장) — field-bzdeck.js 를 누를 때만 받아 옴 · data-bzlec: 처음 열 장 */
-  const LEC = () => `<div class="lecbar"><div><b class="nw">⚔️ 보즈야가 처음이라면</b><span class="sub">10부 47장 · 그림을 넘기면서 하나씩 따라가는 첫 전장</span></div><button type="button" class="lecgo" data-bzlec>📖 강의 시작</button></div>`;
   const lz = (n, t) => `<button type="button" class="lecz" data-bzlec="${n}">📖 ${t}</button>`;
   const RKH = `<h3 class="nw h3l">📈 레지스탕스 랭크${lz(16, '랭크 배우기')}</h3>`;
   let dkP = null;
@@ -252,23 +243,25 @@
     const r = C.root(); if (!r || !D) return; const z = zone();
     const st = r.querySelector('[data-r="strip"]'), ls = r.querySelector('[data-r="list"]'), mp = r.querySelector('[data-r="map"]');
     if (st) C.patch(st, strip(z, now)); if (ls) C.patch(ls, listHtml(z, now));
-    if (mp) { const p = mp.querySelector('.pop'), sc = p ? p.scrollTop : 0; C.patch(mp, mapCard(z, now)); const p2 = mp.querySelector('.pop'); if (p2) p2.scrollTop = sc; C.wire(); }
+    const dt = r.querySelector('[data-r="dt"]'); if (dt) C.patch(dt, dtHtml(z, now));
+    if (mp) { C.patch(mp, mapCard(z)); C.wire(); }
   }
   // 고른 것 · 켠 것이 바뀌면 지도 표시만 새로 (그림은 그대로)
   function redo() {
     const r = C.root(), z = zone(), now = Date.now(); if (!r) return;
-    const sd = r.querySelector('.side'); if (sd) { const y = sd.scrollTop; sd.innerHTML = sideHtml(z, now); sd.scrollTop = y; C.slide(); }
+    const sd = r.querySelector('.side'); if (sd) { const y = sd.scrollTop; sd.innerHTML = sideHtml(z, now); sd.scrollTop = y; }
+    const dt = r.querySelector('[data-r="dt"]'); if (dt) { dt.innerHTML = dtHtml(z, now); dt.scrollTop = 0; } C.slide();
+    r.querySelectorAll('.bznb').forEach(e => e.classList.toggle('on', e.dataset.bs === B().s));
     const mp = r.querySelector('[data-r="map"]'); if (!mp) return;
-    const img = mp.querySelector('.map img'), pz = window.JamPZ && mp.querySelector('.map') && window.JamPZ.get(mp.querySelector('.map'));
-    mp.innerHTML = mapCard(z, now); const n = mp.querySelector('.map img'); if (img && n && img.getAttribute('src') === n.getAttribute('src')) { n.replaceWith(img); mp.querySelector('.map').classList.add('ok'); }
-    C.wire(); void pz;
+    const img = mp.querySelector('.map img'); mp.innerHTML = mapCard(z); const n = mp.querySelector('.map img'); if (img && n && img.getAttribute('src') === n.getAttribute('src')) { n.replaceWith(img); mp.querySelector('.map').classList.add('ok'); }
+    C.wire();
   }
   function select(key, from) {
-    const b = B(), z = zone(); b.s = b.s === key && from === 'pin' ? '' : key;
+    const b = B(), z = zone(); b.s = b.s === key && from === 'pin' ? '' : key; b.au = 0; b.cl = b.s ? 0 : 1;
     const e = find(z, b.s); if (e && 'cfm'.includes(e.k) && from !== 'list') { b.k = e.k; if (b.a && b.a !== e.a) b.a = 0; }
-    C.save(); redo();
+    C.save(); if (e && e.k !== 'n') C.pane('ls'); redo();
     const r = C.root();
-    if (e && from !== 'list') { const it = r.querySelector('.it.sel'), ls = r.querySelector('.bzlst'); if (it && ls && ls.scrollHeight > ls.clientHeight) ls.scrollTop = it.offsetTop - ls.offsetTop - 80; }
+    if (e && from !== 'list') { const it = r.querySelector('.it.sel'), ls = r.querySelector('.side'); if (it && ls) { const q = it.getBoundingClientRect(), w = ls.getBoundingClientRect(); if (q.top < w.top + 110 || q.bottom > w.bottom) ls.scrollTop += q.top - w.top - 130; } }
     if (e && e.k === 'n' && window.JamPZ) { const m = r.querySelector('.map'); if (m && window.JamPZ.set) { const x = C.pct(e.x, z) / 100, y = C.pct(e.y, z) / 100, k = 5; window.JamPZ.set(m, k, x * k - .5, y * k - .5); } }
     const mc = r.querySelector('.mapc'), q = mc && mc.getBoundingClientRect(); if (e && from !== 'pin' && q && (q.top < 0 || q.top > innerHeight * .5)) mc.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -277,13 +270,13 @@
     if (d.bre != null) { data(); C.draw(); return true; }
     if (!D) return false;
     if (d.bzx != null) { s.bx = 1; s.s = ''; C.save(); C.draw(); return true; }
-    if (d.bz != null) { s.bx = 0; s.z = +d.bz; s.s = ''; s.a = 0; Q = ''; C.save(); C.draw(); return true; }
+    if (d.bz != null) { s.bx = s.cl = s.au = 0; s.z = +d.bz; s.s = ''; s.a = 0; Q = ''; C.save(); C.draw(); return true; }
     if (d.bs) { select(d.bs, b.classList.contains('nm') ? 'pin' : b.classList.contains('ib') ? 'list' : 'link'); return true; }
     if (d.bgo) { const e = D.ev[d.bgo]; if (e.z !== zone()) { s.z = D.zones.indexOf(e.z); s.a = 0; s.s = ''; C.draw(); } select(d.bgo, 'link'); return true; }
-    if (d.bx != null) { s.s = ''; C.save(); redo(); return true; }
-    if (d.bk) { s.k = d.bk; s.s = ''; if (d.bk === 'm') s.L.m = 1; else s.L[d.bk] = 1; C.save(); redo(); return true; }
+    if (d.bx != null) { s.s = ''; s.cl = 1; s.au = 0; C.save(); redo(); return true; }
+    if (d.bk) { s.k = d.bk; s.s = ''; s.L[d.bk] = 1; auto(zone()); C.save(); redo(); return true; }
     if (d.bl) { s.L[d.bl] = s.L[d.bl] ? 0 : 1; C.save(); redo(); return true; }
-    if (d.ba2 != null) { s.a = +d.ba2; const e = find(zone(), s.s); if (e && s.a && e.a && e.a !== s.a) s.s = ''; C.save(); redo(); return true; }
+    if (d.ba2 != null) { s.a = +d.ba2; const e = find(zone(), s.s); if (e && s.a && e.a && e.a !== s.a) { s.s = ''; auto(zone()); } C.save(); redo(); return true; }
     if (d.brk) { s.rk = Math.max(1, Math.min(25, s.rk + +d.brk)); C.save(); part('rank', RKH + rankHtml()); return true; }
     if (d.bqs) { if (s.qs[d.bqs]) delete s.qs[d.bqs]; else s.qs[d.bqs] = 1; C.save(); part('quest', questHtml()); return true; }
     if (d.bn) { if (s.nt[d.bn]) delete s.nt[d.bn]; else s.nt[d.bn] = 1; C.save(); part('note', noteHtml()); return true; }
@@ -291,7 +284,7 @@
     if (d.blv) { s.lv = d.blv; C.save(); part('lost', lostHtml()); C.slide(); return true; }
     if (d.bac != null) { s.ac = +d.bac; AQ = ''; C.save(); part('lost', lostHtml()); C.slide(); return true; }
     if (d.bar != null) { s.ar = +d.bar; C.save(); part('lost', lostHtml()); C.slide(); return true; }
-    if (d.bf) { s.lv = 'f'; AQ = D.frag[d.bf].n; C.save(); part('lost', lostHtml()); const e = C.root().querySelector('[data-r="lost"]'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; }
+    if (d.bf) { s.lv = 'f'; AQ = D.frag[d.bf].n; C.save(); part('lost', lostHtml()); C.pane('lost'); const e = C.root().querySelector('[data-fxp="lost"]'); if (e) e.scrollTop = 0; C.slide(); return true; }
     if (d.bgq != null) { relic(); return true; }
     if (d.bzlec != null) { lecture(b); return true; }
     return false;
@@ -318,8 +311,7 @@
 .jfd .mk.bzml{width:20px;height:20px;border-radius:6px;background:rgba(40,44,60,.82);color:#dfe6f5;font-size:13px;pointer-events:none}.jfd .mk.bzml.dim{opacity:.35}.jfd .mk.bzml.on{outline:3px solid var(--ac);outline-offset:1px;z-index:2}
 .jfd .mk.bzbig{width:26px;height:26px;border-radius:50%;background:#1d1a2b;color:#ffd76a;font-size:15px;border:2px solid #ffd76a;pointer-events:none}
 .jfd .bzsw{width:12px;height:12px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal}.jfd .bzsw.bzc{border-radius:3px}.jfd .bzsw.bzg{width:16px;height:16px;border-radius:5px;background:#2b3042;color:#dfe6f5;font-size:11px;line-height:1}
-.jfd .bzk{margin:0;width:100%}.jfd .ord.bzk.bzk button{flex:1;height:28px;line-height:28px;font-size:12.5px}.jfd .bzcap{margin:10px 0 4px;padding:0 4px}
-.jfd .side .lst{max-height:760px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.jfd .side .lh{position:sticky;top:0;background:var(--card);z-index:2;padding-top:2px}
+.jfd .bzk{margin:0}.jfd .bzsw.bzn0{background:#5b5870;font-size:9px}.jfd .ord.bzk.bzk button{flex:1;height:28px;line-height:28px;font-size:12.5px}.jfd .bzcap{margin:10px 0 4px;padding:0 4px}
 .jfd .bznp{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:6px;margin-top:14px}.jfd .bznp .cap{grid-column:1/-1;margin:0}.jfd .bznb{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;flex-wrap:wrap;gap:2px 7px;padding:7px 10px;border-radius:12px;background:var(--in);border:1px solid var(--ln);font:500 12.5px/20px ${'"Pretendard Variable",Pretendard,system-ui,sans-serif'}}.jfd .bznb span:not(.xy){color:var(--sub);word-break:keep-all}.jfd .bznb .xy{margin-left:auto}.jfd .bznb.on{border-color:var(--ac);background:var(--acb)}
 .jfd .ph1 [data-bx]{margin-left:auto}.jfd .bzfl{list-style:none;margin:0;padding:0}.jfd .bzfl li{display:flex;align-items:center;gap:7px;padding:4px 0;position:relative;flex-wrap:wrap}.jfd .bzfl li+li{border-top:1px dashed var(--ln)}.jfd .bzfl li .sub{font-size:11.5px}
 .jfd .bzln{all:unset;cursor:pointer;color:var(--act);font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ln);word-break:keep-all}.jfd .bzln:hover{text-decoration-color:currentColor}
@@ -343,7 +335,6 @@
 .jfd .bzph:has(figure:nth-child(3)) figcaption{left:3px;padding:1px 4px 0;max-width:calc(100% - 6px)}
 .jfd .bzrp{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px;margin:8px 0}.jfd .bzrp figure{position:relative;margin:0;min-width:0;height:104px;border-radius:12px;overflow:hidden;background:#17151f}.jfd .bzrp img{display:block;width:100%;height:100%;object-fit:contain}.jfd .bzrp figcaption{position:absolute;left:5px;bottom:5px;height:20px;line-height:20px;padding:1px 8px 0;box-sizing:border-box;border-radius:10px;background:rgba(20,17,30,.72);color:#fff;font-size:11px;font-weight:600}
 .jfd .bzrel{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.jfd .bzrel>div{flex:1;min-width:240px}
-@media(max-width:1100px){.jfd .side .lst{max-height:520px}}
 @media(max-width:520px){.jfd .mk.nm.bzm{width:16px;height:16px;font-size:9px}.jfd .mk.bzml{width:15px;height:15px;font-size:10px}.jfd .mk.bzbig{width:20px;height:20px;font-size:12px}.jfd .bzhd .srch{width:100%;margin-left:0}.jfd .bznp,.jfd .bznt,.jfd .bzsh,.jfd .bzac.acts,.jfd .bzfg.acts{grid-template-columns:1fr}.jfd .ord.bzk.bzk button{padding:1px 4px 0;font-size:12px}}
 `;
   let css = null;
@@ -352,9 +343,9 @@
   function openAt() {
     const o = window.JamOpenAt; if (!o || o.k !== 'field' || o.tab !== 'bz' || !D || !C || !C.root() || !C.root().querySelector('[data-r="lost"]')) return; window.JamOpenAt = null; const s = B(), fl = q => { const e = C.root().querySelector(q); if (e) window.JamHub.flash(e); };
     if ('cfm'.includes(o.kind || '-')) { s.z = o.z ? 1 : 0; s.a = 0; s.s = ''; s.k = o.kind; s.L[o.kind] = 1; Q = ''; C.save(); C.draw(); select(o.kind + o.id, 'link'); setTimeout(() => fl('.it.sel'), 60); }
-    else if (o.kind === 'a') { s.lv = 'a'; s.ar = -1; AQ = o.n || ''; C.save(); part('lost', lostHtml()); C.slide(); fl('[data-r="lost"] .act'); }
-    else if (o.kind === 'n') { s.nl = 0; part('note', noteHtml()); const b = C.root().querySelector(`[data-bn="${+o.id}"]`); if (b) window.JamHub.flash(b.parentNode); }
-    else if (o.kind === 'r') { const e = [...C.root().querySelectorAll('.bzrd > *')].find(x => x.textContent.includes(o.n)); if (e) window.JamHub.flash(e); }
+    else if (o.kind === 'a') { s.lv = 'a'; s.ar = -1; AQ = o.n || ''; C.save(); C.pane('lost'); part('lost', lostHtml()); C.slide(); fl('[data-r="lost"] .act'); }
+    else if (o.kind === 'n') { s.nl = 0; C.pane('note'); part('note', noteHtml()); const b = C.root().querySelector(`[data-bn="${+o.id}"]`); if (b) window.JamHub.flash(b.parentNode); }
+    else if (o.kind === 'r') { C.pane('raid'); const e = [...C.root().querySelectorAll('.bzrd > *')].find(x => x.textContent.includes(o.n)); if (e) window.JamHub.flash(e); }
   }
   addEventListener('jam:openat', openAt);
   window.JamFieldBz = { init, html, tick, click, input, spread, openAt };
