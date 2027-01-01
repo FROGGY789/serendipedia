@@ -188,7 +188,7 @@
     root = root || S.el; navFit(S, root); const jump = (o && o.go) || (k => go(S, k)), to = (o && o.to) || (x => { hold(); const p = S.mode === 'coach' && S.players.find(q => q.id === S.target); S.opt.pick.go(x.id, x.m, S.mode, p ? p.name : null); });
     root.querySelectorAll('[data-aqq]').forEach(b => b.addEventListener('click', () => { if (askOf((o && 'cmp') || keyOf(S)) === b.dataset.aqq) return; root.querySelectorAll('.aq-bb [data-aqq]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.aqq === b.dataset.aqq))); jump(segsOf(S, tabsOf(S, Q.find(a => a[0] === b.dataset.aqq))[0])[0][0]); }));
     root.querySelectorAll('[data-aqk],[data-aqg]').forEach(b => b.addEventListener('click', () => jump(b.dataset.aqk || b.dataset.aqg)));
-    const T = list(S); root.querySelectorAll('[data-aqt]').forEach(b => b.addEventListener('click', () => { const x = T.L[+b.dataset.aqt]; if (x && +b.dataset.aqt !== T.k) to(x); }));
+    const T = list(S); root.querySelectorAll('[data-aqt]').forEach(b => b.addEventListener('click', () => { const x = T.L[+b.dataset.aqt]; if (x && +b.dataset.aqt !== T.k) { root.querySelectorAll('[data-aqt]').forEach(q => q.setAttribute('aria-pressed', String(q === b))); to(x); } }));
     root.querySelectorAll('[data-aqx]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.aqx; if (k === 'all' || k === 'one') share(S, k === 'one'); else autoOpen(S, k, jump); }));
     const ob = root.querySelector('[data-aqo]'), mn = root.querySelector('.aq-mn');
     if (ob) { const shut = e => { if (e && ob.parentElement.contains(e.target) && !e.target.closest('.aq-mi')) return; mn.hidden = true; ob.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', shut, true); };
