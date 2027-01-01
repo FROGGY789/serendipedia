@@ -180,6 +180,11 @@ h1,h2,h3,h4,p,figure{margin:0;font-weight:400}
 .a-nav .hd{position:absolute;right:0;top:50%;width:28px;height:66px;margin-top:-33px;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1.15;text-align:center}
 .a-nav .ls{display:flex;flex-direction:column;align-items:flex-start}.a-nav .ls button{height:36px;line-height:36px;font-size:21px;white-space:nowrap}.a-nav .ls .sub{height:30px;line-height:30px;padding-left:18px;font-size:18px;color:var(--sub)}
 .a-nav .ls button:hover{color:#b8483c}.a-nav .ls button.on{font-weight:700;color:#b8483c}
+.a-tl{position:fixed;left:6px;bottom:16px;z-index:44;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);font-family:var(--hand)}.a-tl[hidden]{display:none}.a-tl.on{padding:6px 7px 7px;background:var(--paper);box-shadow:0 3px 12px #0006}
+.a-tl .hd{width:40px;height:40px;display:grid;place-items:center;background:var(--paper);border-radius:50%;box-shadow:0 2px 8px #0005}.a-tl.on .hd{box-shadow:none;height:30px}.a-tl .hd svg{width:25px;height:25px}.a-tl>b{font-size:15px;line-height:18px;letter-spacing:-.04em;font-weight:700;white-space:nowrap}
+.a-tl .sw{display:grid;grid-template-columns:24px 24px;gap:7px 6px}.a-tl .sw button{position:relative;width:24px;height:24px;border-radius:50%;background:var(--k);color:var(--t);box-shadow:inset 0 0 0 1px #0003;display:grid;place-items:center;transition:transform .15s}.a-tl .sw button:not(.no):hover{transform:scale(1.14)}.a-tl .sw svg{width:12px;height:12px}.a-tl .sw .me{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}.a-tl .sw .no{opacity:.42;cursor:not-allowed}.a-tl .sw .no:hover{opacity:1}
+.a-tl .sw em{position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);height:28px;line-height:28px;padding:1px 11px 0;border-radius:6px;background:#26323a;color:#fff;font:600 13px/28px var(--sans);white-space:nowrap;opacity:0;pointer-events:none;z-index:2}.a-tl .sw button:hover em,.a-tl .sw button:focus-visible em{opacity:1}
+.a-tl .fr{height:28px;line-height:28px;padding:1px 8px 0;font-size:17px;white-space:nowrap;color:#b8483c;font-weight:700}.a-tl .fr:hover{text-decoration:underline;text-underline-offset:3px}@media(max-height:850px){.a-tl.on{left:33px}}@media(hover:none),(max-width:760px){.a-tl{display:none}}
 @media(max-width:1000px){.a-in{width:calc(100% - 84px)}.a-sp::before{display:none}.a-hg{grid-template-columns:minmax(0,1fr)}.a-hg{gap:34px 0}.a-sm0{margin:34px 0 0}}
 @media(max-width:760px){.a-in{width:calc(100% - 52px)}.a-sp{padding:62px 0 74px}.a-hero{padding:104px 0 46px}.a-cp{font-size:23px;margin-top:14px}.a-yr{font-size:36vw}.a-nm0{font-size:33px;margin-top:18px}.a-ld0{font-size:23px}.a-toc{gap:8px 28px;margin-top:36px;font-size:24px}.a-toc small{font-size:18px}
 .a-hd{margin-bottom:34px;gap:6px 18px}.a-hd h2{font-size:38px}.a-hd .rt{margin-left:0;flex-basis:100%;margin-top:10px}.a-gr{padding:18px 20px}.a-gr td{font-size:21px}.a-gr td+td{padding-left:16px}.a-gr b{font-size:29px}.a-gr td:nth-child(3){display:none}
@@ -980,9 +985,10 @@ let x = 0, z = 0; P.forEach(([el, b], k) => { if (k) a += bend; const r = a * Ma
   /* ---------- Shift + 왼쪽 끌기 = 금세 사라지는 형광펜 (앨범을 보는 누구나) ----------
      자리는 커서처럼 「어느 사진 · 쪽지 · 쪽 위의 어디」 로 기억해서, 스크롤해도 그 자리에 붙어 있고 남의 화면에도 같은 것 위에 보임
      Shift 를 떼면 조금 있다가 서서히 사라짐 · 크게 보기 창 위에 그은 것은 내 화면에만 */
-  const PENC = [['#ff4b3e', '#fff'], ['#ffd43b', '#33270a'], ['#38d9a9', '#06281f'], ['#4dabf7', '#06213a'], ['#ff7ac6', '#3a0a26'], ['#b18cff', '#1e0f45'], ['#ff9f43', '#38200a'], ['#a9e34b', '#1d2b06'], ['#66e0ff', '#062a35'], ['#f8f9fa', '#26292c'], ['#e8590c', '#fff'], ['#20c05c', '#04240f']];
-  // 같이 보는 사람끼리 색이 안 겹치게: 번호가 작은 사람부터 자기 색, 겹치면 다음 빈 색 (모두의 화면에서 같은 결과)
-  const penCol = (ids, id) => { const U = new Set(); for (const v of [...new Set(ids)].sort((a, b) => a - b)) { let k = v % PENC.length; if (U.size < PENC.length) while (U.has(k)) k = (k + 1) % PENC.length; U.add(k); if (v === id) return PENC[k]; } return PENC[0]; };
+  const PENC = [['#ff4b3e', '#fff'], ['#ffd43b', '#33270a'], ['#38d9a9', '#06281f'], ['#4dabf7', '#06213a'], ['#ff7ac6', '#3a0a26'], ['#b18cff', '#1e0f45'], ['#ff9f43', '#38200a'], ['#a9e34b', '#1d2b06'], ['#66e0ff', '#062a35'], ['#f8f9fa', '#26292c'], ['#e8590c', '#fff'], ['#20c05c', '#04240f'], ['#4263ff', '#fff'], ['#d6336c', '#fff'], ['#c8976a', '#2b1a0a'], ['#9fb0c3', '#1c242c']];
+  const PENN = ['빨강', '노랑', '민트', '파랑', '분홍', '보라', '주황', '연두', '하늘', '하양', '진한 주황', '초록', '진한 파랑', '자주', '갈색', '회색'], PENO = [0, 10, 6, 1, 7, 11, 2, 8, 3, 12, 5, 4, 13, 14, 15, 9]; // 이름 · 늘어놓는 순서
+  // 고른 색이 있으면 그 색. 안 고른 사람은 남은 색에서 안 겹치게: 번호가 작은 사람부터 자기 색, 겹치면 다음 빈 색 (모두의 화면에서 같은 결과)
+  const penCol = (ids, id, pens = []) => { const own = pens.find(p => p[1] === id); if (own && PENC[own[0]]) return PENC[own[0]]; const has = new Set(pens.map(p => p[1])), U = new Set(pens.map(p => p[0])); for (const v of [...new Set(ids)].filter(v => !has.has(v)).sort((a, b) => a - b)) { let k = v % PENC.length; if (U.size < PENC.length) while (U.has(k)) k = (k + 1) % PENC.length; U.add(k); if (v === id) return PENC[k]; } return PENC[0]; };
   function penOn(el, net) {
     const HOLD = 700, FADE = 800, B4 = 1e4; let L = [], cv = null, g = null, W = 0, H = 0, cur = null, held = false, raf = 0, ate = 0, num = 0, Q = [], qt = 0;
     const box = k => { const e = aEl(k), r = e && e.getBoundingClientRect(); return r && r.width && r.height ? r : null; };
@@ -1020,8 +1026,19 @@ let x = 0, z = 0; P.forEach(([el, b], k) => { if (k) a += bend; const r = a * Ma
   function together(el) {
     if (!window.JamRT) { const p = penOn(el, { send() {}, color: () => PENC[0][0] }); return p.off; }
     const box = document.createElement('div'); box.className = 'a-cur'; box.setAttribute('aria-hidden', 'true'); el.appendChild(box);
-    const C = new Map(); let who = new Map(), me = 0, raf = 0, last = null, sent = 0, tm = 0, re = 0, note = 0, shown = false;
-    const colOf = c => { const w = who.get(c || me); return w ? penCol([...who.values()].map(x => x.i), w.i) : PENC[0]; }, pen = penOn(el, { send: j => { if (ok()) lw.send(j); }, color: c => colOf(c)[0] });
+    const C = new Map(); let pens = null, who = new Map(), me = 0, raf = 0, last = null, sent = 0, tm = 0, re = 0, note = 0, shown = false;
+    const colOf = c => { const w = who.get(c || me); return w ? penCol([...who.values()].map(x => x.i), w.i, pens || []) : PENC[0]; }, pen = penOn(el, { send: j => { if (ok()) lw.send(j); }, color: c => colOf(c)[0] });
+    // 왼쪽 그림 도구: 내 형광펜 색 고르기 (한 색에 한 사람 · 푸는 것은 본인만)
+    const tl = document.createElement('div'); tl.className = 'a-tl'; tl.hidden = true; el.appendChild(tl); let tlOn = true; try { const v = localStorage.getItem('jamkeon.albpen'); tlOn = v ? v === '1' : innerWidth >= 1200; } catch (e) {}
+    const PEN_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L16.4 4.2a1.9 1.9 0 0 1 2.7 0l.7.7a1.9 1.9 0 0 1 0 2.7L8.6 18.8z" fill="var(--c)" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>', LOCK = '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M3.2 6V4.2a2.8 2.8 0 0 1 5.6 0V6" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="1.4" y="6" width="9.2" height="7" rx="1.6" fill="currentColor"/></svg>', CHK = '<svg viewBox="0 0 14 12" aria-hidden="true"><path d="M2 6.4 5.4 9.8 12 2.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    function tools() { const w = who.get(me); tl.hidden = !pens || !w; if (tl.hidden) return; const own = pens.find(p => p[1] === w.i), now = colOf(), f = document.activeElement, fk = tl.contains(f) ? f.dataset.pen : null;
+      tl.classList.toggle('on', tlOn); tl.style.setProperty('--c', now[0]);
+      tl.innerHTML = `<button type="button" class="hd" data-pen="t" aria-expanded="${tlOn}" aria-label="내 형광펜 색 고르기">${PEN_I}</button>${tlOn ? `<b>내 펜 색</b><div class="sw">${PENO.map(k => { const o = pens.find(p => p[0] === k), m = o && o[1] === w.i, t = m ? '내 색' : o ? `${o[2]}님이 쓰는 중` : PENN[k]; return `<button type="button" data-pen="${k}" class="${m ? 'me' : o ? 'no' : ''}" style="--k:${PENC[k][0]};--t:${PENC[k][1]}" aria-label="${esc(PENN[k] + (o ? ' · ' + t : ''))}" ${o && !m ? 'aria-disabled="true"' : `aria-pressed="${!!m}"`}>${m ? CHK : o ? LOCK : ''}<em>${esc(t)}</em></button>`; }).join('')}</div>${own ? '<button type="button" class="fr" data-pen="-1">색 풀기</button>' : ''}` : ''}`;
+      if (fk != null) { const q = tl.querySelector(`[data-pen="${fk}"]`) || tl.querySelector('.hd'); q.focus({ preventScroll: true }); } }
+    const say = t => { const q = box.querySelector('.nt') || box.appendChild(Object.assign(document.createElement('div'), { className: 'nt' })); q.textContent = t; clearTimeout(note); note = setTimeout(() => q.remove(), 3000); };
+    const tint = () => { for (const [c, o] of C) { const k = colOf(c); o.el.style.setProperty('--c', k[0]); o.el.style.setProperty('--t', k[1]); } tools(); };
+    tl.addEventListener('click', ev => { const b = ev.target.closest('[data-pen]'); if (!b) return; ev.stopPropagation(); const k = b.dataset.pen; if (k === 't') { tlOn = !tlOn; try { localStorage.setItem('jamkeon.albpen', tlOn ? '1' : '0'); } catch (e) {} return tools(); }
+      const w = who.get(me), o = pens.find(p => p[0] === +k); if (!w) return; if (o && o[1] !== w.i) return say(`${o[2]}님이 쓰는 색이에요. 그분이 풀어야 고를 수 있어요`); if (o) return; lw.send({ t: 'pen', k: +k }); });
     const people = () => who.size - (who.has(me) ? 1 : 0), ok = () => lw && host && S && S.D && !S.demo && people() > 0 && !document.hidden;
     const drop = c => { const o = C.get(c); if (o) { o.el.remove(); C.delete(c); } };
     function put(p) { // 마지막 자리를 보냄 (움직일 때 1초에 8번까지)
@@ -1065,13 +1082,14 @@ let x = 0, z = 0; P.forEach(([el, b], k) => { if (k) a += bend; const r = a * Ma
     lw = window.JamRT.open('/album', {
       on(j) {
         if (!host) return;
-        if (j.t === 'all' || j.t === 'who') { if (j.t === 'all') { me = j.me; if (once++ && S && S.D) opGet(); } who = new Map(j.who.map(x => [x.c, x])); for (const c of [...C.keys()]) if (!who.has(c)) { drop(c); pen.gone(c); } for (const [c, o] of C) { const k = colOf(c); o.el.style.setProperty('--c', k[0]); o.el.style.setProperty('--t', k[1]); } }
+        if (j.t === 'all' || j.t === 'who') { if (j.t === 'all') { me = j.me; pens = Array.isArray(j.pen) ? j.pen : null; if (once++ && S && S.D) opGet(); } who = new Map(j.who.map(x => [x.c, x])); for (const c of [...C.keys()]) if (!who.has(c)) { drop(c); pen.gone(c); } tint(); }
+        else if (j.t === 'pen') { if (Array.isArray(j.pen)) pens = j.pen; tint(); if (j.no) say(`방금 ${j.no}님이 먼저 고른 색이에요`); }
         else if (j.t === 'k') { if (!who.has(j.c) || S.demo) return; pen.on(j); if (!j.x) { const n = j.p.length; cur({ c: j.c, s: j.s, x: (j.p[n - 2] / 1e4 + .5) * 5000, y: (j.p[n - 1] / 1e4 + .5) * 5000 }); } }
         else if (j.t === 'op') { if (S && S.D && j.y === S.y) opGet(); } else if (j.t === 'sc') { if (S && S.D && !S.demo) scr(j); } else if (j.t === 'c') cur(j); else if (j.t === 'off') drop(j.c); else if (j.t === 'new' && S && j.y === S.y) { clearTimeout(re); re = setTimeout(() => fresh2(j.n), 150 + Math.random() * 350); }
-      }, down() { who = new Map(); for (const c of [...C.keys()]) drop(c); }
+      }, down() { who = new Map(); for (const c of [...C.keys()]) drop(c); tools(); }
     });
     const vis = () => { if (document.hidden) off(); }; el.addEventListener('pointermove', mv, { passive: true }); el.addEventListener('pointerleave', off); el.addEventListener('scroll', sc, { passive: true }); el.addEventListener('click', tap, true); document.addEventListener('visibilitychange', vis);
-    return () => { pen.off(); cancelAnimationFrame(raf); clearTimeout(tm); clearTimeout(re); clearTimeout(note); if (lw) lw.close(); lw = null; el.removeEventListener('pointermove', mv); el.removeEventListener('pointerleave', off); el.removeEventListener('scroll', sc); el.removeEventListener('click', tap, true); document.removeEventListener('visibilitychange', vis); box.remove(); };
+    return () => { pen.off(); cancelAnimationFrame(raf); clearTimeout(tm); clearTimeout(re); clearTimeout(note); if (lw) lw.close(); lw = null; el.removeEventListener('pointermove', mv); el.removeEventListener('pointerleave', off); el.removeEventListener('scroll', sc); el.removeEventListener('click', tap, true); document.removeEventListener('visibilitychange', vis); box.remove(); tl.remove(); };
   }
   /* 들어오면: 전체화면으로 볼지 한 번 물음 (거절하면 이 탭에서는 다시 안 물음 · 앨범을 나가면 전체화면도 풀림) */
   const FSK = 'jamkeon.albfs', DE = document.documentElement, fsEl = () => document.fullscreenElement || document.webkitFullscreenElement; let fsOn = false;

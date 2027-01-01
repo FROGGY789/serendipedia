@@ -149,14 +149,26 @@ export class Lobby extends Room {
   webSocketClose(ws) { this.tell(ws); }
 }
 
-/* ---------- 연말 앨범: 서로의 커서 · 새 글 신호 (내용은 저장하지 않음) ---------- */
+/* ---------- 연말 앨범: 서로의 커서 · 새 글 신호 (내용은 저장하지 않음) · 형광펜 색 자리 (이것만 저장) ----------
+ * 색 하나에 한 사람 · 한 사람에 색 하나. 나가도 남아 있고, 그 사람이 풀거나 다른 색으로 옮겨야 비워짐 */
+const PENS = 16; // album.js 의 PENC 개수와 같게
 export class Album extends Room {
+  constructor(ctx, env) { super(ctx, env); this.sql = ctx.storage.sql; this.sql.exec('CREATE TABLE IF NOT EXISTS pen (k INTEGER PRIMARY KEY, i INTEGER NOT NULL UNIQUE, n TEXT NOT NULL)'); }
+  pens() { return [...this.sql.exec('SELECT k, i, n FROM pen ORDER BY k')].map(r => [r.k, r.i, r.n]); }
   fetch(req) { return this.accept(req, 100, {}); }
   who(skip) { return this.ctx.getWebSockets().filter(w => w !== skip).map(w => w.deserializeAttachment()).filter(Boolean).map(a => ({ c: a.c, i: a.i, n: a.n })); }
   all(o, skip) { const m = J(o); for (const w of this.ctx.getWebSockets()) if (w !== skip) send(w, m); }
-  hello(ws, at) { send(ws, { t: 'all', me: at.c, who: this.who() }); this.all({ t: 'who', who: this.who() }, ws); }
+  hello(ws, at) { this.sql.exec('UPDATE pen SET n = ? WHERE i = ? AND n <> ?', at.n, at.i, at.n); send(ws, { t: 'all', me: at.c, who: this.who(), pen: this.pens() }); this.all({ t: 'who', who: this.who() }, ws); }
   webSocketMessage(ws, m) {
     const at = ws.deserializeAttachment(), j = parse(m); if (!at || this.busy(ws) || !j) return;
+    // 형광펜 색: k = 색 번호 (-1 = 풀기) · 남이 쓰는 색이면 안 바꾸고 지금 상태만 돌려줌
+    if (j.t === 'pen') {
+      if (!smInt(j.k, -1, PENS - 1)) return;
+      const o = j.k < 0 ? null : [...this.sql.exec('SELECT i, n FROM pen WHERE k = ?', j.k)][0];
+      if (o && o.i !== at.i) return send(ws, { t: 'pen', pen: this.pens(), no: o.n });
+      this.ctx.storage.transactionSync(() => { this.sql.exec('DELETE FROM pen WHERE i = ?', at.i); if (j.k >= 0) this.sql.exec('INSERT INTO pen (k, i, n) VALUES (?, ?, ?)', j.k, at.i, at.n); });
+      return this.all({ t: 'pen', pen: this.pens() });
+    }
     // 자리: s = 구간 이름 · x, y = 그 구간 안에서 0~10000 · p = 누름
     if (j.t === 'c' && smInt(j.x, 0, 10000) && smInt(j.y, 0, 10000) && typeof j.s === 'string' && /^[a-z0-9-]{1,40}$/.test(j.s)) this.all({ t: 'c', c: at.c, s: j.s, x: j.x, y: j.y, p: j.p ? 1 : 0 }, ws);
     // 사라지는 펜: s = 구간 이름 · n = 획 번호 · p = [x, y, x, y …] (그 구간 크기의 1/10000) · x = 손을 뗌
