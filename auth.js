@@ -51,7 +51,7 @@
   const nz = s => String(s || '').replace(/\s*\(나\)\s*$/, '').trim().normalize('NFC').toLowerCase();
   const RANK = { h: 0, v: 1, w: 2 }, MAXV = a => a.reduce((m, x) => (RANK[x] > RANK[m] ? x : m), 'h');
   const groupOf = k => k.startsWith('fight.') ? 'review' : k === 'squad.edit' ? 'admin' : k.split('.')[0];
-  const SOFT = ['gath', 'tmap', 'ach', 'book', 'mob', 'sub', 'quest', 'gear', 'field', 'hw', 'find', 'etc']; // 서버 권한 표에 없으면 「보기」로 치는 묶음 (Worker 를 다시 올리기 전에도 안 사라지게)
+  const SOFT = ['gath', 'tmap', 'ach', 'book', 'mob', 'sub', 'quest', 'gear', 'field', 'hw', 'find', 'etc', 'fav']; // 서버 권한 표에 없으면 「보기」로 치는 묶음 (Worker 를 다시 올리기 전에도 안 사라지게)
   const ALIAS = { logs: 'review.logs', squad: 'review.squad', dash: 'review.dash', board: 'review.board', live: 'review.live', share: 'review.share',
     price: 'market.price', craft: 'market.craft', gather: 'market.gather', exchange: 'market.exchange', track: 'market.track', fav: 'market.favcart', cart: 'market.favcart',
     party: 'fight.basic', coach: 'fight.basic', fb: 'fight.fb', prog: 'fight.prog', tl: 'fight.timeline', rp: 'fight.timeline', tutor: 'fight.tutor' };
@@ -196,6 +196,7 @@
     ['sub', '.jh-card[data-go="sub"],.jnav button[data-go="sub"]'],
     ['quest', '.jh-card[data-go="quest"],.jnav button[data-go="quest"]'], ['quest.relic', '.jqs [data-qt="relic"]'], ['quest.tool', '.jqs [data-qt="tool"]'], ['quest.ult', '.jqs [data-qt="ult"]'], ['quest.msq', '.jqs [data-qt="msq"]'], ['quest.jobgear', '.jqs [data-qt="jobgear"]'],
     ['find', '.jh-card[data-go="find"],.jnav button[data-go="find"],.jh-find'],
+    ['fav.use', '.jfv-b'],
     ['hw', '.jh-card[data-go="hw"],.jnav button[data-go="hw"],.jpip'], ['hw.fc', '.jhw .seg [data-tab="fc"]'],
     ['album', '.jh-card[data-go="album"],.jnav button[data-go="album"]'], // 앨범 안쪽(앙케이트 · 롤링페이퍼 · 적기)은 서버가 준 can 값으로 album.js 가 가림
     ['etc', '.jh-card[data-go="etc"],.jnav button[data-go="etc"]'], ['etc.macro', '.jet .seg [data-et="macro"]'], ['etc.dye', '.jet .seg [data-et="dye"]'], ['etc.phr', '.jet .seg [data-et="phr"]'], ['etc.spot', '.jet .seg [data-et="spot"]'], ['etc.look', '.jet .seg [data-et="look"]'],
@@ -1072,6 +1073,7 @@ ul.ja-pts{margin:6px 0 0;padding-left:18px;color:#3d3760;line-height:1.7;font-si
     // 제작 도우미 리스트 (본인 것만 · 권한 gath.craftsync)
     dyeGet: () => api('GET', '/api/dye'), dyeSave: d => api('PUT', '/api/dye', d),
     phrGet: () => api('GET', '/api/phr'), phrSave: d => api('PUT', '/api/phr', d), // 내 상용구 (본인 것만)
+    favGet: () => api('GET', '/api/fav'), favSave: d => api('PUT', '/api/fav', d), // 즐겨찾기 (본인 것만)
     lookGet: () => api('GET', '/api/look'), lookSave: d => api('PUT', '/api/look', d), // 룩템 내 코디 (본인 것만)
     msqGet: () => api('GET', '/api/msq'), msqSave: d => api('PUT', '/api/msq', d), // 메인퀘스트 어디까지 했는지 (본인 것만)
     craftGet: () => api('GET', '/api/craftlist'), craftSave: d => api('PUT', '/api/craftlist', d),
