@@ -28,7 +28,7 @@
 .jal .a-cur{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;font:600 14px/22px "Pretendard Variable",Pretendard,system-ui,sans-serif}.jal .a-cur>div{position:absolute;left:0;top:0;white-space:nowrap}
 .jal .a-cur svg{display:block;width:20px;height:22px;filter:drop-shadow(0 1px 3px #0007)}.jal .a-cur svg path{fill:var(--c);stroke:#fff;stroke-width:1.6;stroke-linejoin:round}.jal .a-cur b{position:absolute;left:16px;top:18px;box-sizing:border-box;height:24px;line-height:24px;padding:1.5px 9px 0;border-radius:4px 12px 12px 12px;background:var(--c);color:var(--t,#fff);font-weight:700;font-size:13px}
 .jal .a-cur .lf b{left:auto;right:4px;border-radius:12px 4px 12px 12px}.jal .a-cur .mo{transition:opacity .5s}.jal .a-cur .zz{opacity:.4}.jal .a-cur .hit svg{animation:a-hit .35s}.jal .a-cur .tp i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;box-sizing:border-box;border-radius:50%;border:3px solid var(--c);background:#ffffff55;animation:a-tap 1.8s forwards}.jal .a-cur .tp b{left:-14px;top:26px;border-radius:12px}
-.jal .a-cur .nt{left:50%;top:74px;transform:translateX(-50%);box-sizing:border-box;height:40px;line-height:40px;padding:0 18px;border-radius:999px;background:#fffdf6;color:#3a2f28;font-size:15px;box-shadow:0 6px 24px #0006}
+.jal .a-cur .nt{position:absolute;white-space:nowrap;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;left:50%;top:74px;transform:translateX(-50%);box-sizing:border-box;height:40px;line-height:40px;padding:0 18px;border-radius:999px;background:#fffdf6;color:#3a2f28;font-size:15px;box-shadow:0 6px 24px #0006}
 .jal .a-cur .nt.go{pointer-events:auto;cursor:pointer;border:0;font-weight:700}.jal .a-cur .nt.go:hover{background:#ffe9b8}
 @keyframes a-hit{40%{transform:scale(.78)}}@keyframes a-tap{0%{transform:scale(.4);opacity:1}25%{transform:scale(1);opacity:1}70%{opacity:1}100%{transform:scale(1.1);opacity:0}}
 .jb.jal{background:#26363f;overflow-x:hidden}
@@ -245,7 +245,7 @@ h1,h2,h3,h4,p,figure{margin:0;font-weight:400}
   const br = s => esc(s).replace(/\n/g, '<br>');
   const pad2 = n => String(n).padStart(2, '0');
   const AU = () => !!window.JamAuth;
-  const call = (m, p, d) => AU() && window.JamAuth.album ? window.JamAuth.album(m, p.slice(10), d).then(r => { if (m !== 'GET' && !p.includes('/photo') && !p.endsWith('/pub') && !p.endsWith('/snow') && lw && S) lw.send({ t: 'new', y: (r && r.y) || S.y }); return r; }) : Promise.reject(Object.assign(new Error('로그인이 필요해요'), { status: 401 }));
+  const call = (m, p, d) => AU() && window.JamAuth.album ? window.JamAuth.album(m, p.slice(10), d).then(r => { if (m !== 'GET' && !p.includes('/photo') && !p.endsWith('/pub') && !p.endsWith('/snow') && lw && S) lw.send({ t: p.endsWith('/open') ? 'op' : 'new', y: (r && r.y) || S.y }); return r; }) : Promise.reject(Object.assign(new Error('로그인이 필요해요'), { status: 401 }));
   const kst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const PHONE = /(?:\+?82[-.\s]?|0)1[016789][-.\s]?\d{3,4}[-.\s]?\d{4}/;
@@ -407,11 +407,10 @@ h1,h2,h3,h4,p,figure{margin:0;font-weight:400}
   const fits = (L, a, b) => L.filter(c => c.length <= b).sort((x, y) => Math.abs(x.length - a) - Math.abs(y.length - a))[0]; // 한 줄에 어울리는 길이의 이유
   const qt = (q, e) => { const k = q.lastIndexOf(' ') + 1; return `${esc(q.slice(0, k))}<span style="white-space:nowrap">${esc(q.slice(k))}${e}</span>`; }; // 「보임」이 혼자 다음 줄로 안 가게
   /* ---------- 어워드: 1부 앙케이트 · 2부 단톡방 = 복권 긁기, 3부 우연공대 = 무대 막 ----------
-     볼 수 있는 사람이면 누구나 자기 화면에서 하나씩 엶 · 연 번호(S.D.op)는 이 브라우저에 사람별 · 해별로만 남고 남의 화면은 그대로
+     관리자(album.open)만 열고, 보고 있는 모두의 화면에서 같이 열림 · 연 번호(S.D.op)는 서버에 · 안 연 상은 서버가 이름을 아예 안 보냄(넣는 사람만 받음)
      번호: s:질문 · t:단톡방 · r:공대 → 화면에서는 ck(번호를 줄인 글자)로 찾음 */
-  const ck = k => hash(k).toString(36), opL = () => (S.D && S.D.op) || [], isOp = k => opL().includes(k), canOp = () => !!(S && S.D);
-  const opKey = () => { const u = window.JamAuth && window.JamAuth.user; return `jamkeon.alop.${S.y}.${(u && u.id) || 0}`; };
-  const mine = D => { let v = []; try { v = JSON.parse(localStorage.getItem(opKey()) || '[]'); } catch (e) {} D.op = Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; return D; };
+  const ck = k => hash(k).toString(36), opL = () => (S.D && S.D.op) || [], isOp = k => opL().includes(k), canOp = () => !!(S && S.D) && (S.demo || can('open') || (can('edit') && !S.D.rt));
+  const uKey = () => { const u = window.JamAuth && window.JamAuth.user; return `${S.y}.${(u && u.id) || 0}`; };
   const cards = p => p === 's' ? ((S.D.sv && S.D.sv.aw) || []).map((a, i) => ({ k: 's:' + a.q, a, i })) : ((S.D.aw && S.D.aw[p]) || []).map((a, i) => ({ k: `${p}:${a.i}`, a, i }));
   const CP = ['#efe3c4', '#dfe6da', '#ecd9d0', '#d9e3e8'], CR = [-1, .7, -.4, 1.1], SCR = 'M8 40Q60 8 150 34T330 26M10 74Q120 46 210 72T334 60M12 108Q90 84 190 104T330 96M4 134Q120 118 336 130M2 8Q160 2 338 6';
   /* 은박 · 이름 밑 무늬 = 처음 한 번만 그려 두고 모든 카드가 같은 그림을 붙여 씀(카드마다 새로 그리면 한꺼번에 많이 나올 때 칸이 비어 보임)
@@ -444,7 +443,7 @@ h1,h2,h3,h4,p,figure{margin:0;font-weight:400}
     return `<div class="w-s${a.h ? ' hid' : ''}${o ? ' op' : ''}${foil ? ' ing' : ''}" data-aw="${c}"${o && sv && !foil ? ` role="button" tabindex="0" aria-label="${esc(a.q)} 자세히"` : ''} style="--p:${CP[(i + p) % 4]};--r:${CR[(i + p) % 4]}deg"><p class="no"><span>우연 복권</span>${sv ? eye('aw', i, a.h) : ''}<span>${S.y}-${pad2((p ? cards('s').length : 0) + i + 1)}</span></p><p class="q"><span>${esc(a.q)}</span></p><div class="f"${!o && canOp() ? ' data-sc="1"' : ''}>${w ? bgH(c) + w.nm : ''}${o && !foil ? '' : foilH(c)}</div><div class="ft">${w ? w.ft : `<p class="c x">${o ? '' : '아직 안 긁음'}</p>`}</div></div>`;
   }
   const HT = { s: '은박을 문질러서 긁기', t: '버튼을 누르고, 흐린 이름을 누르면 열림', r: '가려진 이름을 누르면 열림' };
-  const admH = p => canOp() && cards(p).length ? `<span class="w-ad"><small>${HT[p]}</small>${p === 's' ? '' : `<button type="button" class="a-eb" data-a="covp" data-p="${p}"${opL().some(k => k[0] === p || (p === 't' && k[0] === 'u')) ? '' : ' hidden'}>다시 다 덮기</button>`}</span>` : '';
+  const admH = p => canOp() && cards(p).length ? `<span class="w-ad"><small>${HT[p]} <i>(관리자만 보임)</i></small>${p === 's' ? '' : `<button type="button" class="a-eb" data-a="covp" data-p="${p}"${opL().some(k => k[0] === p || (p === 't' && k[0] === 'u')) ? '' : ' hidden'}>다시 다 덮기</button>`}</span>` : '';
   const chapH = (n, t, d, p) => `<div class="w-ch"><em>${n}</em><h3>${t}</h3><p>${d}</p>${p ? admH(p) : ''}</div>`;
   /* 3부: 공대 전체 기록 → 무대 → 순서 */
   const recH = () => { const L = (S.D.aw && S.D.aw.s) || []; return L.length ? `<div class="w-rec">${L.map(x => `<div><span>${esc(x.t)}</span><b>${esc(x.v).replace(/시간|분|평균/g, m => `<i>${m}</i>`)}${x.u ? `<i>${esc(x.u)}</i>` : ''}</b></div>`).join('')}</div>` : ''; };
@@ -532,26 +531,33 @@ h1,h2,h3,h4,p,figure{margin:0;font-weight:400}
     if ([...add, ...del].some(k => !find(k))) { draw(true); return add; }
     if (del.some(k => k[0] === 'r')) { const w = root.querySelector('.w-pd'); if (w) w.outerHTML = pdH(); } del.forEach(k => { HS.delete(ck(k)); if (k[0] === 's') recard(k); }); if (del.some(k => /^[tu]/.test(k))) redoRoom(); add.forEach((k, i) => { const go = () => { if (!root || !isOp(k)) return; if (k[0] === 'r') return reveal(k); if (k[0] === 'u') return arrive(k); if (k[0] === 't') return nameIn(k); const h = HS.get(ck(k)); if (h && !h.x) { const v = foilCv(cardEl(k)), e = recard(k, true); if (v) e.querySelector('.f .fo').replaceWith(v); e.classList.add('hand'); } else if (h) { HS.delete(ck(k)); recard(k); } else auto(k); }; i ? setTimeout(go, i * 300) : go(); }); return add;
   }
-  async function lift(k, v) { // 열기 · 다시 덮기 (내 화면만 · 누르는 순간 바로)
-    const x = k !== '*' && find(k); if (v && x && x.a.x) throw new Error('이름을 아직 못 받았어요. 앨범을 나갔다가 다시 들어와 주세요.');
-    const op = k === '*' ? [] : opL().filter(y => y !== k); if (v) op.push(k); putOp(op);
+  // 열기 · 다시 덮기 (관리자) → 내 화면은 누르는 순간 바로, 서버에는 차례대로 → 서버가 받으면 모두의 화면에서 열림
+  let opQ = Promise.resolve(), opN = 0;
+  const sendOp = (k, v) => {
+    const my = S, y = S.y; opN++; const one = opQ.then(() => call('POST', '/api/album/open', { y, k, v })); opQ = one.catch(() => {});
+    return one.then(r => { opN--; if (my === S && S.y === y && S.D && !S.demo && !opN) applyOp(r); }, async e => { opN--; try { const r = await call('GET', '/api/album?y=' + y); if (my === S && S.y === y && S.D && !S.demo && !opN) applyOp({ op: r.op || [], sv: r.sv, aw: r.aw }); } catch (x) {} throw e; });
+  };
+  async function lift(k, v) {
+    const x = k !== '*' && find(k), op = k === '*' ? [] : opL().filter(y => y !== k); if (v) op.push(k); if (S.demo) return void applyOp({ op });
+    if (!S.D.rt) throw new Error('새 워커를 올려야 열 수 있어요.'); if (!v || !x || !x.a.x) applyOp({ op }); return sendOp(k, v); // 이름을 아직 못 받은 사람(열기만 맡은 사람)은 서버가 이름을 준 뒤에 엶
   }
-  function putOp(op) { if (!S.demo) try { localStorage.setItem(opKey(), JSON.stringify(op)); } catch (e) {} return applyOp({ op }); }
   async function coverPart(p) { // 이 묶음만 다시 덮기
-    const on = k => k[0] === p || (p === 't' && k[0] === 'u'); opL().filter(on).forEach(k => HS.delete(ck(k))); putOp(opL().filter(k => !on(k)));
+    const on = k => k[0] === p || (p === 't' && k[0] === 'u'), L = opL().filter(on); if (!L.length) return; L.forEach(k => HS.delete(ck(k))); const op = opL().filter(k => !on(k)); if (S.demo) return void applyOp({ op });
+    if (!S.D.rt) throw new Error('새 워커를 올려야 덮을 수 있어요.'); applyOp({ op }); return sendOp(p + '*', 0);
   }
-  /* 은박을 직접 문지름 → 문지르기 시작하면 밑에 이름을 깔고, 문지른 자리만 벗김 */
+  /* 관리자가 은박을 직접 문지름 (긁는 자리는 모두에게 같이 보임) → 문지르기 시작하면 밑에 이름을 깔고, 문지른 자리만 벗김 */
   function scratch(ev) {
     const f = ev.target.closest && ev.target.closest('.f[data-sc],.w-s.hand .f'); if (!f || ev.button || ev.shiftKey || !canOp()) return; const card = f.closest('.w-s'), c = card.dataset.aw, x = cards('s').find(q => ck(q.k) === c); if (!x || x.a.h) return; ev.preventDefault(); ev.stopPropagation();
-    let h = HS.get(c), n = h ? ++h.n : 1, from = [ev.clientX, ev.clientY], on = !!h; const seen = h ? h.g : new Set();
+    let h = HS.get(c), n = h ? ++h.n : 1, Q = [], tm = 0, from = [ev.clientX, ev.clientY], on = !!h; const send = j => { if (lw && !S.demo) lw.send(j); }, seen = h ? h.g : new Set();
+    const flush = () => { clearTimeout(tm); tm = 0; if (Q.length) { send({ t: 'sc', k: c, n, p: Q.slice(-120) }); Q = []; } };
     const pt = e => { const g = root.querySelector(`.w-s[data-aw="${c}"] .f`), r = g && g.getBoundingClientRect(); return r && r.width ? [Math.max(-2000, Math.min(12000, Math.round((e.clientX - r.left) / r.width * 1e4))), Math.max(-2000, Math.min(12000, Math.round((e.clientY - r.top) / r.height * 1e4)))] : null; };
     // 은박을 34×14 칸으로 나눠 실제로 벗겨진 칸만 셈 (붓 굵기 42 · 폰 62)
     const R = matchMedia('(max-width:760px)').matches ? 32 : 22; let lp = null; const dab = (x, y) => { for (let a = Math.floor((x - R) / 10); a <= (x + R) / 10; a++) for (let b = Math.floor((y - R) / 10); b <= (y + R) / 10; b++) if (a >= 0 && a < 34 && b >= 0 && b < 14 && Math.hypot(a * 10 + 5 - x, b * 10 + 5 - y) < R) seen.add(a * 14 + b); };
-    const add = e => { const p = pt(e); if (!p) return; strokeOn(c, n, p); const x = p[0] / 1e4 * 340, y = p[1] / 1e4 * 138, m = lp ? Math.ceil(Math.hypot(x - lp[0], y - lp[1]) / 6) : 0; for (let i = 0; i <= m; i++) dab(m ? lp[0] + (x - lp[0]) * i / m : x, m ? lp[1] + (y - lp[1]) * i / m : y); lp = [x, y]; if (seen.size > 476 * .85) end(); };
-    const end = () => { const q = HS.get(c); if (!q || q.x) return; q.x = 1; if (isOp(x.k)) { peel(x.k); setTimeout(() => HS.delete(c), 600); } };
+    const add = e => { const p = pt(e); if (!p) return; strokeOn(c, n, p); Q.push(...p); const x = p[0] / 1e4 * 340, y = p[1] / 1e4 * 138, m = lp ? Math.ceil(Math.hypot(x - lp[0], y - lp[1]) / 6) : 0; for (let i = 0; i <= m; i++) dab(m ? lp[0] + (x - lp[0]) * i / m : x, m ? lp[1] + (y - lp[1]) * i / m : y); lp = [x, y]; if (!tm) tm = setTimeout(flush, 90); if (seen.size > 476 * .85) { flush(); end(); } };
+    const end = () => { const q = HS.get(c); if (!q || q.x) return; q.x = 1; send({ t: 'sc', k: c, x: 1 }); if (isOp(x.k)) { peel(x.k); setTimeout(() => HS.delete(c), 600); } };
     const start = () => { on = true; h = { k: x.k, n, g: seen, x: 0 }; HS.set(c, h); if (!isOp(x.k)) { lift(x.k, 1).catch(e => { HS.delete(c); recard(x.k); window.JamUI.alert(e.message); }); } };
-    const mv = e => { if (h && h.x) return; if (!on) { if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 12) return; add({ clientX: from[0], clientY: from[1] }); start(); } add(e); };
-    const up = () => { removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); if (!on) return; scAt = performance.now(); };
+    const mv = e => { if (h && h.x) return; if (!on) { if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 12) return; add({ clientX: from[0], clientY: from[1] }); flush(); start(); } add(e); };
+    const up = () => { removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); flush(); if (!on) return; scAt = performance.now(); };
     if (on) add(ev); addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
   }
   let scAt = 0;
@@ -647,7 +653,7 @@ h1,h2,h3,h4,p,figure{margin:0;font-weight:400}
   const blank = () => ({ years: [], ev: [], st: [], pb: [], sv: null, rp: null, can: {} });
   async function load(y, first) {
     S.y = y; S.err = null; S.old = false; S.D = null; S.demo = false; S.who = 0; draw(); const my = S;
-    try { const r = await call('GET', '/api/album?y=' + y); if (my !== S || S.y !== y) return; S.D = mine(Object.assign(blank(), r));
+    try { const r = await call('GET', '/api/album?y=' + y); if (my !== S || S.y !== y) return; S.D = Object.assign(blank(), r);
       if (first && !r.ev.length && !r.sv && !r.rp && !r.pb.length && r.years.length && r.years[0] !== y) return load(r.years[0]); // 새해 첫날처럼 올해가 비었으면 가장 최근 앨범부터
     } catch (e) { if (my !== S || S.y !== y) return; S.old = e.status === 404; S.D = S.old ? blank() : null; S.err = S.old ? '앨범을 저장할 자리를 준비하고 있어요' : e.status === 401 ? '로그인한 부대원만 볼 수 있어요' : e.message; }
     draw();
@@ -907,7 +913,7 @@ let x = 0, z = 0; P.forEach(([el, b], k) => { if (k) a += bend; const r = a * Ma
 
   /* ---------- 눈: 화면 전체에 내리고, 누르면 퐁 ---------- */
   /* 이스터 에그: 누른 눈송이 100개를 가장 먼저 채운 한 명에게만 상자가 나옴 (album-egg.js) · 누가 처음인지는 서버가 정함 · 주인은 확인용으로 100개마다 나오고 자리는 차지하지 않음 */
-  let sq = 0, sqT = 0, snT = 0; const snKey = () => 'jamkeon.alsn.' + (S.demo ? 'demo' : opKey().slice(13)), snGet = () => { let v = []; try { v = (localStorage.getItem(snKey()) || '').split(',').map(Number); } catch (e) {} const n = Math.max(v[0] || 0, (!S.demo && S.D && S.D.fl) || 0); return [n, v.length > 1 ? v[1] || 0 : Math.floor(n / 100)]; }, snSet = (n, h) => { try { localStorage.setItem(snKey(), n + ',' + h); } catch (e) {} };
+  let sq = 0, sqT = 0, snT = 0; const snKey = () => 'jamkeon.alsn.' + (S.demo ? 'demo' : uKey()), snGet = () => { let v = []; try { v = (localStorage.getItem(snKey()) || '').split(',').map(Number); } catch (e) {} const n = Math.max(v[0] || 0, (!S.demo && S.D && S.D.fl) || 0); return [n, v.length > 1 ? v[1] || 0 : Math.floor(n / 100)]; }, snSet = (n, h) => { try { localStorage.setItem(snKey(), n + ',' + h); } catch (e) {} };
   const eggJs = () => window.JamEgg ? Promise.resolve() : new Promise(ok => { const q = document.createElement('script'); q.src = './album-egg.js?v=' + VER; q.onload = q.onerror = ok; document.head.appendChild(q); });
   function snAdd() {
     if (!S || !S.D || S.demo || !S.D.sk) return; const own = can('edit'), [m, h] = snGet(), n = m + 1, hit = own && Math.floor(n / 100) > h; snSet(n, hit ? Math.floor(n / 100) : h); S.D.fl = n; sq++; if (!sqT) sqT = setTimeout(snSend, 2500);
@@ -1045,15 +1051,23 @@ let x = 0, z = 0; P.forEach(([el, b], k) => { if (k) a += bend; const r = a * Ma
       else if (j.p) { o.el.classList.remove('hit'); void o.el.offsetWidth; o.el.classList.add('hit'); } if (!raf) raf = requestAnimationFrame(step);
     }
     async function fresh2(n) { // 남이 저장함 → 보던 자리 그대로 새 글만
-      const y = S.y, my = S; try { const r = await call('GET', '/api/album?y=' + y); if (my !== S || S.y !== y || !S.D) return; if (S.demo) { S.keepD = mine(Object.assign(blank(), r)); return; } S.D = mine(Object.assign(blank(), r)); draw(true); } catch (e) { return; }
+      const y = S.y, my = S; try { const r = await call('GET', '/api/album?y=' + y); if (my !== S || S.y !== y || !S.D) return; if (S.demo) { S.keepD = Object.assign(blank(), r); return; } S.D = Object.assign(blank(), r); draw(true); } catch (e) { return; }
       const q = box.querySelector('.nt') || box.appendChild(Object.assign(document.createElement('div'), { className: 'nt' })); q.textContent = `${n}님이 방금 앨범을 고쳤어요`; clearTimeout(note); note = setTimeout(() => q.remove(), 4000);
     }
+    async function opGet() { // 관리자가 상을 걷음 → 이름을 받아 와 그 카드만 엶
+      const y = S.y, my = S; if (S.demo || opN) return; try { const r = await call('GET', '/api/album?y=' + y); if (my !== S || S.y !== y || !S.D || opN) return; const add = applyOp({ op: r.op || [], sv: r.sv, aw: r.aw }); const k = add[add.length - 1], e = k && (k[0] === 'r' ? plEl(k) : k[0] === 's' ? cardEl(k) : rmEl()), q = e && e.getBoundingClientRect();
+        if (q && (q.bottom < 80 || q.top > innerHeight - 80)) { const x = find(k), b = Object.assign(document.createElement('button'), { type: 'button', className: 'nt go', textContent: k[0] === 'u' ? '단톡방에 새 상이 왔어요. 보러 가기' : `방금 「${x.a.q}」을 열었어요. 보러 가기` }); box.querySelectorAll('.nt').forEach(z => z.remove()); box.appendChild(b); b.addEventListener('click', () => { const g = k[0] === 'r' ? root.querySelector('.w-pd') : k[0] === 's' ? cardEl(k) : rmEl(); if (g && g === rmEl()) showEnd(g, 1); else g ? g.scrollIntoView({ block: 'center', behavior: 'smooth' }) : goSec(k[0] === 'r' ? 's2d' : k[0] === 's' ? 's2' : 's2c'); b.remove(); }); clearTimeout(note); note = setTimeout(() => b.remove(), 7000); } } catch (e) {}
+    }
+    // 관리자가 손으로 긁는 자리: 같은 은박에 그대로 따라 그림 · 2분 넘게 멈추면 알아서 마저 걷음
+    function scr(j) { const had = HS.get(j.k); if (j.x) { if (!had) return; had.x = 1; clearTimeout(had.tm); const go = n => { if (isOp(had.k || '')) { peel(had.k); setTimeout(() => HS.delete(j.k), 600); } else if (n) setTimeout(() => go(n - 1), 300); else HS.delete(j.k); }; go(10); return; }
+      const x = cards('s').find(q => ck(q.k) === j.k); if (!x || (isOp(x.k) && !had)) return; const h = had || { k: x.k, x: 0 }; HS.set(j.k, h); clearTimeout(h.tm); h.tm = setTimeout(() => { if (!h.x) scr({ k: j.k, x: 1 }); }, 120000); strokeOn(j.k, j.n, j.p); }
+    let once = 0;
     lw = window.JamRT.open('/album', {
       on(j) {
         if (!host) return;
-        if (j.t === 'all' || j.t === 'who') { if (j.t === 'all') { me = j.me; } who = new Map(j.who.map(x => [x.c, x])); for (const c of [...C.keys()]) if (!who.has(c)) { drop(c); pen.gone(c); } for (const [c, o] of C) { const k = colOf(c); o.el.style.setProperty('--c', k[0]); o.el.style.setProperty('--t', k[1]); } }
+        if (j.t === 'all' || j.t === 'who') { if (j.t === 'all') { me = j.me; if (once++ && S && S.D) opGet(); } who = new Map(j.who.map(x => [x.c, x])); for (const c of [...C.keys()]) if (!who.has(c)) { drop(c); pen.gone(c); } for (const [c, o] of C) { const k = colOf(c); o.el.style.setProperty('--c', k[0]); o.el.style.setProperty('--t', k[1]); } }
         else if (j.t === 'k') { if (!who.has(j.c) || S.demo) return; pen.on(j); if (!j.x) { const n = j.p.length; cur({ c: j.c, s: j.s, x: (j.p[n - 2] / 1e4 + .5) * 5000, y: (j.p[n - 1] / 1e4 + .5) * 5000 }); } }
-        else if (j.t === 'c') cur(j); else if (j.t === 'off') drop(j.c); else if (j.t === 'new' && S && j.y === S.y) { clearTimeout(re); re = setTimeout(() => fresh2(j.n), 150 + Math.random() * 350); }
+        else if (j.t === 'op') { if (S && S.D && j.y === S.y) opGet(); } else if (j.t === 'sc') { if (S && S.D && !S.demo) scr(j); } else if (j.t === 'c') cur(j); else if (j.t === 'off') drop(j.c); else if (j.t === 'new' && S && j.y === S.y) { clearTimeout(re); re = setTimeout(() => fresh2(j.n), 150 + Math.random() * 350); }
       }, down() { who = new Map(); for (const c of [...C.keys()]) drop(c); }
     });
     const vis = () => { if (document.hidden) off(); }; el.addEventListener('pointermove', mv, { passive: true }); el.addEventListener('pointerleave', off); el.addEventListener('scroll', sc, { passive: true }); el.addEventListener('click', tap, true); document.addEventListener('visibilitychange', vis);
