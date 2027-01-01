@@ -19,7 +19,7 @@
     book: { sslog: 'book.sslog', hunt: 'book.hunt', craft: 'book.craft', gather: 'book.gather', coll: 'book.coll', card: 'book.card' },
     sub: { sea: '', route: 'sub.route', price: '', make: 'sub.make' },
     hw: { mine: '', pick: '', fc: 'hw.fc' },
-    etc: { macro: 'etc.macro', dye: 'etc.dye', tmap: 'tmap', wx: 'gath.wx', phr: 'etc.phr', spot: 'etc.spot' },
+    etc: { macro: 'etc.macro', dye: 'etc.dye', tmap: 'tmap', wx: 'gath.wx', phr: 'etc.phr', spot: 'etc.spot', look: 'etc.look' },
     market: { price: 'market.price', craft: 'market.craft', gather: 'market.gather', exchange: 'market.exchange', track: 'market.track', cart: 'market.favcart', fav: 'market.favcart', fc: 'market.fc', set: 'market.set' }
   };
   const KEYS = ['find', 'notes', 'review', 'market', 'gath', 'craft', 'ach', 'book', 'mob', 'sub', 'quest', 'gear', 'field', 'hw', 'etc', 'album'], EU = ['anemos', 'pagos', 'pyros', 'hydatos'];
@@ -57,7 +57,7 @@
     else if (k === 'mob') { if (a === 'find' && num(b)) o.mob = num(b); else if (a === 's' && num(b)) o.mob = num(b); else if ((a === 'ab' || a === 'fate') && key(b)) { o.zone = num(b) || b; if (num(c)) o.fate = num(c); } }
     else if (k === 'book') { if (a === 'coll') { const t = { mount: 'm', minion: 'c', orch: 'o' }; if (b && own(t, b)) { o.t = t[b]; if (num(c)) o.id = num(c); } } else if (a === 'sslog' || a === 'card') { if (num(b)) o.id = num(b); } }
     else if (k === 'sub') { if (a === 'sea' && num(b)) o.pt = num(b); }
-    else if (k === 'etc') { if (a === 'spot' && key(b)) o.id = b; }
+    else if (k === 'etc') { if ((a === 'spot' || a === 'look') && key(b)) o.id = b; }
     return o;
   }
 
