@@ -6,7 +6,7 @@
  */
 (function () {
   'use strict';
-  const V = '20270122i';
+  const V = '20270122j';
   const ICO = n => { const s = String(n).padStart(6, '0'); return `https://v2.xivapi.com/api/asset?format=png&path=ui/icon/${s.slice(0, 3)}000/${s}_hr1.tex`; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const JOBS = [
@@ -18,7 +18,7 @@
   ]; // 아이콘 순서: 방어 → 근거리 → 원거리 → 마법 → 회복
   const JN = {}; const JR = {}; JOBS.forEach(([r, , L]) => L.forEach(([a, n]) => { JN[a] = n; JR[a] = r; }));
   const TABS = [['lec', '학개론'], ['about', '직업 이해'], ['cycle', '딜사이클'], ['skill', '스킬 설명'], ['miss', '자주 하는 실수']];
-  const LEC = ['MNK']; // 「○○학개론」이 있는 직업 (job-lec.js · data/job/lec)
+  const LEC = ['PLD', 'WAR', 'DRK', 'GNB', 'MNK', 'SMN', 'RDM', 'PCT', 'WHM', 'SCH', 'AST', 'SGE']; // 「○○학개론」이 있는 직업 (job-lec.js · data/job/lec)
   const LVS = ['50', '60', '70', '80', '90', '100'];
   const STAR = [['easy', '난이도'], ['move', '이동'], ['burst', '폭딜'], ['util', '보조']];
   // 난이도: 데이터는 「쉬움」 별(많을수록 쉬움) → 화면은 많을수록 어려움으로 뒤집어 보여 줌
@@ -51,12 +51,13 @@
   // 딜사이클의 작은 그림: 손을 대면(폰은 누르면) 짧은 설명. 말풍선은 하나만 만들어 옮겨 쓴다
   const gist = d => String(d || '').split('\n').map(x => x.trim()).filter(Boolean).filter((x, i) => !i || /^(위력|추가 효과|지속시간|발동 조건|소비)/.test(x)).slice(0, 4);
   const ogc = (a, n) => a ? `<button type="button" class="ic o og" data-og="${esc(n)}" aria-label="${esc(a.n)}"><img src="${ICO(a.ic)}" alt="" loading="lazy"></button>` : '<span class="ic o ph"></span>';
+  const rcOf = (a, lv) => (a.rl || []).reduce((r, x) => lv >= x[0] ? x[1] : r, a.r); // 레벨이 오르면 짧아지는 재사용 시간
   let ogT = null, ogB = null;
   function ogHide() { if (ogT) ogT.remove(); ogT = ogB = null; }
   function ogShow(b) {
     if (b === ogB) return; ogHide(); const n = b.dataset.og, a = n === '탕약' ? { n: '탕약', d: '30초 동안 힘 · 민첩 같은 주능력치가 올라요.\n재사용 대기가 길어서 버프가 겹치는 때에 맞춰 먹어요.' } : byName(S.j)[n]; if (!a) return;
-    const L = n === '탕약' ? a.d.split('\n') : gist(a.d), t = document.createElement('div'); t.className = 'ogt'; t.setAttribute('role', 'tooltip');
-    t.innerHTML = `<b>${esc(a.n)}</b>${a.r ? `<small>재사용 ${+a.r}초</small>` : ''}${L.map(x => `<p>${esc(x)}</p>`).join('')}`; root.appendChild(t);
+    const L = n === '탕약' ? a.d.split('\n') : gist(a.d).filter((x, i) => !i || +S.lv >= 100 || !/위력/.test(x)), t = document.createElement('div'); t.className = 'ogt'; t.setAttribute('role', 'tooltip');
+    t.innerHTML = `<b>${esc(a.n)}</b>${a.r ? `<small>재사용 ${rcOf(a, +S.lv)}초</small>` : ''}${L.map(x => `<p>${esc(x)}</p>`).join('')}`; root.appendChild(t);
     const R = root.getBoundingClientRect(), q = b.getBoundingClientRect(), k = R.width / root.offsetWidth || 1, w = t.offsetWidth, h = t.offsetHeight, mx = (q.left + q.width / 2 - R.left) / k;
     const x = Math.max(4, Math.min(root.offsetWidth - w - 4, mx - w / 2)), up = q.top - h * k - 16 > 0;
     t.style.cssText = `left:${x}px;top:${up ? (q.top - R.top) / k - h - 9 : (q.bottom - R.top) / k + 9}px;--ax:${mx - x}px`; t.classList.add(up ? 'up' : 'dn'); ogT = t; ogB = b;
@@ -143,7 +144,7 @@
   function skillV() {
     const A = skills(S.j).filter(a => inLv(a.lv, S.sl)); const T = ((SK && SK.t[S.j]) || []).filter(a => inLv(a.lv, S.sl));
     const card = (a, tr) => { const id = (tr ? 't' : 'a') + a.i, op = !!S.open[id];
-      return `<div class="sk2${op ? ' op' : ''}"><button type="button" class="skh" data-jo="${id}" aria-expanded="${op}">${icon(a, 'ic')}<span class="skn"><b class="nw">${esc(a.n)}</b><small class="nw">Lv ${a.lv}${tr ? '' : ' · ' + (a.c ? a.c + '초 시전' : '즉시') + (a.k === 'o' || a.r > 2.5 ? ' · 재사용 ' + a.r + '초' : '') + (a.ch > 1 ? ' · ' + a.ch + '회 충전' : '')}</small></span><span class="pill k-${tr ? 't' : a.k}">${tr ? '특성' : a.k === 'g' ? 'GCD' : '능력'}</span></button>
+      return `<div class="sk2${op ? ' op' : ''}"><button type="button" class="skh" data-jo="${id}" aria-expanded="${op}">${icon(a, 'ic')}<span class="skn"><b class="nw">${esc(a.n)}</b><small class="nw">Lv ${a.lv}${tr ? '' : ' · ' + (a.c ? a.c + '초 시전' : '즉시') + (a.k === 'o' || a.r > 2.5 ? ' · 재사용 ' + rcOf(a, 100) + '초' : '') + (a.ch > 1 ? ' · ' + a.ch + '회 충전' : '')}</small></span><span class="pill k-${tr ? 't' : a.k}">${tr ? '특성' : a.k === 'g' ? 'GCD' : '능력'}</span></button>
         <div class="skd"><div><p>${esc(a.d).replace(/\n/g, '<br>')}</p></div></div></div>`; };
     return `<div class="lvp">${SLV.map(b => `<button type="button" data-js="${b}" class="pill b${S.sl === b ? ' on' : ''}" aria-pressed="${S.sl === b}">${b === '전체' ? '전체' : 'Lv ' + b}</button>`).join('')}</div>
       <section class="card pad"><h3>기술 <small class="mut">${A.length}개 · 설명은 레벨 100 기준</small></h3><div class="sg">${A.map(a => card(a)).join('') || '<p class="mut">이 구간에 새로 배우는 기술이 없어요.</p>'}</div></section>

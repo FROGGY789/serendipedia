@@ -34,6 +34,7 @@ for ab, (jid, pid) in JOBS.items():
             if r[I_PVP] == 'True' or r[I_ROLE] == 'True': continue
             cj = int(r[I_CJ]); lv = int(r[I_LV] or 0)
         except Exception: continue
+        if ab == 'SCH' and r[51] == '69': continue   # 비술사 칸에 있어도 「비술사 · 소환사」만 쓰는 기술 (학자는 못 씀)
         if cj not in (jid, pid or -9) or lv <= 0 or not r[1] or r[I_CAT] not in CAT: continue
         L.append({'i': int(r[0]), 'n': r[1], 'ic': int(r[I_ICON] or 0), 'lv': lv, 'k': CAT[r[I_CAT]],
                   'c': int(r[I_CAST] or 0) / 10, 'r': int(r[I_RECAST] or 0) / 10, 'ch': int(r[I_CH] or 0), 'd': DESC.get(r[0], '')})
@@ -52,5 +53,13 @@ for ab, (jid, pid) in JOBS.items():
 # 역할 공용 기술(신속한 마법 · 진북 …): 아이콘 800번대만 = 전투 직업 것
 ROLE = [{'i': int(r[0]), 'n': r[1], 'ic': int(r[3]), 'lv': int(r[13]), 'k': CAT.get(r[4], 'o'), 'r': int(r[I_RECAST] or 0) / 10, 'd': DESC.get(r[0], '')}
         for r in R if r[I_ROLE] == 'True' and r[I_LV].isdigit() and int(r[I_LV]) > 0 and 800 <= int(r[I_ICON] or 0) < 1000 and r[I_PVP] != 'True']
+# 특성으로 재사용이 짧아지는 기술: rl = [[레벨, 초], …] (예: 「신속한 마법」 94 → 40초)
+def rl(acts, trs):
+    for lv, d in trs:
+        for m in re.finditer(r"(?:^|\n)([^\n]+?)의 재사용 대기 시간이 (\d+)초로 단축", d):
+            for a in acts:
+                if a['n'] in re.split(r', ', m.group(1)): a['rl'] = sorted([x for x in a.get('rl', []) if x[0] != lv] + [[lv, int(m.group(2))]])
+for ab in out: rl(out[ab], [(t['lv'], t['d']) for t in TR[ab]])
+rl(ROLE, [(int(r[6]), TD.get(r[0], '')) for r in R2 if r[1] and r[6].isdigit() and any(r[1].startswith(a['n']) for a in ROLE)])
 json.dump({'v': 1, 'a': out, 't': TR, 'r': ROLE}, open('/home/user/FFXIV_JAMKEON/data/job/skills.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 for ab in out: print(ab, len(out[ab]), len(TR[ab]), [a['n'] for a in out[ab][:5]])
