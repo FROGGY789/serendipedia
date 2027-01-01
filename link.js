@@ -24,12 +24,12 @@
   };
   const KEYS = ['find', 'notes', 'review', 'market', 'gath', 'craft', 'ach', 'book', 'mob', 'sub', 'quest', 'gear', 'field', 'hw', 'etc', 'album'], EU = ['anemos', 'pagos', 'pyros', 'hydatos'];
   const isEu = h => /^#(eu=[a-z0-9]{5}(-\d{4})?|radar)$/i.test(h);
-  const num = v => /^\d{1,8}$/.test(v || '') ? +v : 0, key = v => /^[\w-]{1,120}$/.test(v || '') ? v : '', own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const num = v => /^\d{1,8}$/.test(v || '') ? +v : 0, key = v => /^[\w-]{1,40}$/.test(v || '') ? v : '', own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const okTab = p => { const A = window.JamAuth; return !p || !A || !A.active || !A.ready && !A.can || A.can(p) !== 'h'; };
 
   // #게시판/탭/항목 → { k, seg } (아는 게시판이 아니면 null)
   function parse(h) {
-    let a; try { a = String(h || '').slice(1).split('/').slice(0, 5).map(x => decodeURIComponent(x).slice(0, 120)); } catch (e) { a = String(h || '').slice(1).split('/').slice(0, 1); }
+    let a; try { a = String(h || '').slice(1).split('/').slice(0, 5).map(x => decodeURIComponent(x).slice(0, 60)); } catch (e) { a = String(h || '').slice(1).split('/').slice(0, 1); }
     if (h[0] !== '#' || !KEYS.includes(a[0])) return null; while (a.length > 1 && !a[a.length - 1]) a.pop();
     return { k: a[0], seg: a.slice(1) };
   }
