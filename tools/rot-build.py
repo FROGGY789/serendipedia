@@ -7,7 +7,9 @@ csv.field_size_limit(10 ** 9)
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rd = lambda p: list(csv.reader(open(p, encoding='utf-8-sig')))[3:]
 def main():
-    ko = {r[0]: r for r in rd(sys.argv[1])}; en = {}
+    ko = {r[0]: r for r in rd(sys.argv[1])}; en = {}; XT = {}
+    # 버튼이 바뀌어 나가는 기술(운증용변 · 염원의 검 …)은 직업 칸이 비어 skills.json 에 없다 → 진짜 이름 · 그림으로 x 에 따로 넣는다
+    pve = lambda i: i in ko and ko[i][1] and ko[i][57] != 'True' and ko[i][4] in ('2', '3', '4') and ko[i][13].isdigit() and int(ko[i][13]) > 0 and int(ko[i][3] or 0) not in (0, 405)
     SK = json.load(open(R + '/data/job/skills.json', encoding='utf8')); G = json.load(open(R + '/data/job/guide.json', encoding='utf8'))
     chk = sys.argv[3] if len(sys.argv) > 3 else ''; SRC = json.load(open(chk or R + '/tools/data/rot-src.json', encoding='utf8')); bad = []
     for r in csv.reader(open(sys.argv[2], encoding='utf-8-sig')):
@@ -16,6 +18,9 @@ def main():
         M = {a['i']: a for a in SK['a'][j] + SK['r']}; rot = {}
         def one(n, lv):
             ids = [int(i) for i in en.get(n.lower(), [])]; hit = [M[i] for i in ids if i in M]
+            if not hit:
+                hit = [{'i': int(i), 'n': ko[i][1], 'ic': int(ko[i][3]), 'lv': int(ko[i][13]), 'k': 'o' if ko[i][4] == '4' else 'g', 'r': int(ko[i][41] or 0) / 10, 'd': ''} for i in en.get(n.lower(), []) if pve(i)]
+                if hit: XT.setdefault(j, {})[hit[0]['i']] = hit[0]
             if not hit: bad.append((j, lv, n, '이름 모름', ids[:4])); return n
             if hit[0]['lv'] > int(lv): bad.append((j, lv, n, hit[0]['n'], 'Lv %d 에 배움' % hit[0]['lv']))
             return hit[0]['n']
@@ -26,10 +31,15 @@ def main():
             if d.get('loop'): t['loop'] = {'seq': seq(d['loop'], lv), **({'len': d['len']} if d.get('len') else {}), **({'pre': d['lpre']} if d.get('lpre') else {})}
             if d.get('no'): t['no'] = d['no']
             rot[lv] = t
+        h = rot.pop('100', None)  # 100레벨은 원래 칸(opener · loop)에 — 글(steps)과 원그래프가 같이 쓴다
+        if h and 'op' in h: G['j'][j]['opener'] = h['op']
+        if h and 'loop' in h: G['j'][j]['loop'] = {**G['j'][j]['loop'], **h['loop']}
         G['j'][j]['rot'] = rot
     for b in bad: print('✗', *b)
     if bad: sys.exit('멈춤: %d개' % len(bad))
+    print('버튼이 바뀐 기술:', {j: ['%s=%s Lv%d' % (x['n'], ko[str(x['i'])][1] and next(n for n, L in en.items() if str(x['i']) in L), x['lv']) for x in L.values()] for j, L in XT.items()})
     if chk: return print('검사만: 문제 없음')
+    SK['x'] = {**SK.get('x', {}), **{j: list(L.values()) for j, L in XT.items()}}; json.dump(SK, open(R + '/data/job/skills.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     json.dump(G, open(R + '/data/job/guide.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     print('넣음', {j: [k + ('o' if 'op' in v else '-') + ('l' if 'loop' in v else '-') for k, v in G['j'][j]['rot'].items()] for j in SRC})
 if __name__ == '__main__': main()

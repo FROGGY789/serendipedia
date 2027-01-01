@@ -36,7 +36,7 @@
     return dP || (dP = Promise.all([g('skills'), g('guide')]).then(([a, b]) => { SK = a; GD = b; if (!a) dP = null; return a; }));
   }
   const skills = j => (SK && SK.a[j]) || [];
-  const byName = j => { const m = {}; ((SK && SK.r) || []).concat(skills(j)).forEach(a => { m[a.n] = a; }); return m; };
+  const byName = j => { const m = {}; ((SK && SK.r) || []).concat((SK && SK.x && SK.x[j]) || [], skills(j)).forEach(a => { m[a.n] = a; }); return m; };
   const G = j => (GD && GD.j && GD.j[j]) || null;
 
   // 「기술」 → 밑줄 + 마우스 올리면 아이콘·설명 (말풍선)
