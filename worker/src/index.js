@@ -24,7 +24,7 @@ export const SERVERS = ['모그리', '초코보', '카벙클', '톤베리', '펜
 export const JOBS = ['목수', '대장장이', '갑주제작', '보석공예', '가죽공예', '재봉사', '연금술사', '요리사', '광부', '원예가', '어부'];
 const LV = ['h', 'v', 'w'];
 // 무거운 개인 기록(업적 체크)은 /api/me · /api/prefs 응답에서 뺌 — 따로 /api/ach 로만 주고받음
-const slimPrefs = p => { const o = Object.assign({}, p); delete o.dy; delete o.dyt; delete o.ph; delete o.pht; delete o.lk; delete o.lkt; delete o.ms; delete o.mst; delete o.bk; delete o.bkt; delete o.ach; delete o.achf; delete o.acht; delete o.gc; delete o.gl; delete o.gt; delete o.gh; delete o.qr; delete o.qm; delete o.qt; delete o.gm; delete o.gr; delete o.gmt; delete o.sb; delete o.sbt; delete o.fe; delete o.fet; delete o.mh; delete o.mht; delete o.hp; delete o.hd; delete o.ht; delete o.hc; delete o.ho; delete o.mb; delete o.mbt; delete o.cl; delete o.clt; return o; };
+const slimPrefs = p => { const o = Object.assign({}, p); delete o.fv; delete o.fvt; delete o.dy; delete o.dyt; delete o.ph; delete o.pht; delete o.lk; delete o.lkt; delete o.ms; delete o.mst; delete o.bk; delete o.bkt; delete o.ach; delete o.achf; delete o.acht; delete o.gc; delete o.gl; delete o.gt; delete o.gh; delete o.qr; delete o.qm; delete o.qt; delete o.gm; delete o.gr; delete o.gmt; delete o.sb; delete o.sbt; delete o.fe; delete o.fet; delete o.mh; delete o.mht; delete o.hp; delete o.hd; delete o.ht; delete o.hc; delete o.ho; delete o.mb; delete o.mbt; delete o.cl; delete o.clt; return o; };
 
 /* 메뉴 · 탭 하나하나 (관리 화면의 권한 표 순서 그대로)
  * g: 큰 메뉴(묶음) · p: 위 칸(바꾸면 아래 칸이 같이 바뀜) · d: [수호자, 공대원, 공대장] 기본값 (h 숨김 · v 보기 · w 쓰기)
@@ -145,6 +145,10 @@ export const PERMS = [
   // 검색 (2026-12 추가) — 저장된 표에 이 키가 없으면 아래 기본값. 못 보는 게시판의 결과는 화면에서 빠짐 (저장하는 것 없음)
   { k: 'find', g: 1, t: '검색' },
   { k: 'find.use', p: 'find', t: '검색 쓰기', d: ['v', 'v', 'v'] },
+  // 즐겨찾기 (2027-01 추가) — 오른쪽 위 별. 저장된 표에 이 키가 없으면 아래 기본값 · 담은 페이지는 prefs.fv (본인 것만 · /api/me 에는 안 실음)
+  { k: 'fav', g: 1, t: '즐겨찾기 (오른쪽 위 별)' },
+  { k: 'fav.use', p: 'fav', t: '즐겨찾기 쓰기', d: ['v', 'v', 'v'] },
+  { k: 'fav.sync', p: 'fav', t: '즐겨찾기 계정에 저장', d: ['w', 'w', 'w'] },
   // 연말 앨범 (2026-12 추가) — 저장된 표에 이 키가 없으면 아래 기본값. 내용은 settings 'alb:…' 에 (DB 바꿀 것 없음)
   { k: 'album', g: 1, t: '연말 앨범' }, // 우연 부대원만 (FC_ONLY) — d 의 네 번째가 부대원 기본값
   { k: 'album.view', p: 'album', t: '앨범 보기 (숫자 · 올해 돌아보기)', d: ['h', 'h', 'h', 'v'] },
@@ -749,6 +753,21 @@ const routes = {
     if (!d || typeof d !== 'object' || Array.isArray(d) || Object.keys(d).some(k => !['l', 'u'].includes(k)) || !Array.isArray(d.l) || d.l.length > 30 || !d.l.every(row) || !int(d.u, 0, 1e14)) throw new HttpError(400, 'bad_input', '코디 기록 모양이 이상해요');
     if ((j.s || 0) !== (p.lkt || 0)) return { x: 1, d: p.lk || null, t: p.lkt || 0 };
     p.lk = { l: d.l, u: d.u }; p.lkt = Math.max(Date.now(), (p.lkt || 0) + 1); await putPrefs(env, u, p); return { t: p.lkt };
+  },
+  /* 즐겨찾기 (본인 것만 · 권한 fav.sync = 쓰기) — prefs.fv = { l: [[화면 주소 #게시판/탭/항목, 이름 30자] …] 60개까지, u 고친 때 } · prefs.fvt = 저장한 때 · s 는 초코보 염색과 같은 약속 */
+  'GET /api/fav': async (env, req) => {
+    const u = await auth(env, req), P = await permsOf(env, u);
+    if (P['fav.sync'] !== 'w' || P['fav.use'] === 'h') throw new HttpError(403, 'forbidden', '권한이 없어요');
+    const p = parseJ(u.prefs, {}); return { d: p.fv || null, t: p.fvt || 0 };
+  },
+  'PUT /api/fav': async (env, req) => {
+    const u = await auth(env, req), P = await permsOf(env, u);
+    if (P['fav.sync'] !== 'w' || P['fav.use'] === 'h') throw new HttpError(403, 'forbidden', '권한이 없어요');
+    const j = await body(req), p = parseJ(u.prefs, {}), d = j.d;
+    const row = x => Array.isArray(x) && x.length === 2 && typeof x[0] === 'string' && x[0].length <= 200 && /^#[a-z]{2,8}(\/[\w.~%!'()*-]{1,120}){0,4}$/.test(x[0]) && typeof x[1] === 'string' && x[1].length >= 1 && x[1].length <= 30 && !/[\u0000-\u001f<>]/.test(x[1]);
+    if (!d || typeof d !== 'object' || Array.isArray(d) || Object.keys(d).some(k => !['l', 'u'].includes(k)) || !Array.isArray(d.l) || d.l.length > 60 || !d.l.every(row) || new Set(d.l.map(x => x[0])).size !== d.l.length || !Number.isInteger(d.u) || d.u < 0 || d.u > 1e14) throw new HttpError(400, 'bad_input', '즐겨찾기 모양이 이상해요');
+    if ((j.s || 0) !== (p.fvt || 0)) return { x: 1, d: p.fv || null, t: p.fvt || 0 };
+    p.fv = { l: d.l, u: d.u }; p.fvt = Math.max(Date.now(), (p.fvt || 0) + 1); await putPrefs(env, u, p); return { t: p.fvt };
   },
   /* 메인퀘스트 (본인 것만 · 권한 quest.sync = 쓰기) — prefs.ms = { c 시작 도시 0~3, q 마지막으로 마친 퀘스트 번호(0 = 아직), h 스포일러 가리기 0|1, u 고친 때 } · prefs.mst = 저장한 때 · s 는 초코보 염색과 같은 약속 */
   'GET /api/msq': async (env, req) => {

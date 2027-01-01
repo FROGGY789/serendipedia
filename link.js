@@ -156,5 +156,11 @@ body:has(.jal:not([hidden])) .jlk-b,body:has(.fbppt,.fbrp,.jdpp,.jlec,.jgl,.tppt
     const go = e => { if (e.isTrusted) aim = null; }; addEventListener('pointerdown', go, true); addEventListener('keydown', go, true); soon(); // 사용자가 움직이면 가려던 곳은 잊음
   }
   function place(right, np) { if (btn) { btn.style.right = right + 'px'; btn.classList.toggle('np', !!np); btn.classList.toggle('hb', !hub || hub.cur() === 'hub'); } }
-  window.JamLink = { init, start, back, place, url, hold, mask };
+  /* ---------- 즐겨찾기(fav.js)가 쓰는 것 ---------- */
+  // 지금 화면의 주소 ('' = 입구 · 아직 안 그려짐) · 레이더 방은 방 코드 없이 #radar
+  const here = () => { const k = hub ? hub.cur() : 'hub'; if (!KEYS.includes(k)) return ''; const a = at(k); return a ? hash(k, a) : k === 'field' && isEu(location.hash) ? '#radar' : ''; };
+  const ok = h => { if (h === '#radar') return hub.can('field') && okTab('field.eureka'); const p = parse(h); return !!p && hub.can(p.k) && (!T[p.k] || !p.seg[0] || !own(T[p.k], p.seg[0]) || okTab(T[p.k][p.seg[0]])); };
+  // 주소창에 친 것과 같은 길로 엶
+  const goto = h => { if (h === here()) return; if (h !== '#radar' && !parse(h)) return; if (h === '#notes' && hub.cur() === 'notes' && window.JAM_VIEW) { const b = document.querySelector('.jk-back'); if (b) { b.click(); return; } } if (location.hash === h) { const p = parse(h); if (p) open(p, 0); return; } location.hash = h; };
+  window.JamLink = { init, start, back, place, url, hold, mask, copy, here, ok, goto, hub: () => !hub || hub.cur() === 'hub' };
 })();
