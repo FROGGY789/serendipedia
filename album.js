@@ -981,7 +981,8 @@ let x = 0, z = 0; P.forEach(([el, b], k) => { if (k) a += bend; const r = a * Ma
      커서 자리는 화면 좌표가 아니라 「어느 사진 · 쪽지 · 쪽 위의 몇 %」 로 보내서, 폰과 PC 배치가 달라도 같은 것을 가리킴 */
   let lw = null, wake = null;
   const ANC = '[data-id],[data-aw],[data-lk],section[id]', aKey = e => e.dataset.id ? 'e-' + e.dataset.id : e.dataset.aw ? 'a-' + e.dataset.aw : e.dataset.lk ? 'k-' + e.dataset.lk : 's-' + e.id.slice(4);
-  const aEl = k => { const v = k.slice(2), q = { e: `[data-id="${window.CSS.escape(v)}"]`, a: `[data-aw="${v}"]`, k: `[data-lk="${v}"]` }[k[0]]; const e = root && (q ? root.querySelector(q) : root.querySelector('#jal-' + window.CSS.escape(v))); return e && k[0] === 's' ? e.querySelector('.a-in') || e : e; };
+  const secEl = e => e.querySelector('.a-lps') || e.querySelector('.a-in') || e; // 구간의 기준 칸 (한마디 모음은 쪽지들 전체: 제목 칸만 보면 아래쪽 배경이 범위를 벗어나 안 그려짐)
+  const aEl = k => { const v = k.slice(2), q = { e: `[data-id="${window.CSS.escape(v)}"]`, a: `[data-aw="${v}"]`, k: `[data-lk="${v}"]` }[k[0]]; const e = root && (q ? root.querySelector(q) : root.querySelector('#jal-' + window.CSS.escape(v))); return e && k[0] === 's' ? secEl(e) : e; };
   /* ---------- Shift + 왼쪽 끌기 = 금세 사라지는 형광펜 (앨범을 보는 누구나) ----------
      자리는 커서처럼 「어느 사진 · 쪽지 · 쪽 위의 어디」 로 기억해서, 스크롤해도 그 자리에 붙어 있고 남의 화면에도 같은 것 위에 보임
      Shift 를 떼면 조금 있다가 서서히 사라짐 · 크게 보기 창 위에 그은 것은 내 화면에만 */
@@ -1046,7 +1047,7 @@ let x = 0, z = 0; P.forEach(([el, b], k) => { if (k) a += bend; const r = a * Ma
     function put(p) { // 마지막 자리를 보냄 (움직일 때 1초에 8번까지)
       clearTimeout(tm); if (!last || !ok() || pen.busy()) return; const w = 125 - (Date.now() - sent); if (!p && w > 0) { tm = setTimeout(put, w); return; }
       const t = document.elementFromPoint(last[0], last[1]), a = t && root.contains(t) && t.closest(ANC); if (!a) { if (shown) lw.send({ t: 'off' }); shown = false; return; }
-      const k = aKey(a), r = (k[0] === 's' ? a.querySelector('.a-in') || a : a).getBoundingClientRect(), f = (v, o, n) => Math.round(Math.max(0, Math.min(1, ((v - o) / n + .5) / 2)) * 10000); if (!r.width || !r.height || !/^[a-z0-9-]{1,40}$/.test(k)) return;
+      const k = aKey(a), r = (k[0] === 's' ? secEl(a) : a).getBoundingClientRect(), f = (v, o, n) => Math.round(Math.max(0, Math.min(1, ((v - o) / n + .5) / 2)) * 10000); if (!r.width || !r.height || !/^[a-z0-9-]{1,40}$/.test(k)) return;
       sent = Date.now(); shown = true; lw.send({ t: 'c', s: k, x: f(last[0], r.left, r.width), y: f(last[1], r.top, r.height), p: p ? 1 : 0 });
     }
     const off = () => { clearTimeout(tm); last = null; if (shown && lw) lw.send({ t: 'off' }); shown = false; };
