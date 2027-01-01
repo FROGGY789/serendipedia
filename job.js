@@ -6,7 +6,7 @@
  */
 (function () {
   'use strict';
-  const V = '20270122a';
+  const V = '20270122g';
   const ICO = n => { const s = String(n).padStart(6, '0'); return `https://v2.xivapi.com/api/asset?format=png&path=ui/icon/${s.slice(0, 3)}000/${s}_hr1.tex`; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const JOBS = [
@@ -17,7 +17,8 @@
     ['h', '회복', [['WHM', '백마도사'], ['SCH', '학자'], ['AST', '점성술사'], ['SGE', '현자']]]
   ]; // 아이콘 순서: 방어 → 근거리 → 원거리 → 마법 → 회복
   const JN = {}; const JR = {}; JOBS.forEach(([r, , L]) => L.forEach(([a, n]) => { JN[a] = n; JR[a] = r; }));
-  const TABS = [['about', '직업 이해'], ['cycle', '딜사이클'], ['skill', '스킬 설명'], ['miss', '자주 하는 실수']];
+  const TABS = [['lec', '학개론'], ['about', '직업 이해'], ['cycle', '딜사이클'], ['skill', '스킬 설명'], ['miss', '자주 하는 실수']];
+  const LEC = ['MNK']; // 「○○학개론」이 있는 직업 (job-lec.js · data/job/lec)
   const LVS = ['50', '60', '70', '80', '90', '100'];
   const STAR = [['easy', '난이도'], ['move', '이동'], ['burst', '폭딜'], ['util', '보조']];
   // 난이도: 데이터는 「쉬움」 별(많을수록 쉬움) → 화면은 많을수록 어려움으로 뒤집어 보여 줌
@@ -76,7 +77,7 @@
       <div class="hr"><div class="ht"><img src="./assets/jobs/r/${S.j}.png" alt="" width="44" height="44"><h2 class="nw">${JN[S.j]}</h2><span class="pill rl r-${JR[S.j]}">${JOBS.find(x => x[0] === JR[S.j])[1]}</span></div>
       <p class="one">${g ? tipify(g.one || '', M) : '직업 설명을 준비하고 있어요. 아래 스킬 설명은 지금 볼 수 있어요.'}</p><div class="st">${st}</div></div></section>`;
   }
-  const tabs = () => `<div class="seg" role="tablist">${TABS.map(([k, t]) => `<button type="button" data-jt="${k}" class="${S.tab === k ? 'on' : ''}" aria-pressed="${S.tab === k}">${t}</button>`).join('')}</div>`;
+  const tabs = () => `<div class="seg" role="tablist">${TABS.filter(t => t[0] !== 'lec' || LEC.includes(S.j)).map(([k, t]) => `<button type="button" data-jt="${k}" class="${S.tab === k ? 'on' : ''}" aria-pressed="${S.tab === k}">${k === 'lec' ? JN[S.j] + t : t}</button>`).join('')}</div>`;
 
   function aboutV(g, M) {
     if (!g) return `<section class="card pad"><p class="mut">이 직업의 설명은 곧 채워집니다.</p></section>`;
@@ -138,11 +139,23 @@
     const L = (g && g.mistakes) || [];
     return `<section class="card pad"><h3>자주 하는 실수와 고치는 법</h3>${L.length ? `<ul class="ms">${L.map(x => `<li>${tipify(x, M)}</li>`).join('')}</ul>` : '<p class="mut">곧 채워집니다.</p>'}</section>`;
   }
+  // 「○○학개론」 (job-lec.js · 처음 누를 때만 받음)
+  let lecP = null; const lecD = {};
+  const lecJs = () => window.JamJobLec ? Promise.resolve() : lecP || (lecP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = './job-lec.js?v=' + V; s.onload = ok; s.onerror = () => { lecP = null; s.remove(); no(); }; document.head.appendChild(s); }));
+  function lecV() {
+    const j = S.j, d = lecD[j];
+    if (d && d.lec) return window.JamJobLec.list(j, d, JN[j]);
+    if (d === undefined) { lecD[j] = null; lecJs().then(() => window.JamJobLec.load(j)).catch(() => null).then(x => { lecD[j] = x || 0; if (root && S.j === j && S.tab === 'lec') draw(); }); }
+    if (d === 0) delete lecD[j];
+    return `<section class="card pad"><p class="mut">${d === 0 ? '강의를 불러오지 못했어요. 탭을 다시 눌러 주세요.' : '강의를 불러오는 중…'}</p></section>`;
+  }
+  const lecOpen = n => window.JamJobLec.open(S.j, n, { nm: JN[S.j], M: byName(S.j), G: G(S.j), back: to => { if (!root) return; if (to) { S.tab = to; keep(); } draw(); } });
   function draw() {
     if (!root) return;
     if (!SK) { root.innerHTML = `<div class="card pad"><p class="mut">${dP ? '불러오는 중…' : '불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'}</p></div>`; return; }
     const g = G(S.j), M = byName(S.j);
-    const body = S.tab === 'about' ? aboutV(g, M) : S.tab === 'cycle' ? cycleV(g, M) : S.tab === 'skill' ? skillV() : missV(g, M);
+    if (S.tab === 'lec' && !LEC.includes(S.j)) S.tab = 'about';
+    const body = S.tab === 'lec' ? lecV() : S.tab === 'about' ? aboutV(g, M) : S.tab === 'cycle' ? cycleV(g, M) : S.tab === 'skill' ? skillV() : missV(g, M);
     const y = window.scrollY;
     root.innerHTML = picker() + hero(g, M) + tabs() + `<div class="body">${body}</div>`;
     if (window.JamGearSlide) window.JamGearSlide(root);
@@ -152,6 +165,7 @@
     const b = e.target.closest('button'); if (!b || !root || !root.contains(b)) return;
     if (b.dataset.jj) { S.j = b.dataset.jj; S.open = {}; keep(); draw(); if (onJob) try { onJob(S.j); } catch (er) {} return; }
     if (b.dataset.jt) { S.tab = b.dataset.jt; keep(); draw(); return; }
+    if (b.dataset.jc) { lecOpen(+b.dataset.jc); return; }
     if (b.dataset.jl) { S.lv = b.dataset.jl; keep(); draw(); return; }
     if (b.dataset.jp) { S.pot = !S.pot; keep(); draw(); return; }
     if (b.dataset.js) { S.sl = b.dataset.js; keep(); draw(); return; }
@@ -269,6 +283,8 @@
 .jjb .kc .wh{display:block;font-size:12.5px;line-height:1.55;background:#efeaff;color:#4a33b8;border-radius:10px;padding:6.25px 9px 5.75px}
 @media(prefers-color-scheme:dark){.jjb .kc .wh{background:#2b2550;color:#c9bcff}}
 .jjb .lgd{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:12.5px;color:var(--sub)}.jjb .lgd span{display:inline-flex;align-items:center;gap:6px}
+.jjb .lch{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}.jjb .lch h3{margin:0}.jjb .lcp{margin:4px 0 14px}.jjb .lcs{all:unset;box-sizing:border-box;cursor:pointer;height:38px;line-height:38px;padding:0 20px;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;font-size:14.5px;white-space:nowrap}@media(prefers-color-scheme:dark){.jjb .lcs{color:#1a1825}}.jjb .lcs:focus-visible,.jjb .lcc:focus-visible{box-shadow:0 0 0 2.5px var(--pri)}
+.jjb .lcg{display:grid;gap:10px}.jjb .lcc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:18px;background:var(--th);border:1px solid var(--line);transition:transform .18s,border-color .18s}.jjb .lcc:hover{transform:translateY(-2px);border-color:var(--pri)}.jjb .lcn{flex:none;width:40px;height:40px;line-height:40px;text-align:center;border-radius:13px;background:#6d4fe01f;color:var(--pri);font-weight:900;font-size:18px;font-variant-numeric:tabular-nums}.jjb .lct{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.jjb .lct b{font-size:17px;letter-spacing:-.02em}.jjb .lct small{font-size:13.5px;color:var(--sub);font-weight:600}.jjb .lcd{background:#3fbf8626;color:#1f8a5b}@media(prefers-color-scheme:dark){.jjb .lcn{color:#b9a8ff}.jjb .lcd{color:#7fe0b3}}
 .jjb .lgd i{width:14px;height:14px;border-radius:4px;background:#5b6cf0}.jjb .lgd i.o{width:11px;height:11px;background:#9a6bf0}.jjb .lgd i.b{height:3px;background:#8b6cf0}.jjb .lgd i.p{background:var(--pb);box-shadow:inset 0 0 0 1.5px #e8801f}
 @media(max-width:760px){.jjb .ln{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));row-gap:10px}.jjb .ln .c{padding-left:4px}.jjb .ln .ow{padding-left:max(0px,min(42px,calc(100% - var(--n)*28px)));height:30px;gap:2px}.jjb .ln.wd{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}.jjb .ln .ic.g{width:48px;height:48px;border-radius:12px}.jjb .ln .ic.o{width:26px;height:26px;border-radius:7px}.jjb .ln .ow:has(>:nth-child(3)) .ic.o{width:23px;height:23px}.jjb .ln .c::before{left:54px;right:-4px;top:59px}.jjb .ln .p0:not(.pre)::after{left:46px}.jjb .ln .n{font-size:11.5px}.jjb .sum1{grid-template-columns:1fr}.jjb .hero{grid-template-columns:1fr;gap:14px}.jjb .ringw{justify-content:center}.jjb .ring{width:140px;height:140px}.jjb .ring>div{width:92px;height:92px}.jjb .pad{padding:16px}.jjb .skd p{padding-left:14px}.jjb .sk .tip{max-width:240px}}
 @media(prefers-reduced-motion:reduce){.jjb *{transition:none!important}}`;
