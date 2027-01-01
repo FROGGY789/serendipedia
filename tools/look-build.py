@@ -8,7 +8,7 @@
     디자인 = 부위 + 모델 번호 · 색 = 그 안의 변형 번호 · 똑같이 생긴 템 = 둘 다 같은 템
     확장팩 = 그 디자인이 처음 나온 템(번호가 가장 작은 것)의 착용 레벨 · 레벨 1 은 「멋내기 옷」(X 의 마지막)
   { X:[확장팩…, 멋내기 옷], J:[[직업, 무리]…], C:[[직업 글, 입는 직업(J 번호 …)]…], W:[얻는 곳 글…], G:[종족 · 성별 글…],
-    I:[[번호, 이름, 착용 레벨, 템 레벨, C, 염색 칸, 얻는 곳 비트, [W…], G, 장터 거래 1, 가리는 부위 비트, 공략 열쇠?]…] (번호 순),
+    I:[[번호, 이름, 착용 레벨, 템 레벨, C, 염색 칸, 얻는 곳 비트, [W…], G, 장터 거래 1, 공략 열쇠?]…] (번호 순),
     D:[[부위 0~4, 확장팩, [[사진, [I 번호…]]…]]…], S:{ 몸 템 번호: [머리, 손, 다리, 발 템 번호(0 = 없음), 한 벌 사진] } }
   사진: 1234 = assets/look/1234.webp · -1234 = assets/drops/1234.webp · 's…' 는 한 벌 (d 로 시작 = drops) · 0 = 없음
   얻는 곳 비트: 1 던전·레이드 2 제작 4 교환 8 상점 16 퀘스트 32 보물지도·집사 64 상자 · 0 = 모름
@@ -43,7 +43,7 @@ def jtxt(s):  # 카드에 쓸 짧은 직업 글: 무리가 통째로 들어 있�
 h, R = sheet('EquipSlotCategory'); SC = {}
 for r in R:
     v = dict(zip(h, r)); s = next((i for i, k in enumerate(('Head', 'Body', 'Gloves', 'Legs', 'Feet')) if v[k] == '1'), None)
-    if s is not None: SC[r[0]] = (s, sum(1 << i for i, k in enumerate(('Head', 'Body', 'Gloves', 'Legs', 'Feet')) if v[k] == '-1'))
+    if s is not None: SC[r[0]] = s
 h, R = sheet('EquipRaceCategory'); RN = ['휴런', '엘레젠', '라라펠', '미코테', '루가딘', '아우라', '비에라', '로스가르']; GT = {}
 for r in R:
     a = [RN[i] for i in range(8) if r[i + 1] == 'True']; m, f = r[9] == 'True', r[10] == 'True'
@@ -75,15 +75,15 @@ def src(i):
 IT = []; PO = {}; LK = collections.OrderedDict()
 for r in R:
     s = SC.get(r[c['EquipSlotCategory']]); m = [x.strip() for x in r[c['Model{Main}']].split(',')]
-    if not r[c['Name']] or not s or m[0] == '0': continue
+    if not r[c['Name']] or s is None or m[0] == '0': continue
     i = int(r[0]); js = CAT.get(r[c['ClassJobCategory']], []); k = tuple(js)
     if not js: continue
     if k not in Ci: Ci[k] = len(Cs); Cs.append([jtxt(js), js])
     g = GT.get(r[c['EquipRestriction']], '')
     if g not in Gi: Gi[g] = len(Gs); Gs.append(g)
     b, t, dk, mk = src(i); PO[i] = len(IT)
-    IT.append([i, r[c['Name']], int(r[c['Level{Equip}']]), int(r[c['Level{Item}']]), Ci[k], int(r[c['DyeCount']] or 0), b, t, Gi[g], mk, s[1]] + ([dk] if dk else []))
-    LK.setdefault((s[0], m[0]), collections.OrderedDict()).setdefault(m[1], []).append(i)
+    IT.append([i, r[c['Name']], int(r[c['Level{Equip}']]), int(r[c['Level{Item}']]), Ci[k], int(r[c['DyeCount']] or 0), b, t, Gi[g], mk] + ([dk] if dk else []))
+    LK.setdefault((s, m[0]), collections.OrderedDict()).setdefault(m[1], []).append(i)
 LP, DP = jl(P('tools', 'data', 'look', 'photos.json')) if os.path.exists(P('tools', 'data', 'look', 'photos.json')) else {'it': {}, 'set': {}}, jl(P('tools', 'data', 'drops', 'photos.json'))
 def pic(L):
     for i in L:
