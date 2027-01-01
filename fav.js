@@ -17,7 +17,7 @@
   const SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.300l2.700 5.500 6 .9-4.350 4.250 1.030 6L12 17.100 6.620 19.950l1.030-6L3.300 9.700l6-.9z"/></svg>', XS = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.500 3.500l9 9M12.500 3.500l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>', GRIP = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5.500" cy="3.500" r="1.400"/><circle cx="10.500" cy="3.500" r="1.400"/><circle cx="5.500" cy="8" r="1.400"/><circle cx="10.500" cy="8" r="1.400"/><circle cx="5.500" cy="12.500" r="1.400"/><circle cx="10.500" cy="12.500" r="1.400"/></svg>';
   const LK = () => window.JamLink, split = h => { try { return h.slice(1).split('/').map(decodeURIComponent); } catch (e) { return h.slice(1).split('/'); } };
 
-  /* ---------- 저장 (룩템 코디와 같은 약속) ---------- */
+  /* ---------- 저장 (초코보 염색과 같은 약속) ---------- */
   const AU = () => window.JamAuth, uid = () => { const a = AU(), u = a && a.active && a.ready && a.user; return u && a.favGet && a.can('fav.sync') === 'w' ? String(u.id) : ''; };
   const okR = x => Array.isArray(x) && x.length === 2 && typeof x[0] === 'string' && /^#[a-z]{2,8}(\/[\w.~%!'()*-]{1,120}){0,4}$/.test(x[0]) && x[0].length <= 200 && typeof x[1] === 'string' && x[1].length >= 1 && x[1].length <= 30;
   const okS = s => { const o = s && typeof s === 'object' ? s : {}, seen = new Set(); return { l: (Array.isArray(o.l) ? o.l : []).filter(x => okR(x) && !seen.has(x[0]) && seen.add(x[0])).slice(0, MAX), u: Number.isInteger(o.u) && o.u >= 0 ? o.u : 0 }; };
@@ -54,7 +54,7 @@
     if (k === 'sub') return tx(`[data-x="p${q1(b)}"] .c-n`);
     if (k === 'mob') return a === 'find' ? tx('.jmb .pnl h2,.jmb .pnl h3,.jmb .pnl .nm') : a === 's' ? tx(`[data-smob="${q1(b)}"] .nm`) : c ? tx(`[data-fid="${q1(c)}"] b,[data-fate="${q1(c)}"] b`) : tx('.jmb-host h2,.jb h2') + (a === 'ab' ? ' A·B급' : ' 돌발');
     if (k === 'book') return a === 'coll' ? c ? b === 'orch' ? tx(`[data-cid="${q1(c)}"]`) : tx('.mq-dlg') : { mount: '탈것 도감', minion: '꼬마 친구 도감', orch: '오케스트리온 도감' }[b] || '' : '';
-    if (k === 'etc') return a === 'spot' ? ln(`[data-s="${q1(b)}"]`, 99) || [...document.querySelectorAll('.jspv.on h2')].filter(see).map(e => e.textContent.trim())[0] || '' : a === 'look' ? b === 'mix' || b.slice(0, 2) === 'c-' ? '내 코디' : tx('.c.on[data-i]>b') : '';
+    if (k === 'etc') return a === 'spot' ? ln(`[data-s="${q1(b)}"]`, 99) || [...document.querySelectorAll('.jspv.on h2')].filter(see).map(e => e.textContent.trim())[0] || '' : a === 'look' ? tx('.c.on[data-i]>b') : '';
     return '';
   }
   const tabN = a => a[0] === 'radar' ? '에우레카' : T[a[0]] && T[a[0]][a[1]] || '', clean = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30).trim();

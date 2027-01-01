@@ -1074,7 +1074,6 @@ ul.ja-pts{margin:6px 0 0;padding-left:18px;color:#3d3760;line-height:1.7;font-si
     dyeGet: () => api('GET', '/api/dye'), dyeSave: d => api('PUT', '/api/dye', d),
     phrGet: () => api('GET', '/api/phr'), phrSave: d => api('PUT', '/api/phr', d), // 내 상용구 (본인 것만)
     favGet: () => api('GET', '/api/fav'), favSave: d => api('PUT', '/api/fav', d), // 즐겨찾기 (본인 것만)
-    lookGet: () => api('GET', '/api/look'), lookSave: d => api('PUT', '/api/look', d), // 룩템 내 코디 (본인 것만)
     msqGet: () => api('GET', '/api/msq'), msqSave: d => api('PUT', '/api/msq', d), // 메인퀘스트 어디까지 했는지 (본인 것만)
     craftGet: () => api('GET', '/api/craftlist'), craftSave: d => api('PUT', '/api/craftlist', d),
     // 매크로 책 100칸 × 2 (본인 것만 · 권한 book.sync)
