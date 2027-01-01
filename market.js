@@ -144,13 +144,13 @@
       server: 'dc', quality: QUAL.includes(D.quality) ? D.quality : 'NQ',
       taxCity: (m && m.defaultTaxCity) || 'min', staleHours: ((C.filters || {}).stale_hours) || 72,
       craft: { levelMin: C.levelMin || 1, levelMax: C.levelMax || 100, jobLevels: Object.assign({}, C.jobLevels || {}),
-        minSales: num0(CF.min_sales, 3), minProfit: num0(CF.min_profit, 0), minMargin: num0(CF.min_margin_pct, 0), maxListings: num0(CF.max_listings, 100),
+        minSales: num0(CF.min_sales, 3), minDay: num0(CF.min_per_day, 0), minProfit: num0(CF.min_profit, 0), minMargin: num0(CF.min_margin_pct, 0), maxListings: num0(CF.max_listings, 100),
         maxDays: num0(CF.max_sell_days, 0), matRatio: num0(CF.material_ratio, 0), sort: SORT[C.sort] || 'net' },
       gather: { levelMin: G.levelMin || 1, levelMax: G.levelMax || 100, jobLevels: Object.assign({}, G.jobLevels || {}),
-        minSales: num0(GF.min_sales, 3), minProfit: num0(GF.min_profit, 0), maxListings: num0(GF.max_listings, 100), maxDays: num0(GF.max_sell_days, 0), sort: 'net' },
+        minSales: num0(GF.min_sales, 3), minDay: num0(GF.min_per_day, 0), minProfit: num0(GF.min_profit, 0), maxListings: num0(GF.max_listings, 100), maxDays: num0(GF.max_sell_days, 0), sort: 'net' },
       // 교환: 레벨 없음(만들기는 제작 레벨을 씀) · 기본 정렬 = 화폐 1개당
-      exchange: { jobLevels: {}, minSales: num0(XF.min_sales, 3), minProfit: num0(XF.min_profit, 0), maxListings: num0(XF.max_listings, 100), maxDays: num0(XF.max_sell_days, 0), sort: 'perCur' },
-      exchangeCraft: { jobLevels: {}, minSales: num0(XCF.min_sales, 3), minProfit: num0(XCF.min_profit, 0), maxListings: num0(XCF.max_listings, 100), maxDays: num0(XCF.max_sell_days, 0), sort: 'perCur' }
+      exchange: { jobLevels: {}, minSales: num0(XF.min_sales, 3), minDay: num0(XF.min_per_day, 0), minProfit: num0(XF.min_profit, 0), maxListings: num0(XF.max_listings, 100), maxDays: num0(XF.max_sell_days, 0), sort: 'perCur' },
+      exchangeCraft: { jobLevels: {}, minSales: num0(XCF.min_sales, 3), minDay: num0(XCF.min_per_day, 0), minProfit: num0(XCF.min_profit, 0), maxListings: num0(XCF.max_listings, 100), maxDays: num0(XCF.max_sell_days, 0), sort: 'perCur' }
     };
   }
   function readSet() { try { return JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { return {}; } }

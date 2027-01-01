@@ -739,7 +739,7 @@ const routes = {
     if ((j.s || 0) !== (p.pht || 0)) return { x: 1, d: p.ph || null, t: p.pht || 0 };
     p.ph = { l: d.l, u: d.u }; p.pht = Math.max(Date.now(), (p.pht || 0) + 1); await putPrefs(env, u, p); return { t: p.pht };
   },
-  /* 룩템 내 코디 (본인 것만 · 권한 etc.sync = 쓰기) — prefs.lk = { l: [[이름 20자, 직업 0~39, [머리, 몸, 손, 다리, 발 템 번호(0 = 빈 칸)]] …] 30개까지, u 고친 때 } · prefs.lkt = 저장한 때 · s 는 초코보 염색과 같은 약속 */
+  /* 룩템 내 코디 (본인 것만 · 권한 etc.sync = 쓰기) — prefs.lk = { l: [[이름 20자, 직업 0~39, [머리, 몸, 손, 다리, 발 템 번호(0 = 빈 칸)], (염색했을 때만) [부위마다 0 또는 [염색 1, 염색 2]]] …] 30개까지, u 고친 때 } · prefs.lkt = 저장한 때 · s 는 초코보 염색과 같은 약속 */
   'GET /api/look': async (env, req) => {
     const u = await auth(env, req), P = await permsOf(env, u);
     if (P['etc.sync'] !== 'w' || P['etc.look'] === 'h') throw new HttpError(403, 'forbidden', '권한이 없어요');
@@ -749,7 +749,8 @@ const routes = {
     const u = await auth(env, req), P = await permsOf(env, u);
     if (P['etc.sync'] !== 'w' || P['etc.look'] === 'h') throw new HttpError(403, 'forbidden', '권한이 없어요');
     const j = await body(req), p = parseJ(u.prefs, {}), d = j.d, int = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
-    const row = x => Array.isArray(x) && x.length === 3 && typeof x[0] === 'string' && x[0].length >= 1 && x[0].length <= 20 && !/[\u0000-\u001f<>]/.test(x[0]) && int(x[1], 0, 39) && Array.isArray(x[2]) && x[2].length === 5 && x[2].every(n => int(n, 0, 9999999));
+    const dye = d => d === 0 || (Array.isArray(d) && d.length === 3 && int(d[0], 1, 125) && int(d[1], -1, 99) && int(d[2], -1, 99)); // 염색 [염색약 번호, 가로, 세로]
+    const row = x => Array.isArray(x) && (x.length === 3 || (x.length === 4 && Array.isArray(x[3]) && x[3].length === 5 && x[3].every(c => c === 0 || (Array.isArray(c) && c.length === 2 && c.every(dye))))) && typeof x[0] === 'string' && x[0].length >= 1 && x[0].length <= 20 && !/[\u0000-\u001f<>]/.test(x[0]) && int(x[1], 0, 39) && Array.isArray(x[2]) && x[2].length === 5 && x[2].every(n => int(n, 0, 9999999));
     if (!d || typeof d !== 'object' || Array.isArray(d) || Object.keys(d).some(k => !['l', 'u'].includes(k)) || !Array.isArray(d.l) || d.l.length > 30 || !d.l.every(row) || !int(d.u, 0, 1e14)) throw new HttpError(400, 'bad_input', '코디 기록 모양이 이상해요');
     if ((j.s || 0) !== (p.lkt || 0)) return { x: 1, d: p.lk || null, t: p.lkt || 0 };
     p.lk = { l: d.l, u: d.u }; p.lkt = Math.max(Date.now(), (p.lkt || 0) + 1); await putPrefs(env, u, p); return { t: p.lkt };

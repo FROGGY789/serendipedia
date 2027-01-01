@@ -332,7 +332,7 @@
   const G = P === 'gather', EX = P === 'exchange', EC = P === 'exchangeCraft', XX = EX || EC;
   const SIMPLE = G || XX, NOCOST = G || EX;  // SIMPLE: 수익률·재료 넉넉함 필터 없음 · NOCOST: 재료 없음(판매세만 뺌)
   const CATS = G ? CATS_G : EX ? CATS_X : EC ? CATS_XC : CATS_C, SORTS = G ? SORTS_G : XX ? SORTS_X : SORTS_C, ICON = G ? ICON_G : XX ? ICON_X : ICON_C;
-  const UKEY = 'jamkeon.mkt.' + P + 'Ui', FKEYS = SIMPLE ? ['minSales', 'minProfit', 'maxListings', 'maxDays'] : ['minSales', 'minProfit', 'minMargin', 'maxListings', 'maxDays', 'matRatio'];
+  const UKEY = 'jamkeon.mkt.' + P + 'Ui', FKEYS = SIMPLE ? ['minSales', 'minDay', 'minProfit', 'maxListings', 'maxDays'] : ['minSales', 'minDay', 'minProfit', 'minMargin', 'maxListings', 'maxDays', 'matRatio'];
   let A = null, host = null;
   const UI = Object.assign({ cat: EX ? '군표' : EC ? '제작자·채집가 화폐' : 'all', sub: '', fopen: false }, load(UKEY, {}));
   if (!CATS.some(c => c[0] === UI.cat)) UI.cat = CATS[0][0];
@@ -436,6 +436,7 @@
       if (net != null) {
         reasons = [];
         if ((s.sales || 0) < F.minSales) reasons.push(`${PT} 판매 ${s.sales || 0}건 (기준 ${F.minSales}건↑)`);
+        if (F.minDay > 0 && (s.soldQty || 0) / days < F.minDay) reasons.push(`하루 ${perDayTxt((s.soldQty || 0) / days)}개 팔림 (기준 ${F.minDay}개↑)`);
         if (!SIMPLE && (r.matRatio == null ? Infinity : r.matRatio) < F.matRatio) reasons.push(`재료가 시장에 부족 (필요량의 ${r.matRatio.toFixed(1)}배 · 기준 ${F.matRatio}배↑)`);
         if (!SIMPLE && (margin == null ? -Infinity : margin) < F.minMargin) reasons.push(margin == null ? '수익률 계산 불가' : `수익률 ${pct(margin)} (기준 ${F.minMargin}%↑)`);
         if (net < F.minProfit) reasons.push(`${SIMPLE ? '개당 ' : ''}남는 돈 ${gil(net)}길 (기준 ${gil(F.minProfit)}길↑)`);
@@ -495,7 +496,7 @@ ${cartPlus(r)}
   }
   function filterSummary(S, meta) {
     const F = S[P], PT = periodTxt(meta), a = [];
-    a.push(`<b>${PT} ${F.minSales}건↑</b> 팔림`); a.push(`${SIMPLE ? '개당 ' : ''}남는 돈 <b>${gil(F.minProfit)}길↑</b>`); if (!SIMPLE) a.push(`수익률 <b>${F.minMargin}%↑</b>`);
+    a.push(`<b>${PT} ${F.minSales}건↑</b> 팔림`); if (F.minDay > 0) a.push(`하루 <b>${gil(F.minDay)}개↑</b> 팔림`); a.push(`${SIMPLE ? '개당 ' : ''}남는 돈 <b>${gil(F.minProfit)}길↑</b>`); if (!SIMPLE) a.push(`수익률 <b>${F.minMargin}%↑</b>`);
     a.push(`매물 <b>${F.maxListings}건↓</b>`); if (F.maxDays) a.push(`<b>${F.maxDays}일</b> 안에 다 팔림`); if (!SIMPLE && F.matRatio) a.push(`재료 넉넉 <b>${F.matRatio}배↑</b>`);
     return a.join(' · ');
   }
@@ -504,6 +505,7 @@ ${cartPlus(r)}
     const f = (k, t, sm, lo, hi, step) => `<label>${t}<small>${sm}</small><input type="number" data-f="${k}" min="${lo}" max="${hi}" step="${step || 1}" value="${esc(F[k])}"></label>`;
     return `<div class="card fpan">
       ${f('minSales', `${PT} 판매 건수 ≥`, '너무 안 팔리는 템 빼기', 0, 999)}
+      ${f('minDay', '팔리는 속도 ≥ (개/일)', '하루에 이만큼 팔리는 템만 (0=안 봄)', 0, 100000)}
       ${f('minProfit', SIMPLE ? '개당 남는 돈 ≥ (길)' : '남는 돈 ≥ (길)', G ? '1개 캐서 팔 때 (세금 뺀 값)' : EX ? '1개 팔 때 (세금 뺀 값)' : '1개 만들어 팔 때', -1000000, 10000000, G || EX ? 50 : 500)}
       ${SIMPLE ? '' : f('minMargin', '수익률 ≥ (%)', '재료비 대비 남는 비율', -100, 10000, 5)}
       ${f('maxListings', '지금 매물 ≤ (건)', '경쟁 매물이 너무 많으면 빼기', 0, 9999)}
@@ -904,7 +906,7 @@ ${cartPlus(r)}
       if (t.closest('[data-freset]') || t.closest('[data-fall]')) {
         const S = A.settings(), D = A.defaults()[P];
         if (t.closest('[data-freset]')) FKEYS.forEach(k => { S[P][k] = D[k]; });
-        else Object.assign(S[P], SIMPLE ? { minSales: 0, minProfit: -1000000, maxListings: 9999, maxDays: 0 } : { minSales: 0, minProfit: -1000000, minMargin: -100, maxListings: 9999, maxDays: 0, matRatio: 0 });
+        else Object.assign(S[P], SIMPLE ? { minSales: 0, minDay: 0, minProfit: -1000000, maxListings: 9999, maxDays: 0 } : { minSales: 0, minDay: 0, minProfit: -1000000, minMargin: -100, maxListings: 9999, maxDays: 0, matRatio: 0 });
         A.saveSet(S, true); draw(); return;
       }
       if (t.closest('[data-more]')) { more += 60; draw(); return; }
