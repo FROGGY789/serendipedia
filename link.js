@@ -4,7 +4,7 @@
  *   - 열기: 주소 → JamHub.open 과 같은 약속(window.JamOpenAt + 'jam:openat'). 권한은 아이콘을 눌렀을 때와 같은 검사(hub.js enter → pass)
  *   - 보는 곳: 화면마다 내보낸 at() = [탭, 항목 …] (null = 그 화면이 주소를 스스로 맡음 · 에우레카 레이더 방)
  *   - 여기에 없는 # 주소(#eu= · #radar · #fb= · #survey · #gear=)와 ? 뒤는 읽지도 고치지도 복사하지도 않음 (레이더 방만 방 주소 그대로)
- *   - 공격대(review) · 연말 앨범은 게시판 주소까지만
+ *   - 공격대(review) 안쪽 주소와 방문 기록은 review.js 의 「세부 화면마다 주소」가 맡음 · 연말 앨범은 게시판 주소까지만
  *   - 링크로 와서 고른 직업 · 레벨은 저장에 안 남김: 화면이 저장할 때 mask() 를 지나감 */
 (() => {
   if (window.JamLink) return;
@@ -67,6 +67,7 @@
   // 지금 보는 곳 [탭, 항목 …] · null = 아직 안 그려졌거나 그 화면이 주소를 스스로 맡음
   function at(k) {
     if (k === 'notes') return window.JAM_VIEW ? [window.JAM_VIEW] : [];
+    if (k === 'review') return window.JamReview && window.JamReview.at ? window.JamReview.at() : null;
     if (!M[k]) return []; const m = window[M[k]]; if (!m || !m.at) return null;
     try { const a = m.at(); return a && a.filter(x => x || x === 0).map(String); } catch (e) { return null; }
   }
@@ -83,6 +84,7 @@
   const off = () => { if (window.JamEuIn) window.JamEuIn(); };
   // 주소가 가리키는 곳 열기 · np: hub.js 의 noPush
   function open(p, np) {
+    if (p.k === 'review') { if (hub.cur() === 'review' && window.JamReview && window.JamReview.isOpen()) { window.JamReview.to(p.seg, np !== 2); return true; } window.JamReviewGo = { s: p.seg, t: Date.now() }; const ok = hub.enter('review', null, np); if (!ok) window.JamReviewGo = null; return ok; }
     const o = opt(p.k, p.seg); if (o) o.ln = 1;
     const n = o ? Object.keys(o).filter(x => x !== 'tab' && x !== 'ln' && (o[x] || o[x] === 0)).length : 0; // 알아들은 항목이 없으면 탭까지만 기다림
     aim = { k: p.k, seg: !o ? [] : n ? p.seg : p.seg.slice(0, 1), t: Date.now() + (p.k === 'notes' ? 11000 : 5000) };

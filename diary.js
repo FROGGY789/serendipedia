@@ -330,7 +330,7 @@ ${Object.entries(TC).map(([k, c]) => `.dy .c-${k}{color:${c}}`).join('')}${Objec
   let edNext = 0; // 다음에 그 날을 열 때 바로 쓰기 화면으로
   let cur = null, curG = null; // 보고 있는 공대 · 날 (null = 목록)
   async function mount(el, k, g) {
-    ensureCss(); if (g !== undefined && g !== curG) { curG = g; cur = null; } if (k !== undefined) cur = k;
+    ensureCss(); if (g !== undefined && g !== curG) { curG = g; cur = null; } { const w = window.JamDiary.want; window.JamDiary.want = null; if (w && g !== undefined && w[0] === g) cur = w[1]; } if (k !== undefined) cur = k;
     if (adm()) { const v = edGet(); if (v && v.g === curG) { edDel(); cur = v.k; edNext = 1; } }
     if (!el.querySelector('.dy')) el.innerHTML = '<div class="dy"><p class="hint">공대 일지 불러오는 중…</p></div>';
     try { await load(curG); } catch (e) { el.innerHTML = `<div class="dy"><p class="hint">못 불러옴: ${esc(e.message)}</p></div>`; return; }
@@ -496,5 +496,5 @@ ${Object.entries(TC).map(([k, c]) => `.dy .c-${k}{color:${c}}`).join('')}${Objec
     });
   }
   // el 안에 그 공대(g = 공대 id)의 일지
-  window.JamDiary = { mount: (el, g) => mount(el, undefined, g).then(() => { if (cur == null) cardsIn(el); else if (!still()) anim(el.querySelector('.y-pg'), [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], 320); }), _dayKey: dayKey, _rtSafe: h => rtSafe(h), _reset: () => { all = book = sq = null; cur = curG = null; } };
+  window.JamDiary = { at: () => cur, to: (el, k) => mount(el, k || null), mount: (el, g) => mount(el, undefined, g).then(() => { if (cur == null) cardsIn(el); else if (!still()) anim(el.querySelector('.y-pg'), [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], 320); }), _dayKey: dayKey, _rtSafe: h => rtSafe(h), _reset: () => { all = book = sq = null; cur = curG = null; } };
 })();

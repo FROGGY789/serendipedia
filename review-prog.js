@@ -230,6 +230,7 @@
     const mineS = (() => { if (!st.F) return '';
       const A = window.JamAuth, act = !!(A && A.active), ok = n => !act || A.seeScore(n), names = new Set(); T.forEach(t => t.d && (t.d.players || []).forEach(p => { if (p.name && ok(p.name)) names.add(p.name); }));
       if (!names.size) return ''; const me = act ? [...names].find(n => A.isMe(n)) : null, many = names.size > 1;
+      if (S._pgP != null) { const q = S.players.find(x => x.id === S._pgP); S._pgWho = q ? q.name : null; S._pgP = null; }
       const who = S._pgWho && names.has(S._pgWho) ? S._pgWho : me || [...names][0]; S._pgWho = who;
       const P = T.map(t => ({ t, p: t.d && (t.d.players || []).find(q => q.name === who) })).filter(x => x.p && x.p.score != null); if (P.length < 2) return '';
       const byDay = DL.map(g => P.filter(x => x.t.dn === g.dn)).filter(a => a.length), f = byDay[0], l = byDay[byDay.length - 1], sc = a => av(a.map(x => x.p.score)), de = a => av(a.map(x => x.p.deaths || 0)), mi = a => av(a.map(x => x.p.mist || 0));
@@ -247,7 +248,7 @@
     const P = S.opt.pick, st = CACHE.get(keyOf(P)); if (!st) return;
     const go = i => { const t = st.all[+i]; if (t) P.go(t.id, t.m, 'party'); };
     S.el.querySelectorAll('.jprg [data-pgo]').forEach(b => b.addEventListener('click', () => go(b.dataset.pgo)));
-    S.el.querySelectorAll('.jprg [data-pgwho]').forEach(b => b.addEventListener('click', () => { if (b.classList.contains('on')) return; S._pgWho = b.dataset.pgwho; const y = S.el.scrollTop; if (S._api) S._api.render(S); S.el.scrollTop = y; }));
+    S.el.querySelectorAll('.jprg [data-pgwho]').forEach(b => b.addEventListener('click', () => { if (b.classList.contains('on')) return; S._pgWho = b.dataset.pgwho; S._pgU = 1; const y = S.el.scrollTop; if (S._api) S._api.render(S); S.el.scrollTop = y; }));
     // 점이 차례로 톡톡 찍힘 (처음 그릴 때만)
     if (!still() && !st.shown) { st.shown = 1; S.el.querySelectorAll('.jprg .gr .dot').forEach((c, i) => c.animate && c.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: Math.min(900, i * 18), easing: 'cubic-bezier(.22,.8,.3,1)', fill: 'backwards' })); }
   }

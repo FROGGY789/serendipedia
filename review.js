@@ -701,18 +701,115 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => setTimeout(boot, 0)); else setTimeout(boot, 0);
 
   // PPT · 다시보기 창을 켜 둔 채 공격대 창이 닫히면 같이 끔 (안 그러면 창 안에 남아 있다가 다음에 열 때 그대로 튀어나옴)
-  function dropPpt() { if (dlg) dlg.querySelectorAll('.tppt,.fbppt,.jdpp,.fbrp').forEach(o => { try { if (o._bye) o._bye(); } catch (e) {} o.remove(); }); }
+  function dropPpt() { const sh = document.querySelector('.jshare.on'); if (sh && window.JamShare) window.JamShare.close(); if (dlg) dlg.querySelectorAll('.tppt,.fbppt,.jdpp,.fbrp').forEach(o => { try { if (o._bye) o._bye(); } catch (e) {} o.remove(); }); }
   // 입구(hub.js)에서 쓰는 열기·닫기. 페이지처럼 열 때 위쪽 메뉴를 회초리 안으로 옮겨 같이 보이게
   let quietClose = false;
   window.JamReview = {
-    open: t => { open(t); dlg.classList.add('pg'); document.querySelectorAll('.jnav,.jnf,.jnf-h').forEach(x => dlg.appendChild(x)); },
-    home: () => { dropPpt(); try { if (!sessionStorage.getItem('jamkeon.dyEd')) localStorage.setItem('jamkeon.live.squadView', '"fights"'); } catch (e) {} window.JamReview.open(firstTab()); }, // 「공격대」를 누르면 마지막에 보던 곳 말고 늘 카드 고르는 화면부터 (쓰던 일지로 돌아올 때만 빼고)
+    open: (t, skip) => { open(t, skip); if (!dlg) return; dlg.classList.add('pg'); document.querySelectorAll('.jnav,.jnf,.jnf-h').forEach(x => dlg.appendChild(x)); },
+    home: () => { dropPpt(); try { if (!sessionStorage.getItem('jamkeon.dyEd')) localStorage.setItem('jamkeon.live.squadView', '"fights"'); } catch (e) {} const G = window.JamReviewGo; window.JamReviewGo = null; if (window.JamLive && window.JamLive.setSel) window.JamLive.setSel(null); if (G && G.s.length && Date.now() - G.t < 30000) { window.JamReview.open(null, 1); const st = history.state || {}; if (st.rv && hashOf(G.s) !== location.hash) put(0, st, hashOf(G.s)); if (dlg && dlg.open) nav(G.s, lay(G.s), G.y); } else window.JamReview.open(firstTab()); }, // 「공격대」를 누르면 마지막에 보던 곳 말고 늘 카드 고르는 화면부터 (쓰던 일지로 돌아올 때만 빼고)
     close: quiet => { quietClose = !!quiet; if (dlg && dlg.open) dlg.close(); else quietClose = false; },
     isOpen: () => !!(dlg && dlg.open),
+    at: () => { if (!dlg || !dlg.open) return null; const a = spot(); return a && segOf(a, layers().map(x => x[0])); }, name: spotName, // 지금 주소 조각 · 이름 (link.js · fav.js)
+    to: (s, push) => { const st = history.state || {}; if (push || !st.rv) { NV.d++; put(push, { jh: 'review', rv: 1, d: NV.d }, hashOf(s)); } nav(s, lay(s)); }, // 열려 있는 채로 그 주소로
     compareAct: (zone, pulls, from) => compareAct(zone, pulls, from),
     awardList: (rows, zone) => awardList(rows, zone),
     crumb: parts => crumb(parts)
   };
+  /* ---------- 세부 화면마다 주소 · 뒤로가기 ----------
+   * #review                      카드 전체          #review/g/공대        그 공대 카드       #review/diary/공대/날   공대 일지
+   * #review/board·logs·set·live·dash  위쪽 탭        #review/logs/cmp      트라이 비교(내 기록)
+   * #review/f전투번호/메뉴/고른 것/겹친 창            #review/ff/보고서/판/탭   FFLogs 기록
+   *   고른 것 = p사람번호 · 세부 탭 · t판 · i줄번호 (없으면 -) · 겹친 창 = ppt · lesson · talk · play.전투번호[.밀리초] (여러 겹이면 ~ 로 이음)
+   * 방문 기록 한 칸(history.state) = { jh, rv: 1, d: 공격대 안에서 몇 번째 칸, k: 화면, l: [겹친 창], lp: 겹친 창 때문에 생긴 칸 수, y: 스크롤 }
+   *   화면이 바뀐 걸 0.25초마다 · 누를 때마다 보고, 사람이 눌러서 바뀐 것만 새 칸을 만듦 (저절로 바뀐 것 · 목록에서 줄 고르기는 지금 칸을 고쳐 씀) */
+  const LY = [['ppt', '.fbppt'], ['lesson', '.tppt'], ['talk', '.jdpp'], ['play', '.fbrp'], ['share', '.jshare'], ['guide', 'dialog.a3d[open]'], ['card', '#jnl-pop']], LOPEN = /^(ppt|lesson|talk|play\.[fx][\w-]+(\.\d+)?)$/;
+  const NV = { d: 0, aim: null, u: 0, y: 0, q: 0, L: [] }; let cmpAt = null, ffAt = null;
+  const nnum = id => window.JamAsk.num(id), nid = s => s[0] === 'f' ? 'act-' + s.slice(1) : s.slice(1);
+  // 지금 떠 있는 겹친 창 (뜬 순서대로) → [이름, 요소]
+  function layers() {
+    const on = []; LY.forEach(([n, s]) => document.querySelectorAll(s).forEach(e => { if (/^\./.test(s) && !e.classList.contains('on')) return; on.push([n === 'play' && e._nv ? `play.${nnum(e._nv[0])}${e._nv[1] == null ? '' : '.' + e._nv[1]}` : n, e]); }));
+    return (NV.L = NV.L.filter(e => on.some(x => x[1] === e)).concat(on.map(x => x[1]).filter(e => !NV.L.includes(e)))).map(e => on.find(x => x[1] === e));
+  }
+  function shutLayer(e) { try { if (e.matches('.jshare')) window.JamShare.close(); else if (e.matches('dialog')) e.close(); else if (e._bye) e._bye(); else e.remove(); } catch (x) { e.remove(); } }
+  // 지금 보는 곳 → { s: [주소 조각], i: 목록에서 고른 줄 } · 아직 준비 중이면 null
+  function spot() {
+    if (tab === 'squad') { const c = dlg.querySelector('.sq-chip[aria-pressed="true"]'); if (!c || !bd.querySelector('.dgrid')) return null; const g = c.dataset.g, D = bd.querySelector('.sq-diary'); if (D && !D.hidden) { const k = window.JamDiary && window.JamDiary.at(); return { s: ['diary', g].concat(k || []), i: '' }; } return { s: g === 'all' ? [] : ['g', g], i: '' }; }
+    if (tab === 'cmp') { const a = cmpCtx && cmpCtx.ctab === 'aw' ? 'aw' : ''; return cmpAt && cmpAt.from ? { s: [nnum(cmpAt.from.id), 'cmp', a], i: '' } : { s: ['logs', 'cmp'], i: '' }; }
+    if (tab !== 'fight') return { s: [tab], i: '' };
+    if (ffAt) { const F = window.JamFight.ff, S = F.s(), a = S && S.el.isConnected && S.code === ffAt[0] ? F.at(S) : null; return a && { s: ['ff', ffAt[0], String(ffAt[1]), a], i: '' }; }
+    const S = window.JamAsk && window.JamAsk.cur(); if (!S || !S.el || !S.el.isConnected) return null; const a = window.JamAsk.at(S); return a && { s: [nnum(S.code), a.k, a.a], i: a.i };
+  }
+  const keyS = a => a.s.join('/').replace(/\/+$/, '');
+  const segOf = (a, l) => { const s = a.s.slice(); if (/^[fx][\w-]+$/.test(s[0] || '') && s[0] !== 'ff') { while (s.length < 3) s.push(''); if (a.i) s[2] = s[2] ? s[2] + '.' + a.i : a.i; const o = l.filter(x => LOPEN.test(x)).join('~'); if (o) { s[2] = s[2] || '-'; s[3] = o; } } while (s.length && !s[s.length - 1]) s.pop(); return s; };
+  const hashOf = s => '#' + ['review'].concat(s).map(encodeURIComponent).join('/');
+  const parseS = h => { try { return String(h || '').split('/').slice(1, 5).map(x => decodeURIComponent(x).slice(0, 120)); } catch (e) { return []; } };
+  const isF = s => /^[fx][\w-]{1,40}$/.test(s || '') && s !== 'ff';
+  const put = (push, st, h) => { try { history[push ? 'pushState' : 'replaceState'](st, '', location.pathname + location.search + h); } catch (e) {} };
+  const mk = (st, o) => Object.assign({ rv: 1 }, st && st.jh === 'review' ? { jh: 'review' } : {}, o);
+  function sync() {
+    if (!dlg || !dlg.open) return; const st = history.state || {}; if (!st.rv) return;
+    const a = spot(), LN = layers(), l = LN.map(x => x[0]); let A = NV.aim;
+    if (A) { // 뒤로가기 · 주소로 가는 중: 그 화면이 뜰 때까지 기록을 안 건드림
+      const now = Date.now(); if (now > A.t) A = NV.aim = null;
+      else if (!a) return;
+      else if (keyS(a) !== A.k) {
+        if (A.cmp && a.s[0] === A.s[0]) { const S = window.JamAsk.cur(); A.cmp = 0; if (S && S.opt.cmpSquad) { S._api && window.JamAsk.nav(S, 'cmp'); return; } }
+        if (A.f && isF(a.s[0]) && a.s[0] !== A.s[0] && !A.c) return; // 앞 판이 아직 떠 있음
+        if (!A.t1) A.t1 = now; if (!A.c && now - A.t1 < 2500) return; A = NV.aim = null; // 볼 수 없는 화면이라 다른 곳으로 간 것
+      } else {
+        if (A.y != null) { keepY(A.y); A.y = null; }
+        if (l.length < A.l.length && !A.c) { if (!A.op) { A.op = 1; A.t = Math.max(A.t, now + 45000); openLayer(A.l[l.length]); } else if (l.length > (A.n || 0)) { A.n = l.length; openLayer(A.l[l.length]); } return; }
+        NV.aim = null; A = null; if (st.k === keyS(a)) { put(0, mk(st, { d: st.d || 0, k: st.k, l, lp: Math.min(st.lp || 0, l.length), y: st.y }), hashOf(segOf(a, l))); return; }
+      }
+      if (!A) { put(0, mk(st, { d: st.d || 0, k: keyS(a), l, lp: Math.min(st.lp || 0, l.length) }), hashOf(segOf(a, l))); return; }
+    }
+    if (!a) return; const k = keyS(a), h = hashOf(segOf(a, l)), sl = st.l || [], me = { d: st.d || 0, k, l, lp: st.lp || 0, y: st.y }, next = lp => { put(0, mk(st, Object.assign({}, st, { y: NV.y })), location.hash); NV.d = (st.d || 0) + 1; put(1, mk(st, { d: NV.d, k, l, lp }), h); };
+    if (st.k == null) return put(0, mk(st, Object.assign(me, { lp: 0 })), h);
+    if (k !== st.k) { if (Date.now() - NV.u < 20000) { NV.u = 0; next(0); } else put(0, mk(st, Object.assign(me, { lp: 0 })), h); return; }
+    if (l.length > sl.length) return next((st.lp || 0) + l.length - sl.length);
+    if (l.length < sl.length) { const n = sl.length - l.length; if ((st.lp || 0) >= n) { NV.aim = { s: a.s, k, l, t: Date.now() + 1500 }; history.go(-1); } else put(0, mk(st, Object.assign(me, { lp: 0 })), h); return; }
+    if (h !== location.hash || l.join() !== sl.join()) put(0, mk(st, me), h);
+  }
+  // 돌아온 화면의 스크롤 자리 (내용이 다 그려질 때까지 잠깐 · 사람이 굴리면 그만)
+  let yOff = null; function keepY(y) { if (yOff) yOff(); const t0 = Date.now(), iv = setInterval(() => { if (Date.now() - t0 > 1600 || Math.abs(bd.scrollTop - y) < 3 && Date.now() - t0 > 500) return yOff && yOff(); bd.scrollTop = y; }, 60), off = () => { clearInterval(iv); ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(e => dlg.removeEventListener(e, off, true)); yOff = null; }; yOff = off; ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(e => dlg.addEventListener(e, off, { capture: true, passive: true })); }
+  function openLayer(n) {
+    const J = window.JamAsk, S = J && J.cur(), FB = window.JamFB; if (!S || !S._api) return;
+    if (n === 'ppt') J.ppt(S); else if (n === 'lesson') J.auto(S, S.tuSub === 'long' ? 'long' : 'short'); else if (n === 'talk') J.auto(S, 'dp');
+    else if (/^play\./.test(n) && FB) { const x = n.split('.'), id = nid(x[1]), t = x[2] == null ? null : +x[2], ri = S.opt.ril && S.opt.ril.list || [], it = ri.find(q => String(q.id) === id), run = () => { if (!S.el.isConnected || NV.L.some(e => e.matches('.fbrp'))) return; if (t == null) FB.rpAll(S, S._api, ri.length ? ri : [{ id: S.code }], id); else FB.rpSeq(S, S._api, [{ id, n: it && it.n, t, ab: '' }]); };
+      if (!it && id !== String(S.code) || !(!window.JamAuth || window.JamAuth.can('fight.timeline') !== 'h')) return; FB._load(S, S._api).then(run, run); }
+  }
+  // 그 화면으로 (s = 주소 조각 · l = 겹친 창 · y = 스크롤)
+  function nav(s, l, y) {
+    NV.q++; const b = { s: s.slice(0, 3).map((x, i) => i === 2 && x === '-' ? '' : x), i: '' }; if (isF(s[0])) { const T = String(b.s[2] || '').split('.'), i = T.find(x => /^i\d+o?$/.test(x)); b.i = i || ''; b.s[2] = T.filter(x => x !== i).join('.'); } else b.s = s.slice(0, 4);
+    const LN = layers(); let n = 0; while (n < LN.length && LN[n][0] === l[n]) n++; LN.slice(n).reverse().forEach(x => shutLayer(x[1]));
+    const now = spot(), k = keyS(b), same = now && keyS(now) === k && now.i === b.i; if (!same) l.length && (l = l.slice());
+    NV.aim = { s: b.s, k, l, f: isF(b.s[0]) ? 1 : 0, y: same ? null : y, t: Date.now() + 20000 }; if (!same) go(b); sync();
+  }
+  function go(a) {
+    const A = window.JamAuth, no = A && A.active && ['review.squad', 'review.logs'].every(k => A.can(k) === 'h'); // 전투 화면을 볼 수 없는 사람
+    const [x, y, z] = no && (isF(a.s[0]) || a.s[0] === 'ff') ? [firstTab()] : a.s, q = NV.q, arg = [z, a.i].filter(Boolean).join('.'), press = t => dlg.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
+    if (isF(x) && window.JamAsk && window.JamLive.openNav) {
+      const id = nid(x), C = cmpAt, k = y || 'q1', S = window.JamAsk.cur();
+      if (k === 'cmp' && C && C.from && String(C.from.id) === id) { const t = z === 'aw' ? 'aw' : 'all', b = tab === 'cmp' && bd.querySelector(`[data-ct="${t}"]`); if (b) b.click(); else { ctabNext = t; compareAct(C.zone, C.pulls, C.from); } return; }
+      if (tab === 'fight' && !ffAt && S && S.players && String(S.code) === id && S.el.isConnected) { cmpCtx = null; return window.JamAsk.nav(S, k, arg); }
+      if (k === 'cmp') NV.aim.cmp = 1; cmpCtx = null; ffAt = null; tab = 'fight'; press('squad'); window.JamLive.setBack(() => show('squad')); window.JamAsk.hold(k === 'cmp' ? 'q1' : k, k === 'cmp' ? null : arg); window.JamLive.openNav(bd, id, () => tab === 'fight' && NV.q === q); return;
+    }
+    if (x === 'ff' && /^[\w:-]{4,40}$/.test(y || '') && +z) { const F = window.JamFight.ff, S = F.s(); if (tab === 'fight' && ffAt && ffAt[0] === y && ffAt[1] === +z && S && S.players && S.el.isConnected) return F.nav(S, a.s[3] || ''); return openFight(y, +z, a.s[3]); }
+    if (x === 'logs' && y === 'cmp' && cmpAt && !cmpAt.from) { if (cmpAt.pulls) compareAct(cmpAt.zone, cmpAt.pulls); else { tab = 'cmp'; cmpCtx = cmpAt.C; press(''); renderCompare(); } return; }
+    if (['board', 'logs', 'set', 'live', 'dash'].includes(x)) { if (tab !== x) show(x); return; }
+    const g = (x === 'g' || x === 'diary') && /^[\w-]{1,40}$/.test(y || '') ? y : 'all'; window.JamLive.setSel(g);
+    if (x === 'diary') { if (window.JamDiary && tab === 'squad' && bd.querySelector('.sq-diary:not([hidden]) .dy') && spot().s[1] === g) return window.JamDiary.to(bd.querySelector('.sq-diary'), z); if (window.JamDiary) window.JamDiary.want = [g, z || null]; }
+    lsSet('jamkeon.live.squadView', x === 'diary' ? 'diary' : 'fights'); show('squad');
+  }
+  let ctabNext = null, navOn = 0;
+  function navInit() {
+    if (navOn) return; navOn = 1; setInterval(sync, 250);
+    const u = e => { if (!e.isTrusted || !dlg || !dlg.open) return; if (e.type !== 'keydown' || /^(Enter| |Arrow|Escape)/.test(e.key)) { NV.u = Date.now(); if (e.type !== 'click') NV.y = bd.scrollTop; } if (e.type === 'click') { if (NV.aim && e.target.closest && e.target.closest('button,a,[role=tab],tr,.dtop')) NV.aim.c = 1; setTimeout(sync, 0); setTimeout(sync, 180); } };
+    ['pointerdown', 'keydown', 'click'].forEach(t => addEventListener(t, u, true));
+  }
+  // 즐겨찾기 이름
+  function spotName() { const a = dlg && dlg.open && spot(); if (!a) return ''; const [x, y] = a.s; if (isF(x)) { const S = window.JamAsk.cur(); return S && S.players ? window.JamAsk.name(S, y) : ''; } if (x === 'ff') return 'FFLogs 기록'; if (x === 'logs' && y) return '트라이 비교'; return { board: '전략게시판', logs: '내 기록', set: '공격대 설정', live: '실시간', dash: '대시보드', diary: '공대 일지' + (a.s[2] ? ' ' + a.s[2] : '') }[x] || '공격대 카드'; }
+  const lay = s => isF(s[0]) && s[3] ? s[3].split('~').filter(x => LOPEN.test(x)).slice(0, 3) : [];
   // 접힌 메뉴 줄 글자: 지금 탭 › (공격대면) 공대 › 보기
   function crumb() { if (!dlg) return; const b = dlg.querySelector('.rv-t2 [data-t][aria-pressed="true"]'), el = dlg.querySelector('.rv-ttl .tn'); if (el) el.textContent = b ? b.textContent : '회초리'; }
   // 탭 밑줄이 고른 탭으로 미끄러지듯 이동
@@ -742,9 +839,10 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
         new MutationObserver(() => { if (hid && (tab === 'dash' || bd.scrollHeight - bd.clientHeight < 40 || bd.scrollTop < 40)) unhide(); }).observe(bd, { childList: true });
         bd.addEventListener('wheel', e => { if (e.deltaY < -4 && !e.target.closest('.aq-nav.sc')) unhide(); }, { passive: true }); }
       const shut = () => { if (dlg.open) dlg.close(); };
-      dlg.querySelector('.x').addEventListener('click', () => { if (history.state && history.state.rv) history.back(); else shut(); });
-      dlg.addEventListener('close', () => { dropPpt(); document.documentElement.style.overflow = ''; dlg.querySelectorAll('.jnav,.jnf,.jnf-h').forEach(x => document.body.appendChild(x)); if (history.state && history.state.rv) history.back(); if (!quietClose) { try { dispatchEvent(new CustomEvent('jam:review-close')); } catch (e) {} } quietClose = false; });
-      addEventListener('popstate', () => { if (dlg.open && !(history.state && history.state.rv)) shut(); });
+      navInit(); const leave = () => { NV.aim = null; history.go(-((history.state.d || 0) + 1)); }; // 공격대에 들어오기 전 화면으로
+      dlg.querySelector('.rv-hd>.x').addEventListener('click', () => { if (history.state && history.state.rv) leave(); else shut(); });
+      dlg.addEventListener('close', () => { dropPpt(); document.documentElement.style.overflow = ''; dlg.querySelectorAll('.jnav,.jnf,.jnf-h').forEach(x => document.body.appendChild(x)); const inn = history.state && history.state.rv; if (!quietClose) { try { dispatchEvent(new CustomEvent('jam:review-close')); } catch (e) {} if (inn) leave(); } quietClose = false; });
+      addEventListener('popstate', () => { const st = history.state || {}; if (!dlg.open) return; if (!st.rv) { if (st.jh || !/^#\w/.test(location.hash)) shut(); return; } NV.d = st.d || 0; if (NV.aim && NV.aim.h === 1) { NV.aim.h = 0; return; } const s = parseS(location.hash); nav(s, lay(s), st.y); });
       dlg.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { if (b.dataset.t !== tab) show(b.dataset.t); }));
       // 위쪽 메뉴는 접어 둠: 「회초리 › 공격대 › …」 한 줄 · 마우스를 올리거나(터치는 누르면) 탭 · 공대 고르기가 펼쳐짐
       dlg.classList.add('rvc');
@@ -767,7 +865,7 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
     // 방문자: 「공격대」 탭만
     const vis = !!(window.JamVisitor && window.JamVisitor.on);
     if (vis) { dlg.querySelectorAll('[data-t]').forEach(b => { b.hidden = b.dataset.t !== 'squad'; }); t = 'squad'; tab = 'squad'; }
-    if (!dlg.open) { dlg.showModal(); { const f = document.activeElement; if (f && f.closest && f.closest('.rv-top')) f.blur(); } requestAnimationFrame(() => moveUl(false)); document.documentElement.style.overflow = 'hidden'; try { history.pushState({ rv: 1 }, '', '#review'); } catch (e) {} }
+    if (!dlg.open) { dlg.showModal(); { const f = document.activeElement; if (f && f.closest && f.closest('.rv-top')) f.blur(); } requestAnimationFrame(() => moveUl(false)); document.documentElement.style.overflow = 'hidden'; const st = history.state || {}; if (st.rv) NV.d = st.d || 0; else { NV.d = 0; put(st.jh !== 'review', mk(st, { d: 0 }), /^#review(\/|$)/.test(location.hash) ? location.hash : '#review'); } }
     if (!skip) show(t || (['squad', 'dash', 'board', 'logs'].includes(tab) ? tab : firstTab())); /* 전투 화면·비교 화면에서 닫았으면 다시 열 때 첫 탭부터 */ // 처음엔 공격대부터 (못 보면 내 기록)
   }
 
@@ -812,7 +910,7 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
     if (window.JamVisitor && window.JamVisitor.on && t !== 'squad') t = 'squad';
     if (window.JamAuth && window.JamAuth.active) t = window.JamAuth.fixTab('review', t); // 계정 모드: 숨긴 탭이면 볼 수 있는 탭으로
     if (!pulledOnce && window.JamFight && window.JamFight.pull) { pulledOnce = true; window.JamFight.pull().then(n => { if (n && tab === t && t !== 'live' && t !== 'set') show(tab); }); }
-    const prevTab = tab; tab = t; dlg.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === (t === 'live' ? 'set' : t))));
+    ffAt = null; const prevTab = tab; tab = t; dlg.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === (t === 'live' ? 'set' : t))));
     crumb([]); moveUl();
     if (prevTab !== t && dlg.open && bd.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const ord = ['squad', 'dash', 'board', 'logs', 'set', 'live'], dir = ord.indexOf(t) < ord.indexOf(prevTab) ? -1 : 1; bd.scrollTop = 0; requestAnimationFrame(() => bd.animate([{ opacity: 0, transform: `translateX(${dir * 18}px)` }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.3,.9,.3,1)' })); const tt = dlg.querySelector('.rv-ttl .tn'); if (tt && tt.animate) tt.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' }); }
     if (t === 'live') { // 실시간은 설정 안쪽 (← 설정으로 돌아감)
@@ -1040,12 +1138,12 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
     const g2 = l.querySelector('.dgrid.small'); if (g2) fields.forEach(z => g2.appendChild(card(z, 1)));
   }
   // ACT 실시간 기록 묶음 (FFLogs 가 안 될 때도 보이게)
-  const openAct = (id, m, who) => { tab = 'fight'; dlg.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === 'logs'))); window.JamLive.setBack(() => show('logs')); window.JamLive.openIn(bd, id, m, who); };
+  const openAct = (id, m, who) => { tab = 'fight'; ffAt = null; dlg.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === 'logs'))); window.JamLive.setBack(() => show('logs')); window.JamLive.openIn(bd, id, m, who); };
   // 공격대 탭: 내가 담아 둔 ACT 전투만
   function renderSquad() {
     if (!window.JamLive || !window.JamLive.mountSummary) { bd.innerHTML = '<p class="hint">ACT 모듈을 못 불러옴</p>'; return; }
     bd.innerHTML = '<div class="list"><p class="hint">불러오는 중…</p></div>';
-    const go = (id, m, who) => { tab = 'fight'; dlg.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === 'squad'))); window.JamLive.setBack(() => show('squad')); window.JamLive.openIn(bd, id, m, who); };
+    const go = (id, m, who) => { tab = 'fight'; ffAt = null; dlg.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === 'squad'))); window.JamLive.setBack(() => show('squad')); window.JamLive.openIn(bd, id, m, who); };
     window.JamLive.mountSummary(bd.querySelector('.list'), go, { only: 1, sq: 1 });
   }
   const mountAct = (l, only) => { if (l && window.JamLive && window.JamLive.mountSummary) window.JamLive.mountSummary(l, openAct, { only }); };
@@ -1080,9 +1178,9 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
   const myRow = s => !!s && (s.party && s.party.length ? s.party.some(p => p.me && seeSc(p.name)) : seeSc(s.meN || ''));
   const ACT_CMP = 'jamkeon.act.cmp4'; // 해석기·이름 고칠 때 올리면 트라이 비교 점수를 새로 계산
   async function compareAct(zone, pulls, from) {
-    tab = 'cmp'; dlg.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    tab = 'cmp'; cmpAt = { zone, pulls, from: from || null }; dlg.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', 'false'));
     const arr = pulls.map(p => ({ act: 1, month: p.month, at: p.start, deaths: p.deaths, r: { code: p.id }, f: { id: 1, kill: p.result === 'kill', fightPercentage: p.result === 'kill' ? 0 : (p.bossPct != null ? p.bossPct : null), startTime: 0, endTime: p.dur } }));
-    const C = cmpCtx = { zone, boss: zone, arr, act: 1 };
+    const C = cmpCtx = { zone, boss: zone, arr, act: 1, ctab: ctabNext || undefined }; ctabNext = null;
     const cache = lsGet(ACT_CMP, {}), SV = actV(), MN = meNow(), okC = c => !!(c && c.sv === SV && (MN == null || c.meN === MN)); // 계정 모드: 「나」가 바뀌면 다시 // 점수 규칙 버전이 다른 예전 계산은 다시
     const rowsOf = () => arr.map((x, i) => ({ i: i + 1, x, s: okC(cache[x.r.code]) ? cache[x.r.code] : null }));
     // 보던 판이 있으면 위 메뉴(트라이 비교 · 전투 리포트 · 개인 코칭)를 그대로 보여 줌 → 언제든 그 판으로 돌아감
@@ -1092,9 +1190,9 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
     bd.innerHTML = `<div class="cmp${from ? ' cmpj' : ''}">${headH}
       <div class="dbar"><span class="prog hint"></span></div><div class="cbody"></div></div>`;
     bd.querySelector('.back').addEventListener('click', () => show('logs'));
-    if (HD) window.JamAsk.cmpBind(bd.querySelector('.jfh'), HD, (id, m, mode) => { cmpCtx = null; tab = 'fight'; window.JamLive.setBack(() => show('logs')); window.JamLive.openIn(bd, id, m || from.month, from.who, mode); });
+    if (HD) window.JamAsk.cmpBind(bd.querySelector('.jfh'), HD, (id, m, mode) => { cmpCtx = null; tab = 'fight'; ffAt = null; window.JamLive.setBack(() => show('logs')); window.JamLive.openIn(bd, id, m || from.month, from.who, mode); });
     if (window.JamFight && window.JamFight.glass) window.JamFight.glass(bd.querySelector('.jmode'));
-    bd.querySelectorAll('[data-fm]').forEach(b => b.addEventListener('click', () => { if (window.JamFight.glassMove) { bd.querySelectorAll('.jmode button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); window.JamFight.glassMove(bd.querySelector('.jmode'), b); } cmpCtx = null; tab = 'fight'; window.JamLive.setBack(() => show('logs')); window.JamLive.openIn(bd, from.id, from.month, from.who, b.dataset.fm); }));
+    bd.querySelectorAll('[data-fm]').forEach(b => b.addEventListener('click', () => { if (window.JamFight.glassMove) { bd.querySelectorAll('.jmode button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); window.JamFight.glassMove(bd.querySelector('.jmode'), b); } cmpCtx = null; tab = 'fight'; ffAt = null; window.JamLive.setBack(() => show('logs')); window.JamLive.openIn(bd, from.id, from.month, from.who, b.dataset.fm); }));
     const pg = bd.querySelector('.prog');
     drawCompare(rowsOf());
     const todo = arr.filter(x => !okC(cache[x.r.code]));
@@ -1119,7 +1217,7 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
     return deaths === 0 ? { t: '완벽 클리어', c: 'k nail' } : r <= 0.25 ? { t: '무난 클리어', c: 'k' } : { t: '간신히 클리어', c: 'k close' };
   }
   async function openCompare(zone, boss, arr) {
-    tab = 'cmp'; cmpCtx = { zone, boss, arr, a: null, b: null };
+    tab = 'cmp'; cmpCtx = { zone, boss, arr, a: null, b: null }; cmpAt = { C: cmpCtx, from: null };
     dlg.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', 'false'));
     renderCompare();
   }
@@ -1270,7 +1368,7 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
       if (row) { requestAnimationFrame(drawAvg); try { new ResizeObserver(() => requestAnimationFrame(drawAvg)).observe(row); } catch (e) {} } }
     bindCt();
     body.querySelectorAll('[data-ptm]').forEach(b => b.addEventListener('click', () => { if (ptM === b.dataset.ptm) return; ptM = b.dataset.ptm; const sc = body.closest('.bd') || body.parentElement, y = sc ? sc.scrollTop : 0; drawCompare(rows); if (sc) sc.scrollTop = y; }));
-    body.querySelectorAll('[data-o]').forEach(th => th.addEventListener('click', () => { const [c, f, m] = th.dataset.o.split(':'); if (m != null) { const C0 = cmpCtx; tab = 'fight'; window.JamLive.setBack(() => { cmpCtx = C0; compareAct(C0.zone, C0.arr.map(x => ({ id: x.r.code, month: x.month, start: x.at, dur: x.f.endTime, result: x.f.kill ? 'kill' : 'wipe', bossPct: x.f.fightPercentage, deaths: x.deaths }))); }); window.JamLive.openIn(bd, c, m); return; } openFight(c, +f); }));
+    body.querySelectorAll('[data-o]').forEach(th => th.addEventListener('click', () => { const [c, f, m] = th.dataset.o.split(':'); if (m != null) { const C0 = cmpCtx; tab = 'fight'; ffAt = null; window.JamLive.setBack(() => { cmpCtx = C0; compareAct(C0.zone, C0.arr.map(x => ({ id: x.r.code, month: x.month, start: x.at, dur: x.f.endTime, result: x.f.kill ? 'kill' : 'wipe', bossPct: x.f.fightPercentage, deaths: x.deaths }))); }); window.JamLive.openIn(bd, c, m); return; } openFight(c, +f); }));
   }
 
   let ctLast = null;
@@ -1378,10 +1476,10 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
       </table></div>${ptM === 'score' ? '<div class="scl">50<i></i>100</div>' : ''}</section>`;
   }
 
-  function openFight(code, fid) {
-    tab = 'fight'; dlg.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  function openFight(code, fid, nv) {
+    tab = 'fight'; ffAt = [code, +fid]; dlg.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', 'false'));
     bd.scrollTop = 0;
-    window.JamFight.open(bd, { code, fid, gql, cfg, back: () => show('logs'), saveNote, loadNotes, canSave: !!A().on });
+    window.JamFight.open(bd, { code, fid, nav: nv, gql, cfg, back: () => show('logs'), saveNote, loadNotes, canSave: !!A().on });
   }
 
   /* ---------- 대시보드: 전투 점수 모음 (일별 평균 · 주간 · 향상도) ---------- */
@@ -1575,7 +1673,7 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
       </div></div>`;
     bd.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => { dashFilter = b.dataset.f || null; renderDash(); }));
     bd.querySelectorAll('[data-j]').forEach(b => b.addEventListener('click', () => { dashJob = b.dataset.j || null; renderDash(); }));
-    bd.querySelectorAll('.dfc[data-o]').forEach(tr => tr.addEventListener('click', () => { const o = tr.dataset.o; if (o.startsWith('act|')) { const [, id, m] = o.split('|'); window.JamLive.setBack(() => show('dash')); tab = 'fight'; window.JamLive.openIn(bd, id, m, who === '나' ? '' : who); return; } const [c, f] = o.split(':'); openFight(c, +f); }));
+    bd.querySelectorAll('.dfc[data-o]').forEach(tr => tr.addEventListener('click', () => { const o = tr.dataset.o; if (o.startsWith('act|')) { const [, id, m] = o.split('|'); window.JamLive.setBack(() => show('dash')); tab = 'fight'; ffAt = null; window.JamLive.openIn(bd, id, m, who === '나' ? '' : who); return; } const [c, f] = o.split(':'); openFight(c, +f); }));
     { const wr = bd.querySelector('.wkrep'); if (wr) wr.addEventListener('click', () => renderWeekly()); }
     bd.querySelectorAll('tr[data-tw]').forEach(tr => tr.addEventListener('click', () => { lsSet(WHO_D, tr.dataset.tw); dashJob = null; renderDash(); }));
     bd.querySelectorAll('[data-who]').forEach(b => b.addEventListener('click', () => { lsSet(WHO_D, b.dataset.who); dashJob = null; renderDash(); }));

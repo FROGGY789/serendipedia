@@ -339,12 +339,17 @@
     if (askOn(S)) window.JamAsk.start(S, opt.mode);
     root.innerHTML = '<div class="jf"><p class="loading">전투 기록 불러오는 중…</p></div>';
     const el = root.firstChild;
-    loadBase(S).then(() => loadTime(S, true)).then(() => { pick(S, S.meId); }).catch(e => {
+    loadBase(S).then(() => loadTime(S, true)).then(() => { const p = S._navP != null && S.players.some(x => x.id === S._navP) ? S._navP : S.meId; S._navP = null; pick(S, p); }).catch(e => {
       el.innerHTML = `<button type="button" class="back">← 기록으로</button><p class="err">${esc(e.message === 'NEED_LOGIN' ? 'FFLogs 연결이 필요함 → 설정 탭' : e.message === 'RATE' ? 'FFLogs 사용량 한도(1시간 단위)를 다 썼음. 1시간 안에 풀림.' : '불러오기 실패: ' + e.message)}</p>`;
       el.querySelector('.back').addEventListener('click', opt.back);
     });
-    S.el = el;
+    S.el = el; if (!askOn(S)) { if (opt.nav) ffArg(S, opt.nav); ffS = S; }
   }
+  /* FFLogs 기록 화면의 주소 조각: 탭.p사람번호[.세부 탭] (review.js 의 「세부 화면마다 주소」) */
+  let ffS = null; const ffM = t => FTABS.some(x => x[0] === t) ? 'fb' : PTABS.some(x => x[0] === t) || t === 'gd' ? 'party' : 'coach';
+  function ffArg(S, a) { const T = String(a).split('.'); if (/^[a-z]{2,6}$/.test(T[0]) && (T[0] === 'gd' || FTABS.concat(PTABS, CTABS).some(x => x[0] === T[0]))) { S.tab = T[0]; S.mode = ffM(T[0]); } const p = T.find(x => /^p\d+$/.test(x)); S.dSub = T.find((x, i) => i && DEEP.some(d => d[0] === x)) || 'an'; if (S.tab === 'tutor') S.tuSub = T.includes('long') ? 'long' : 'short'; S._navP = p ? +p.slice(1) : null; }
+  const ff = { s: () => ffS, at: S => !S || !S.players || S.target == null ? null : [S.tab].concat(S.mode === 'coach' ? 'p' + S.target : [], S.tab === 'deep' && S.dSub && S.dSub !== 'an' ? S.dSub : [], S.tab === 'tutor' && S.tuSub === 'long' ? 'long' : []).join('.'),
+    nav: (S, a) => { ffArg(S, a); const p = S._navP; S._navP = null; if (p != null && p !== S.target && S.players.some(x => x.id === p)) pick(S, p); else swap(S); } };
 
   async function loadBase(S) {
     const W = S.win ? { st: S.win.s, et: S.win.e } : {};
@@ -2342,5 +2347,5 @@
   }
   // ACT 한 판 점수 (대시보드·트라이 비교 공용) — 전투 화면(act-fight.js)과 똑같이 피격·위치 기록(replay)까지 넘겨 같은 점수가 나오게
   const scoreAct = (sum, meName, keepS) => analyzeOnly({ code: sum.id, fid: 1, gql: window.JamActFight.build(sum), cfg: { name: meName || '' }, party: true, noStore: true, src: 'act', replay: sum, keepS });
-  window.JamFight = { _scorePlayer: (S, id) => scorePlayer(S, id), open, analyzeOnly, scoreAct, deathSplit, mechEvents, SCORE_V, ACT_SC: 'jamkeon.act.scores', scores: scGet, pull, digest, glass, glassMove, fbApi };
+  window.JamFight = { ff, _scorePlayer: (S, id) => scorePlayer(S, id), open, analyzeOnly, scoreAct, deathSplit, mechEvents, SCORE_V, ACT_SC: 'jamkeon.act.scores', scores: scGet, pull, digest, glass, glassMove, fbApi };
 })();
