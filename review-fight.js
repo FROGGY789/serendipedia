@@ -1006,10 +1006,10 @@
     const cnt = S.A ? [...new Set(S.A.acts.map(a => a.g))].map(g => ({ g, n: S.A.acts.filter(a => a.g === g).length })).sort((a, b) => b.n - a.n).slice(0, 7) : [], cM = Math.max(1, ...cnt.map(c => c.n));
     const row = (ic, name, w, color, right) => `<tr><td><span class="ab">${ic}${esc(name)}</span></td><td style="width:38%"><div class="bar"><u style="width:${Math.max(0, Math.min(100, w * 100)).toFixed(1)}%;background:${color}"></u></div></td><td class="n">${right}</td></tr>`;
     return `<div class="two">
-      <section><h3>내 딜 구성 <small>기술별 피해 비율</small></h3>${ab.length ? `<table>${ab.slice(0, 7).map(x => row(icon(S, x.guid, x.abilityIcon), x.name, (x.total || 0) / abM, '#7b68d6', pct((x.total || 0) / abT))).join('')}</table>` : '<p class="empty">기록 없음</p>'}</section>
-      <section><h3>많이 누른 기술 <small>시전 횟수</small></h3>${cnt.length ? `<table>${cnt.map(c => row(icon(S, c.g), abName(S, c.g), c.n / cM, S.A.gcdSet.has(c.g) ? '#7b68d6' : '#3f7fd6', c.n + '번')).join('')}</table>` : '<p class="empty">시전 기록 없음</p>'}</section>
-      <section><h3>많이 맞은 공격 <small>${esc(tname(S))}</small></h3>${tk.length ? `<table>${tk.map(x => row(icon(S, x.guid), x.name, x.total / tkM, '#d24545', num(x.total) + ` <span class="meta">${x.hits}번</span>`)).join('')}</table>` : '<p class="empty">기록 없음</p>'}</section>
-      <section><h3>버프 유지율</h3>${bf.length ? `<table>${bf.map(a => row(auraImg(a), a.name, a.up, '#2e9e55', pct(a.up))).join('')}</table>` : '<p class="empty">기록 없음</p>'}</section>
+      <section><h3>내 딜 구성 <small>기술별 피해 비율</small></h3>${ab.length ? `<table>${ab.slice(0, 7).map(x => row(icon(S, x.guid, x.abilityIcon), x.name, (x.total || 0) / abM, '#7f97c4', pct((x.total || 0) / abT))).join('')}</table>` : '<p class="empty">기록 없음</p>'}</section>
+      <section><h3>많이 누른 기술 <small>시전 횟수</small></h3>${cnt.length ? `<table>${cnt.map(c => row(icon(S, c.g), abName(S, c.g), c.n / cM, S.A.gcdSet.has(c.g) ? '#7f97c4' : '#82b39b', c.n + '번')).join('')}</table>` : '<p class="empty">시전 기록 없음</p>'}</section>
+      <section><h3>많이 맞은 공격 <small>${esc(tname(S))}</small></h3>${tk.length ? `<table>${tk.map(x => row(icon(S, x.guid), x.name, x.total / tkM, '#c9808a', num(x.total) + ` <span class="meta">${x.hits}번</span>`)).join('')}</table>` : '<p class="empty">기록 없음</p>'}</section>
+      <section><h3>버프 유지율</h3>${bf.length ? `<table>${bf.map(a => row(auraImg(a), a.name, a.up, '#82b39b', pct(a.up))).join('')}</table>` : '<p class="empty">기록 없음</p>'}</section>
     </div>
     ${S.deaths.length ? `<section><h3>사망 기록 <small>파티 ${S.deaths.length}번</small></h3><table>${S.deaths.slice().sort((a, b) => a.t - b.t).map(d => `<tr class="click${d.id === S.target ? ' me' : ''}" data-pp="${d.id}"><td class="n" style="width:60px">${mmss(d.t)}</td><td>${jobTag(d.job)}${esc(d.name)}</td><td>${esc(d.by)}</td></tr>`).join('')}</table></section>` : ''}`;
   }
@@ -2174,9 +2174,9 @@
     const en = S.enemyAuras.slice().sort((a, b) => b.up - a.up);
     const bands = (b, c) => `<div class="bar" style="height:14px">${(b || []).map(x => `<u style="left:${((x.startTime - S.t0) / S.dur * 100).toFixed(2)}%;width:${Math.max(0.3, (x.endTime - x.startTime) / S.dur * 100).toFixed(2)}%;background:${c};border-radius:2px"></u>`).join('')}</div>`;
     const tbl = (rows, c, vuln) => rows.length ? `<table><tr><th>이름</th><th>켜져 있던 구간</th><th class="n">유지율</th><th class="n">횟수</th></tr>${rows.map(a => `<tr ${vuln && VULN.test(a.name) ? 'style="box-shadow:inset 3px 0 0 #d6113f"' : ''}><td><span class="ab">${auraImg(a)}${esc(a.name)}</span></td><td style="width:40%">${a.bands.length ? bands(a.bands, c) : bar(a.up, 1, c)}</td><td class="n">${pct(a.up)}</td><td class="n">${num(a.n)}</td></tr>`).join('')}</table>` : '<p class="empty">기록 없음</p>';
-    return `<section><h3>버프 <small>${esc(tname(S))}에게 걸린 버프</small></h3>${tbl(bf, '#2e9e55')}</section>
-      <section><h3>디버프 <small>${esc(tname(S))}에게 걸린 디버프 · 빨간 줄 = 기믹 실수로 붙는 것</small></h3>${tbl(db, '#d24545', 1)}</section>
-      <section><h3>적에게 걸린 디버프 <small>도트·파티 시너지 유지율</small></h3>${tbl(en, '#7b68d6')}</section>`;
+    return `<section><h3>버프 <small>${esc(tname(S))}에게 걸린 버프</small></h3>${tbl(bf, '#82b39b')}</section>
+      <section><h3>디버프 <small>${esc(tname(S))}에게 걸린 디버프 · 빨간 줄 = 기믹 실수로 붙는 것</small></h3>${tbl(db, '#c9808a', 1)}</section>
+      <section><h3>적에게 걸린 디버프 <small>도트·파티 시너지 유지율</small></h3>${tbl(en, '#7f97c4')}</section>`;
   }
   /* ---------- 시전 타임라인 ---------- */
   function vTl(S) {
@@ -2198,21 +2198,19 @@
       arr.forEach(a => { const ct = (a.end || a.t) - a.t, w = i === 0 ? Math.max(4, (ct > A.abc.gcd ? ct : Math.min(A.abc.gcd, ct || A.abc.gcd)) / 1000 * PX - 2) : 6;
         // 마우스를 올리면 아이콘 + 기술 이름 (tlTip)
         const src = (/src="([^"]+)"/.exec(icon(S, a.g)) || [])[1] || '';
-        svg += `<rect x="${X(a.t)}" y="${y + 3}" width="${w}" height="${RH - 9}" rx="3" fill="${i === 0 ? '#7b68d6' : BURST.has(a.g) ? '#e5a400' : '#3f7fd6'}" data-tn="${esc(nm(a.g))}" data-ti="${src}" data-tt="${mmss(a.t)}" data-tk="${i === 0 ? (RAISE.has(a.g) ? '부활 (GCD)' : 'GCD') : BURST.has(a.g) ? '버스트' : '능력'}" data-tc="${ct >= 1000 ? (ct / 1000).toFixed(1) : ''}" style="cursor:help"></rect>`; });
+        svg += `<rect x="${X(a.t)}" y="${y + 3}" width="${w}" height="${RH - 9}" rx="3" fill="${i === 0 ? '#7f97c4' : BURST.has(a.g) ? '#d9a24e' : '#82b39b'}" data-tn="${esc(nm(a.g))}" data-ti="${src}" data-tt="${mmss(a.t)}" data-tk="${i === 0 ? (RAISE.has(a.g) ? '부활 (GCD)' : 'GCD') : BURST.has(a.g) ? '버스트' : '능력'}" data-tc="${ct >= 1000 ? (ct / 1000).toFixed(1) : ''}" style="cursor:help"></rect>`; });
     });
     A.interrupted.forEach(x => { svg += `<text x="${X(x.t)}" y="${top + 15}" fill="#d6113f" style="fill:#d6113f;font-weight:900">✕<title>${mmss(x.t)} ${esc(nm(x.g))} 시전 끊김</title></text>`; });
     S.deaths.filter(d => d.id === S.target).forEach(d => { svg += `<line x1="${X(d.t)}" x2="${X(d.t)}" y1="${top - 6}" y2="${H - 20}" stroke="#d6113f" stroke-width="2"><title>사망 ${mmss(d.t)} · ${esc(d.by)}</title></line>`; });
     svg += '</svg>';
     const cnt = [...new Set(A.acts.map(a => a.g))].map(g => { const u = A.acts.filter(a => a.g === g); return { g, n: u.length, first: u[0].t, gcd: A.gcdSet.has(g) }; }).sort((a, b) => b.n - a.n);
-    return `<section><h3>시전 타임라인 <small>${esc(tname(S))} · 보라 = GCD · 노랑 = 버스트 · 파랑 = 능력 · 빨간 칸 = GCD 공백 · 회색 = 칠 수 없는 구간 · ✕ = 시전 끊김 · 노란 배경 = 파티 시너지</small></h3><div class="tl">${svg}</div></section>
+    return `<section><h3>시전 타임라인 <small>${esc(tname(S))} · 파랑 = GCD · 노랑 = 버스트 · 초록 = 능력 · 빨간 칸 = GCD 공백 · 회색 = 칠 수 없는 구간 · ✕ = 시전 끊김 · 노란 배경 = 파티 시너지</small></h3><div class="tl">${svg}</div></section>
       <section><h3>기술별 사용 횟수</h3><table><tr><th>기술</th><th>종류</th><th class="n">횟수</th><th class="n">첫 사용</th></tr>${cnt.map(c => `<tr><td><span class="ab">${icon(S, c.g)}${esc(nm(c.g))}</span></td><td>${c.gcd ? 'GCD' : '능력'}</td><td class="n">${c.n}</td><td class="n">${mmss(c.first)}</td></tr>`).join('')}</table></section>`;
   }
 
   /* 점수 해설: 항목마다 '무엇을 쟀고 → 이 사람 값 → 몇 점' */
-  function scoreWhy(S, A, sc) {
-    const nm = g => abName(S, g), job = tjob(S);
-    const line = p => {
-      let how = '', mine = '';
+  function scHow(S, A, sc, p) { // → [재는 법, 이 사람 값]
+      const nm = g => abName(S, g), job = tjob(S); let how = '', mine = '';
       if (p.k === 'GCD 적용') { how = 'GCD 기술(공용 쿨 기술)을 쉬지 않고 누른 비율(짧은 1~1.5초 기술과 긴 3~4초 기술은 그 길이대로 셈). 98% 이상 100점 · 90% 80점 · 80% 55점 · 60% 20점 · 40% 이하 0점 (사이는 비례).'; mine = `${pct(A.abc.up)} (GCD ${A.abc.n}번 × ${(A.abc.gcd / 1000).toFixed(2)}초 ÷ 실제 전투 ${mmss(A.abc.effDur)})${A.abc.raise || A.abc.raiseX ? ` · 부활 ${A.abc.raise}번${A.abc.raiseX ? `(+ 끊긴 부활 시전 ${A.abc.raiseX}번)` : ''}은 시전한 시간만큼 GCD를 쓴 것으로 셈` : ''}${A.abc.paraX ? ` · 마비·기절로 끊긴 시전 ${A.abc.paraX}번도 GCD를 쓴 것으로 셈` : ''}${A.abc.jailMs ? ` · 감옥에 갇힌 ${Math.round(A.abc.jailMs / 1000)}초(${A.abc.jailN}번) 뺌` : ''} · 빈 시간 약 ${(A.abc.idle / 1000).toFixed(0)}초${A.abc.gaps.length ? ` · 가장 긴 공백 ${A.abc.gaps.slice(0, 3).map(g => `${mmss(g.t)} ${(g.d / 1000).toFixed(1)}초`).join(', ')}` : ''}`; }
       else if (p.k === '재사용 기술') { const u = A.cds.reduce((a, c) => a + c.uses, 0), m = A.cds.reduce((a, c) => a + c.max, 0); how = '쿨이 돌아왔을 때마다 바로 썼다면 쓸 수 있던 횟수 중 실제로 쓴 비율(보스가 사라진 동안에도 쿨은 돌아옴 · 끝나기 3초 안은 안 셈). 다 쓰면 100점 · 80% 75점 · 50% 40점 · 0%면 0점 (사이는 비례).'; mine = `${u} / ${m}번 (${pct(m ? u / m : 1, 0)}) · ${A.cds.map(c => `${nm(c.g)} ${c.uses}/${c.max}`).join(', ')}`; }
       else if (p.k === '기믹') { const ev = sc.mev || [], neg = ev.filter(e => e.pts < 0); how = '100점에서 사건마다 감점: 기술 성격표로 「실수」로 판정된 피격·실수 디버프·내게 찍힌 징·디버프 폭발에 남이 휘말림 −15 · 기믹 실수로 쓰러짐 −30. 기믹이 10번 넘게 나온 판은 그만큼 덜 깎음(20번이면 −7.5). 같이 볼 장면·정석 디버프(기둥·쉐어처럼 공략대로 맞아 붙는 것)·다른 사람 실수에 휘말림·전멸이 시작된 뒤 사망은 감점 없음. 총점의 30% · 기믹이 8번보다 적게 나온 판은 비중을 줄이고, 줄어든 만큼 실행과 생존을 더 봄.'; mine = neg.length ? neg.map(e => `${e.t != null ? mmss(e.t) + ' ' : ''}${e.n || e.lab} −${Math.round(Math.abs(e.pts) * (sc.mk || 1) * 10) / 10}`).join(', ') + (sc.mk < 1 ? ` (기믹 ${sc.mop}번 나온 판)` : '') : '감점 없음'; if (sc.mw < SC_W.mc) mine += ` · 기믹이 ${sc.mall}번뿐이라 비중 ${SC_W.mc} → ${sc.mw}`; }
@@ -2222,9 +2220,14 @@
       else if (p.k === '파티 경감') { const M = A.pm; how = '내 파티 경감이 실제로 덮은 피해 ÷ 같은 쿨을 가장 잘 썼을 때 덮을 수 있던 피해. 70% 이상 100점 · 40% 70점 · 15% 35점 · 0%면 0점 (사이는 비례). 다른 사람이 같은 경감을 먼저 걸어 둔 공격 · 피하는 장판 · 전멸 뒤 공격은 뺌. 막을 기회가 3번보다 적으면 비중을 줄임.'; mine = `${pct(M.v, 0)} · ${M.sk.map(k => `${nm(k.g)} ${k.use}번 (좋은 기회 ${k.can}번)`).join(', ')}${M.miss.length ? ` · 못 덮은 큰 공격: ${M.miss.slice(0, 3).map(m => `${mmss(m.t)} ${m.n}`).join(', ')}` : ''}`; }
       else if (p.k === '시너지 맞추기') { const ok = A.align.filter(a => a.ok).length; how = '2분 버스트를 다른 파티원의 시너지(전투 연도·연환계 등) 앞뒤 10초 안에 썼는지.'; mine = `${ok} / ${A.align.length}번 맞춤 · ${A.align.map(a => `${mmss(a.t)} ${nm(a.g)} ${a.ok ? '○' : '✕'}`).join(', ')}`; }
       else if (p.k === '측후방') { how = '측면·후방 기술에 추가 위력이 붙은 비율(로그 값). 진북을 켜고 쓴 건 성공 · 기믹을 피하는 동안 놓친 건 반만 감점 · 방향 없는 보스는 안 셈.'; mine = `${A.posi.n - A.posi.bad.length} / ${A.posi.n}번 성공${A.posi.bad.some(r => r.half) ? ` · 기믹 중에 놓침 ${A.posi.bad.filter(r => r.half).length}번` : ''}`; }
-      else if (p.k === '딜사이클') { how = '직업별 검사(콤보·핵심 버프·도트 유지·버스트 구간 GCD·이어 써야 하는 기술·점성술사 카드 대상) 항목들의 평균. 「분석」 탭 체크리스트에서 직업 항목을 보면 자세히 나옴.'; mine = A.jr.ck.map(c => `${c.title} ${pct(c.v, 0)}`).join(' · '); }
+      else if (p.k === '딜사이클') { how = '직업별 검사(콤보·핵심 버프·도트 유지·버스트 구간 GCD·이어 써야 하는 기술·점성술사 카드 대상) 항목들의 평균. 「직업 점검표」에 자세히 나옴.'; mine = A.jr.ck.map(c => `${c.title} ${pct(c.v, 0)}`).join(' · '); }
       else if (p.k === '오버힐') { how = 'GCD 힐(능력 힐·보호막 제외) 치유량 중 이미 찬 피에 들어간 비율. 오버힐 20% 이하 100점 · 40% 70점 · 60% 30점 · 80% 이상 0점.'; mine = `오버힐 ${pct(A.heal.over)}${HEALER.test(job) && A.heal.gcdOver != null ? ` · GCD 힐 오버힐 ${pct(A.heal.gcdOver)}` : ''}`; }
       else if (p.k === '도트 유지') { how = '지속 피해가 적에게 걸려 있던 비율(가장 낮은 것 기준). 95% 이상 100점 · 85% 75점 · 70% 40점 · 50% 이하 0점.'; mine = A.dots.map(d => `${d.name} ${pct(d.up)}`).join(', '); }
+      return [how, mine];
+  }
+  function scoreWhy(S, A, sc) {
+    const line = p => {
+      const [how, mine] = scHow(S, A, sc, p);
       return `<tr><td><b>${esc(p.k)}</b> <span class="meta">${p.g === 'ex' ? `실행 안 ${p.rw} · 총점의 ${p.w}%` : `총점의 ${p.w}%`}</span></td><td class="n"><b style="color:${p.v >= 80 ? '#1f8a55' : p.v >= 55 ? '#b86b00' : '#c8103a'}">${p.v}점</b></td><td><div>${esc(mine)}</div><div class="meta">${esc(how)}</div></td></tr>`;
     };
     const W = sc.parts.reduce((a, p) => a + p.w, 0);
@@ -2427,7 +2430,7 @@
   // 파티 피드백 화면에 넘겨 주는 도구들
   const tuApi = { mechEvents, deathSplit, esc, mmss, num, pct, jobTag, roleOf, jobKo, ROLE_C, JO, zoneOf: S => zoneOf(S), nl: (S, n) => nl(S, n), render: S => render(S), swap: S => swap(S), abName: (S, g) => abName(S, g), icon: (S, g) => icon(S, g), loadDC: S => loadDC(S), tname, tjob, lvOf: S => lvOf(S), bursts: S => bursts(S), CAT, FORCED, VULN, BURST, HEALER, RBUF, gdSet: S => gdSet(S) };
   const fbApi = { mechEvents, deathSplit, esc, mmss, num, pct, jobTag, jobIc, roleOf, jobKo, ROLE_C, digest, zoneOf: S => zoneOf(S), nl: (S, n) => nl(S, n), render: S => render(S), swap: S => swap(S), JO };
-  const askApi = Object.assign({}, tuApi, fbApi, { part: (S, k) => ({ death: vDeath, gd: vGd, ppl: vPpl })[k](S), bindIn: (S, el) => bindIn(S, el), bursts: S => bursts(S), serOf: S => serOf(S), abName: (S, g) => abName(S, g), icon: (S, g) => icon(S, g), pick: (S, id) => pick(S, id), tuRow: S => tuRow(S) });
+  const askApi = Object.assign({}, tuApi, fbApi, { part: (S, k) => ({ death: vDeath, gd: vGd, ppl: vPpl, tl: vTl, aura: vAura, ck: vAn, mo: more, pos: posBlock })[k](S), scHow: (S, p) => scHow(S, S.A, S.SC, p), bindIn: (S, el) => bindIn(S, el), bursts: S => bursts(S), serOf: S => serOf(S), abName: (S, g) => abName(S, g), icon: (S, g) => icon(S, g), pick: (S, id) => pick(S, id), tuRow: S => tuRow(S) });
   async function analyzeOnly(opt) {
     const S = { opt, code: opt.code, fid: opt.fid, pc: new Map(), diag: {} };
     await loadBase(S); await loadTime(S, false);

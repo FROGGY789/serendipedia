@@ -85,7 +85,7 @@
     const A = ctx.acts.filter(x => x.g === a), B = ctx.acts.filter(x => x.g === b); if (!A.length || !B.length) return null;
     const bad = B.filter(x => !A.some(y => Math.abs(y.t - x.t) <= ms));
     const v = 1 - bad.length / B.length;
-    return { ck: { k: 'tg' + a, title, v, cls: lvl(v, 0.99, 0.75), desc: why, items: B.map(x => `${mmss(x.t)} ${ctx.nm(b)} ${bad.includes(x) ? '— 「' + ctx.nm(a) + '」와 따로 씀 ✕' : '○'}`) },
+    return { ck: { k: 'tg' + a, title, v, cls: lvl(v, 0.99, 0.75), desc: why, items: B.map(x => `${mmss(x.t)} ${ctx.nm(b)} ${bad.includes(x) ? '— 「' + ctx.nm(a) + '」' + (((ctx.nm(a).charCodeAt(ctx.nm(a).length - 1) - 0xAC00) % 28) > 0 ? '과' : '와') + ' 따로 씀 ✕' : '○'}`) },
       sugg: bad.length ? [{ sev: 2, text: `「${ctx.nm(b)}」${JO(ctx.nm(b), '를')} 「${ctx.nm(a)}」${JO(ctx.nm(a), '와')} 같이 쓰기.`, why: bad.slice(0, 4).map(x => mmss(x.t)).join(', '), g: b }] : [] };
   }
 
