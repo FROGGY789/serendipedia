@@ -724,7 +724,7 @@
       box.addEventListener('mouseleave', () => on(false)); ctl.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) on(true); }); // 키보드로 들어올 때만 (눌러서 생긴 포커스로는 안 열려 있게)
       on(true); on(false); }
     { let idT = 0; const wake = () => { jrp.classList.remove('idle'); clearTimeout(idT); idT = setTimeout(() => { if (jrp.classList.contains('fsm')) jrp.classList.add('idle'); }, 2500); }; jrp.addEventListener('mousemove', wake); jrp.addEventListener('pointerdown', wake); }
-    { const ob = el.querySelector('.oldre'); if (ob) { const fi = () => document.querySelector('.af-re input[type=file]'); ob.addEventListener('click', () => { const f = fi(); if (isFs()) fsB.click(); if (f) f.click(); else alert('전투 화면 맨 아래 「🔁 이 판만 다시 해석」에서 그 날 ACT 로그 파일을 골라 주세요.'); }); } }
+    { const ob = el.querySelector('.oldre'); if (ob) { const fi = () => document.querySelector('.af-re input[type=file]'); ob.addEventListener('click', () => { const f = fi(); if (isFs()) fsB.click(); if (f) f.click(); else alert('전투 화면 맨 아래 「이 판만 다시 읽기」에서 그 날 ACT 로그 파일을 골라 주세요.'); }); } }
     // 3D 보기: 같은 장면 데이터(SC)를 replay3d.js 로 넘김
     const b3 = el.querySelector('.b3d');
     const s2 = el.querySelector('.s2d'); const off3 = () => { tipEl.hidden = true; if (v3) { try { v3.dispose(); } catch (e) {} v3 = null; } const d = el.querySelector('.v3d'); if (d) d.remove(); b3.setAttribute('aria-pressed', 'false'); s2.setAttribute('aria-pressed', 'true'); };
