@@ -24,17 +24,18 @@
   const jobKo = j => (JOB[j] || [j || '?'])[0], roleOf = j => (JOB[j] || [0, 'D'])[1];
   const ICON = 'https://assets.rpglogs.com/img/ff/abilities/';
 
-  /* 직업별 재사용 기술(게임 기술 ID, 재사용 초). 로그 언어와 상관없이 ID로 셈. 이름은 로그에서 가져옴 */
+  /* 직업별 재사용 기술(게임 기술 ID, 재사용 초, [같은 쿨을 나눠 쓰는 기술 ID]). 로그 언어와 상관없이 ID로 셈. 이름은 로그에서 가져옴
+   *  딜·자원에 쓰는 것만 — 이동기(비룡 활공 등)와 파티 경감(따로 봄) · 확률로 다시 도는 것(가우스탄·사혈 화살)은 안 넣음 */
   const CD = {
-    Paladin: [[20, 60], [7383, 60], [23, 30], [29, 30]], Warrior: [[7389, 60], [52, 60], [7387, 30]], DarkKnight: [[16472, 120], [7390, 60], [3625, 60], [3639, 90], [3643, 60], [3641, 60]], Gunbreaker: [[16138, 60], [16164, 60], [16146, 30], [16159, 60]],
-    WhiteMage: [[136, 120], [3571, 40]], Scholar: [[7436, 120], [166, 60]], Astrologian: [[16552, 120], [3606, 60]], Sage: [[24318, 120], [24313, 40], [24307, 40], [24289, 40]],
-    Monk: [[7396, 120], [7395, 60], [25766, 90], [69, 40]], Dragoon: [[3557, 120], [85, 60], [3555, 60], [96, 120], [16478, 30], [83, 40]], Ninja: [[2248, 120], [36957, 120], [2258, 60], [36958, 60], [7403, 120], [16493, 90], [2264, 60]],
-    Samurai: [[16482, 120], [16481, 60], [7499, 55]], Reaper: [[24405, 120], [24393, 60]], Viper: [[34647, 120], [34620, 40]], Bard: [[118, 120], [25785, 110], [101, 120], [107, 120], [3562, 60]], Machinist: [[2878, 120], [7414, 120], [2876, 55], [25788, 60]],
-    Dancer: [[15998, 120], [16011, 120], [15997, 30], [16013, 60]], BlackMage: [[3573, 120], [25796, 120], [158, 100]], Summoner: [[25801, 120], [16508, 60]], RedMage: [[7520, 120], [7521, 110], [7517, 25]], Pictomancer: [[34675, 120]]
+    Paladin: [[20, 60], [7383, 60], [23, 30], [29, 30]], Warrior: [[7389, 60], [38, 60], [52, 60], [7387, 30]], DarkKnight: [[16472, 120], [7390, 60], [3625, 60], [3639, 90], [3643, 60], [3641, 60], [25757, 60]], Gunbreaker: [[16138, 60], [16164, 60], [16146, 30], [16159, 60], [16165, 30], [16144, 30], [25760, 60]],
+    WhiteMage: [[136, 120], [3571, 40]], Scholar: [[7436, 120], [166, 60]], Astrologian: [[16552, 120], [3606, 60], [37017, 55, [37018]]], Sage: [[24318, 120], [24313, 40], [24307, 40], [24289, 40]],
+    Monk: [[7396, 120], [7395, 60], [25766, 90], [69, 40]], Dragoon: [[3557, 120], [85, 60], [3555, 60], [96, 120], [16478, 30], [92, 30], [16480, 30], [83, 40]], Ninja: [[2248, 120], [36957, 120], [2258, 60], [36958, 60], [7403, 120], [16493, 90], [2264, 60], [3566, 60], [2246, 60]],
+    Samurai: [[16482, 120], [16481, 60], [7499, 55]], Reaper: [[24405, 120], [24393, 60], [24380, 30]], Viper: [[34647, 120], [34620, 40]], Bard: [[118, 120], [25785, 110], [101, 120], [107, 120], [3562, 60], [3559, 120], [114, 120], [116, 120]], Machinist: [[2878, 120], [7414, 120], [2876, 55], [25788, 60], [16500, 40], [2872, 40], [16498, 20]],
+    Dancer: [[15998, 120], [16011, 120], [15997, 30], [16013, 60]], BlackMage: [[3573, 120], [25796, 120], [158, 100]], Summoner: [[25801, 120], [25800, 60, [3581, 7427, 25831, 36992]], [16508, 60]], RedMage: [[7520, 120], [7521, 110], [7517, 25], [7518, 55], [7519, 45]], Pictomancer: [[34675, 120], [35347, 40, [34670, 34671, 34672, 34673]], [35348, 60, [34674]]]
   };
   // 상위 기술로 바뀌는 재사용 기술: 그 레벨이면 아래 것은 「배웠는데 안 씀」으로 안 셈 (닌자 강탈 → 독무리 · 기습 → 쿠나이의 재앙)
   const CD_LV = { 158: [84, 120], 16481: [94, 120], 3606: [68, 90] }; // [짧아지는 특성 레벨, 그 전 재사용 시간] — 마나샘 · 섬영 · 광속 시전
-  const CD_UP = { 2248: 36957, 2258: 36958, 3625: 7390, 3641: 3643, 24289: 24307, 24307: 24313 };
+  const CD_UP = { 2248: 36957, 2258: 36958, 3625: 7390, 3641: 3643, 24289: 24307, 24307: 24313, 38: 7389, 16144: 16165, 92: 16478, 2246: 3566, 2872: 16500 };
   // 부활 기술(백마 레이즈 · 소환·학자 부활 · 점성 어센드 · 현자 에게이로 · 적마 베르레이즈 · 청마 천사의 속삭임): 시전 시간은 GCD를 쓴 것으로 셈
   const RAISE = new Set([125, 173, 3603, 24287, 7523, 18317]);
   // 시전 타임라인: 막대에 마우스를 올리면 아이콘 + 기술 이름 + 시각(·시전 시간)
@@ -56,8 +57,8 @@
   // 파티 시너지(다른 사람 딜을 올려 주는 기술)
   const RAID = [3557, 7396, 7436, 16552, 118, 25785, 16196, 16004, 7520, 25801, 24405, 34675, 2248, 36957];
   // 항상 능력(oGCD)인 것: 직업 재사용 기술(일부 GCD 제외) + 공통 역할 기술
-  const GCD_CD = new Set([15997, 15998, 16146, 16153]);
-  const OGCD = new Set([...Object.values(CD).flat().map(x => x[0]).filter(g => !GCD_CD.has(g)),
+  const GCD_CD = new Set([15997, 15998, 16146, 16153, 24318, 24313, 24307, 24289, 34620, 25760, 24380, 16498, 16500, 2872, 25788, 25800, 3581, 7427, 25831, 36992]);
+  const OGCD = new Set([...Object.values(CD).flat().flatMap(x => [x[0]].concat(x[2] || [])).filter(g => !GCD_CD.has(g)),
     7561, 7562, 7559, 7560, 3, 7531, 7535, 7548, 7549, 7546, 7541, 7542, 7551, 7557, 7538, 7533, 7537, 7540, 7571, 7554, 7553]);
   const HEALER = /^(WhiteMage|Scholar|Astrologian|Sage)$/;
   const POT = /(Gemdraught|Tincture|Draught|Potion|탕약|강화약|각성약|의약품)/i;
@@ -489,6 +490,15 @@
       } catch (er) { /* 못 가져오면 그냥 안 뺌 */ }
     }
     P.jail.sort((a, b) => a - b);
+    // 둘이 같이 갇혀도 기록에는 한 명만 맞은 것으로 남을 때가 있음 → 감옥 물체가 선 자리에 있던 사람을 갇힌 사람으로 봄 (ACT 위치 기록)
+    P.gaol = [];
+    try {
+      const rp = S.opt.replay, pos = (rp && rp.pos) || {}, act = ((rp && rp._num2act) || {})[id];
+      if (act != null && pos[act]) (rp.enemies || []).filter(e => JAIL.test(e.name || '')).forEach(e => {
+        const G = pos[e.id] || []; if (!G.length || Math.hypot(G[G.length - 1][1] - G[0][1], G[G.length - 1][2] - G[0][2]) > 0.5) return;
+        const t = G[0][0], a = pos[act].reduce((b, x) => !b || Math.abs(x[0] - t) < Math.abs(b[0] - t) ? x : b, null);
+        if (a && Math.abs(a[0] - t) <= 8 && Math.hypot(a[1] - G[0][1], a[2] - G[0][2]) < 0.5) P.gaol.push({ s: t * 1000, e: G[G.length - 1][0] * 1000 }); });
+    } catch (er) { /* 위치 기록이 없으면 맞은 기록만 */ }
     S.pc.set(id, P); return P;
   }
 
@@ -851,7 +861,7 @@
   // FFLogs 가 붙이는 영어 묶음 이름은 한국어로
   const FF_KO = { 'combined dots': '지속 피해(도트 합계)', 'combined hots': '지속 회복(합계)', 'attack': '공격', 'melee': '공격', 'shot': '사격' };
   const koAb = n => { const k = FF_KO[String(n || '').trim().toLowerCase()]; return k || (window.JamKoName ? window.JamKoName(n) : n); };
-  const abName = (S, guid, fallback) => { const a = S.ab.get(guid); return koAb((a && a.name) || fallback || ('#' + guid)); };
+  const abName = (S, guid, fallback) => { const a = S.ab.get(guid); return koAb((a && a.name) || fallback || (window.JAM_RECAST_KO || {})[guid] || ('#' + guid)); };
   const bar = (v, max, color) => `<div class="bar"><u style="width:${Math.max(0, Math.min(100, max ? v / max * 100 : 0)).toFixed(1)}%${color ? ';background:' + color : ''}"></u></div>`;
   const jobTag = j => `<span class="job" style="background:${ROLE_C[roleOf(j)]}">${esc(jobKo(j))}</span>`;
   const card = (v, k, s) => `<div class="card"><b>${v}</b><span>${k}</span>${s ? `<small>${s}</small>` : ''}</div>`;
@@ -1332,7 +1342,7 @@
         else { ev[j].__start = e.timestamp; }
       }
     }
-    ev.filter(e => e.type === 'cast').forEach(e => acts.push({ t: (e.__start || e.timestamp) - t0, g: e.abilityGameID, end: e.timestamp - t0 }));
+    ev.filter(e => e.type === 'cast').forEach(e => acts.push({ t: (e.__start || e.timestamp) - t0, g: e.abilityGameID, end: e.timestamp - t0, to: e.targetID }));
     acts.sort((a, b) => a.t - b.t);
     // 2) GCD 가르기: 직전 GCD 에서 1.5초 이상 지나 처음 누른 기술 = GCD 후보 → 기술별 다수결
     let last = -1e9; const vote = new Map();
@@ -1342,11 +1352,17 @@
     const gcdSet = new Set([...vote].filter(([g, v]) => GI && g <= GMAX ? GI.has(g) : (!OGCD.has(g) && v[0] >= v[1] * 1.5)).map(([g]) => g));
     acts.forEach(a => { a.gcd = gcdSet.has(a.g) && !POT.test(nm(a.g)); });
     const gcds = acts.filter(a => a.gcd);
-    const iv = []; for (let i = 1; i < gcds.length; i++) { const d = gcds[i].t - gcds[i - 1].t; if (d >= 1400 && d <= 3600) iv.push(d); }
-    iv.sort((a, b) => a - b); const gcd = iv.length ? iv[Math.floor(iv.length * 0.3)] : 2500;
+    // 글쿨 길이: 2.5초 기술을 쓴 뒤의 간격으로만 잼 (1.5초짜리 도트·과충전 사격이나 3초짜리 기술이 섞이면 짧거나 길게 나옴) · 그런 간격이 적으면 모든 간격으로
+    const RC = window.JAM_GCD_RC || {}, ivOf = only => { const L = []; for (let i = 1; i < gcds.length; i++) { const p = gcds[i - 1], d = gcds[i].t - p.t; if (d >= 1400 && d <= 3600 && !(only && (RC[p.g] || (p.end || p.t) - p.t > 2400))) L.push(d); } return L.sort((a, b) => a - b); };
+    let iv = ivOf(1); if (iv.length < 8) { const L = ivOf(0); if (L.length > iv.length * 2) iv = L; }
+    const gcd = iv.length ? iv[Math.floor(iv.length * 0.3)] : 2500;
+    const lenOf = g => { const r = RC[g]; return !r ? gcd : r <= 15 ? r * 100 : Math.max(1500, r * 100 * Math.min(1, gcd / 2500)); }; // 1.5초 이하는 속도에 안 줄어듦
     // 칠 수 없는 구간(보스가 사라짐·무적 등)은 공백·전투 시간에서 뺌
     // 죽어 있던 시간(사망 → 다음 행동)도 칠 수 없는 구간처럼 뺌 · 쓰러지기 직전 공백(마지막 행동 → 사망, 최대 12초)도 뺌 — 사망 감점에 이미 들어감
-    const deadIv = S.deaths.filter(d => d.id === id).map(d => { const nx = acts.find(a => a.t > d.t + 1000), pv = acts.filter(a => a.t < d.t).pop(), ps = pv ? Math.max(pv.end || pv.t, pv.t + gcd) : d.t; return { s: Math.max(d.t - 12000, Math.min(d.t, ps)), e: nx ? nx.t : dur }; }).concat((P.jail || []).map(tj => { const nx = acts.find(a => a.t > tj + 500); return { s: tj, e: Math.min(nx ? nx.t : dur, tj + 20000), jail: 1 }; }).filter(j => !S.deaths.some(d => d.id === id && d.t >= j.s && d.t <= j.e))).concat((() => { // 기절·빙결·석화·수면·공포·혼란: 아예 행동할 수 없는 시간은 GCD 계산에서 뺌 (마비는 가끔만 막혀서 그대로 셈)
+    // 감옥: 걸린 뒤에도 몇 초는 더 움직일 수 있어서, 걸린 때 둘레(감옥 물체가 서기 8초 전까지)에서 손이 멈춘 가장 긴 사이를 갇힌 시간으로 봄 (감옥이 부서지고 4초까지 · 최대 25초)
+    const stuck = (a, b, end) => { let m = null; acts.forEach((x, i) => { if (x.t < a - 3000 || x.t > b) return; const s = Math.max(x.end || x.t, x.t + (x.gcd ? gcd : 0)), e = Math.min(i + 1 < acts.length ? acts[i + 1].t : dur, s + 25000, end); if (e - s > 2500 && (!m || e - s > m.e - m.s)) m = { s, e, jail: 1 }; }); return m; };
+    const jailIv = []; (P.gaol || []).map(g => stuck(g.s - 8000, g.s + 1500, g.e + 4000)).concat((P.jail || []).filter(tj => !(P.gaol || []).some(g => tj > g.s - 12000 && tj < g.e)).map(tj => stuck(tj, tj + 6000, Infinity))).forEach(j => { if (j && !jailIv.some(o => o.s < j.e && o.e > j.s)) jailIv.push(j); });
+    const deadIv = S.deaths.filter(d => d.id === id).map(d => { const nx = acts.find(a => a.t > d.t + 1000), pv = acts.filter(a => a.t < d.t).pop(), ps = pv ? Math.max(pv.end || pv.t, pv.t + gcd) : d.t; return { s: Math.max(d.t - 12000, Math.min(d.t, ps)), e: nx ? nx.t : dur }; }).concat(jailIv.filter(j => !S.deaths.some(d => d.id === id && d.t >= j.s && d.t <= j.e))).concat((() => { // 기절·빙결·석화·수면·공포·혼란: 아예 행동할 수 없는 시간은 GCD 계산에서 뺌 (마비는 가끔만 막혀서 그대로 셈)
       const dw = S.deaths.filter(d => d.id === id).map(d => { const nx = acts.find(a => a.t > d.t + 1000); return [d.t, nx ? nx.t : dur]; });
       const free = (s0, e0) => { let L = [[s0, e0]]; dw.forEach(([a, b]) => { L = L.flatMap(([x, y]) => b <= x || a >= y ? [[x, y]] : [[x, Math.min(y, a)], [Math.max(x, b), y]].filter(q => q[1] - q[0] > 200)); }); return L; };
       // 실수로 판정된 공격·디버프 직후에 걸린 행동불능은 봐주지 않음 (석화·빙결처럼 내 실수로 걸리는 경우)
@@ -1359,7 +1375,7 @@
     let down = S.down || [], downMs = S.downMs || 0;
     // GCD 하나가 차지한 시간 = 글쿨과 시전 시간 중 긴 쪽 (부활 같은 긴 시전은 시전한 만큼 GCD를 쓴 것으로 셈)
     //  다음 GCD가 더 빨리 나갔으면(닌자 인 0.5초 · 바이퍼 2초 글쿨 등) 실제로 걸린 시간만 · 8% 안쪽 차이는 눌린 시각 오차라 그대로
-    const occ = gcds.map((a, i) => { const o = Math.max(gcd, (a.end || a.t) - a.t), d = i + 1 < gcds.length ? gcds[i + 1].t - a.t : Math.max(0, dur - a.t); return d >= o * 0.92 ? o : d; });
+    const occ = gcds.map((a, i) => { const o = Math.max(lenOf(a.g), (a.end || a.t) - a.t), d = i + 1 < gcds.length ? gcds[i + 1].t - a.t : Math.max(0, dur - a.t); return d >= o * 0.92 ? o : d; });
     // 칠 수 없던 구간이라도 내가 GCD를 쓴 시간은 친 시간으로 셈 (힐러가 이동 중에 힐을 한 경우 등 — 쓴 GCD만 더하고 시간은 빼면 100%를 넘음)
     { const U = gcds.map((a, i) => ({ s: a.t, e: a.t + occ[i] })); down = down.flatMap(d => { let L = [d]; U.forEach(u => { if (u.e <= d.s || u.s >= d.e) return; L = L.flatMap(x => u.e <= x.s || u.s >= x.e ? [x] : [Object.assign({}, x, { e: u.s }), Object.assign({}, x, { s: u.e })].filter(q => q.e - q.s > 200)); }); return L; }); downMs = ivLen(down); }
     // 빼는 시간 = 칠 수 없던 구간 ∪ 쓰러져 있던 시간 ∪ 행동불능 (겹친 시간은 한 번만 뺌)
@@ -1384,13 +1400,14 @@
     // 3) 재사용 기술
     // 배운 기술(이 판 레벨 싱크에서 배우는 레벨 이하 · 상위 기술로 바뀐 것 제외)은 한 번도 안 썼어도 0번으로 셈
     //  레벨을 모르면 예전처럼 이 판에서 한 번이라도 쓴 기술만 (아직 못 배운 기술을 '안 썼다'고 하지 않게)
-    const lvC = lvOf(S), LVT = window.JAM_ACT_LV || {}, known = g => { if (acts.some(a => a.g === g)) return true; const L = LVT[g]; if (!lvC || !L || L > lvC) return false;
+    const lvC = lvOf(S), LVT = window.JAM_ACT_LV || {}, known = (g, al) => { if (acts.some(a => a.g === g || (al && al.includes(a.g)))) return true; const L = LVT[g]; if (!lvC || !L || L > lvC) return false;
       const up = CD_UP[g]; return !(up && LVT[up] && LVT[up] <= lvC); };
     const finT = S.wipeT != null ? Math.min(S.wipeT, dur) : dur, opp = acts.map(a => a.t).filter(t => t >= 0 && t < finT - 3000 && !offIv.some(d => t >= d.s && t < d.e));
-    const cds = (CD[job] || []).filter(([g]) => known(g)).map(([g, cd0]) => {
+    const cds = (CD[job] || []).filter(([g, , al]) => known(g, al)).map(([g0, cd0, al]) => {
+      const one = al && !acts.some(a => a.g === g0) && acts.find(a => al.includes(a.g)), g = one ? one.g : g0; // 이름·그림은 실제로 쓴 기술로
       const cd = CD_LV[g] && lvC && lvC < CD_LV[g][0] ? CD_LV[g][1] : cd0; // 특성으로 짧아지기 전 레벨이면 원래 재사용 시간
-      const uses = acts.filter(a => a.g === g); const first = uses.length ? uses[0].t : null;
-      const max = Math.max(uses.length, canUse(opp, cd, ((window.JAM_RECAST || {})[g] || [0, 1])[1] || 1));
+      const uses = acts.filter(a => a.g === g0 || (al && al.includes(a.g))); const first = uses.length ? uses[0].t : null;
+      const max = Math.max(uses.length, canUse(opp, cd, ((window.JAM_RECAST || {})[g0] || [0, 1])[1] || 1));
       let drift = 0; for (let k = 1; k < uses.length; k++) drift += Math.max(0, uses[k].t - uses[k - 1].t - cd * 1000);
       return { g, cd, uses: uses.length, max, first, drift, burst: BURST.has(g), times: uses.map(u => u.t) };
     });
@@ -1487,7 +1504,7 @@
       const B = P.R && P.R.buffs ? new Map() : null;
       if (B) entries(P.R.buffs).forEach(a => { const sid = (a.guid || 0) >= 1e6 ? a.guid - 1e6 : (a.guid || 0); const arr = (a.bands || []).map(x => ({ s: x.startTime - t0, e: x.endTime - t0 })); if (arr.length) B.set(sid, (B.get(sid) || []).concat(arr)); });
       const E = new Map(); (S.enemyAuras || []).forEach(a => { const sid = (a.guid || 0) >= 1e6 ? a.guid - 1e6 : (a.guid || 0); const arr = (a.bands || []).map(x => ({ s: x.startTime - t0, e: x.endTime - t0 })); if (arr.length) E.set(sid, (E.get(sid) || []).concat(arr)); });
-      if (window.JamJobRules) jr = window.JamJobRules.run({ lv: lvOf(S), raid: (S.raid || []).filter(r => RBUF[r.id]).map(r => ({ t: r.t, d: RBUF[r.id][1] * 1000 })), job, acts, nm, gcd, dur, effDur, down, buffs: B, enemy: E.size ? E : null, heal: heal ? heal.rows.map(r => Object.assign({}, r, { gcd: window.JAM_GCD_IDS ? window.JAM_GCD_IDS.has(r.guid) : r.gcd })) : null });
+      if (window.JamJobRules) jr = window.JamJobRules.run({ lv: lvOf(S), raid: (S.raid || []).filter(r => RBUF[r.id]).map(r => ({ t: r.t, d: RBUF[r.id][1] * 1000 })), job, acts, nm, gcd, dur, effDur, down, auras: (S.enemyAuras || []).map(a => ({ n: a.name, b: (a.bands || []).map(x => ({ s: x.startTime - t0, e: x.endTime - t0 })) })), jobOf: id => (S.players.find(p => p.id === id) || {}).job || null, roleOf, buffs: B, enemy: E.size ? E : null, heal: heal ? heal.rows.map(r => Object.assign({}, r, { gcd: window.JAM_GCD_IDS ? window.JAM_GCD_IDS.has(r.guid) : r.gcd })) : null });
     } catch (e) { S.diag.jobErr = e.message; }
     // 방향 판정 (ACT 위치 기록이 있을 때): 측면·후방 기술을 보스 기준 맞는 방향에서 썼나. 진북(1250) 켜져 있으면 성공
     const POSI = { 66: 'r', 56: 'f', 36947: 'f', 88: 'r', 25772: 'r', 3556: 'r', 3554: 'f', 2255: 'r', 3563: 'f', 2258: 'r', 7481: 'r', 7482: 'f', 24382: 'f', 24383: 'r', 36970: 'f', 36971: 'r', 34610: 'f', 34611: 'f', 34612: 'r', 34613: 'r', 34621: 'f', 34622: 'r' };
@@ -1723,7 +1740,8 @@
       //  붙기 직전(0.3초 전~1.5초 뒤) 같은 사람이 맞은 공격의 판정이 '정상'이면 정석 디버프 · '실수'면 그 피격과 같은 사건
       const vOf = (c, id) => (c && c.v && c.v.get && (c.v.get(id) || c.v.get(String(id)))) || null;
       AU.forEach((L, tid) => L.forEach(a => { if (a.k !== 'v') return; const cs = CL.filter(c => c.tg.has(tid) && a.s - c.t >= -300 && a.s - c.t <= 1500 && !MAUTO.test(String(c.n || '').trim()));
-        const vs = cs.map(c => vOf(c, tid)).filter(Boolean); if (vs.some(v => v.v === 'miss')) a.dup = cs.find(c => (vOf(c, tid) || {}).v === 'miss').n; else if (vs.length) { a.std = 1; a.by = cs.find(c => vOf(c, tid)).n; } }));
+        const vs = cs.map(c => vOf(c, tid)).filter(Boolean); if (vs.some(v => v.v === 'miss')) a.dup = cs.find(c => (vOf(c, tid) || {}).v === 'miss').n; else if (vs.length) { a.std = 1; a.by = cs.find(c => vOf(c, tid)).n; }
+        else { const p = L.find(b => b !== a && b.k === 'v' && b.n === a.n && Math.abs(b.e - a.s) <= 60); if (p && (p.std || p.dup)) { a.std = p.std; a.by = p.by; a.dup = p.dup; } } })); // 걸려 있던 디버프가 다시 걸려 늘어난 것: 앞의 판정을 그대로
       const HJ = S.opt.replay ? healCtx(S, H, CL, AU) : null;
       // ---- 사망마다 ----
       const D = S.deaths.slice().sort((a, b) => a.t - b.t).map(d => {
@@ -2064,7 +2082,7 @@
     const pg = sc.prog || {}, pgTxt = pg.kill ? '클리어' : pg.pct != null ? `보스 HP ${Math.round(pg.pct * 10) / 10}%` : '-', pgW = pg.kill ? 100 : pg.pct != null ? Math.max(0, Math.min(100, 100 - pg.pct)) : 0;
     return `<div class="hero"><section class="ringc"><svg viewBox="0 0 200 200" width="190" height="190" style="font-family:inherit"><g transform="rotate(-90 100 100)" fill="none" stroke-linecap="round" stroke-width="13">${ring(85, rings[0][1], rings[0][2])}${ring(68, rings[1][1], rings[1][2])}${ring(51, rings[2][1], rings[2][2])}</g>
         <text x="100" y="104" text-anchor="middle" font-size="40" font-weight="900" fill="currentColor" style="font-family:inherit">${sc.total}</text><text x="100" y="125" text-anchor="middle" font-size="13" font-weight="800" fill="#4b3bd6" style="font-family:inherit">${sc.grade}</text></svg>
-        <div class="leg">${rings.map(r => `<div><i style="background:${r[2]}"></i><span>${r[0]} <small>${{ 실행: 55, 생존: 15, 기믹: 30 }[r[0]]}%</small></span><b>${r[1] == null ? '-' : r[1]}</b></div>`).join('')}
+        <div class="leg">${rings.map(r => `<div><i style="background:${r[2]}"></i><span>${r[0]} <small>${scWt(sc)[['실행', '생존', '기믹'].indexOf(r[0])]}%</small></span><b>${r[1] == null ? '-' : r[1]}</b></div>`).join('')}
         <div class="prog" title="진도는 파티가 함께 만든 기록이라 개인 점수에는 넣지 않음" data-jsm="1"><span>진도 <small>파티 공동</small></span><u><i style="width:${pgW.toFixed(1)}%"></i></u><b>${esc(pgTxt)}</b></div>
         <button type="button" class="dtog">${downOn() ? '칠 수 없는 구간 빼지 않고 보기' : '칠 수 없는 구간 빼고 보기'}</button></div></section>
       <section class="story"><h3>이번 판 한 줄 <small>${esc(tname(S))} · ${esc(jobKo(tjob(S)))}</small></h3><h2>${esc(head || '분석하는 중…')}${cat ? `<span class="wcat" style="--c:${CAT[cat][1]}">${CAT[cat][0]}</span>` : ''}</h2>${rows.length ? `<ul class="wrows">${rows.map(w => `<li><span class="wk">${esc(w[0])}</span><span class="wv"><b>${esc(w[1])}</b>${w[2] ? `<small>${esc(w[2])}</small>` : ''}${w[3] != null && isFinite(w[3]) ? `<u><i style="width:${(w[3] * 100).toFixed(0)}%;background:${w[4]}"></i></u>` : ''}</span></li>`).join('')}</ul>` : ''}<div class="chips">${chips.map(c => `<span>${esc(c)}</span>`).join('')}</div>${sub ? `<details class="wmore"><summary>왜 이렇게 봤는지</summary><p>${esc(sub)}</p></details>` : ''}</section></div>`+scExplain(S)+reelLine(S);
@@ -2075,16 +2093,18 @@
     return `<h4>생존 ${sc.lv} <small>쓰러질 때마다 −25 · 누워 있던 시간 1%마다 −1</small></h4>${E || '<p class="note">안 쓰러짐 (전멸이 시작된 뒤 사망은 안 셈)</p>'}<div style="height:16px"></div>`;
   }
   /* 점수 해설(개인 코칭 맨 위 · 펼치기): 실행 항목 막대(역할별 비중) + 기믹 사건 목록(−15 · −30 · ±0) */
+  // 이 판에서 쓴 비중 [실행, 생존, 기믹] % — 기믹이 적은 판은 기믹 비중이 줄어 있음
+  const scWt = sc => { const g = k => { const p = (sc.parts || []).find(x => x.g === k); return p ? p.w : 0; }, l = Math.round(g('lv')), m = Math.round(g('mc')); return [100 - l - m, l, m]; };
   function scExplain(S) {
     const sc = S.SC; if (!sc || !sc.parts) return '';
     const ex = sc.parts.filter(p => p.g === 'ex'), ev = sc.mev || [], neg = ev.filter(e => e.pts < 0), zero = ev.filter(e => !e.pts), zs = zero.slice(0, 8);
-    const bc = v => v >= 80 ? '#4b3bd6' : v >= 55 ? '#c27c0e' : '#c8103a';
+    const bc = v => v >= 80 ? '#4b3bd6' : v >= 55 ? '#c27c0e' : '#c8103a', [wE, wL, wM] = scWt(sc);
     const row = e => `<div class="ev"><span class="d${e.pts ? '' : e.lab === '같이 볼 장면' ? ' q' : ' z'}">${e.pts ? '−' + Math.round(Math.abs(e.pts) * (sc.mk || 1) * 10) / 10 : '±0'}</span><div><b>${esc(e.lab)}${e.n ? ` · ${esc(e.n)}` : ''}</b><small>${e.t != null ? mmss(e.t) + ' · ' : ''}${esc(e.why)}</small></div></div>`;
-    return `<details class="scx"${S._scxOpen ? ' open' : ''}><summary><span>점수 해설</span><small>총점 ${sc.total} = 실행 ${sc.ex} × 55% + 생존 ${sc.lv} × 15% + 기믹 ${sc.mc} × 30% · ${ROLE_KO[sc.role] || ''} 기준</small></summary>
+    return `<details class="scx"${S._scxOpen ? ' open' : ''}><summary><span>점수 해설</span><small>총점 ${sc.total} = 실행 ${sc.ex} × ${wE}% + 생존 ${sc.lv} × ${wL}% + 기믹 ${sc.mc} × ${wM}% · ${ROLE_KO[sc.role] || ''} 기준</small></summary>
       <div class="scg"><div class="box"><h4>실행 ${sc.ex} <small>${ROLE_KO[sc.role] || ''} 기준 · 괄호 = 비중</small></h4>
         ${ex.map(p => `<div class="it"><span>${esc(p.k === '시너지 맞추기' ? '시너지' : p.k)} <small>(${p.rw})</small></span><u><i style="width:${p.v}%;background:${bc(p.v)}"></i></u><b>${p.v}</b></div>`).join('')}
         <p class="note">쓸 기술이 없거나 해당 없는 항목은 빼고 비중을 다시 맞춤 · 배운 재사용 기술을 한 번도 안 썼으면 0번으로 셈 · DPS는 쓰러져 있던 시간도 포함한 전투 시간 기준</p></div>
-      <div class="box">${lvBox(S, sc)}<h4>기믹 ${sc.mc} <small>${sc.mop > 10 ? `기믹 ${sc.mop}번 나옴 · 많이 나온 판이라 하나하나 덜 깎음` : '100점에서 감점'}</small></h4>
+      <div class="box">${lvBox(S, sc)}<h4>기믹 ${sc.mc} <small>${sc.mw < 30 ? `기믹이 ${sc.mall}번뿐인 판이라 점수 비중을 30% → ${wM}%로 줄임` : sc.mop > 10 ? `기믹 ${sc.mop}번 나옴 · 많이 나온 판이라 하나하나 덜 깎음` : '100점에서 감점'}</small></h4>
         ${neg.length || zero.length ? neg.map(row).join('') + zs.map(row).join('') + (zero.length > zs.length ? `<p class="note">감점 없는 항목 ${zero.length - zs.length}개 더 있음</p>` : '') : '<p class="note">감점 항목 없음 — 기믹을 깔끔하게 처리함</p>'}
         <p class="note">실수 피격·실수 디버프 −15 · 기믹 실수로 쓰러짐 −30 (기믹이 10번 넘게 나온 판은 나온 횟수만큼 덜 깎음) · 같이 볼 장면 · 정석 디버프 · 다른 사람 실수에 휘말림 · 전멸이 시작된 뒤 사망은 감점 없음</p></div></div></details>`;
   }
@@ -2193,25 +2213,25 @@
     const nm = g => abName(S, g), job = tjob(S);
     const line = p => {
       let how = '', mine = '';
-      if (p.k === 'GCD 적용') { how = 'GCD 기술(공용 쿨 기술)을 쉬지 않고 누른 비율. 98% 이상 100점 · 90% 80점 · 80% 55점 · 60% 20점 · 40% 이하 0점 (사이는 비례).'; mine = `${pct(A.abc.up)} (GCD ${A.abc.n}번 × ${(A.abc.gcd / 1000).toFixed(2)}초 ÷ 실제 전투 ${mmss(A.abc.effDur)})${A.abc.raise || A.abc.raiseX ? ` · 부활 ${A.abc.raise}번${A.abc.raiseX ? `(+ 끊긴 부활 시전 ${A.abc.raiseX}번)` : ''}은 시전한 시간만큼 GCD를 쓴 것으로 셈` : ''}${A.abc.paraX ? ` · 마비·기절로 끊긴 시전 ${A.abc.paraX}번도 GCD를 쓴 것으로 셈` : ''}${A.abc.jailMs ? ` · 감옥에 갇힌 ${Math.round(A.abc.jailMs / 1000)}초(${A.abc.jailN}번) 뺌` : ''} · 빈 시간 약 ${(A.abc.idle / 1000).toFixed(0)}초${A.abc.gaps.length ? ` · 가장 긴 공백 ${A.abc.gaps.slice(0, 3).map(g => `${mmss(g.t)} ${(g.d / 1000).toFixed(1)}초`).join(', ')}` : ''}`; }
+      if (p.k === 'GCD 적용') { how = 'GCD 기술(공용 쿨 기술)을 쉬지 않고 누른 비율(짧은 1~1.5초 기술과 긴 3~4초 기술은 그 길이대로 셈). 98% 이상 100점 · 90% 80점 · 80% 55점 · 60% 20점 · 40% 이하 0점 (사이는 비례).'; mine = `${pct(A.abc.up)} (GCD ${A.abc.n}번 × ${(A.abc.gcd / 1000).toFixed(2)}초 ÷ 실제 전투 ${mmss(A.abc.effDur)})${A.abc.raise || A.abc.raiseX ? ` · 부활 ${A.abc.raise}번${A.abc.raiseX ? `(+ 끊긴 부활 시전 ${A.abc.raiseX}번)` : ''}은 시전한 시간만큼 GCD를 쓴 것으로 셈` : ''}${A.abc.paraX ? ` · 마비·기절로 끊긴 시전 ${A.abc.paraX}번도 GCD를 쓴 것으로 셈` : ''}${A.abc.jailMs ? ` · 감옥에 갇힌 ${Math.round(A.abc.jailMs / 1000)}초(${A.abc.jailN}번) 뺌` : ''} · 빈 시간 약 ${(A.abc.idle / 1000).toFixed(0)}초${A.abc.gaps.length ? ` · 가장 긴 공백 ${A.abc.gaps.slice(0, 3).map(g => `${mmss(g.t)} ${(g.d / 1000).toFixed(1)}초`).join(', ')}` : ''}`; }
       else if (p.k === '재사용 기술') { const u = A.cds.reduce((a, c) => a + c.uses, 0), m = A.cds.reduce((a, c) => a + c.max, 0); how = '쿨이 돌아왔을 때마다 바로 썼다면 쓸 수 있던 횟수 중 실제로 쓴 비율(보스가 사라진 동안에도 쿨은 돌아옴 · 끝나기 3초 안은 안 셈). 다 쓰면 100점 · 80% 75점 · 50% 40점 · 0%면 0점 (사이는 비례).'; mine = `${u} / ${m}번 (${pct(m ? u / m : 1, 0)}) · ${A.cds.map(c => `${nm(c.g)} ${c.uses}/${c.max}`).join(', ')}`; }
-      else if (p.k === '기믹') { const ev = sc.mev || [], neg = ev.filter(e => e.pts < 0); how = '100점에서 사건마다 감점: 기술 성격표로 「실수」로 판정된 피격·실수 디버프·내게 찍힌 징·디버프 폭발에 남이 휘말림 −15 · 기믹 실수로 쓰러짐 −30. 기믹이 10번 넘게 나온 판은 그만큼 덜 깎음(20번이면 −7.5). 같이 볼 장면·정석 디버프(기둥·쉐어처럼 공략대로 맞아 붙는 것)·다른 사람 실수에 휘말림·전멸이 시작된 뒤 사망은 감점 없음. 총점의 30%.'; mine = neg.length ? neg.map(e => `${e.t != null ? mmss(e.t) + ' ' : ''}${e.n || e.lab} −${Math.round(Math.abs(e.pts) * (sc.mk || 1) * 10) / 10}`).join(', ') + (sc.mk < 1 ? ` (기믹 ${sc.mop}번 나온 판)` : '') : '감점 없음'; }
+      else if (p.k === '기믹') { const ev = sc.mev || [], neg = ev.filter(e => e.pts < 0); how = '100점에서 사건마다 감점: 기술 성격표로 「실수」로 판정된 피격·실수 디버프·내게 찍힌 징·디버프 폭발에 남이 휘말림 −15 · 기믹 실수로 쓰러짐 −30. 기믹이 10번 넘게 나온 판은 그만큼 덜 깎음(20번이면 −7.5). 같이 볼 장면·정석 디버프(기둥·쉐어처럼 공략대로 맞아 붙는 것)·다른 사람 실수에 휘말림·전멸이 시작된 뒤 사망은 감점 없음. 총점의 30% · 기믹이 8번보다 적게 나온 판은 비중을 줄이고, 줄어든 만큼 실행과 생존을 더 봄.'; mine = neg.length ? neg.map(e => `${e.t != null ? mmss(e.t) + ' ' : ''}${e.n || e.lab} −${Math.round(Math.abs(e.pts) * (sc.mk || 1) * 10) / 10}`).join(', ') + (sc.mk < 1 ? ` (기믹 ${sc.mop}번 나온 판)` : '') : '감점 없음'; if (sc.mw < SC_W.mc) mine += ` · 기믹이 ${sc.mall}번뿐이라 비중 ${SC_W.mc} → ${sc.mw}`; }
       else if (p.k === '탱버 생존기') { how = '1~2명만 맞은 큰 탱버를 생존기(경감)를 켜고 받은 비율. 탱버가 3번보다 적으면 비중을 줄임.'; mine = A.tbm ? `${A.tbm.ok} / ${A.tbm.n}번${A.tbm.miss.length ? ' · 생존기 없이 받음: ' + A.tbm.miss.slice(0, 4).map(b => `${mmss(b.t)} ${b.n}`).join(', ') : ''}` : '-'; }
       else if (p.k === '파티 지원') { how = '기믹 실수가 아닌 사망마다 직전 8초를 봄: 회복 여유가 있었음(공격 GCD·빈 GCD·안 쓴 회복 능력이 있었고, 마지막 공격이 최대 HP보다 작고, 직전 피격과 4초 이상 간격) −10 · 회복 대상 배분(HP가 찬 사람에게 회복이 넘침) −5 · 피해량이 회복 한계를 넘음·같이 볼 장면은 감점 없음.'; mine = A.sup && A.sup.ev.length ? A.sup.ev.map(e => `${mmss(e.t)} ${e.who} ${CAT[e.cat] ? CAT[e.cat][0] : ''} ${e.pts}`).join(', ') : '감점 없음'; }
       else if (p.k === '생존') { const L = A.live; how = '쓰러질 때마다 −25 · 쓰러져 있던 시간 1%마다 −1. 다른 사람 기믹에 휘말린 사망 · 힐러 쪽에 회복 여유가 있던 사망 · 전멸이 시작된 뒤 사망은 안 셈.'; mine = (L.L.length ? L.L.map(d => `${mmss(d.t)} 「${d.by}」${d.free ? '(안 셈)' : ''}`).join(', ') : '사망 없음') + (L.ms ? ` · 쓰러져 있던 시간 ${Math.round(L.ms / 1000)}초` : '') + ((A.tail || []).length ? ` · 전멸 뒤 사망 ${A.tail.length}번(안 셈)` : ''); }
       else if (p.k === '파티 경감') { const M = A.pm; how = '내 파티 경감이 실제로 덮은 피해 ÷ 같은 쿨을 가장 잘 썼을 때 덮을 수 있던 피해. 70% 이상 100점 · 40% 70점 · 15% 35점 · 0%면 0점 (사이는 비례). 다른 사람이 같은 경감을 먼저 걸어 둔 공격 · 피하는 장판 · 전멸 뒤 공격은 뺌. 막을 기회가 3번보다 적으면 비중을 줄임.'; mine = `${pct(M.v, 0)} · ${M.sk.map(k => `${nm(k.g)} ${k.use}번 (좋은 기회 ${k.can}번)`).join(', ')}${M.miss.length ? ` · 못 덮은 큰 공격: ${M.miss.slice(0, 3).map(m => `${mmss(m.t)} ${m.n}`).join(', ')}` : ''}`; }
       else if (p.k === '시너지 맞추기') { const ok = A.align.filter(a => a.ok).length; how = '2분 버스트를 다른 파티원의 시너지(전투 연도·연환계 등) 앞뒤 10초 안에 썼는지.'; mine = `${ok} / ${A.align.length}번 맞춤 · ${A.align.map(a => `${mmss(a.t)} ${nm(a.g)} ${a.ok ? '○' : '✕'}`).join(', ')}`; }
       else if (p.k === '측후방') { how = '측면·후방 기술에 추가 위력이 붙은 비율(로그 값). 진북을 켜고 쓴 건 성공 · 기믹을 피하는 동안 놓친 건 반만 감점 · 방향 없는 보스는 안 셈.'; mine = `${A.posi.n - A.posi.bad.length} / ${A.posi.n}번 성공${A.posi.bad.some(r => r.half) ? ` · 기믹 중에 놓침 ${A.posi.bad.filter(r => r.half).length}번` : ''}`; }
-      else if (p.k === '딜사이클') { how = '직업별 검사(콤보·핵심 버프 유지·버스트 구간 GCD·이어 써야 하는 기술) 항목들의 평균. 「분석」 탭 체크리스트에서 직업 항목을 보면 자세히 나옴.'; mine = A.jr.ck.map(c => `${c.title} ${pct(c.v, 0)}`).join(' · '); }
+      else if (p.k === '딜사이클') { how = '직업별 검사(콤보·핵심 버프·도트 유지·버스트 구간 GCD·이어 써야 하는 기술·점성술사 카드 대상) 항목들의 평균. 「분석」 탭 체크리스트에서 직업 항목을 보면 자세히 나옴.'; mine = A.jr.ck.map(c => `${c.title} ${pct(c.v, 0)}`).join(' · '); }
       else if (p.k === '오버힐') { how = 'GCD 힐(능력 힐·보호막 제외) 치유량 중 이미 찬 피에 들어간 비율. 오버힐 20% 이하 100점 · 40% 70점 · 60% 30점 · 80% 이상 0점.'; mine = `오버힐 ${pct(A.heal.over)}${HEALER.test(job) && A.heal.gcdOver != null ? ` · GCD 힐 오버힐 ${pct(A.heal.gcdOver)}` : ''}`; }
       else if (p.k === '도트 유지') { how = '지속 피해가 적에게 걸려 있던 비율(가장 낮은 것 기준). 95% 이상 100점 · 85% 75점 · 70% 40점 · 50% 이하 0점.'; mine = A.dots.map(d => `${d.name} ${pct(d.up)}`).join(', '); }
       return `<tr><td><b>${esc(p.k)}</b> <span class="meta">${p.g === 'ex' ? `실행 안 ${p.rw} · 총점의 ${p.w}%` : `총점의 ${p.w}%`}</span></td><td class="n"><b style="color:${p.v >= 80 ? '#1f8a55' : p.v >= 55 ? '#b86b00' : '#c8103a'}">${p.v}점</b></td><td><div>${esc(mine)}</div><div class="meta">${esc(how)}</div></td></tr>`;
     };
     const W = sc.parts.reduce((a, p) => a + p.w, 0);
     const E = sc.parts.filter(p => p.g === 'ex'), EW = E.reduce((a, p) => a + p.rw, 0);
-    return `<section class="why"><h3>점수 해설 <small>총점 = 실행 55% + 생존 15% + 기믹 30% · 실행은 ${ROLE_KO[sc.role] || ''} 기준 비중 · 없는 항목(쓸 기술이 없거나 해당 없는 것)은 빼고 비중을 다시 맞춤 · 진도(보스 남은 HP)는 파티 공동이라 넣지 않음</small></h3>
+    return `<section class="why"><h3>점수 해설 <small>총점 = 실행 55% + 생존 15% + 기믹 30% · 기믹이 8번보다 적게 나온 판은 기믹 비중을 줄임 · 실행은 ${ROLE_KO[sc.role] || ''} 기준 비중 · 없는 항목(쓸 기술이 없거나 해당 없는 것)은 빼고 비중을 다시 맞춤 · 진도(보스 남은 HP)는 파티 공동이라 넣지 않음</small></h3>
       <table class="wt">${sc.parts.map(line).join('')}</table>
-      <p class="meta" style="margin:8px 0 0">실행: ${E.map(p => `${p.k} ${p.v}×${p.rw}`).join(' + ')} ÷ ${EW} = <b>${sc.ex}</b> · 총점: 실행 ${sc.ex}×0.55 + 생존 ${sc.lv}×0.15 + 기믹 ${sc.mc}×0.3 → <b>${sc.total}점</b> · 등급 S 90↑ · A 80↑ · B 65↑ · C 50↑ · D 그 아래</p></section>`;
+      <p class="meta" style="margin:8px 0 0">실행: ${E.map(p => `${p.k} ${p.v}×${p.rw}`).join(' + ')} ÷ ${EW} = <b>${sc.ex}</b> · 총점: (실행 ${sc.ex}×${SC_W.ex} + 생존 ${sc.lv}×${SC_W.lv} + 기믹 ${sc.mc}×${sc.mw}) ÷ ${Math.round((SC_W.ex + SC_W.lv + sc.mw) * 10) / 10} → <b>${sc.total}점</b> · 등급 S 90↑ · A 80↑ · B 65↑ · C 50↑ · D 그 아래</p></section>`;
   }
 
   // 구간별 직선: 조금 모자란 건 조금만, 많이 모자랄수록 더 깎음 (한 번에 0점으로 떨어지지 않게)
@@ -2253,8 +2273,12 @@
     // 같은 순간 같은 공격의 감점 없는 항목은 하나만
     const seen = new Set(), out = ev.filter(e => { if (e.pts) return true; const k = e.lab + '|' + e.n + '|' + Math.round((e.t || 0) / 1500); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => (a.t || 0) - (b.t || 0));
     // 기믹이 많이 나온 판일수록 실수 하나를 가볍게: 10번까지는 −15(기믹 사망 −30) 그대로, 그보다 많으면 10 ÷ 나온 횟수만큼 (20번 나왔으면 −7.5)
-    const lv = (A.live && A.live.L) || [], op = dc && dc.OP ? dc.OP.filter(o => o.t < cut && !lv.some(d => o.t > d.t && o.t < d.t + d.ms)).length : 0, k = 10 / Math.max(10, op);
-    return { op, k, v: Math.max(0, 100 + out.reduce((a, e) => a + e.pts, 0) * k), ev: out, n: out.filter(e => e.pts < 0).length, ns: out.filter(e => e.pts < 0 && !e.guess).length };
+    const lv = (A.live && A.live.L) || [], op = dc && dc.OP ? dc.OP.filter(o => o.t < cut && !lv.some(d => o.t > d.t && o.t < d.t + d.ms)).length : 0;
+    // 기믹 비중: 이 판에서 8번 넘게 나오면 총점의 30%. 그보다 적으면 비중을 줄임(가만히 있어도 받는 점수가 커지지 않게) — 실수 하나에 잃는 총점은 그대로
+    //  실수가 많아서 줄인 비중에 다 안 담기면 그만큼 비중을 다시 올림
+    const all = dc && dc.OP ? dc.OP.filter(o => o.t < cut).length : null, k0 = 10 / Math.max(10, op), pen = Math.min(100, out.reduce((a, e) => a - e.pts, 0) * k0);
+    const w = all == null ? SC_W.mc : Math.round(Math.max(SC_W.mc * Math.max(0.25, Math.min(1, all / 8)), SC_W.mc * pen / 100) * 10) / 10, k = k0 * SC_W.mc / w * (SC_W.ex + SC_W.lv + w) / 100;
+    return { op, w, all, k, v: Math.max(0, 100 + out.reduce((a, e) => a + e.pts, 0) * k), ev: out, n: out.filter(e => e.pts < 0).length, ns: out.filter(e => e.pts < 0 && !e.guess).length };
   }
   /* 점수 = 실행 55% + 생존 15% + 기믹 30% · 진도(보스 남은 HP)는 파티 공동이라 따로 보여 주기만
    *  실행(역할별 비중 · 없는 항목은 빼고 비중 다시 맞춤): 탱커 GCD 적용 35 · 재사용 기술 20 · 탱버 생존기 20 · 딜사이클 15 · 파티 경감 10
@@ -2277,10 +2301,10 @@
     const few = { '탱버 생존기': A.tbm ? A.tbm.n : 0, '파티 경감': A.pm ? A.pm.n : 0 };
     const ex = EX_W[val['측후방'] != null ? 'M' : role].filter(([k]) => val[k] != null && !isNaN(val[k])).map(([k, w]) => [k, few[k] != null ? Math.round(w * Math.min(1, few[k] / 3) * 10) / 10 : w, Math.max(0, Math.min(100, val[k]))]).filter(x => x[1] > 0);
     const W = ex.reduce((a, x) => a + x[1], 0), exV = W ? ex.reduce((a, x) => a + x[1] * x[2], 0) / W : 100;
-    const mc = A.mc || mechScore(S, A, id), lv = A.live ? A.live.v : 100, total = Math.round((exV * SC_W.ex + lv * SC_W.lv + mc.v * SC_W.mc) / 100);
-    const parts = ex.map(([k, w, v]) => ({ k, w: Math.round(SC_W.ex * w / (W || 1) * 10) / 10, rw: w, v: Math.round(v), g: 'ex' })).concat([{ k: '생존', w: SC_W.lv, rw: SC_W.lv, v: Math.round(lv), g: 'lv' }, { k: '기믹', w: SC_W.mc, rw: SC_W.mc, v: Math.round(mc.v), g: 'mc' }]);
+    const mc = A.mc || mechScore(S, A, id), lv = A.live ? A.live.v : 100, mw = mc.w || SC_W.mc, TW = SC_W.ex + SC_W.lv + mw, pc = x => Math.round(x / TW * 1000) / 10, total = Math.round((exV * SC_W.ex + lv * SC_W.lv + mc.v * mw) / TW);
+    const parts = ex.map(([k, w, v]) => ({ k, w: pc(SC_W.ex * w / (W || 1)), rw: w, v: Math.round(v), g: 'ex' })).concat([{ k: '생존', w: pc(SC_W.lv), rw: SC_W.lv, v: Math.round(lv), g: 'lv' }, { k: '기믹', w: pc(mw), rw: mw, v: Math.round(mc.v), g: 'mc' }]);
     const f = S.fight || {};
-    return { total, grade: gradeOf(total), parts, ex: Math.round(exV), lv: Math.round(lv), mc: Math.round(mc.v), mk: mc.k, mop: mc.op, mev: mc.ev, role, prog: { kill: !!f.kill, pct: f.fightPercentage != null ? f.fightPercentage : null } };
+    return { total, grade: gradeOf(total), parts, ex: Math.round(exV), lv: Math.round(lv), mc: Math.round(mc.v), mk: mc.k, mop: mc.op, mw, mall: mc.all, mev: mc.ev, role, prog: { kill: !!f.kill, pct: f.fightPercentage != null ? f.fightPercentage : null } };
   }
   function summary(S, A, id) {
     const sc = scoreOf(S, A, id), me = S.dmgRows.find(r => r.id === id), f = S.fight, p = S.players.find(x => x.id === id) || {};
@@ -2295,9 +2319,10 @@
    *   SCORE_V: ACT 점수(대시보드 jamkeon.act.scores · 트라이 비교 jamkeon.act.cmp4) · SUM_V: FFLogs 점수 요약
    *   8 / 3: 분석 순서로 남의 점수가 바뀌던 것 · 전멸 시작 사망 · 전멸 뒤 피격 · 기믹 실수 사건 단위 · 모든 화면 같은 경로
    *   15 / 6: 실행 55% + 생존 15% + 기믹 30% · 사라진 시간과 쓰러진 시간을 두 번 빼던 것 고침 · 쿨기 횟수 실제 가능 횟수로 · 파티 경감 항목 · 기믹은 나온 횟수에 맞춰 감점
+   *   16 / 7: 글쿨 길이를 2.5초 기술로만 잼 · 무도·인술 등 빠졌던 GCD 47개 · 쿨기 목록 늘림 · 도트 유지와 점성 카드 대상 · 기믹이 적은 판은 기믹 비중 줄임
    *   9 / 4: 새 점수 체계(실행 60% + 기믹 40% · 역할별 실행 비중 · 힐러 파티 지원 · 디버프 대상자 폭발 · 정석 디버프 · 배운 쿨기 0회 · 전체 시간 DPS)
    *   12: 대상 지정 기믹에 여럿이 맞았을 때 자리 기록(누가 다가갔나)과 공략 기준으로 실수한 사람을 정함 */
-  const SCORE_V = 15, SUM_V = 6;
+  const SCORE_V = 16, SUM_V = 7;
   const scAll = () => { try { return JSON.parse(localStorage.getItem(SC_KEY) || '{}'); } catch (e) { return {}; } };
   const scGet = () => { const m = scAll(), o = {}; Object.keys(m).forEach(k => { if (m[k] && (m[k].v || 0) >= SUM_V) o[k] = m[k]; }); return o; };
   const scPut = x => { try { const m = scGet(); m[x.id] = x; localStorage.setItem(SC_KEY, JSON.stringify(m)); } catch (e) {} pushLater(); };
