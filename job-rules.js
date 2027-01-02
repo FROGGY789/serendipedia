@@ -131,6 +131,38 @@
       items: [`능력 힐 비중 ${pct(v)} · GCD 힐 ${pct(1 - v)}`, ...g.sort((a, b) => b.total - a.total).slice(0, 5).map(x => `GCD 힐 「${x.name}」 ${Math.round(x.total).toLocaleString('ko-KR')} (오버힐 ${pct(x.over / Math.max(1, x.total + x.over))})`)] },
       sugg: v < 0.55 ? [{ sev: v < 0.4 ? 3 : 2, text: `GCD 힐 비중 줄이기 (지금 ${pct(1 - v)}).`, why: '능력 힐 쿨이 남아 있을 때 GCD 힐을 쓰면 딜도 줄고 오버힐도 늘어남' }] : [] };
   }
+  /* 도트 유지: 내 직업 도트가 적에게 걸려 있던 비율 (칠 수 없던 시간 뺌) · 배웠는데 한 번도 안 걸었으면 0
+   * 직업별 [기술 묶음들] — 묶음 안의 것은 서로 덮어쓰는 윗·아랫 단계라 합쳐서 봄 */
+  const DOT = { WhiteMage: [[121, 132, 16532]], Scholar: [[17864, 17865, 16540]], Astrologian: [[3599, 3608, 16554]], Sage: [[24293, 24308, 24314]], Bard: [[100, 7406], [113, 7407]], BlackMage: [[144, 153, 7447, 7420, 36986, 36987]], Samurai: [[7489]] };
+  function dots(ctx) {
+    const T = DOT[ctx.job]; if (!T || !ctx.auras || ctx.effDur < 45000) return [];
+    const LV = window.JAM_ACT_LV || {};
+    return T.map(ids => {
+      const U = ctx.acts.filter(a => ids.includes(a.g)); let v, gaps = [], name;
+      if (!U.length) { if (!ctx.lv || !LV[ids[0]] || LV[ids[0]] > ctx.lv) return null; v = 0; name = '도트'; }
+      else {
+        const nms = new Set(U.map(a => ctx.nm(a.g))), B = ctx.auras.filter(a => nms.has(a.n)).flatMap(a => a.b).map(x => ({ s: x.s, e: Math.min(x.e, ctx.dur) })).filter(x => x.e > x.s).sort((a, b) => a.s - b.s);
+        if (!B.length) return null; // 적 디버프 기록이 없는 판
+        const M = []; B.forEach(x => { const l = M[M.length - 1]; if (l && x.s <= l.e + 300) l.e = Math.max(l.e, x.e); else M.push({ s: x.s, e: x.e }); });
+        const off = (s, e) => (ctx.down || []).reduce((a, d) => a + Math.max(0, Math.min(e, d.e) - Math.max(s, d.s)), 0);
+        v = Math.min(1, M.reduce((a, x) => a + x.e - x.s - off(x.s, x.e), 0) / ctx.effDur); name = ctx.nm(U[U.length - 1].g);
+        for (let i = 1; i < M.length; i++) { const a = M[i - 1].e, b = M[i].s; if (b - a - off(a, b) > 3000) gaps.push([a, b]); }
+      }
+      const P = [[0.95, 1], [0.85, 0.75], [0.7, 0.4], [0.5, 0]]; let sv = 0; // 95% 이상 만점 · 85% 75점 · 70% 40점 · 50% 이하 0점
+      if (v >= 0.95) sv = 1; else for (let i = 1; i < P.length; i++) if (v >= P[i][0]) { sv = P[i][1] + (v - P[i][0]) / (P[i - 1][0] - P[i][0]) * (P[i - 1][1] - P[i][1]); break; }
+      return { ck: { k: 'dot' + ids[0], title: `「${name}」 도트 유지`, v: sv, cls: lvl(v, 0.9, 0.75), desc: '도트는 적에게 계속 걸려 있어야 함. 95% 이상이면 만점이고, 끝나기 3초 안에 다시 걸면 됨.', items: U.length ? [`걸려 있던 시간 ${pct(v)}`, ...gaps.slice(0, 5).map(([a, b]) => `${mmss(a)} ~ ${mmss(b)} 꺼져 있음 (${((b - a) / 1000).toFixed(0)}초)`)] : ['이 판에서 한 번도 안 걺'] },
+        sugg: v < 0.85 ? [{ sev: v < 0.7 ? 3 : 2, text: U.length ? `「${name}」 도트를 끊기지 않게 (지금 ${pct(v)}).` : '도트를 한 번도 안 걸었음 — 시작하자마자 걸기.', why: gaps.slice(0, 3).map(([a, b]) => `${mmss(a)}~${mmss(b)}`).join(', ') || '끝나기 3초 안에 다시 걸기', g: U.length ? U[U.length - 1].g : ids[0] }] : [] };
+    }).filter(Boolean);
+  }
+  // 점성술사 카드: 아제마의 균형 = 근딜·탱커 · 할로네의 창 = 원거리·캐스터·힐러에게 줘야 효과가 두 배
+  function cards(ctx) {
+    const MEL = /^(Monk|Dragoon|Ninja|Samurai|Reaper|Viper)$/;
+    const L = ctx.acts.filter(a => a.g === 37023 || a.g === 37026).map(a => { const j = ctx.jobOf ? ctx.jobOf(a.to) : null; return j ? { a, j, ok: (MEL.test(j) || ctx.roleOf(j) === 'T') === (a.g === 37023) } : null; }).filter(Boolean);
+    if (L.length < 2) return null;
+    const bad = L.filter(x => !x.ok), v = 1 - bad.length / L.length;
+    return { ck: { k: 'card', title: '카드를 맞는 역할에게', v, cls: lvl(v, 0.99, 0.7), desc: '「아제마의 균형」은 탱커·근딜, 「할로네의 창」은 원거리·캐스터·힐러에게 줘야 피해 증가가 6%. 반대로 주면 3%.', items: bad.length ? bad.slice(0, 6).map(x => `${mmss(x.a.t)} ${ctx.nm(x.a.g)} — 맞지 않는 역할에게 줌 ✕`) : [`카드 ${L.length}장 모두 맞는 역할에게 줌`] },
+      sugg: bad.length ? [{ sev: 2, text: `카드를 맞는 역할에게 주기 (${bad.length}장 반대로 줌).`, why: bad.slice(0, 4).map(x => `${mmss(x.a.t)} ${ctx.nm(x.a.g)}`).join(', '), g: bad[0].a.g }] : [] };
+  }
   const healerCommon = ctx => [freeHeal(ctx), usage(ctx, 7562, 60, '자각몽 쿨마다', 'MP 회복 능력. 쿨마다 써야 MP 가 모자라 공격 마법을 못 쓰는 일이 없음.', 0.7)];
   // 철벽 방어 같은 생존기는 쿨마다 돌리는 것보다 탱버·강한 평타 구간에 제때 쓰는 게 중요 → 「탱버에 생존기 켜고 받기」에서 봄
   const tankCommon = ctx => [combo(ctx, [])];  // 앙갚음은 쿨마다 굴리는 게 아니라 전체 공격·탱버 직전에 쓰는 것 → 「경감」 항목(전체 공격에 적 약화)에서 봄
@@ -246,7 +278,7 @@
       return out;
     },
     Scholar: ctx => healerCommon(ctx),
-    Astrologian: ctx => healerCommon(ctx),
+    Astrologian: ctx => [...healerCommon(ctx), cards(ctx)],
     Sage: ctx => healerCommon(ctx),
     // 픽토맨서: 하늘 구현 구간
     Pictomancer: ctx => [
@@ -314,7 +346,7 @@
 
   function run(ctx) {
     const f = R[ctx.job]; if (!f) return null;
-    const parts = f(ctx).concat([gauge(ctx), burst(ctx)]).filter(Boolean);
+    const parts = f(ctx).concat(dots(ctx), [gauge(ctx), burst(ctx)]).filter(Boolean);
     if (!parts.length) return null;
     const ck = parts.map(p => p.ck), sugg = parts.flatMap(p => p.sugg || []);
     return { ck, sugg, v: ck.reduce((a, c) => a + Math.max(0, Math.min(1, c.v)), 0) / ck.length };

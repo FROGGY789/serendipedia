@@ -155,6 +155,9 @@
     PL.forEach(p => (p.casts || []).filter(c => c[1] !== 7 && c[1] !== 8).forEach(c => {
       const e = { type: c[3] === 'b' ? 'begincast' : 'cast', timestamp: c[0], sourceID: pid.get(p.id), abilityGameID: c[1] };
       if (c[3] !== 'b') e.targetID = c[3] === 'e' ? 100 : (c[3] == null ? 100 : pid.get(p.id)); // 옛 기록은 대상 정보가 없어 전부 공격으로 봄
+      // 점성술사 카드: 시전 줄에 대상이 없어서, 바로 뒤에 그 카드 버프가 붙은 사람을 대상으로 봄
+      const cb = e.type === 'cast' && { 37023: 3887, 37026: 3889 }[c[1]];
+      if (cb) { const to = PL.find(q => (q.buffs || []).some(a => a.id === cb && (a.b || []).some(x => x[0] >= c[0] - 200 && x[0] <= c[0] + 3000))); e.targetID = to ? pid.get(to.id) : undefined; }
       casts.push(e);
     }));
     casts.sort((a, b) => a.timestamp - b.timestamp);
