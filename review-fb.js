@@ -1061,10 +1061,10 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
   function ppt(S, api) {
     addCss();
     const host = (S.el && S.el.closest('dialog')) || document.body;
-    const ov = document.createElement('div'); ov.className = 'fbppt'; ov.tabIndex = -1;
+    const ov = document.createElement('div'); ov.className = 'fbppt'; ov.tabIndex = -1; const p0 = window.JamPptAt ? window.JamPptAt('ppt') : 0; /* 주소에 적힌 장 (review.js) */
     ov.innerHTML = '<div class="stage"><div class="sl cur" style="justify-content:center;align-items:center"><div class="ld">릴 트라이 불러오는 중…</div></div></div><div class="bar"><button type="button" class="fbx" title="닫기 (Esc)" aria-label="닫기"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" style="display:block"><path d="M2 2L10 10M10 2L2 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="dots"></div><span class="pg"></span><label class="vol" title="효과음 볼륨"><button type="button" class="vm" aria-label="소리 끄기/켜기">🔊</button><input type="range" min="0" max="100" step="5" aria-label="효과음 볼륨"></label><button type="button" class="fs">⛶ 전체 화면 (F)</button></div><canvas class="curt" aria-hidden="true"></canvas><div class="spot"></div>';
     host.appendChild(ov); requestAnimationFrame(() => ov.classList.add('on')); ov.focus();
-    let cur = 0, N = 0;
+    let cur = 0, N = 0; ov._pg = () => N ? cur : p0;
     const stage = ov.querySelector('.stage');
     const fit = sl => { if (!sl) return; sl.querySelectorAll(':scope>.opt>div').forEach(d => { const U = d.querySelectorAll('ul'); U.forEach(u => u.style.fontSize = ''); let k = 1; while (d.scrollHeight > d.clientHeight + 2 && k > .62) { k -= .05; U.forEach(u => u.style.fontSize = `calc(${(1.75 * k).toFixed(2)}*var(--u))`); } }); }; // 칸이 넘치면 글자를 줄여 다 보이게
     addEventListener('resize', () => fit(stage.querySelector('.sl.cur')));
@@ -1114,7 +1114,7 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
       N = L.length; stage.innerHTML = L.map(h => `<div class="sl">${h}</div>`).join('');
       ov.querySelector('.dots').innerHTML = L.map((_, k) => `<i data-k="${k}"></i>`).join(''); ov.querySelectorAll('.dots i').forEach(d => d.addEventListener('click', ev => { ev.stopPropagation(); go(+d.dataset.k); }));
       rpBind(stage, S, api, ov); g3dBind(stage, api.zoneOf(S));
-      requestAnimationFrame(() => go(0));
+      requestAnimationFrame(() => go(p0));
     });
   }
   /* 미리 계산: 공격대 카드에 담긴 트라이를 화면이 놀 때 하나씩 분석해 두면, 파티 피드백을 눌렀을 때 바로 뜸 */

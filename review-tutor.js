@@ -1184,7 +1184,7 @@
     if (!document.getElementById('tu-css')) { const st = document.createElement('style'); st.id = 'tu-css'; st.textContent = CSS; document.head.appendChild(st); }
     if (!document.getElementById('tp-css')) { const st = document.createElement('style'); st.id = 'tp-css'; st.textContent = PCSS; document.head.appendChild(st); }
     const D = D0 || deck(S, R); D.forEach(d => { d.html = skx(S, d.html, { rp: !D0 }); }); const host = (S.el && S.el.closest('dialog')) || document.body;
-    const ov = document.createElement('div'); ov.className = 'tppt'; ov.tabIndex = -1;
+    const ov = document.createElement('div'); ov.className = 'tppt'; ov.tabIndex = -1; const p0 = window.JamPptAt ? window.JamPptAt('lesson') : 0; /* 주소에 적힌 장 (review.js) */
     const SIDE = D.G ? `<nav class="tp-side" aria-label="피드백 순서"><h6>피드백 순서</h6>${D.G.map((g, k) => `<button type="button" data-jump="${g.jump}" data-to="${g.to + 1}" style="--c:${g.c}"><i>${k + 1}</i><span>${U.esc(g.step)}</span></button>`).join('')}</nav>` : '';
     ov.innerHTML = `<i class="tp-hint l" aria-hidden="true">»</i><i class="tp-hint b"></i><div class="tp-stage">${SIDE}<div class="tp-deck">${D.map((d, i) => `<section class="tp-sl ${d.cls || ''}${i ? '' : ' cur'}">${d.html}</section>`).join('')}</div></div>
       <div class="tp-bar"><button type="button" class="tp-x" title="닫기 (Esc)">✕ 닫기</button><button type="button" class="tp-p" title="이전 (←)">‹</button><div class="tp-dots">${D.map((d, i) => `<i data-go="${i}" class="${d.rp ? 'rp' : ''}"></i>`).join('')}</div><span class="tp-pg"></span><button type="button" class="tp-n" title="다음 (→)">›</button><button type="button" class="tp-f" title="전체 화면 (F)">⛶</button></div>`;
@@ -1192,7 +1192,7 @@
     // 메뉴·버튼 줄은 평소 접어 두고 가장자리에 마우스를 대면 올라옴
     ov.addEventListener('mousemove', e => { const r = ov.getBoundingClientRect(); ov.classList.toggle('showbar', e.clientY > r.bottom - 70 || !!e.target.closest('.tp-bar')); ov.classList.toggle('showside', e.clientX < r.left + 48 || !!e.target.closest('.tp-side')); });
     ov.addEventListener('mouseleave', () => ov.classList.remove('showbar', 'showside'));
-    const SL = [...ov.querySelectorAll('.tp-sl')]; let cur = 0, off = null, mt = 0;
+    const SL = [...ov.querySelectorAll('.tp-sl')]; let cur = 0, off = null, mt = 0; ov._pg = () => cur;
     let tk = 0, lastT = 0;
     const unmount = () => { clearTimeout(mt); clearInterval(tk); if (off) { try { off(); } catch (e) { } off = null; } };
     // 리플레이(정사각 판 + 아래 조작줄)를 칸 높이에 맞게 줄임
@@ -1267,7 +1267,7 @@
     { const ck = ov.querySelector('.tp-ck'); if (ck) ck.querySelectorAll('[data-tuck]').forEach(c => c.addEventListener('change', () => { ckSave(S, ck); const pg = S.el && S.el.querySelector('.tu-check:not(.tp-ck)'); if (pg) pg.querySelectorAll('[data-tuck]').forEach(x => { const y = [...ck.querySelectorAll('[data-tuck]')].find(q => q.dataset.tuck === x.dataset.tuck); if (y) x.checked = y.checked; }); const c2 = pg && pg.querySelector('.tu-cnt'), c1 = ck.querySelector('.tu-cnt'); if (c2 && c1) c2.textContent = c1.textContent; })); }
     ov.querySelectorAll('.tp-fo2 li[data-jump], .tp-dl2 li[data-jump], .tp-side button[data-jump]').forEach(r => r.addEventListener('click', e => { e.stopPropagation(); go(+r.dataset.jump); }));
     ov.querySelector('.tp-pg').textContent = `1 / ${SL.length}`; ov.querySelector('.tp-dots i').classList.add('on');
-    if (startKey) { const si = D.findIndex(d => d.key === startKey || (d.keys || []).includes(startKey)); if (si > 0) setTimeout(() => go(si), 60); }
+    if (startKey) { const si = D.findIndex(d => d.key === startKey || (d.keys || []).includes(startKey)); if (si > 0) setTimeout(() => go(si), 60); } else if (p0) go(p0);
     return ov;
   }
   // 릴 과외용: 한 판·한 사람 과외 결과를 짧게 (digest에 같이 저장)
