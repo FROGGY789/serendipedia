@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """에우레카 「부르는 몹」이 모여 있는 자리: python3 -I tools/eu-trig-area.py <비공개 기록 폴더>
  로컬 전투 기록에서 몹 이름 · 체력 · 처음 보인 자리만 읽어 data/field/eureka.json 의 trig.ar = [[x, y, 반지름], …] 로 넣음.
- 사람 이름 · 시각 · 기록 이름은 읽지도 남기지도 않음. 몹 레벨은 체력으로 가림(같은 이름 다른 레벨은 안 셈)."""
+ 사람 이름 · 시각 · 기록 이름은 읽지도 남기지도 않음. 몹 레벨은 체력으로 가림(같은 이름 다른 레벨은 안 셈).
+ 자리마다 넷째 값 = 그 자리에서 본 수. 많이 본 자리가 맨 앞(= trig.x, trig.y). 10번 넘게 본 자리가 없으면 처음 자료의 좌표가 맨 앞."""
 import json, glob, math, sys, collections
 OUT = 'data/field/eureka.json'; d = json.load(open(OUT, encoding='utf8'))
 SEEN = collections.defaultdict(list)
@@ -25,20 +26,22 @@ for z in d['zones']:
     HP = {}
     for n in z['nms']:
         t = n.get('trig') or {}; L = SEEN.get((z['ko'], t.get('ko')), [])
-        c = collections.Counter(h for h, *_ in L)
+        c = collections.Counter(h for h, *_ in L if h)
         if len(c) == 1: HP.setdefault(int(t['lv']), next(iter(c)))
     for n in z['nms']:
         t = n.get('trig') or {}; L = SEEN.get((z['ko'], t.get('ko')), [])
         if not L: continue
         lv = int(t['lv']); lo = max([HP[k] for k in HP if k < lv] or [0]); hi = min([HP[k] for k in HP if k > lv] or [1e12]); want = HP.get(lv)
         P = [(f(x, z['ox']), f(y, z['oy'])) for h, x, y in L if (h == want if want else lo < h < hi)]
+        hs = [h for h, *_ in L if h]
+        if not P and hs and max(hs) <= min(hs) * 1.02: P = [(f(x, z['ox']), f(y, z['oy'])) for h, x, y in L if h] # 체력이 레벨을 못 가르는 지역(피로스): 체력이 한 가지뿐이면 모두 같은 몹
         A = []
         for g in clusters(P):
             xs = [a for a, _ in g]; ys = [b for _, b in g]; cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
-            A.append([round(cx, 1), round(cy, 1), round(max(.8, max(math.dist((cx, cy), q) for q in g) + .3), 1)])
+            A.append([round(cx, 1), round(cy, 1), round(max(.8, max(math.dist((cx, cy), q) for q in g) + .3), 1), len(g)])
         base = t.setdefault('at0', [t['x'], t['y']]) # 처음 자료의 좌표
-        A.sort(key=lambda a: math.dist(a[:2], (n['x'], n['y'])))
-        if not any(math.dist(a[:2], base) <= a[2] + 1.2 for a in A): A.insert(0, [base[0], base[1], 1.2])
+        A.sort(key=lambda a: (-a[3], math.dist(a[:2], (n['x'], n['y']))))
+        if not any(math.dist(a[:2], base) <= a[2] + 1.2 for a in A): A.insert(0 if A[0][3] < 10 else len(A), [base[0], base[1], 1.2, 0])
         t['ar'] = A; t['x'], t['y'] = A[0][0], A[0][1]
         print(z['ko'], n['ko'], t['ko'], '본 수', len(P), '처음 좌표', base, '→', A)
 json.dump(d, open(OUT, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':')); print('저장')
