@@ -48,11 +48,35 @@
   }
   const segsOf = (S, t) => segs(t).filter(x => ok(S, x[0])), tabsOf = (S, q) => q[3].filter(t => segsOf(S, t).length);
   let K = null;
-  const hold = k => { K = { k: k || (cur && keyOf(cur)), t: Date.now() }; }; let cur = null;
+  const hold = (k, arg) => { K = { k: k || (cur && keyOf(cur)), t: Date.now(), arg }; }; let cur = null;
   function start(S, mode) { // 처음 열 때: 판을 바꿔 온 거면 보던 탭 그대로
-    let k = K && Date.now() - K.t < 60000 ? K.k : { coach: 'sum', fb: 'fbp', prog: 'grow' }[mode] || 'q1'; K = null;
-    if (/^(cmp|dash)$/.test(k)) k = 'q1'; set(S, k);
+    const H = K && Date.now() - K.t < 60000 ? K : null; let k = H ? H.k : { coach: 'sum', fb: 'fbp', prog: 'grow' }[mode] || 'q1'; K = null;
+    if (/^(cmp|dash)$/.test(k)) k = 'q1'; set(S, k); if (H && H.arg != null) S._navP = args(S, k, H.arg);
   }
+  /* 주소(#review/…)에 적는 것 — 사람은 이름 말고 그 판의 번호(p3)로. 세부 탭 · 목록에서 고른 줄(i2)까지 (review.js 의 「세부 화면마다 주소」) */
+  const num = id => /^act-[\w-]+$/.test(id) ? 'f' + String(id).slice(4) : 'x' + id, coachy = k => modeOf(k) === 'coach' || k === 'q3m';
+  function at(S) { // → { k: 메뉴, a: 고른 것, i: 목록에서 고른 줄 } · 아직 준비 중이면 null
+    if (!S || !S.players) return null; const k = keyOf(S), a = []; let i = '';
+    if (coachy(k)) { if (S.target == null) return null; a.push('p' + S.target); }
+    if (k === 'deep' && S.dSub && S.dSub !== 'an') a.push(S.dSub); if (k === 'tutor' && S.tuSub === 'long') a.push('long');
+    if (k === 'grow' && S._pgU) { const p = S.players.find(x => x.name === S._pgWho); if (p) a.push('p' + p.id); }
+    if (k === 'dp' && S._dTry) a.push('t' + num(S._dTry));
+    if ((k === 'q3' || k === 'q3m') && S._q3 && (S._q3.i || S._q3.o)) i = 'i' + S._q3.i + (S._q3.o ? 'o' : '');
+    if (k === 'q4' && S._q4 && S._q4.u) { const n = mech(S).findIndex(g => g.n === S._q4.n); if (n >= 0) i = 'i' + n; }
+    return { k, a: a.join('.'), i };
+  }
+  // 주소 조각대로 맞춤 → 고른 사람 번호 (없으면 null)
+  function args(S, k, arg) {
+    const T = String(arg || '').split('.'), m = re => { for (const t of T) { const x = re.exec(t); if (x) return x; } return null; }, p = m(/^p(\d{1,12})$/), t = m(/^t([fx])([\w-]+)$/), i = m(/^i(\d{1,3})(o?)$/);
+    S.dSub = T.find(x => /^(aura|tl|why)$/.test(x)) || 'an'; if (k === 'tutor') S.tuSub = T.includes('long') ? 'long' : 'short';
+    if (k === 'grow') { S._pgU = p ? 1 : 0; S._pgWho = null; S._pgP = p ? +p[1] : null; } if (k === 'dp') S._dTry = t ? (t[1] === 'f' ? 'act-' : '') + t[2] : undefined;
+    if (k === 'q3' || k === 'q3m') S._q3 = { f: k === 'q3m' ? 'me' : 'we', i: i ? +i[1] : 0, o: i && i[2] ? 1 : 0 }; if (k === 'q4') { S._q4 = null; S._q4i = i ? +i[1] : null; }
+    return p && coachy(k) ? +p[1] : null;
+  }
+  const hasK = k => Q.some(q => q[3].some(t => segs(t).some(x => x[0] === k)));
+  function nav(S, k, arg) { if (!hasK(k)) k = 'q1'; if (k === 'cmp') return go(S, k); const p = args(S, k, arg); set(S, k); if (p != null && p !== S.target && S.players.some(x => x.id === p)) S._api.pick(S, p); else S._api.swap(S); }
+  // 화면 이름 (즐겨찾기에 적힘 · 사람 이름은 안 넣음)
+  function name(S, k) { k = k || keyOf(S); const t = itemOf(k), sg = segs(t), T = list(S), x = T && T.k >= 0 ? T.L[T.k] : null, z = String(zone(S) || ''), n = (z.includes(':') ? z.split(':').pop() : z).replace(/\s*(토벌전|섬멸전|파괴작전|수렵전|공략전)$/, '').trim(); return [n, x ? (x.n != null ? x.n : T.k + 1) + '트' : '', k === 'q3' ? '우리 공대 고칠 것' : k === 'tutor' ? S.tuSub === 'long' ? '장기집중반' : '단기속성반' : (sg.find(s => s[0] === k) || t)[1]].filter(Boolean).join(' '); }
   const set = (S, k) => { const un = HOST[k] ? k : null; if (un) { k = HOST[k]; if (UN[k] && UN[k].some(x => x[0] === un)) { S._un = Object.assign(S._un || {}, { [un]: 1 }); S._unGo = un; } }
     if (k === 'q3m') { if (!S._q3 || S._q3.f !== 'me') S._q3 = { f: 'me', i: 0 }; k = 'q3'; } else if (k === 'q3' && (!S._q3 || S._q3.f === 'me')) S._q3 = { f: 'we', i: 0 };
     S.mode = modeOf(k); S.tab = modeOf(k) === 'prog' ? 'prog' : k; if (S.tab === 'prog') S._pgSub = k === 'dp' ? 'deep' : 'grow'; if (S.mode === 'coach' && k === 'tutor' && mine(S) && A() && A().scope('tutor') !== 'all') S.target = mine(S).id; };
@@ -372,7 +396,7 @@
   /* ---------- 화면 4: 얼마나 늘었나요? ---------- */
   function v4(S) {
     if (!(S.fb && S.fb.done)) return `<div class="aq-c">${wait(S)}</div>`;
-    const L = D(S), M = mech(S), bad = M.filter(g => g.fail), good = M.filter(g => !g.fail), q = S._q4 || (S._q4 = { n: bad[0] && bad[0].n }), R = (q.all ? M : bad.slice(0, 10)), wd = L.length <= 12, W = wd ? { o: '성공', p: '맞음', x: '실패', z: '·' } : { o: '○', p: '△', x: '✕', z: '·' }, WA = { o: '성공', p: '맞았지만 버팀', x: '실패', z: '안 나옴' };
+    const L = D(S), M = mech(S), bad = M.filter(g => g.fail), good = M.filter(g => !g.fail), gi = S._q4i != null ? M[S._q4i] : null, q = S._q4 || (S._q4 = gi ? { n: gi.n, u: 1, all: !bad.slice(0, 10).includes(gi) } : { n: bad[0] && bad[0].n }), R = (q.all ? M : bad.slice(0, 10)), wd = L.length <= 12, W = wd ? { o: '성공', p: '맞음', x: '실패', z: '·' } : { o: '○', p: '△', x: '✕', z: '·' }, WA = { o: '성공', p: '맞았지만 버팀', x: '실패', z: '안 나옴' };
     const row = g => `<tr class="${g.n === q.n ? 'on' : ''}" data-aqr="${esc(g.n)}"><th scope="row"><button type="button">${esc(g.n)}</button></th>${g.s.map((c, i) => `<td class="c${c}${L[i].id === S.code ? ' me' : ''}" title="${L[i].n != null ? L[i].n : i + 1}트 ${WA[c]}">${W[c]}</td>`).join('')}<td class="r">${Math.round(g.ok / g.seen * 100)}%</td></tr>`;
     const g = M.find(x => x.n === q.n), nt = g && ((S.fb.A && S.fb.A.notes) || []).find(x => x.nl && kn(x.nl) === g.n), pr = nt && window.JamFB.prac && can('fight.fb') ? window.JamFB.prac(nt, zone(S)) : null, wm = g ? [...g.who].sort((a, b) => b[1] - a[1]).slice(0, 5) : [], mx = wm.length ? wm[0][1] : 1;
     return `<div class="aq-c aq-mx"><h3>기믹마다 해냈나<small>왼쪽이 첫 판 · 오른쪽으로 갈수록 초록이 늘면 좋아지는 중</small></h3><div class="sc"><table class="${wd ? '' : 'nr'}"><thead><tr><td></td>${L.map((d, i) => `<th scope="col" class="${d.id === S.code ? 'me' : ''}">${d.n != null ? d.n : i + 1}${wd ? '트' : ''}</th>`).join('')}<th class="r">성공</th></tr></thead><tbody>${R.map(row).join('')}</tbody><tfoot><tr><th scope="row">보스 남은 HP</th>${L.map(d => `<td>${d.kill ? '클리어' : d.pct != null ? Math.round(d.pct) + '%' : '-'}</td>`).join('')}<td></td></tr></tfoot></table></div>
@@ -382,7 +406,7 @@
   }
   function b4(S, el) {
     const re = () => { const y = S.el.closest('.rv-bd'), t = y && y.scrollTop, w = el.querySelector('.sc'), x = w && w.scrollLeft; paint(S); if (y) y.scrollTop = t; const w2 = S.el.querySelector('.aq-mx .sc'); if (w2) w2.scrollLeft = x; };
-    el.querySelectorAll('[data-aqr]').forEach(b => b.addEventListener('click', () => { if (S._q4.n === b.dataset.aqr) return; S._q4.n = b.dataset.aqr; re(); }));
+    el.querySelectorAll('[data-aqr]').forEach(b => b.addEventListener('click', () => { if (S._q4.n === b.dataset.aqr) return; S._q4.n = b.dataset.aqr; S._q4.u = 1; re(); }));
     { const b = el.querySelector('[data-aqa]'); if (b) b.addEventListener('click', () => { S._q4.all = !S._q4.all; re(); }); }
     if (S._q4 && !S._q4.x) { S._q4.x = 1; const w = el.querySelector('.sc'); if (w) w.scrollLeft = 1e5; }
     bFB(S, el);
@@ -481,5 +505,5 @@ dialog.rv.rv:has(.jf.aq){background:hsl(var(--aqh,222) 34% 96%)!important}.rv-bd
 dialog.rv.aqui .rv-t2 .tabs [data-t=logs]{order:1}dialog.rv.aqui .rv-t2 .tabs [data-t=board]{order:2}dialog.rv.aqui .rv-t2 .tabs [data-t=dash]:not([aria-pressed=true]){display:none!important}dialog.rv.aqui .rv-t2 .tabs [data-t=dash]{order:3}dialog.rv.aqui .rv-t2 .tabs [data-t=set]{order:4}`;
   // 공격대 창 위쪽 탭: 「우리 공대 · 내 기록 · 전략게시판 · 설정」 (대시보드는 「오늘 어땠나요?」 안쪽과 공대 카드 화면에서)
   function top(dlg) { if (!dlg) return; css(); dlg.classList.add('aqui'); const q = dlg.querySelector('[data-t="squad"]'), t = '우리 공대'; if (q && q.textContent !== t) q.textContent = t; const h = dlg.querySelector('.rv-hd>h2'); if (h) h.textContent = t; }
-  window.JamAsk = { dash, use, start, hold, fix, head, bindHead, view, bind, has: S => !!V[S.tab], cmpHtml, cmpBind, top, _mechs: mechs };
+  window.JamAsk = { at, nav, num, name, cur: () => cur, auto: (S, k) => autoOpen(S, k, x => go(S, x)), ppt: S => pptGo(S), dash, use, start, hold, fix, head, bindHead, view, bind, has: S => !!V[S.tab], cmpHtml, cmpBind, top, _mechs: mechs };
 })();

@@ -43,6 +43,7 @@
   // 지금 보는 화면에서 항목 이름을 읽음 · 못 읽으면 탭 이름
   function item([k, a, b, c]) {
     if (k === 'radar') return '에우레카 레이더';
+    if (k === 'review') return window.JamReview && window.JamReview.name ? window.JamReview.name() : '';
     if (k === 'notes') { const r = (window.JAM_RAIDS || []).find(x => x.id === a); return r ? r.name : ''; }
     if (k === 'find') return !a ? '' : a === 'q' ? `「${b}」 검색` : tx('.jwk-host h1');
     if (k === 'ach') return a ? tx(`.it[data-id="${q1(a)}"]`) : '';

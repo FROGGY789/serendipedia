@@ -613,6 +613,7 @@
     if (!old) host.innerHTML = '<p class="hint">불러오는 중…</p>'; else dim = setTimeout(() => { const b = old.querySelector('.jbody') || old.querySelector('.af-main'); if (b) { b.style.transition = 'opacity .2s'; b.style.opacity = '.45'; } }, 180); // 오래 걸릴 때만 살짝 흐리게
     let s = lsGet(LOCAL_KEY, []).find(x => x.id === id);
     if (!s) { try { s = await getFight(id, month); } catch (e) { clearTimeout(dim); if (!gone()) host.innerHTML = `<p class="hint" style="color:#c0392b">못 읽음: ${esc(e.message)}</p>`; return; } }
+    if (!s) { clearTimeout(dim); if (!gone()) { host.innerHTML = '<p class="hint">이 기록은 볼 수 없어요. 지워졌거나, 내가 들어간 공대의 기록이 아니에요.</p>'; S.tries = null; } return; }
     try { await wmFill(s); } catch (e) {} // 바닥 징: 앞 트라이에 깐 징 이어 붙이기
     if (window.JamUnk) await window.JamUnk.fix(s); // 「Unknown_번호」 기술 이름 → 게임 데이터 이름
     if (!PTM.size) { try { await fillZin(); } catch (e) {} }
@@ -1181,14 +1182,17 @@
     return SG.map(g => g.L);
   }
   // 공유 링크로 들어온 트라이: 공격대 카드에서 연 것처럼 그 던전 묶음(릴 · 트라이 번호)을 같이 실어서 엶
-  async function openTry(el, id, month, who, mode) {
+  async function openTry(el, id, month, who, mode, ok) { // ok: 목록을 읽는 사이 다른 화면으로 갔으면 안 엶
     let L = []; try { L = (await sqLoad()) || []; } catch (e) {} if (!ZIN.size) await fillZin();
     const e0 = L.find(e => (e.ids || []).some(x => x && x.id === id));
-    if (e0) { const es = L.filter(e => (e.g || '') === (e0.g || '') && e.zone === e0.zone), { ids, R } = sqReels(es), it = ids.find(x => x.id === id);
+    if (ok && !ok()) return;
+    if (e0) { const es = L.filter(e => (e.g || '') === (e0.g || '') && e.zone === e0.zone); let { ids, R } = sqReels(es), sk = ''; const it = ids.find(x => x.id === id);
+      { const SG = memSplit(ids.slice().reverse()), gi = SG.findIndex(g => g.some(x => x.id === id)); if (SG.length > 1 && gi >= 0) { let pv = null; R = []; SG[gi].forEach(x => { if (newReel(pv, x)) R.push([]); const r = R[R.length - 1]; r.push(Object.assign({}, x, { n: r.length + 1 })); pv = x; }); ids = R.flat().reverse(); sk = gi ? '#' + gi : ''; } } // 멤버가 바뀌어 나뉜 카드면 그 카드 판만
       const gn = ((sqGroups || []).find(g => g.id === e0.g) || {}).name || '', d0 = R.length && R[0][0].start ? dayOf(R[0][0].start) : '', d1 = R.length && R[R.length - 1][0].start ? dayOf(R[R.length - 1][0].start) : '';
       if (it) { const ri = R.findIndex(g => g.some(x => x.id === id));
-        S.tries = { zone: e0.zone, list: ids, sq: (e0.g || '') + '|' + e0.zone, sqName: `${gn ? gn + ' · ' : ''}${e0.zone}`, sqGn: gn || '공격대 기록', sqDay: d0 === d1 ? d0 : `${d0} ~ ${d1}`, sqRange: `${R.length}릴 · ${ids.length}트` };
+        S.tries = { zone: e0.zone, list: ids, sq: (e0.g || '') + '|' + e0.zone + sk, sqName: `${gn ? gn + ' · ' : ''}${e0.zone}`, sqGn: gn || '공격대 기록', sqDay: d0 === d1 ? d0 : `${d0} ~ ${d1}`, sqRange: `${R.length}릴 · ${ids.length}트` };
         S.tries._rk = ids; S.tries.ril = R.length >= 2 ? ri : null; month = month || it.m; if (AU()) AU().setCtx(e0.g || null); } }
+    else if (ok && D()) { let r = null; try { r = (listCache || await list()).find(x => x.id === id); } catch (e) {} if (!ok()) return; month = r ? r.month : month; } // 공격대에 안 담은 내 기록
     openIn(el, id, month || null, who, mode);
   }
   // 그 지역 트라이 목록 (담기 폼 · 자동 이어 담기 공용) — 새 판부터
@@ -1221,11 +1225,12 @@
     if (!add.length) return false;
     await sqSave({ add }); return true;
   }
+  let selT = null; // 주소로 잠깐 고른 공대 (저장 안 함)
   async function mountSquad(el, go, L0) {
     let L = await sqLoad(); if (!ZIN.size) await fillZin();
     if (!mountSquad._af) { mountSquad._af = 1; try { if (await sqAutoFollow(L, L0)) L = await sqLoad(); } catch (e) {} setTimeout(() => { mountSquad._af = 0; }, 60e3); } (L || []).forEach(e => (e.ids || []).forEach(x => { if (x && !x.zin && ZIN.get(x.id)) x.zin = ZIN.get(x.id); })); if (!el.isConnected) return; // 예전에 담은 트라이도 이 PC 기록에 입장 시각이 있으면 채움 (다시 올리면 공개본에도 반영)
     const G = sqGroups || [], adm = !!D(), gName = id => (G.find(g => g.id === id) || {}).name || '';
-    let sel = lsGet(SQSEL_KEY, 'all'); if (sel !== 'all' && sel !== 'none' && !G.some(g => g.id === sel)) sel = 'all';
+    let sel = selT || lsGet(SQSEL_KEY, 'all'); if (sel !== 'all' && sel !== 'none' && !G.some(g => g.id === sel)) sel = 'all';
     const hasNone = L.some(e => !e.g || !G.some(g => g.id === e.g));
     const shown = L.filter(e => sel === 'all' || (sel === 'none' ? (!e.g || !G.some(g => g.id === e.g)) : e.g === sel));
     const chip = (k, t, n) => `<button type="button" class="sq-chip" data-g="${esc(k)}" aria-pressed="${sel === k}" style="display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line,#dddbe2);background:${sel === k ? 'var(--ink,#16151a)' : 'var(--bg,#f6f5f8)'};color:${sel === k ? '#fff' : 'inherit'};border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer">${esc(t)} <small style="opacity:.7">${n}</small></button>`;
@@ -1246,14 +1251,14 @@
     if (window.JamReview && window.JamReview.crumb) window.JamReview.crumb([sel === 'all' ? '전체' : sel === 'none' ? '공대 없음' : gName(sel), dv === 'diary' ? '공대 일지' : dv === 'fights' ? '전투 기록' : '']);
     box.querySelectorAll('.sq-vw [data-v]').forEach(b => b.addEventListener('click', async () => { if (b.dataset.v === dv) return; if (b.dataset.v === 'dash') { const d = document.querySelector('dialog.rv [data-t="dash"]'); if (d) d.click(); return; } lsSet(SQV_KEY, b.dataset.v); const g = box.querySelector(dv === 'diary' ? '.sq-diary' : '.dgrid'); if (g && g.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) await g.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(6px)' }], { duration: 160, easing: 'ease-in', fill: 'both' }).finished.catch(() => {}); redraw(); }));
     if (dv === 'diary') { const sa = box.querySelector('.sq-add'); if (sa) sa.hidden = true; setTimeout(() => window.JamDiary.mount(box.querySelector('.sq-diary'), sel), 0); }
-    box.querySelectorAll('.sq-chip').forEach(b => b.addEventListener('click', () => { lsSet(SQSEL_KEY, b.dataset.g); redraw(); }));
+    box.querySelectorAll('.sq-chip').forEach(b => b.addEventListener('click', () => { selT = null; lsSet(SQSEL_KEY, b.dataset.g); redraw(); }));
     const newG = async () => { const n = ((await JamUI.prompt('새 공격대 이름', '', { placeholder: '예: 목요 고정공대 · 극 파티', ok: '만들기' })) || '').trim(); if (!n) return null; const g = { id: 'g' + Date.now().toString(36), name: n.slice(0, 30) }; await sqSave({ groups: [g] }); return g; };
-    { const b = box.querySelector('.sq-new'); if (b) b.addEventListener('click', async () => { const g = await newG(); if (g) { lsSet(SQSEL_KEY, g.id); redraw(); } }); }
+    { const b = box.querySelector('.sq-new'); if (b) b.addEventListener('click', async () => { const g = await newG(); if (g) { selT = null; lsSet(SQSEL_KEY, g.id); redraw(); } }); }
     
     { const b = box.querySelector('.sq-pub'); if (b) b.addEventListener('click', async () => { b.disabled = true; b.textContent = '올리는 중…'; const one = sel !== 'all' && sel !== 'none'; let ok; if (one) { const g0 = G.find(g => g.id === sel) || {}; ok = (await sqSave({ groups: [{ id: sel, hide: !g0.hide }] })) && (await pubBusy); } else ok = await sqPublish(); redraw(); if (ok) (window.JamUI ? window.JamUI.alert : alert)(AU() ? '공대별로 올렸어요 · 사이트 반영까지 1~2분이에요' : '방문자 공개 완료 · 사이트 반영까지 1~2분'); }); }
     { const b = box.querySelector('.sq-slot'); if (b) b.addEventListener('click', () => slotDlg(sel, gName(sel), (G.find(g => g.id === sel) || {}).sl || {}, async sl => { await sqSave({ groups: [{ id: sel, sl }] }); redraw(); })); }
     { const b = box.querySelector('.sq-ren'); if (b) b.addEventListener('click', async () => { const n = ((await JamUI.prompt('공격대 이름 바꾸기', gName(sel), { ok: '바꾸기' })) || '').trim(); if (!n) return; await sqSave({ groups: [{ id: sel, name: n.slice(0, 30) }] }); redraw(); }); }
-    { const b = box.querySelector('.sq-rm'); if (b) b.addEventListener('click', async () => { const n = L.filter(e => e.g === sel).length; if (!await JamUI.confirm(`「${gName(sel)}」 공격대를 지울까?` + (n ? `\n안에 담긴 ${n}묶음은 지워지지 않고 「공대 없음」으로 감.` : ''))) return; await sqSave({ delG: [sel] }); lsSet(SQSEL_KEY, 'all'); redraw(); }); }
+    { const b = box.querySelector('.sq-rm'); if (b) b.addEventListener('click', async () => { const n = L.filter(e => e.g === sel).length; if (!await JamUI.confirm(`「${gName(sel)}」 공격대를 지울까?` + (n ? `\n안에 담긴 ${n}묶음은 지워지지 않고 「공대 없음」으로 감.` : ''))) return; await sqSave({ delG: [sel] }); selT = null; lsSet(SQSEL_KEY, 'all'); redraw(); }); }
     // ＋ 전투 추가: 공대 → 어디(토벌전·레이드) → 몇 트 ~ 몇 트
     { const b = box.querySelector('.sq-add'), F = box.querySelector('.sq-form'); if (b) b.addEventListener('click', () => {
       if (!F.hidden) { F.hidden = true; return; }
@@ -1585,7 +1590,10 @@
   setTimeout(() => { pruneOld().catch(() => {}); }, 15000);
 
 
+  // 주소 · 뒤로가기로 판 열기: 지금 묶음에 있는 판이면 화면을 안 비우고 갈아 끼움 · 아니면 공격대 묶음을 찾아서
+  function openNav(el, id, ok) { const T = S.tries, it = T && T.list && T.list.find(x => x.id === id); if (!it) { el.innerHTML = '<p class="hint">불러오는 중…</p>'; return openTry(el, id, null, '', null, ok); }
+    swapNext = view === 'fight' && host === el && el.querySelector(':scope > .lv-fx') ? 1 : 0; document.querySelectorAll('.lv-tr').forEach(n => n.remove()); T.ril = null; T._rk = T.list; host = el; modeNext = null; openFight(id, it.m, ''); }
   function openIn(el, id, month, who, mode) { host = el; modeNext = mode || null; openFight(id, month, who); }
 
-  window.JamLive = { slotMap, slotSig, slReady, _sq: { apply: sqApply, idsOf: sqIdsOf, keep: pruneKeep, pend: sqPend, flush: sqFlush, save: sqSave, publish: sqPublish, summarize, idxUpdate }, pruneOld, PARSER_V, clearOf, useOverlay, importLog, compare, getSum, zoneKind, setBack: f => { backTo = f; }, members, setMembers, ckGet, ckSet, canShare: () => !!D(), openTry, sq2: { status: sq2Status, migrate: sq2Migrate, groupOf: id => SQF.get(id) || null, file: SQ2F }, render, feed, connect, stop, list, mountSummary, isSq, sqLoad, sqGroups: () => sqGroups || [], openIn, get state() { return S; }, _end: () => S.fight && endFight(S.fight.last, 'test'), _dmgOf: dmgOf };
+  window.JamLive = { openNav, setSel: g => { selT = g || null; }, slotMap, slotSig, slReady, _sq: { apply: sqApply, idsOf: sqIdsOf, keep: pruneKeep, pend: sqPend, flush: sqFlush, save: sqSave, publish: sqPublish, summarize, idxUpdate }, pruneOld, PARSER_V, clearOf, useOverlay, importLog, compare, getSum, zoneKind, setBack: f => { backTo = f; }, members, setMembers, ckGet, ckSet, canShare: () => !!D(), openTry, sq2: { status: sq2Status, migrate: sq2Migrate, groupOf: id => SQF.get(id) || null, file: SQ2F }, render, feed, connect, stop, list, mountSummary, isSq, sqLoad, sqGroups: () => sqGroups || [], openIn, get state() { return S; }, _end: () => S.fight && endFight(S.fight.last, 'test'), _dmgOf: dmgOf };
 })();

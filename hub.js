@@ -821,6 +821,7 @@ html.jgated body{overflow:hidden}`;
     noPush = np | 0; try { openAt(k, o); } finally { noPush = 0; } return true;
   }
   function go(k, card) {
+    window.JamReviewGo = null;
     if (k === 'find' && cur === 'find' && window.JamWiki) { window.JamWiki.home(); return; } // 검색 화면에서 한 번 더 누르면 첫 모습으로
     if (!pass(k)) return;
     if (window.JamLater && lateK(k)) { later(k, () => go(k, card)); return; }
@@ -866,8 +867,8 @@ html.jgated body{overflow:hidden}`;
     { let b = null; try { b = sessionStorage.getItem('jamkeon.back'); sessionStorage.removeItem('jamkeon.back'); } catch (e) {} if (b && !lk0 && cur === 'hub' && b !== 'review' && b !== 'album') setTimeout(() => show(b), 60); } // 로그인하고 새로고침된 뒤: 보던 화면으로
     // 공대 일지에서 관리자 모드를 켜고 새로고침된 뒤: 쓰던 일지로 (날짜는 diary.js 가 이어서 엶)
     { let v = null; try { v = JSON.parse(sessionStorage.getItem('jamkeon.dyEd') || 'null'); } catch (e) {} if (v && Date.now() - v.t < 9e5 && cur === 'hub' && window.JamAdmin && window.JamAdmin.on) { let n = 0; const go = () => { if (cur !== 'hub' || ++n > 60) return; if (!window.JamAuth || !window.JamAuth.ready || locked() || xOff('review')) { setTimeout(go, 250); return; } show('review'); }; setTimeout(go, 60); } }
-    addEventListener('popstate', e => { const s = e.state || {}; if (s.rv || !s.jh && (/^#(eu=|radar$)/.test(location.hash) || LINK.test(location.hash))) return; show(s.jh || 'hub', false); if (s.jh && !s.wk && window.JamLink) window.JamLink.back(); }); // 게시판 주소를 직접 친 것은 link.js 가 받음
-    addEventListener('jam:review-close', () => { if (cur === 'review') { try { history.back(); } catch (e) { show('hub'); } } });
+    addEventListener('popstate', e => { const s = e.state || {}; if (s.rv) { if (!(window.JamReview && window.JamReview.isOpen())) { window.JamReviewGo = { s: location.hash.split('/').slice(1).map(decodeURIComponent), y: s.y, t: Date.now() }; if (cur === 'review') cur = 'hub'; show('review', false); } return; } if (!s.jh && (/^#(eu=|radar$)/.test(location.hash) || LINK.test(location.hash))) return; show(s.jh || 'hub', false); if (s.jh && !s.wk && window.JamLink) window.JamLink.back(); }); // 게시판 주소를 직접 친 것은 link.js 가 받음
+    addEventListener('jam:review-close', () => { if (cur === 'review' && !(history.state && history.state.rv)) { try { history.back(); } catch (e) { show('hub'); } } });
     // 연말 앨범을 볼 수 있는 사람이면 손글씨 글꼴을 한가할 때 미리 받아 둠 (album-font.js)
     let wN = 0; const warmAl = () => { if (xOff('album')) { if (++wN < 6) setTimeout(warmAl, 2500); return; } const q = document.createElement('script'); q.src = './album-font.js?v=' + ((document.querySelector('script[src*="hub.js?v="]') || { src: '' }).src.split('v=')[1] || ''); q.onload = () => window.JamAlbumFont.warm(); document.head.appendChild(q); };
     setTimeout(() => window.requestIdleCallback ? requestIdleCallback(warmAl, { timeout: 1500 }) : warmAl(), 900);

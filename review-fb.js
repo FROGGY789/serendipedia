@@ -867,7 +867,7 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
     ov.querySelector('.fbx').addEventListener('click', close);
     ov.addEventListener('click', e => { if (e.target === ov) close(); });
     let turn = 0;
-    const put = async (id, t, ex) => { const k = ++turn, m = ov.querySelector('.m'), h = ov.querySelector('.rh'); if (off) { off(); off = null; } h.innerHTML = ''; m.textContent = '불러오는 중…';
+    const put = async (id, t, ex) => { ov._nv = [String(id || (sum0 && sum0.id) || ''), ex && ex.all ? null : Math.round(t || 0)]; const k = ++turn, m = ov.querySelector('.m'), h = ov.querySelector('.rh'); if (off) { off(); off = null; } h.innerHTML = ''; m.textContent = '불러오는 중…';
       try { const o = await rpMount(h, m, R, id, t, zone, sum0, ex); if (k !== turn || !ov.isConnected) { if (o) o(); } else off = o; } catch (e) { if (k === turn) m.textContent = '리플레이를 못 불러왔어요 (' + (e.message || e) + ')'; } };
     if (seq && seq.length > 1) {
       const w = document.createElement('div'); w.className = 'sq'; w.setAttribute('role', 'group'); w.setAttribute('aria-label', '판 고르기'); w.innerHTML = seq.map((x, i) => `<button type="button" aria-pressed="${x.id === id && x.t === t}">${x.n}트</button>`).join(''); ov.querySelector('.hd .m').before(w);
