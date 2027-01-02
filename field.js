@@ -116,7 +116,7 @@
   const KING = new Set([1329, 1364, 1404, 1423]), CROWN = '<svg class="kg" viewBox="0 0 20 16" role="img" aria-label="지역 왕 마물"><path d="M2.600 14.500 1 4.200l5 3.600L10 1l4 6.800 5-3.600-1.600 10.300z"/></svg>';
   const shortPill = (s, now) => s.any ? '' : s.live ? `<span class="pl ok">${mins(s.until, now)} 남음</span>` : s.next ? `<span class="pl ac" title="${hm(s.next)}">${mins(s.next, now)} 뒤</span>` : ''; // 목록 한 줄용
   // 날씨 · 밤 조건이 누구 것인지: 밤은 늘 조건 몬스터, 날씨는 조건 몬스터에 적힌 것만 그쪽이고 나머지는 마물 자신
-  const whoL = n => { const t = n.trig && n.trig.ko ? n.trig : null, tw = t && t.weather || [], my = n.w.filter(w => !tw.includes(w)), a = [...(t && n.night ? ['밤'] : []), ...n.w.filter(w => tw.includes(w))]; if (!t && n.night) my.push('밤'); return [...(a.length ? [`조건 몬스터: ${a.join(' · ')}에만`] : []), ...(my.length ? [`마물: ${my.join(' · ')}에만`] : [])]; };
+  const whoL = (n, full) => { const t = n.trig && n.trig.ko ? n.trig : null, tw = t && t.weather || [], my = n.w.filter(w => !tw.includes(w)), a = [...(t && n.night ? ['밤'] : []), ...n.w.filter(w => tw.includes(w))]; if (!t && n.night) my.push('밤'); return [...(a.length ? [`${full ? `쫄(${t.ko})` : '쫄'}이 ${a.join(' · ')}에만 떠요`] : []), ...(my.length ? [`본몹이 ${my.join(' · ')}에만 떠요`] : [])]; };
   const condPills = n => n.w.map(wxPill).join('') + (n.night ? '<span class="pl warn">밤</span>' : '');
   const xy = (x, y) => x != null && x !== '' ? `<span class="xy">${(+x).toFixed(1)}, ${(+y).toFixed(1)}</span>` : '';
   const dots = n => n.els.map(e => `<i class="el" style="background:${EL[e] || '#888'}"></i>`).join('');
@@ -292,7 +292,7 @@
   function popHtml(z, n, now) {
     const s = stat(z, n, now), pt = S.pt === 1 || S.pt === 2 ? S.pt : 0, T = n.tips || {};
     return `<div class="pop pe" role="region" aria-label="${esc(n.ko)}"><div class="pel"><div class="phr">${n.ph & 1 ? `<img src="${BASE}assets/eumob/${n.fate}.webp?v=${VER}" alt="${esc(n.ko)} 생김새" draggable="false">` : ''}<button type="button" class="phx" data-close aria-label="닫기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button><div class="pht"><b class="${n.ko.length > 11 ? 'lg' : ''}">${dots(n)}${esc(n.ko)}</b><small><span class="nw">레벨 ${n.lv0}</span> · <span class="nw">돌발 「${esc(n.fk || '')}」</span>${n.x ? ` · <span class="nw">${n.x.toFixed(1)}, ${n.y.toFixed(1)}</span>` : ''}</small></div></div>
-      <div class="pcs">${stPill(s, now)}${whoL(n).map(w => `<span class="pl wx">${esc(w)}</span>`).join('')}${s.any ? pill('ok', '날씨 · 시간 상관없음') : ''}</div></div>${perHtml([[0, '부르기', 0, callHtml(n) + tipHtml(T.c)], [1, '기믹', (n.mech || []).length, mechHtml(n) + tipHtml(T.m)], [2, '보상', (n.drops || []).length, dropHtml(n) + tipHtml(T.r)]], pt)}</div>`;
+      <div class="pcs">${stPill(s, now)}${whoL(n, 1).map(w => `<span class="pl wx">${esc(w)}</span>`).join('')}${s.any ? pill('ok', '날씨 · 시간 상관없음') : ''}</div></div>${perHtml([[0, '부르기', 0, callHtml(n) + tipHtml(T.c)], [1, '기믹', (n.mech || []).length, mechHtml(n) + tipHtml(T.m)], [2, '보상', (n.drops || []).length, dropHtml(n) + tipHtml(T.r)]], pt)}</div>`;
   }
   /* ---------- 지도는 늘 보이고 오른쪽만 탭 (에우레카 · 보즈야 · 초승달이 같이 쓰는 틀) ----------
    *   o = { bar 구역 탭 html, strip 날씨 띠, map 지도 칸, T: [[열쇠, 그림, 이름, 글 html]…] } · 첫 칸 'ls' = 목록(.side) + 설명([data-r=dt])
