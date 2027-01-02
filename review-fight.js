@@ -2363,12 +2363,12 @@
     const AUTO = /^(공격|사격|attack|shot|auto-?attack|평타|combined dots|지속 피해.*|unknown_.*|빛의 치유|요정의 속삭임|빛의 순환|요정의 빛|embrace|whispering dawn|fey illumination)$/i; // 끝 몇 개 = 학자 요정(펫) 힐이 맞은 것처럼 잡히는 경우
     // 피할 수 있던 피격(1~2명만 · 탱커만 맞은 것 제외)과 그 순간 맞은 사람의 자리: 무리에서 떨어져 있었나(far) / 무리 안이었나(pack)
     const pain = new Map();
-    const pg = n => pain.get(n) || pain.set(n, { n, hits: 0, deaths: 0, casts: 0, far: 0, pack: 0, ts: [], who: {} }).get(n);
+    const pg = n => pain.get(n) || pain.set(n, { n, hits: 0, deaths: 0, casts: 0, far: 0, pack: 0, ts: [], tn: [], who: {} }).get(n);
     if (dc) {
       dc.CL.forEach(c => {
         if (AUTO.test(String(c.n || '').trim())) return;
         const mi = missIds(c, id => role.get(id)); if (!mi.length) return;
-        const g = pg(c.n); g.casts++; g.hits += mi.length; g.ts.push(c.t);
+        const g = pg(c.n); g.casts++; g.hits += mi.length; g.ts.push(c.t); g.tn.push([Math.round(c.t), mi.length]);
         mi.forEach(tid => {
           const wp = S.players.find(p => p.id === tid); if (wp) g.who[wp.name] = (g.who[wp.name] || 0) + 1;
           const me = pAt(tid, c.t); if (!me) return;
@@ -2421,7 +2421,7 @@
       wipe: dc && dc.wipe ? { t: dc.wipe.t, sk: dc.wipe.first.kb ? abName(S, dc.wipe.first.kb.g) : dc.wipe.first.d.by, cat: dc.wipe.first.cat, chain: dc.wipe.chain.length } : null,
       timeout: !S.fight.kill && S.deaths.length < half,
       mc: (() => { const M = {}, last = {}; const er = (o.replay && o.replay.er) || []; if (er.length) { er.forEach(r => { const n = String(r[1] || '').trim(); if (!n || AUTO.test(n)) return; const t = Math.round(r[0]); if (last[n] != null && t - last[n] <= 1500) return; last[n] = t; (M[n] = M[n] || []).push(t); }); } else if (dc) dc.CL.forEach(c => { if (AUTO.test(String(c.n || '').trim())) return; (M[c.n] = M[c.n] || []).push(Math.round(c.t)); }); return Object.entries(M); })(),
-      pain: [...pain.values()].map(g => ({ n: g.n, hits: g.hits, deaths: g.deaths, casts: g.casts, far: g.far, pack: g.pack, who: g.who, t: g.ts.length ? Math.min(...g.ts) : null })),
+      pain: [...pain.values()].map(g => ({ n: g.n, hits: g.hits, deaths: g.deaths, casts: g.casts, far: g.far, pack: g.pack, who: g.who, tn: g.tn, t: g.ts.length ? Math.min(...g.ts) : null })),
       big: dc ? dc.big.map(b => ({ n: b.n, t: b.t, raid: b.raid, hit: b.hit, party: b.party, by: byOf(b), en: b.en, shield: b.shield, dead: b.dead.length, tankNoMit: b.tankMit ? b.tankMit.filter(x => !x.on.length).length : 0 })) : [],
       burst: { n: W.length, synced: W.filter(w => !w.miss.length && w.u.every(r => r.t - w.u[0].t <= 4000)).length, late: W.reduce((a, w) => a + w.u.filter(r => r.t - w.u[0].t > 4000).length, 0), miss: W.reduce((a, w) => a + w.miss.length, 0) },
       spl: dc && dc.spl ? dc.spl.map(q => ({ n: q.n, t: q.t, c: q.carN, x: q.exN, d: q.deadN })) : [],
