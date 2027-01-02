@@ -1,0 +1,24 @@
+{
+ "_": "로고스 추천 조합 출처 (2027-01-02 확인) · 여러 곳에서 겹치는 세트만 넣음",
+ "src": [
+  "http://ff-14.sub.jp/quest/eureka-4-8-3.html ~ -7.html",
+  "https://upepep.blogspot.com/2019/02/ff14_20.html",
+  "https://guide.contentachievers.com/guides/eureka (피로스 · 히다토스 · BA 탱커/힐러/딜러)",
+  "https://materiaraiding.com/fieldops/ba",
+  "https://www.inven.co.kr/board/ff14/4338/5416"
+ ],
+ "price": {
+  "date": "2027-01-02",
+  "shard": {
+   "신예": 899,
+   "숙련": 289,
+   "방해": 1411,
+   "봉인": 9900,
+   "정찰": 10000,
+   "지원": 25000,
+   "공격": 47999,
+   "치유": 120000,
+   "수비": 220000
+  }
+ }
+}

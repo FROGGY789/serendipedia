@@ -49,7 +49,7 @@
   let D = null, dP = null, host = null, root = null, S = null, tickT = 0, popT = 0;
 
   /* ---------- 저장 ---------- */
-  // S = { v:1, tab, rt{탭: 오른쪽 칸}, cl(설명 닫음), au(저절로 고른 마물), z(지역 순번), sel(고른 마물 돌발 번호), pt(설명 탭 0 부르기 · 1 기믹 · 2 보상), q, ord:'t'|'lv', L:{ae,nm,tr,ar}, ba(무기고 펼침), arm(무기고 탭), box(상자 확률 탭), bxs(상자 확률: 고른 상자 · 순서), lz(로고스 지역) }
+  // S = { v:1, tab, rt{탭: 오른쪽 칸}, cl(설명 닫음), au(저절로 고른 마물), z(지역 순번), sel(고른 마물 돌발 번호), pt(설명 탭 0 부르기 · 1 기믹 · 2 보상), q, ord:'t'|'lv', L:{ae,nm,tr,ar}, ba(무기고 펼침), arm(무기고 탭), box(상자 확률 탭), bxs(상자 확률: 고른 상자 · 순서), lgs(로고스 탭 — field-logos.js) }
   function load() {
     let j = null; try { j = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
     const o = Object.assign({ v: 1, tab: 'eureka', z: 0, sel: 0, q: '', ord: 't', L: { ae: 1, nm: 1, tr: 1, ar: 1 }, arm: 0, lz: '', dk: 'potd', df: {} }, j && j.v === 1 ? j : {});
@@ -311,7 +311,7 @@
     const g = root && root.querySelector('.fxg'); if (!g || !g.querySelector(`[data-fxp="${k}"]`)) return;
     S.rt[S.tab] = k; save(); if (g.dataset.on === k) return; g.dataset.on = k;
     g.querySelectorAll('.fxk').forEach(b => { const on = b.dataset.fxk === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-    g.querySelectorAll('.fxp').forEach(e => { e.hidden = e.dataset.fxp !== k; }); slides();
+    g.querySelectorAll('.fxp').forEach(e => { e.hidden = e.dataset.fxp !== k; }); slides(); lgx();
   }
   // 지도 칸 = 화면에 남은 높이만큼 네모 (넓은 화면)
   function fit() {
@@ -365,15 +365,14 @@
       + box('💠 한 속성에 넣은 마정석', `<div class="pwr">${h.pow.map((v, i) => `<div><b>+${v}%</b><i style="height:${v}%"></i><small class="nw">${i + 1}개</small></div>`).join('')}</div>${fu(h.mg)}`)
       + box('🔓 마정석 칸 여는 법', fk(h.slot, false) + `<p>${esc(h.slotn)}</p>${f ? `<p class="fac">${esc(z.short)} 마정석 배열기 ${txt(`(${f.x.toFixed(1)}, ${f.y.toFixed(1)})`)}</p>` : ''}`));
   }
-  function lgHtml() {
-    const lg = D.logos, h = D.sh, zs = [...new Set(lg.actions.map(a => a.zone).filter(Boolean))], lz = zs.includes(S.lz) ? S.lz : '', acts = lg.actions.filter(a => !lz || a.zone === lz), rate = lg.successRate || {};
-    return `<div class="fxfl">${h.lg.map(([t, d], i) => `<div><u>${i + 1}</u><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('')}</div>
-      ${two(box('📌 알아 둘 것', fu(h.lgn)) + box('🎲 기억을 여러 개 넣으면', `<div class="pwr">${Object.keys(rate).map(k => `<div><b>${rate[k]}%</b><i style="height:${rate[k]}%"></i><small class="nw">${esc(k)}개</small></div>`).join('')}</div><p>성공할 확률이에요. 피로스 · 히다토스 · 무기고에서만 써요.</p>`))}
-      <div class="bands lzb"><button type="button" class="lvb${!lz ? ' on' : ''}" data-lz="">전체 ${lg.actions.length}</button>${zs.map(x => `<button type="button" class="lvb${lz === x ? ' on' : ''}" data-lz="${esc(x)}">${esc(x)} ${lg.actions.filter(a => a.zone === x).length}</button>`).join('')}</div>
-      ${acts.some(a => a.recipesUnverified) ? '<p>「확인 중」 조합은 게임 안에서 한 번 더 확인해 주세요.</p>' : ''}
-      <div class="acts">${acts.map(a => `<div class="act"><div class="ah"><b class="nw">${esc(a.ko)}</b>${pill(a.unlimited ? 'ok' : '', a.unlimited ? '횟수 제한 없음' : a.maxUses ? a.maxUses + '회' : '')}${a.zone ? pill('', a.zone) : ''}</div>
-        ${a.jobs ? `<div class="aj">${esc(a.jobs)}</div>` : ''}<div class="ae2">${esc(a.effect || '')}</div>
-        ${(a.recipes || []).length ? `<div class="rc">${a.recipes.map(r => `<span class="rcp">${(r.mnemes || []).map(m => `<span class="mn1">${esc(m.ko)}</span>`).join('<i>+</i>')}</span>`).join('<em>또는</em>')}${a.recipesUnverified ? chk : ''}</div>` : ''}</div>`).join('')}</div>`;
+  // 로고스 탭 (field-logos.js) — 탭을 처음 열 때만 받아 옴
+  const lgHtml = () => '<div data-lgx><p class="none">불러오는 중이에요…</p></div>';
+  let lgP = null;
+  function lgx() {
+    const el = root && root.querySelector('[data-fxp="lg"]:not([hidden]) [data-lgx]'); if (!el) return;
+    if (window.JamLogos) { if (!el._lg) window.JamLogos.mount(el, { S: () => S, save: () => save(), D, esc, BASE, VER }); return; }
+    if (!lgP) lgP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = BASE + 'field-logos.js?v=' + VER; s.onload = () => (window.JamLogos ? ok() : no()); s.onerror = () => { s.remove(); no(); }; document.head.appendChild(s); })
+      .then(() => lgx()).catch(() => { lgP = null; const e = root && root.querySelector('[data-lgx] .none'); if (e) e.innerHTML = '로고스 화면을 못 받았어요 <button type="button" class="bt gh" data-ddre>다시 받기</button>'; });
   }
   function rwHtml() {
     const kinds = [...new Set((D.rewards || []).map(r => r.kind))];
@@ -503,7 +502,7 @@
     const open = [...root.querySelectorAll('details.acc')].reduce((o, d) => (o[d.dataset.acc] = d.open, o), {});
     const rm = inRoom(), nm = (TABS.find(t => t[0] === S.tab) || [])[2], LC = { eureka: 'data-lec="1"', bz: 'data-bzlec="1"', cr: 'data-crlec="1"' }[S.tab], rdy = S.tab === 'eureka' ? !!D : S.tab === 'bz' ? !!BZ : !!CR;
     root.innerHTML = `<div class="jfd${S.tab === 'dd' ? '' : ' fx'}${rm ? ' inrm' : ''}">${S.tab === 'dd' ? `<div class="top2"><h1 class="nw">특수필드</h1>${TB(T, 1)}<button type="button" class="intro" data-ddlec="${esc(S.dk)}"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.6v10.8c0 .5.6.8 1 .5l8-5.4a.6.6 0 0 0 0-1L5 2.1c-.4-.3-1 0-1 .5z" fill="currentColor"/></svg>처음이라면 · 소개 보기</button></div>` : `<div class="fxh"><h1 class="nw">${esc(nm)}</h1>${TB(T)}<div class="fxa">${S.tab === 'bz' || S.tab === 'cr' ? '<span class="pl sv"></span>' : ''}</div></div>${rm ? '' : ban(rdy ? LC : '')}`}${body}</div>`;
-    ddx(fresh === true); if (window.JamFieldBa) window.JamFieldBa.off(); bax(); boxx(); roomx();
+    ddx(fresh === true); if (window.JamFieldBa) window.JamFieldBa.off(); bax(); boxx(); roomx(); lgx();
     for (const k in open) { const d = root.querySelector(`details.acc[data-acc="${k}"]`); if (d) d.open = open[k]; }
     badge(); if (host) host.scrollTop = y; window.scrollTo(0, wy);
     fit(); if (document.fonts) document.fonts.ready.then(fit); wireMap(); slide(root, '.tabs', '.tab.on'); slides();
@@ -578,7 +577,6 @@
     if (d.close != null) { S.sel = S.au = 0; S.cl = 1; save(); tick(); return; }
     if (d.lay) { S.L[d.lay] = S.L[d.lay] ? 0 : 1; save(); tick(); return; }
     if (d.ord) { S.ord = d.ord; save(); redrawPart(); return; }
-    if (d.lz != null) { S.lz = d.lz; save(); const e = root.querySelector('[data-fxp="lg"]'); if (e) e.innerHTML = lgHtml(); slides(); return; }
   }
   // 한 줄로 쌓이는 화면(폰): 지도가 안 보이면 지도로
   function toMap() { const g = root.querySelector('.fxg'), m = root.querySelector('.mapc'), q = m && m.getBoundingClientRect(); if (g && q && getComputedStyle(g).gridTemplateColumns.split(' ').length < 2 && (q.top < 0 || q.top > innerHeight * .5)) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -753,7 +751,6 @@
 .jfd .rate{display:flex;gap:6px;align-items:flex-end;height:86px;margin:6px 0 10px}
 .jfd .rate div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px;min-width:0}
 .jfd .rate i{width:100%;background:var(--acb);border-radius:6px 6px 0 0;max-height:52px}.jfd .rate b{font-size:11px;color:var(--act);order:-1}.jfd .rate small{font-size:10.5px}
-.jfd .lzb{margin:4px 0 6px}
 .jfd .acts,.jfd .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:8px}
 .jfd .act,.jfd .itm{background:var(--in);border:1px solid var(--ln);border-radius:12px;padding:9px 11px;min-width:0}
 .jfd .ah{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.jfd .ah b{color:var(--tx);font-size:13.5px;margin-right:2px}
