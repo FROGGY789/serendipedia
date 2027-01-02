@@ -1405,14 +1405,14 @@ html.jprinting .jdprint{display:block;color:#151320;font:13px/1.55 "Pretendard",
     addCss();
     const st = load(S, api), M = model(S, st), C = M.C, L = slides(S, M), SS = steps(C);
     const host = (S.el && S.el.closest('dialog')) || document.body;
-    const ov = document.createElement('div'); ov.className = 'jdpp cast'; ov.tabIndex = -1;
+    const ov = document.createElement('div'); ov.className = 'jdpp cast'; ov.tabIndex = -1; const p0 = window.JamPptAt ? window.JamPptAt('talk') : 0; /* 주소에 적힌 장 (review.js) */
     ov.innerHTML = `<div class="stage">${L.map(o => `<div class="sl ${o.cls || ''}">${o.h}</div>`).join('')}</div><div class="bar"><button type="button" class="x" aria-label="닫기" title="닫기 (Esc)">✕</button><div class="dots">${L.map((_, k) => `<i data-k="${k}"></i>`).join('')}</div><button type="button" class="fs" title="전체 화면 (F)">⛶ 전체 화면</button><span class="pg"></span></div>
       <div class="tz" aria-hidden="true"></div><nav class="toc" aria-label="슬라이드 목차"><div class="tch">목차</div>${(() => { let g0 = null, h = ''; L.forEach((o, k) => { const g = o.g || ''; if (g !== g0) { h += `${g0 !== null ? '</ol>' : ''}<div class="tcg">${esc(g)}</div><ol>`; g0 = g; } h += `<li><button type="button" data-tk="${k}"><em>${k + 1}</em><span>${esc(o.t || '')}</span></button></li>`; }); return h + '</ol>'; })()}</nav>`;
     host.appendChild(ov); requestAnimationFrame(() => ov.classList.add('on')); ov.focus();
     const toc = ov.querySelector('.toc'); let tocT = 0; const tocOn = on => { clearTimeout(tocT); if (on) toc.classList.add('on'); else tocT = setTimeout(() => toc.classList.remove('on'), 220); };
     ov.querySelector('.tz').addEventListener('mouseenter', () => tocOn(1)); toc.addEventListener('mouseenter', () => tocOn(1)); toc.addEventListener('mouseleave', () => tocOn(0));
     toc.addEventListener('click', e => { const b = e.target.closest('[data-tk]'); if (!b) return; e.stopPropagation(); go(+b.dataset.tk); toc.classList.remove('on'); });
-    let cur = -1, live = []; const N = L.length, sl = ov.querySelectorAll('.sl');
+    let cur = -1, live = []; ov._pg = () => Math.max(0, cur); const N = L.length, sl = ov.querySelectorAll('.sl');
     const kill = () => { live.forEach(f => { try { f(); } catch (e) {} }); live = []; };
     const mountAll = i => { const o = L[i], el = sl[i];
       el.querySelectorAll('.v3').forEach(v => { v.innerHTML = '';
@@ -1443,7 +1443,7 @@ html.jprinting .jdprint{display:block;color:#151320;font:13px/1.55 "Pretendard",
     ov.querySelector('.x').addEventListener('click', close); ov.querySelector('.fs').addEventListener('click', fs);
     ov.querySelectorAll('.dots i').forEach(d => d.addEventListener('click', ev => { ev.stopPropagation(); go(+d.dataset.k); }));
     ov.querySelector('.stage').addEventListener('click', e => { const gk = e.target.closest('[data-gok]'); if (gk) { go(L.findIndex(o => o.tele === gk.dataset.gok)); return; } if (e.target.closest('.v3:not([data-v=tele]),.fbr,.fo,.cmpS .vs2')) return; const r = e.currentTarget.getBoundingClientRect(); go(e.clientX < r.left + r.width / 3 ? cur - 1 : cur + 1); });
-    go(at ? Math.max(0, L.findIndex(o => o.tele === at)) : 0);
+    go(at ? Math.max(0, L.findIndex(o => o.tele === at)) : p0);
   }
   window.JamDeep = { has: z => !!cfgOf(z), view, bind, ppt, proposal, _one: one, _scene: idealScene, _track: track };
 })();

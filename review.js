@@ -719,15 +719,15 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
    * #review                      카드 전체          #review/g/공대        그 공대 카드       #review/diary/공대/날   공대 일지
    * #review/board·logs·set·live·dash  위쪽 탭        #review/logs/cmp      트라이 비교(내 기록)
    * #review/f전투번호/메뉴/고른 것/겹친 창            #review/ff/보고서/판/탭   FFLogs 기록
-   *   고른 것 = p사람번호 · 세부 탭 · t판 · i줄번호 (없으면 -) · 겹친 창 = ppt · lesson · talk · play.전투번호[.밀리초] (여러 겹이면 ~ 로 이음)
+   *   고른 것 = p사람번호 · 세부 탭 · t판 · i줄번호 (없으면 -) · 겹친 창 = ppt[.장] · lesson[.장] · talk[.장] · play.전투번호[.밀리초] (장은 1부터 · 첫 장이면 안 적음 · 장을 넘기는 건 새 칸을 안 만들고 지금 칸을 고쳐 씀) (여러 겹이면 ~ 로 이음)
    * 방문 기록 한 칸(history.state) = { jh, rv: 1, d: 공격대 안에서 몇 번째 칸, k: 화면, l: [겹친 창], lp: 겹친 창 때문에 생긴 칸 수, y: 스크롤 }
    *   화면이 바뀐 걸 0.25초마다 · 누를 때마다 보고, 사람이 눌러서 바뀐 것만 새 칸을 만듦 (저절로 바뀐 것 · 목록에서 줄 고르기는 지금 칸을 고쳐 씀) */
-  const LY = [['ppt', '.fbppt'], ['lesson', '.tppt'], ['talk', '.jdpp'], ['play', '.fbrp'], ['share', '.jshare'], ['guide', 'dialog.a3d[open]'], ['card', '#jnl-pop']], LOPEN = /^(ppt|lesson|talk|play\.[fx][\w-]+(\.\d+)?)$/;
+  const LY = [['ppt', '.fbppt'], ['lesson', '.tppt'], ['talk', '.jdpp'], ['play', '.fbrp'], ['share', '.jshare'], ['guide', 'dialog.a3d[open]'], ['card', '#jnl-pop']], LOPEN = /^((ppt|lesson|talk)(\.\d{1,3})?|play\.[fx][\w-]+(\.\d+)?)$/;
   const NV = { d: 0, aim: null, u: 0, y: 0, q: 0, L: [] }; let cmpAt = null, ffAt = null;
   const nnum = id => window.JamAsk.num(id), nid = s => s[0] === 'f' ? 'act-' + s.slice(1) : s.slice(1);
   // 지금 떠 있는 겹친 창 (뜬 순서대로) → [이름, 요소]
   function layers() {
-    const on = []; LY.forEach(([n, s]) => document.querySelectorAll(s).forEach(e => { if (/^\./.test(s) && !e.classList.contains('on')) return; on.push([n === 'play' && e._nv ? `play.${nnum(e._nv[0])}${e._nv[1] == null ? '' : '.' + e._nv[1]}` : n, e]); }));
+    const on = []; LY.forEach(([n, s]) => document.querySelectorAll(s).forEach(e => { if (/^\./.test(s) && !e.classList.contains('on')) return; on.push([n === 'play' && e._nv ? `play.${nnum(e._nv[0])}${e._nv[1] == null ? '' : '.' + e._nv[1]}` : e._pg && e._pg() ? `${n}.${e._pg() + 1}` : n, e]); }));
     return (NV.L = NV.L.filter(e => on.some(x => x[1] === e)).concat(on.map(x => x[1]).filter(e => !NV.L.includes(e)))).map(e => on.find(x => x[1] === e));
   }
   function shutLayer(e) { try { if (e.matches('.jshare')) window.JamShare.close(); else if (e.matches('dialog')) e.close(); else if (e._bye) e._bye(); else e.remove(); } catch (x) { e.remove(); } }
@@ -761,7 +761,7 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
         if (l.length < A.l.length && !A.c) { if (!A.op) { A.op = 1; A.t = Math.max(A.t, now + 45000); openLayer(A.l[l.length]); } else if (l.length > (A.n || 0)) { A.n = l.length; openLayer(A.l[l.length]); } return; }
         NV.aim = null; A = null; if (st.k === keyS(a)) { put(0, mk(st, { d: st.d || 0, k: st.k, l, lp: Math.min(st.lp || 0, l.length), y: st.y }), hashOf(segOf(a, l))); return; }
       }
-      if (!A) { put(0, mk(st, { d: st.d || 0, k: keyS(a), l, lp: Math.min(st.lp || 0, l.length) }), hashOf(segOf(a, l))); return; }
+      if (!A) { if (!a) return; put(0, mk(st, { d: st.d || 0, k: keyS(a), l, lp: Math.min(st.lp || 0, l.length) }), hashOf(segOf(a, l))); return; }
     }
     if (!a) return; const k = keyS(a), h = hashOf(segOf(a, l)), sl = st.l || [], me = { d: st.d || 0, k, l, lp: st.lp || 0, y: st.y }, next = lp => { put(0, mk(st, Object.assign({}, st, { y: NV.y })), location.hash); NV.d = (st.d || 0) + 1; put(1, mk(st, { d: NV.d, k, l, lp }), h); };
     if (st.k == null) return put(0, mk(st, Object.assign(me, { lp: 0 })), h);
@@ -772,9 +772,11 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
   }
   // 돌아온 화면의 스크롤 자리 (내용이 다 그려질 때까지 잠깐 · 사람이 굴리면 그만)
   let yOff = null; function keepY(y) { if (yOff) yOff(); const t0 = Date.now(), iv = setInterval(() => { if (Date.now() - t0 > 1600 || Math.abs(bd.scrollTop - y) < 3 && Date.now() - t0 > 500) return yOff && yOff(); bd.scrollTop = y; }, 60), off = () => { clearInterval(iv); ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(e => dlg.removeEventListener(e, off, true)); yOff = null; }; yOff = off; ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(e => dlg.addEventListener(e, off, { capture: true, passive: true })); }
+  let PA = null; window.JamPptAt = n => { const a = PA; PA = null; return a && a.n === n && Date.now() - a.t < 60000 ? a.i : 0; }; // PPT를 주소로 열 때 몇 번째 장부터인지 (한 번 쓰면 비움)
   function openLayer(n) {
     const J = window.JamAsk, S = J && J.cur(), FB = window.JamFB; if (!S || !S._api) return;
-    if (n === 'ppt') J.ppt(S); else if (n === 'lesson') J.auto(S, S.tuSub === 'long' ? 'long' : 'short'); else if (n === 'talk') J.auto(S, 'dp');
+    const P = /^(ppt|lesson|talk)(?:\.(\d{1,3}))?$/.exec(n); PA = P && +P[2] > 1 ? { n: P[1], i: +P[2] - 1, t: Date.now() } : null;
+    if (P) { if (P[1] === 'ppt') J.ppt(S); else J.auto(S, P[1] === 'talk' ? 'dp' : S.tuSub === 'long' ? 'long' : 'short'); }
     else if (/^play\./.test(n) && FB) { const x = n.split('.'), id = nid(x[1]), t = x[2] == null ? null : +x[2], ri = S.opt.ril && S.opt.ril.list || [], it = ri.find(q => String(q.id) === id), run = () => { if (!S.el.isConnected || NV.L.some(e => e.matches('.fbrp'))) return; if (t == null) FB.rpAll(S, S._api, ri.length ? ri : [{ id: S.code }], id); else FB.rpSeq(S, S._api, [{ id, n: it && it.n, t, ab: '' }]); };
       if (!it && id !== String(S.code) || !(!window.JamAuth || window.JamAuth.can('fight.timeline') !== 'h')) return; FB._load(S, S._api).then(run, run); }
   }
