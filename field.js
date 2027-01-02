@@ -49,7 +49,7 @@
   let D = null, dP = null, host = null, root = null, S = null, tickT = 0, popT = 0;
 
   /* ---------- 저장 ---------- */
-  // S = { v:1, tab, rt{탭: 오른쪽 칸}, cl(설명 닫음), au(저절로 고른 마물), z(지역 순번), sel(고른 마물 돌발 번호), pt(설명 탭 0 부르기 · 1 기믹 · 2 보상), q, ord:'t'|'lv', L:{ae,nm,tr,ar}, ba(무기고 펼침), arm(무기고 탭), box(상자 확률 탭), bxs(상자 확률: 고른 상자 · 순서), lgs(로고스 탭 — field-logos.js) }
+  // S = { v:1, tab, rt{탭: 오른쪽 칸}, cl(설명 닫음), au(저절로 고른 마물), z(지역 순번), sel(고른 마물 돌발 번호), pt(설명 탭 0 부르기 · 1 기믹 · 2 보상), q, ord:'t'|'lv', L:{ae,nm,tr,ar}, ba(무기고 펼침), arm(무기고 탭), box(상자 확률 탭), bxs(상자 확률: 고른 상자 · 순서), lgo(로고스 기술 탭), lgs(그 화면 상태 — field-logos.js) }
   function load() {
     let j = null; try { j = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
     const o = Object.assign({ v: 1, tab: 'eureka', z: 0, sel: 0, q: '', ord: 't', L: { ae: 1, nm: 1, tr: 1, ar: 1 }, arm: 0, lz: '', dk: 'potd', df: {} }, j && j.v === 1 ? j : {});
@@ -311,7 +311,7 @@
     const g = root && root.querySelector('.fxg'); if (!g || !g.querySelector(`[data-fxp="${k}"]`)) return;
     S.rt[S.tab] = k; save(); if (g.dataset.on === k) return; g.dataset.on = k;
     g.querySelectorAll('.fxk').forEach(b => { const on = b.dataset.fxk === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-    g.querySelectorAll('.fxp').forEach(e => { e.hidden = e.dataset.fxp !== k; }); slides(); lgx();
+    g.querySelectorAll('.fxp').forEach(e => { e.hidden = e.dataset.fxp !== k; }); slides();
   }
   // 지도 칸 = 화면에 남은 높이만큼 네모 (넓은 화면)
   function fit() {
@@ -365,11 +365,10 @@
       + box('💠 한 속성에 넣은 마정석', `<div class="pwr">${h.pow.map((v, i) => `<div><b>+${v}%</b><i style="height:${v}%"></i><small class="nw">${i + 1}개</small></div>`).join('')}</div>${fu(h.mg)}`)
       + box('🔓 마정석 칸 여는 법', fk(h.slot, false) + `<p>${esc(h.slotn)}</p>${f ? `<p class="fac">${esc(z.short)} 마정석 배열기 ${txt(`(${f.x.toFixed(1)}, ${f.y.toFixed(1)})`)}</p>` : ''}`));
   }
-  // 로고스 탭 (field-logos.js) — 탭을 처음 열 때만 받아 옴
-  const lgHtml = () => '<div data-lgx><p class="none">불러오는 중이에요…</p></div>';
+  // 「로고스 기술」 탭 (field-logos.js · 전체 너비) — 탭을 처음 열 때만 받아 옴
   let lgP = null;
   function lgx() {
-    const el = root && root.querySelector('[data-fxp="lg"]:not([hidden]) [data-lgx]'); if (!el) return;
+    const el = root && root.querySelector('[data-lgx]'); if (!el) return;
     if (window.JamLogos) { if (!el._lg) window.JamLogos.mount(el, { S: () => S, save: () => save(), D, esc, BASE, VER }); return; }
     if (!lgP) lgP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = BASE + 'field-logos.js?v=' + VER; s.onload = () => (window.JamLogos ? ok() : no()); s.onerror = () => { s.remove(); no(); }; document.head.appendChild(s); })
       .then(() => lgx()).catch(() => { lgP = null; const e = root && root.querySelector('[data-lgx] .none'); if (e) e.innerHTML = '로고스 화면을 못 받았어요 <button type="button" class="bt gh" data-ddre>다시 받기</button>'; });
@@ -391,7 +390,7 @@
   let baP = null;
   function bax() {
     const el = root && root.querySelector('[data-bax]'); if (!el) return;
-    if (window.JamFieldBa) { window.JamFieldBa.mount(el, { S: () => S, save: () => save(), slide, esc, BASE, VER, MAPURL, ovni: () => { S.arm = 0; S.box = 0; S.z = D.zones.findIndex(z => z.key === 'hydatos'); S.sel = 1424; S.au = S.cl = 0; S.rt.eureka = 'ls'; S.q = ''; aimF = true; save(); draw(); aim(); } }); return; }
+    if (window.JamFieldBa) { window.JamFieldBa.mount(el, { S: () => S, save: () => save(), slide, esc, BASE, VER, MAPURL, ovni: () => { S.arm = 0; S.box = 0; S.lgo = 0; S.z = D.zones.findIndex(z => z.key === 'hydatos'); S.sel = 1424; S.au = S.cl = 0; S.rt.eureka = 'ls'; S.q = ''; aimF = true; save(); draw(); aim(); } }); return; }
     if (!baP) baP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = BASE + 'field-ba.js?v=' + VER; s.onload = () => (window.JamFieldBa ? ok() : no()); s.onerror = () => { s.remove(); no(); }; document.head.appendChild(s); })
       .then(() => bax()).catch(() => { baP = null; const e = root && root.querySelector('[data-bax] .none'); if (e) e.innerHTML = '무기고 화면을 못 받았어요 <button type="button" class="bt gh" data-ddre>다시 받기</button>'; });
   }
@@ -416,15 +415,16 @@
     if (!D) return '<div class="card"><div class="none">에우레카 자료 받는 중…</div></div>';
     const z = zone();
     // 에우레카 오르토스 = 딥던전이지만 에우레카 쪽에 둠 (S.eo)
-    const rm = inRoom(), sub = S.eo || S.arm || S.box || rm;
-    const bar = `<div class="zbar" role="tablist">${D.zones.map((x, i) => `<button type="button" role="tab" aria-selected="${!sub && i === (S.z | 0)}" class="zt${!sub && i === (S.z | 0) ? ' on' : ''}" data-z="${i}"><span class="nw">${esc(x.short)}</span><i>Lv ${x.lv[0]}–${x.lv[1]}</i></button>`).join('')}<button type="button" role="tab" aria-selected="${!rm && !S.eo && !!S.arm}" class="zt${!rm && !S.eo && S.arm ? ' on' : ''}" data-arm><span class="nw">무기고</span><i>Lv 60</i></button><button type="button" role="tab" aria-selected="${!rm && !!S.eo}" class="zt${!rm && S.eo ? ' on' : ''}" data-zeo><span class="nw">오르토스</span><i>Lv 81–90</i></button><button type="button" role="tab" aria-selected="${!rm && !S.eo && !!S.box}" class="zt${!rm && !S.eo && S.box ? ' on' : ''}" data-boxx><span class="nw">상자 확률</span></button>${rm ? '<button type="button" role="tab" aria-selected="true" class="zt on" data-rmt><span class="nw">레이더</span></button>' : ''}</div>`;
+    const rm = inRoom(), sub = S.eo || S.arm || S.box || S.lgo || rm;
+    const bar = `<div class="zbar" role="tablist">${D.zones.map((x, i) => `<button type="button" role="tab" aria-selected="${!sub && i === (S.z | 0)}" class="zt${!sub && i === (S.z | 0) ? ' on' : ''}" data-z="${i}"><span class="nw">${esc(x.short)}</span><i>Lv ${x.lv[0]}–${x.lv[1]}</i></button>`).join('')}<button type="button" role="tab" aria-selected="${!rm && !S.eo && !!S.arm}" class="zt${!rm && !S.eo && S.arm ? ' on' : ''}" data-arm><span class="nw">무기고</span><i>Lv 60</i></button><button type="button" role="tab" aria-selected="${!rm && !!S.eo}" class="zt${!rm && S.eo ? ' on' : ''}" data-zeo><span class="nw">오르토스</span><i>Lv 81–90</i></button><button type="button" role="tab" aria-selected="${!rm && !S.eo && !!S.box}" class="zt${!rm && !S.eo && S.box ? ' on' : ''}" data-boxx><span class="nw">상자 확률</span></button><button type="button" role="tab" aria-selected="${!rm && !S.eo && !!S.lgo}" class="zt${!rm && !S.eo && S.lgo ? ' on' : ''}" data-lgo><span class="nw">로고스 기술</span></button>${rm ? '<button type="button" role="tab" aria-selected="true" class="zt on" data-rmt><span class="nw">레이더</span></button>' : ''}</div>`;
     const top = `<div class="fxt">${bar}</div>`;
     if (rm) return top + '<div data-rmx><div class="card"><div class="none">레이더 받는 중…</div></div></div>';
     if (S.eo) return top + DDX;
     if (S.box && !S.eo) return top + '<div data-bxx="eu"><div class="card"><div class="none">상자 확률 화면 받는 중…</div></div></div>';
+    if (S.lgo && !S.eo) return top + '<div class="card lgpg"><div data-lgx><p class="none">로고스 화면 받는 중…</p></div></div>';
     if (S.arm) return top + '<div data-bax><div class="card"><div class="none">무기고 화면 받는 중…</div></div></div>';
     if (!S.sel && !S.cl && innerWidth > 1100) { S.sel = sorted(z, now)[0].n.fate; S.au = 1; } // 넓은 화면: 제일 먼저 되는 마물을 펴 둠
-    return shell({ bar, strip: strip(z, now), map: mapCard(z, now), T: [['ls', '👑', '마물', lsHtml(sideHtml(z, now), dtHtml(z, now))], ['do', '📈', '할 일', doHtml(z)], ['el', '🔮', '속성', elHtml(z)], ['lg', '🧩', '로고스', lgHtml()], ['rw', '🎁', '보상', rwHtml()], ['kn', '📘', '알아 두기', knHtml()]] });
+    return shell({ bar, strip: strip(z, now), map: mapCard(z, now), T: [['ls', '👑', '마물', lsHtml(sideHtml(z, now), dtHtml(z, now))], ['do', '📈', '할 일', doHtml(z)], ['el', '🔮', '속성', elHtml(z)], ['rw', '🎁', '보상', rwHtml()], ['kn', '📘', '알아 두기', knHtml()]] });
   }
 
   /* ---------- 📖 입문 강의 PPT (54장) — field-eudeck.js 를 누를 때만 받아 옴 · start: 처음 열 장 ---------- */
@@ -480,7 +480,7 @@
     if (o.tab === 'bz' || o.tab === 'cr') { S.tab = o.tab; if (!S[o.tab] || typeof S[o.tab] !== 'object') S[o.tab] = {}; S[o.tab].bx = o.box ? 1 : 0; if (!o.box && !o.kind && o.z != null) S[o.tab].z = o.z ? 1 : 0; if (o.box) window.JamOpenAt = null; save(); return true; } // 어느 마물 · 기술인지는 field-bz.js · field-cr.js 가 읽고 비움
     window.JamOpenAt = null;
     if (o.tab === 'dd' || o.dd) { const k = ['potd', 'hoh', 'eo', 'pt'].includes(o.dd) ? o.dd : S.dk; if (k === 'eo') { S.tab = 'eureka'; S.eo = 1; S.room = 0; } else { S.tab = 'dd'; S.dk = k; } if (o.floor != null) S.df[k] = Math.max(0, o.floor | 0); }
-    else if (TABS.some(t => t[0] === o.tab)) { S.tab = o.tab; if (o.tab === 'eureka') { S.room = o.room ? 1 : 0; if (o.room) window.JamEuGo = typeof o.room === 'string' ? o.room : 'radar'; S.eo = 0; S.box = o.box ? 1 : 0; S.arm = o.arm ? 1 : 0; if (o.arm) S.as = o.as | 0; if (o.z != null) { S.z = +o.z; S.q = ''; S.sel = +o.fate || 0; S.cl = S.au = 0; aimF = !!o.fate; if (o.fate) S.rt.eureka = 'ls'; } } }
+    else if (TABS.some(t => t[0] === o.tab)) { S.tab = o.tab; if (o.tab === 'eureka') { S.room = o.room ? 1 : 0; if (o.room) window.JamEuGo = typeof o.room === 'string' ? o.room : 'radar'; S.eo = 0; S.box = o.box ? 1 : 0; S.lgo = o.lgo ? 1 : 0; S.arm = o.arm ? 1 : 0; if (o.arm) S.as = o.as | 0; if (o.z != null) { S.z = +o.z; S.q = ''; S.sel = +o.fate || 0; S.cl = S.au = 0; aimF = !!o.fate; if (o.fate) S.rt.eureka = 'ls'; } } }
     save(); return true;
   }
   function onOpenAt() { if (openAt()) { draw(true); if (host) host.scrollTop = 0; aim(); } }
@@ -562,10 +562,11 @@
     if (S.tab === 'cr' && CR && CR.click(b, e)) return;
     if (d.ddre != null) { draw(); return; }
     if (d.rmt != null) { S.room = 1; S.sel = 0; window.JamEuGo = 'radar'; save(); draw(); return; }
-    if (d.arm != null) { S.room = 0; S.arm = 1; S.eo = 0; S.box = 0; S.sel = 0; save(); draw(); return; }
-    if (d.boxx != null) { S.room = 0; S.box = 1; S.arm = 0; S.eo = 0; S.sel = 0; save(); draw(); return; }
-    if (d.zeo != null) { S.room = 0; S.eo = 1; S.arm = 0; S.box = 0; S.sel = 0; save(); draw(); return; }
-    if (d.z != null) { S.room = 0; S.eo = 0; S.arm = 0; S.box = 0; S.z = +d.z; S.sel = S.cl = S.au = 0; S.q = ''; PG = null; save(); draw(); return; }
+    if (d.arm != null) { S.room = 0; S.arm = 1; S.eo = 0; S.box = 0; S.lgo = 0; S.sel = 0; save(); draw(); return; }
+    if (d.lgo != null) { S.room = 0; S.lgo = 1; S.box = 0; S.arm = 0; S.eo = 0; S.sel = 0; save(); draw(); return; }
+    if (d.boxx != null) { S.room = 0; S.lgo = 0; S.box = 1; S.arm = 0; S.eo = 0; S.sel = 0; save(); draw(); return; }
+    if (d.zeo != null) { S.room = 0; S.eo = 1; S.arm = 0; S.box = 0; S.lgo = 0; S.sel = 0; save(); draw(); return; }
+    if (d.z != null) { S.room = 0; S.eo = 0; S.arm = 0; S.box = 0; S.lgo = 0; S.z = +d.z; S.sel = S.cl = S.au = 0; S.q = ''; PG = null; save(); draw(); return; }
     if (d.goxy) { const [x, y] = d.goxy.split(',').map(Number); goxy(x, y, d.n || ''); return; }
     if (d.more != null) { b.parentNode.classList.add('all'); return; }
     if (d.sel) { const k = +d.sel, pin = b.classList.contains('nm'); S.sel = S.sel === k && pin ? 0 : k; S.au = 0; S.cl = S.sel ? 0 : 1; PG = null; save(); if (S.sel) pane('ls'); tick();
@@ -839,7 +840,7 @@
   // 지금 보는 곳 (link.js) · 레이더 방은 field-room.js 가 주소를 따로 맡음
   function atNow() {
     if (!root || inRoom()) return null; const b = S[S.tab], k = S.tab === 'dd' ? S.dk : S.eo ? 'eo' : '', fl = k && S.df[k] ? [S.df[k]] : [];
-    if (k) return ['dd', k].concat(fl); if (S.tab === 'eureka') return S.arm || S.box ? ['eureka', S.arm ? 'arm' : 'box'] : !D ? ['eureka'] : ['eureka', zone().key].concat(S.au ? [] : S.sel || []);
+    if (k) return ['dd', k].concat(fl); if (S.tab === 'eureka') return S.arm || S.box || S.lgo ? ['eureka', S.arm ? 'arm' : S.box ? 'box' : 'logos'] : !D ? ['eureka'] : ['eureka', zone().key].concat(S.au ? [] : S.sel || []);
     return !b ? [S.tab] : b.bx ? [S.tab, 'box'] : [S.tab, b.z ? 2 : 1].concat(!b.au && /^[cfm]\d+$/.test(b.s || '') ? b.s : []);
   }
   window.JamField = { mount, unmount, at: atNow };
