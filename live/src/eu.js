@@ -16,6 +16,9 @@ const okF = (r, f) => Number.isInteger(f) && f >= EU_NM[r.z][0] && f <= EU_NM[r.
 export const euReset = (r, now) => { r.d = {}; r.log = []; r.c++; r.at = now; r.end = now + 10800000; return r; };
 // 사람 번호(= 체크 색): 방이 열려 있는 동안 한 사람에 하나 · 나가도 남에게 안 줌 · 다시 들어오면 그대로 (r.u 는 서버에만 있고 밖으로 안 보냄)
 export const euNum = (r, u, used = []) => { const M = r.u || (r.u = {}); if (!Object.hasOwn(M, u)) { const S = new Set([...used, ...Object.values(M), ...Object.values(r.d).map(x => x[2])]); let k = 0; while (S.has(k)) k++; M[u] = k; } return M[u]; };
+// 이름을 안 적은 사람은 꼬마 친구 이름 (한섭 공식 이름 · data/coll/minion.json) — 방마다 다른 데서 시작 · 한 방에서 안 겹침
+export const EU_PET = '베이비모스,뚱냥이,콩알여우,먼지토끼,깨알물범,꼬알라,미니텐더,통통 초코보,왕자 펭귄,레서판다,아기돼지,요정강아지,초코초코보,꼬마 청설모,우파루파,치즈냥,새싹 구부,모그리 인형,아기 올빼미,드워프 토끼,꼬마 양,달달이,미니 푸딩,길참새,흰족제비,꼬마 아프칼루,아기 오포오포,봄보코,꼬마 영양,애송이버섯,해파링,꼬마 봄'.split(',');
+export const euPet = (r, k) => { const n = EU_PET.length, h = [...r.r].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7); return EU_PET[(h + k) % n] + (k >= n ? ' ' + (Math.floor(k / n) + 1) : ''); };
 // 1시간 연장 (사람이 계속 있으면 인스턴스도 안 닫히므로) · e = 누른 사람이 보던 닫히는 때: 다르면 누가 먼저 늘린 것이라 두 번 안 늘어남 · 지금부터 6시간을 넘게는 못 늘림
 export const euExt = (r, e, now) => e !== r.end ? { e: 'done' } : r.end + 3600000 > now + 21600000 ? { e: 'max' } : (r.end += 3600000, { ok: 1 });
 /* j: { t:'ck', f, m? 몇 분 전 } · { t:'un', f } · { t:'undo', i } → { f } 또는 { e } */

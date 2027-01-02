@@ -1,7 +1,7 @@
 /* 에우레카 같이 체크하는 방 시험 — node live/test/eu.test.mjs [http://127.0.0.1:8799]
  * 주소가 없으면 규칙만, 있으면 wrangler dev 로 띄운 서버에 여러 명이 동시에 붙어 봄 (Node 22 의 WebSocket 은 Origin 을 못 넣어서 작은 손님을 직접 씀) */
 import fs from 'node:fs'; import net from 'node:net'; import crypto from 'node:crypto';
-import { euNew, euOp, euReset, euExt, euNum, euDue, euName, euCode, EU_NM } from '../src/eu.js';
+import { euNew, euOp, euReset, euExt, euNum, euPet, EU_PET, euDue, euName, euCode, EU_NM } from '../src/eu.js';
 let ok = 0, ng = 0; const T = (c, m, x) => { if (c) ok++; else { ng++; console.log('✗', m, x === undefined ? '' : JSON.stringify(x)); } };
 const Z = JSON.parse(fs.readFileSync(new URL('../../data/field/eureka.json', import.meta.url))).zones;
 Z.forEach((z, i) => { const F = z.nms.map(n => n.fate); T(Math.min(...F) === EU_NM[i][0] && Math.max(...F) === EU_NM[i][1], z.key + ' 돌발 번호 범위', EU_NM[i]); });
@@ -12,6 +12,7 @@ Z.forEach((z, i) => { const F = z.nms.map(n => n.fate); T(Math.min(...F) === EU_
   { const q = euNew('K7Q2M', 0, 5, 5 + 108e5); euOp(q, { t: 'ck', f: 1328 }, a, t); euReset(q, t + 9); T(!Object.keys(q.d).length && !q.log.length && q.r === 'K7Q2M' && q.z === 0 && q.end === t + 9 + 108e5 && euOp(q, { t: 'undo', i: 1 }, a, t).e === 'old' && euDue(q, 0) === q.end, '초기화: 체크만 지우고 코드는 그대로'); }
   { const H = 36e5, q = euNew('K7Q2M', 0, 5, 5 + 3 * H), e = q.end; euOp(q, { t: 'ck', f: 1328 }, a, t); T(euExt(q, e, 5).ok && q.end === e + H && q.d[1328], '연장: 1시간 · 체크 그대로'); T(euExt(q, e, 5).e === 'done' && q.end === e + H, '둘이 같이 눌러도 한 번만'); T(euExt(q, q.end, 5).ok && euExt(q, q.end, 5).ok && euExt(q, q.end, 5).e === 'max' && q.end === 5 + 6 * H && euExt(q, 'x', 5).e === 'done', '지금부터 6시간까지'); }
   { const q = euNew('K7Q2M', 0, 5, 9e9); T(euNum(q, 'aaaaaaaaaa') === 0 && euNum(q, 'bbbbbbbbbb') === 1 && euNum(q, 'aaaaaaaaaa') === 0 && euNum(q, 'cccccccccc', [2]) === 3 && euNum(q, 'constructor') === 2, '사람마다 번호 하나 · 나가도 안 물려줌', q.u); }
+  { const q = { r: 'K7Q2M' }, A = Array.from({ length: 40 }, (_, k) => euPet(q, k)); T(new Set(A).size === 40 && A.slice(0, 32).every(x => x.length <= 8), '꼬마 친구 이름이 안 겹침', A.slice(0, 3)); }
   for (const j of [{ t: 'ck', f: 1412 }, { t: 'ck', f: '1328' }, { t: 'ck', f: 1330, m: 120 }, { t: 'ck', f: 1330, m: -1 }, { t: 'ck', f: 1330, m: 1.5 }, { t: 'un', f: 1331 }, { t: 'x' }, { t: 'undo' }]) T(euOp(r, j, a, t).e, '이상한 값', j);
   for (let i = 0; i < 60; i++) euOp(r, { t: 'ck', f: 1330, m: i }, a, t); T(r.log.length === 24, '기록은 24개까지');
   T(euName(' <b>루나\n\u200b모모&키키보리하루 ') === 'b루나 모모키키', '이름 다듬기', euName(' <b>루나\n\u200b모모&키키보리하루 ')); T(euName(3) === '' && euName('   ') === '', '빈 이름'); T(euCode(' k7q2m ') === 'K7Q2M' && !euCode('K0Q2M') && !euCode('K7Q2') && !euCode(null), '코드'); }
@@ -36,11 +37,11 @@ if (process.argv[2]) {
   T((await ws('/eu?r=' + r, 'https://evil.example')).st === 403 && (await ws('/eu?r=abc')).st === 400, '다른 사이트 · 이상한 코드');
   const X = await join('ZZZZZ', '루나'); await wait(150); T(X.last('gone') && X.closed, '없는 방이면 알려 주고 끊음', X.in);
   const A = await join(r, '루나', '4821', 'lunalunaluna1'), B = await join(r.toLowerCase(), '모모', '4821'), C = await join(r, '키키', ''), D = await join(r, '', '');
-  T(A.last('all').w === 1 && B.last('all').w === 1 && C.last('all').w === 1, '코드만 알면 모두 체크'); T(A.last('who').who.length === 4 && A.last('who').who.some(x => x.n === '손님 4'), '넷이 보는 중 · 이름 없으면 손님', A.last('who'));
+  T(A.last('all').w === 1 && B.last('all').w === 1 && C.last('all').w === 1, '코드만 알면 모두 체크'); T(A.last('who').who.length === 4 && A.last('who').who.some(x => x.k === 3 && EU_PET.includes(x.n)), '넷이 보는 중 · 이름 없으면 꼬마 친구', A.last('who'));
   A.send({ t: 'ck', f: 1342 }); await wait(100); T(C.last('op').f === 1342 && C.last('op').d[1] === '루나' && D.last('op'), '체크가 모두에게');
 C.send({ t: 'ck', f: 1343 }); await wait(80); T(B.in.some(m => m.t === 'op' && m.f === 1343), '코드로 들어온 사람도 체크'); C.send({ t: 'un', f: 1343 }); await wait(80);
   A.send({ t: 'ck', f: 1344 }); B.send({ t: 'ck', f: 1344 }); await wait(120); const nb = [A, B].filter(x => x.last('no')); T(nb.length === 1 && nb[0].last('no').e === 'done', '동시에 체크하면 하나만');
-  B.send({ t: 'at', f: 1342 }); await wait(80); T(!A.last('at') && A.in.every(m => !m.who || m.who.every(x => x.f === undefined)), '누가 어디를 보는지는 안 알림');
+  B.send({ t: 'at', f: 1342 }); await wait(80); T(A.last('at').f === 1342 && A.last('at').k === B.last('all').me, '보고 있는 줄');
   const Two = await join(r, '루나', '', 'lunalunaluna1'); T(B.last('who').who.length === 4, '같은 브라우저 창 둘은 한 사람', B.last('who')); Two.end(); await wait(100);
   A.send({ t: 'undo', i: A.last('op').log[0].i }); await wait(80); T(B.last('op').a === 'undo' && B.last('op').d === null && B.last('op').f === 1344, '되돌리기가 모두에게');
   const L = []; for (let i = 0; i < 20; i++) { const n = D.in.length, t = performance.now(); A.send({ t: 'ck', f: 1345, m: i }); while (D.in.length === n) await wait(1); L.push(performance.now() - t); } L.sort((a, b) => a - b); console.log('다른 사람 화면까지', L[10].toFixed(1) + 'ms');

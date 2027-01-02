@@ -9,7 +9,7 @@
  *  쉬는 연결은 잠재워 둠 (Hibernation) — 'ping' 에는 깨지 않고 'pong' */
 import { DurableObject } from 'cloudflare:workers';
 import { smNew, smOp, smInt } from './core.js';
-import { euNew, euOp, euReset, euExt, euNum, euDue, euName, euCode, EU_CODE, EU_PID } from './eu.js';
+import { euNew, euOp, euReset, euExt, euNum, euPet, euDue, euName, euCode, EU_CODE, EU_PID } from './eu.js';
 
 const okOrigin = o => !!o && (/^https:\/\/(froggy789\.github\.io|(www\.)?serendipedia\.com)$/i.test(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o));
 const J = JSON.stringify;
@@ -202,7 +202,7 @@ export class Eu extends Room {
   socks(skip) { return this.ctx.getWebSockets().filter(w => w !== skip).map(w => [w, w.deserializeAttachment()]).filter(x => x[1] && x[1].ok); }
   all(o, skip) { const m = J(o); for (const [w] of this.socks(skip)) send(w, m); }
   // 같은 브라우저에서 창을 여러 개 열면 한 사람 (k = 사람 번호 · 색)
-  who(skip) { const M = new Map(); for (const [, a] of this.socks(skip)) { const x = M.get(a.k); if (!x) M.set(a.k, { k: a.k, n: a.n, w: a.w }); else x.w = x.w || a.w; } return [...M.values()].sort((a, b) => b.w - a.w || a.k - b.k); }
+  who(skip) { const M = new Map(); for (const [, a] of this.socks(skip)) { const x = M.get(a.k); if (!x) M.set(a.k, { k: a.k, n: a.n, w: a.w, f: a.f || 0 }); else { x.w = x.w || a.w; x.f = x.f || a.f || 0; } } return [...M.values()].sort((a, b) => b.w - a.w || a.k - b.k); }
   view() { const r = this.r; return { r: r.r, z: r.z, at: r.at, end: r.end, d: r.d, log: r.log }; }
   async webSocketMessage(ws, m) {
     let at = ws.deserializeAttachment(); const j = parse(m); if (!at || this.busy(ws) || !j) return;
@@ -210,13 +210,13 @@ export class Eu extends Room {
     if (j.t === 'hi') {
       if (typeof j.u !== 'string' || !EU_PID.test(j.u)) return;
       if (!at.ok) { const S = this.socks(), me = S.find(x => x[1].u === j.u), had = this.r.u && Object.hasOwn(this.r.u, j.u); if (!had && me) (this.r.u = this.r.u || {})[j.u] = me[1].k; at.u = j.u; at.k = euNum(this.r, j.u, S.map(x => x[1].k)); at.ok = 1; if (!had) this.ctx.waitUntil(this.ctx.storage.put('r', this.r)); }
-      at.n = euName(j.n) || '손님 ' + (at.k + 1); at.w = 1; ws.serializeAttachment(at);
+      at.n = euName(j.n) || euPet(this.r, at.k); at.w = 1; ws.serializeAttachment(at);
       send(ws, { t: 'all', now: Date.now(), me: at.k, w: at.w, r: this.view(), who: this.who() }); this.all({ t: 'who', who: this.who() }, ws); return;
     }
     if (!at.ok) return;
-    if (j.t === 'at') return; // 예전 화면이 보내는 「보는 곳」은 버림 (누가 어디를 보는지는 아무에게도 안 알림)
+    if (j.t === 'at') { const f = smInt(j.f, 0, 9999) ? j.f : 0; if (f !== (at.f || 0)) { at.f = f; ws.serializeAttachment(at); this.all({ t: 'at', k: at.k, f }, ws); } return; }
     if (j.t === 'rs') { // 방 초기화 (모두 지우기) → 모두에게 새 방 상태 · rs = 누른 사람
-      const now = Date.now(); euReset(this.r, now); const who = this.who(), v = this.view(); for (const [w, a] of this.socks()) send(w, { t: 'all', now, me: a.k, w: a.w, r: v, who, rs: at.n, rk: at.k });
+      const now = Date.now(); euReset(this.r, now); for (const [w, a] of this.socks()) { a.f = 0; w.serializeAttachment(a); } const who = this.who(), v = this.view(); for (const [w, a] of this.socks()) send(w, { t: 'all', now, me: a.k, w: a.w, r: v, who, rs: at.n, rk: at.k });
       await this.ctx.storage.put('r', this.r); await this.ctx.storage.setAlarm(euDue(this.r, 1, this.idle)); return;
     }
     if (j.t === 'ex') { // 1시간 연장 → 모두에게 · ex = 누른 사람
