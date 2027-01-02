@@ -240,7 +240,7 @@
     /* ---------- 등급 ---------- */
     const part = k => { const p = S.SC && S.SC.parts.find(x => x.k === k); return p ? p.v : null; };
     const avg = a => { const v = a.filter(x => x != null); return v.length ? Math.round(v.reduce((x, y) => x + y, 0) / v.length) : null; };
-    const mcv = S.SC && S.SC.mc != null ? S.SC.mc : null, earlyD = R.live.filter(l => l.early).length; // 새 점수(21-C): 기믹 = 사건별 감점, 생존 항목은 없어져서 사망 수로
+    const mcv = S.SC && S.SC.mc != null ? S.SC.mc : null, earlyD = R.live.filter(l => l.early).length; // 새 점수(21-C): 기믹 = 사건별 감점 · 생존은 점수 항목 그대로(옛 점수만 사망 수로)
     R.grade = { mech: mcv != null ? mcv : Math.max(0, 100 - 20 * (R.mech.filter(m => m.k !== 'carry').length)), mit: R.mit.score, rot: avg([part('GCD 적용'), part('딜사이클'), part('재사용 기술'), part('시너지 맞추기'), part('측후방')]), live: part('생존') != null ? part('생존') : earlyD ? Math.max(0, 100 - 35 * earlyD) : 100 };
     return R;
   }
@@ -407,7 +407,7 @@
   const PARTW = { 'GCD 적용': (c, b) => `잘한 판에선 GCD를 쉬지 않고 ${Math.round(b.up * 100)}% 굴렸음 (이번 ${Math.round(c.up * 100)}%) — 움직일 때도 손을 안 멈춘 게 차이`,
     '재사용 기술': () => '잘한 판에선 쿨기를 더 자주 돌렸음 — 「쿨기 놀린 시간」 줄이기', '기믹 처리': (c, b) => `잘한 판에선 나만 맞은 피격·실수 ${b.mist}번 (이번 ${c.mist}번) — 아래 지도에서 그때 자리 비교`,
     '딜사이클': () => '잘한 판에선 콤보·기술 순서가 덜 꼬였음', '생존': (c, b) => b.deaths ? `잘한 판에선 ${b.deaths}번만 쓰러짐 (이번 ${c.deaths}번)` : `잘한 판에선 한 번도 안 쓰러짐 (이번 ${c.deaths}번)`,
-    '시너지 맞추기': (c, b) => `잘한 판에선 시너지 ${b.syn}번 중 ${b.synOk}번을 4초 안에 맞춤 (이번 ${c.syn}번 중 ${c.synOk}번)`, '오버힐': () => '잘한 판에선 오버힐이 적었음 — 꼭 필요한 만큼만', '도트 유지': () => '잘한 판에선 도트를 더 오래 유지함' };
+    '시너지 맞추기': (c, b) => `잘한 판에선 시너지 ${b.syn}번 중 ${b.synOk}번을 4초 안에 맞춤 (이번 ${c.syn}번 중 ${c.synOk}번)`, '파티 경감': () => '잘한 판에선 큰 전체 공격에 맞춰 경감을 깔았음', '오버힐': () => '잘한 판에선 오버힐이 적었음 — 꼭 필요한 만큼만', '도트 유지': () => '잘한 판에선 도트를 더 오래 유지함' };
   function cmpBody(S, C, pp) {
     if (!C) return '';
     if (C.st === 'load') { const F = S.fb; return `<p class="tu-cmpw">오늘 다른 트라이 불러오는 중…${F && F.n ? ` (${F.k} / ${F.n})` : ''}</p>`; }
