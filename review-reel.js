@@ -310,7 +310,7 @@
     if (!document.getElementById('rp-css')) { const st = document.createElement('style'); st.id = 'rp-css'; st.textContent = RCSS; document.head.appendChild(st); }
     const ov = window.JamTutor.show(S, rdeck(S, X), U); if (!ov) return;
     ov.querySelectorAll('[data-rlp]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); rlReplay(S, b); }));
-    const ck = ov.querySelector('.rp-ck'); if (ck) ck.querySelectorAll('input[data-k]').forEach(c => c.addEventListener('change', () => { const o = lsGet(), on = [...ck.querySelectorAll('input[data-k]:checked')].map(x => x.dataset.k); o[X.ckK] = on; lsPut(o); ckPush(X.ckK, on); X.done = new Set(on); const pg = S.el && S.el.querySelector('.rl-ck'); if (pg) pg.querySelectorAll('input[data-k]').forEach(y => { y.checked = on.includes(y.dataset.k); }); }));
+    const ck = ov.querySelector('.rp-ck'); if (ck) ck.querySelectorAll('input[data-k]').forEach(c => c.addEventListener('change', () => { const o = lsGet(), on = [...ck.querySelectorAll('input[data-k]:checked')].map(x => x.dataset.k); o[X.ckK] = on; lsPut(o); ckPush(X.ckK, on); X.done = new Set(on); const pg = S.el && S.el.querySelector(':is(.rl-ck,.aq-rck)'); if (pg) pg.querySelectorAll('input[data-k]').forEach(y => { y.checked = on.includes(y.dataset.k); }); }));
   }
 
   function bind(S, api) {
@@ -319,5 +319,16 @@
     el.querySelectorAll('[data-rlgo]').forEach(b => b.addEventListener('click', () => { const t = el.querySelector('#rl-' + b.dataset.rlgo); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
     const ck = el.querySelector('.rl-ck'); if (ck) ck.querySelectorAll('input[data-k]').forEach(c => c.addEventListener('change', () => { const o = lsGet(); o[ck.dataset.ck] = [...ck.querySelectorAll('input[data-k]:checked')].map(x => x.dataset.k); lsPut(o); ckPush(ck.dataset.ck, o[ck.dataset.ck]); if (S._rl) S._rl.done = new Set(o[ck.dataset.ck]); }));
   }
-  window.JamReel = { view, bind, ppt: S => openPpt(S) };
+  // 새 화면(review-ask.js)이 쓰는 조각
+  const X = {
+    data(S, api) { // 그날 판이 다 읽힌 뒤에만 · 없으면 null
+      U = api; const F = S.fb; if (!F || !F.done) return null; if (S._rl && S._rl.D === F.D && S._rl.tg === S.target) return S._rl;
+      const L = rows(S, F); if (!L.some(r => r.tu)) return S._rl = null;
+      const best = L.filter(r => r.tu).slice().sort((a, b) => (oa(b.tu.g) || 0) - (oa(a.tu.g) || 0))[0], far = L.filter(r => r.pct != null).slice().sort((a, b) => a.pct - b.pct)[0], dsum = L.reduce((a, r) => a + (r.tu ? r.tu.live.filter(l => l.early).length : 0), 0), C = collect(S, L), HW = pickTop(C.I);
+      const day = new Date(L[0].start || Date.now()).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' }), ckK = `${U.zoneOf(S)}|${U.tname(S)}|${day}`;
+      return S._rl = { D: F.D, tg: S.target, C, L, HW, best, far, dsum, day, me: U.esc(U.tname(S)), job: U.esc(U.jobKo(U.tjob(S))), zone: U.esc(U.zoneOf(S)), done: ckDone(ckK), ckK, T: trendRows(L) };
+    },
+    save(S, root) { const X2 = S._rl; if (!X2) return; const o = lsGet(), on = [...root.querySelectorAll('input[data-k]:checked')].map(x => x.dataset.k); o[X2.ckK] = on; lsPut(o); ckPush(X2.ckK, on); X2.done = new Set(on); }
+  };
+  window.JamReel = { x: X, view, bind, ppt: S => openPpt(S) };
 })();

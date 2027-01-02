@@ -619,7 +619,7 @@
     const p = (d.players || []).find(x => nmK(x.name) === nmK(R.me));
     if (!p || !p.tu || !p.tu.top) return { st: 'absent', n: pv.n };
     const cur = new Set(R.hw.map(h => h.key));
-    return { st: 'ok', n: pv.n, items: p.tu.top.map(it => ({ t: String(it.title || '').replace(/^▶\s*/, '').replace(/^(\d{1,2}:\d{2})\s+/, '$1 · '), /* 앞 판 시각: 「기술」 바로 앞에 붙으면 ▶ 버튼(이 판 리플레이)으로 바뀌어 엉뚱한 순간이 열렸음 */ fixed: !cur.has(it.key) })) };
+    return { st: 'ok', n: pv.n, items: p.tu.top.map(it => ({ t: String(it.title || '').replace(/^▶\s*/, '').replace(/^(\d{1,2}:\d{2})\s+/, '$1 · '), /* 앞 판 시각: 「기술」 바로 앞에 붙으면 ▶ 버튼(이 판 리플레이)으로 바뀌어 엉뚱한 순간이 열렸음 */ fixed: !cur.has(it.key), k: it.key })) };
   }
   const prevMsg = H => H.st === 'wait' ? `앞 트라이${H.n ? `(${H.n}트)` : ''} 기록을 분석하고 있어요. 끝나면 여기에 바로 표시돼요.` : H.st === 'fail' ? `앞 트라이${H.n ? `(${H.n}트)` : ''} 기록을 아직 읽지 못했어요. 이 화면을 다시 열면 다시 시도해요.` : H.st === 'absent' ? `앞 트라이${H.n ? `(${H.n}트)` : ''}에는 이 분이 참여하지 않았어요.` : '같은 릴에 앞 트라이가 없어서 비교할 숙제가 없어요. 릴의 두 번째 트라이부터 표시돼요.';
   /* 숙제 체크: 사람마다 · 판마다. 관리자는 공격대 데이터에 저장(모든 PC·방문자에게 보임) · 방문자는 이 기기에만, 화면엔 공격대에 저장된 체크도 합쳐서 */
@@ -1264,7 +1264,7 @@
     ov.querySelectorAll('.tp-dots i').forEach(d => d.addEventListener('click', () => go(+d.dataset.go)));
     ov.querySelector('.tp-stage').addEventListener('click', e => { if (e.target.closest('a,button,.tp-r,input,label,.tu-strip,.tp-ck,.tp-fo2,.tp-side,.tp-beats li')) return; if (D[cur].rp && ov._resume && ov._resume()) return; const r = ov.querySelector('.tp-deck').getBoundingClientRect(); if (e.clientX < r.left + r.width / 3) go(cur - 1); else go(cur + 1); });
     ov.querySelectorAll('.tu-strip i[data-rp]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); if (window.JamFB && window.JamFB.popReplay && S.opt.replay) window.JamFB.popReplay(S.opt.replay, +b.dataset.rp, U.zoneOf(S)); }));
-    { const ck = ov.querySelector('.tp-ck'); if (ck) ck.querySelectorAll('[data-tuck]').forEach(c => c.addEventListener('change', () => { ckSave(S, ck); const pg = S.el && S.el.querySelector('.tu-check:not(.tp-ck)'); if (pg) pg.querySelectorAll('[data-tuck]').forEach(x => { const y = [...ck.querySelectorAll('[data-tuck]')].find(q => q.dataset.tuck === x.dataset.tuck); if (y) x.checked = y.checked; }); const c2 = pg && pg.querySelector('.tu-cnt'), c1 = ck.querySelector('.tu-cnt'); if (c2 && c1) c2.textContent = c1.textContent; })); }
+    { const ck = ov.querySelector('.tp-ck'); if (ck) ck.querySelectorAll('[data-tuck]').forEach(c => c.addEventListener('change', () => { ckSave(S, ck); const pg = S.el && S.el.querySelector(':is(.tu-check,.aq-tck):not(.tp-ck)'); if (pg) pg.querySelectorAll('[data-tuck]').forEach(x => { const y = [...ck.querySelectorAll('[data-tuck]')].find(q => q.dataset.tuck === x.dataset.tuck); if (y) x.checked = y.checked; }); const c2 = pg && pg.querySelector('.tu-cnt'), c1 = ck.querySelector('.tu-cnt'); if (c2 && c1) c2.textContent = c1.textContent; })); }
     ov.querySelectorAll('.tp-fo2 li[data-jump], .tp-dl2 li[data-jump], .tp-side button[data-jump]').forEach(r => r.addEventListener('click', e => { e.stopPropagation(); go(+r.dataset.jump); }));
     ov.querySelector('.tp-pg').textContent = `1 / ${SL.length}`; ov.querySelector('.tp-dots i').classList.add('on');
     if (startKey) { const si = D.findIndex(d => d.key === startKey || (d.keys || []).includes(startKey)); if (si > 0) setTimeout(() => go(si), 60); } else if (p0) go(p0);
@@ -1291,5 +1291,13 @@
       x: { up: A.abc ? A.abc.up : null, posi: A.posi && !A.posi.none ? { n: A.posi.n, bad: A.posi.bad.length } : null, al: (A.align || []).length ? { n: A.align.length, ok: A.align.filter(a => a.ok).length } : null, oh: A.heal ? A.heal.over : null },
       rc: (R.roleck || []).map(r => [r[0], r[2]]) };
   }
-  window.JamTutor = { view, bind, _build: S => build(S), brief, opener: (...a) => opener(...a), open: (S, api) => { if (api) U = api; return ppt(S); }, css: ensureCss, skx: (S, h, api, o) => { if (api) U = api; return skx(S, h, o); }, remind: n => remind(n), show: (S, D, api) => { if (api) U = api; return ppt(S, null, D); }, jst: (a, b, c) => jst(a, b, c), how: (S, n, api) => { if (api) U = api; try { return howCard(S, n); } catch (e) { return []; } } };
+  // 새 화면(review-ask.js)이 쓰는 조각: 계산 결과 · 자리 그림 · 숙제 체크 · 자세히 펼쳐 보는 칸
+  const X = {
+    data(S, api) { U = api; if (S._tuR && S._tuRK && S._tuRK[0] === S.A && S._tuRK[1] === S.dc && S._tuRK[2] === S.SC) return S._tuR; S._tuRK = [S.A, S.dc, S.SC]; return S._tuR = build(S); },
+    map(S, m, api) { U = api; ensureCss(); try { return miniMap(S, m); } catch (e) { console.error('[tutor] map', e); return null; } },
+    hist: (S, R) => history(S, R), done: (S, R) => ckDone(S, R), save: (S, root) => ckSave(S, root),
+    cmp(S, api) { U = api; return cmpNeed(S) ? cmpLoad(S) : null; },
+    part(S, k, api) { U = api; ensureCss(); return !S.A || !S.dc ? '<p class="loading">불러오는 중…</p>' : skx(S, `<div class="tu aq-old">${chRot(S, X.data(S, api))}</div>`, { rp: 1 }); }
+  };
+  window.JamTutor = { x: X, view, bind, _build: S => build(S), brief, opener: (...a) => opener(...a), open: (S, api) => { if (api) U = api; return ppt(S); }, css: ensureCss, skx: (S, h, api, o) => { if (api) U = api; return skx(S, h, o); }, remind: n => remind(n), show: (S, D, api) => { if (api) U = api; return ppt(S, null, D); }, jst: (a, b, c) => jst(a, b, c), how: (S, n, api) => { if (api) U = api; try { return howCard(S, n); } catch (e) { return []; } } };
 })();
