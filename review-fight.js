@@ -637,8 +637,9 @@
     if (S.tab === 'sum') { bindMemo(S); whipFill(S); }
     const sx = S.el.querySelector('details.scx'); if (sx) sx.addEventListener('toggle', () => { S._scxOpen = sx.open; });
     const tg = S.el.querySelector('.dtog');
-    if (tg) tg.addEventListener('click', async () => { try { localStorage.setItem(DOWN_KEY, downOn() ? '0' : '1'); } catch (e) {} tg.disabled = true; S.downDone = 0; S.party = S.party ? {} : null; pick(S, S.target); });
+    if (tg) tg.addEventListener('click', () => { tg.disabled = true; downTog(S); });
   }
+  function downTog(S) { try { localStorage.setItem(DOWN_KEY, downOn() ? '0' : '1'); } catch (e) { /* 저장 못 함 */ } S.downDone = 0; S.party = S.party ? {} : null; pick(S, S.target); }
   // 본문 안의 버튼 연결 (화면 전체 · 새 화면에서 아래에 펼친 칸 둘 다 씀)
   function bindIn(S, root) {
     if (window.JamNoteLink) window.JamNoteLink.bind(root);
@@ -1636,6 +1637,7 @@
   const Q_DTE = `query($c:String,$f:[Int],$st:Float,$et:Float){reportData{report(code:$c){events(fightIDs:$f,startTime:$st,endTime:$et,dataType:DamageTaken,hostilityType:Friendlies,limit:10000){data nextPageTimestamp}}}}`;
   const Q_BUF = `query($c:String,$f:[Int],$st:Float,$et:Float){reportData{report(code:$c){events(fightIDs:$f,startTime:$st,endTime:$et,dataType:Buffs,hostilityType:Friendlies,limit:10000){data nextPageTimestamp}}}}`;
   const Q_DBF = `query($c:String,$f:[Int],$st:Float,$et:Float){reportData{report(code:$c){events(fightIDs:$f,startTime:$st,endTime:$et,dataType:Debuffs,hostilityType:Friendlies,limit:10000){data nextPageTimestamp}}}}`;
+  const isSh = id => (window.JAM_SHIELD || []).includes(id >= 1e6 ? id - 1e6 : +id);
   const KIND = id => (window.JAM_STATUS_KIND || {})[String(id >= 1e6 ? id - 1e6 : id)] || null;
   async function pages(S, Q) {
     let out = [], st = S.t0;
@@ -1830,7 +1832,7 @@
         // 탱버: 맞은 탱커에게 경감이 있었나 · 전체 공격: 맞은 사람 절반 이상에게 보호막이 미리 있었나
         const tankMit = raid ? null : tg.filter(tid => roleOf(job.get(tid)) === 'T').map(tid => ({ who: nm(tid), on: on(tid, c.t, ['m']).map(a => a.n) }));
         const ext = raid ? null : [...new Set(tg.filter(tid => roleOf(job.get(tid)) === 'T').flatMap(tid => on(tid, c.t, ['m', 's']).filter(isExt).map(a => nm(a.src))))];
-        const shielded = raid ? tg.filter(tid => on(tid, c.t, ['s']).length).length : 0;
+        const shielded = raid ? tg.filter(tid => on(tid, c.t, ['m', 's']).some(a => isSh(a.g))).length : 0;
         return { tankMit, ext, shield: raid ? shielded / tg.length : null, t: c.t, n: c.n, g: c.g, raid, hit: tg.length, tot: c.tot, avg: c.tot / tg.length, party, by: [...byM.values()], en, dead, note: notes.get(normN(c.n)) || null, who: raid ? '' : tg.map(nm).join(', ') };
       });
       const mitN = new Map(); AU.forEach(L => L.forEach(a => { if ((a.k === 'm' || a.k === 's') && !mitN.has(a.n)) mitN.set(a.n, { k: a.k, d: [] }); if (mitN.has(a.n) && mitN.get(a.n).d.length < 40) mitN.get(a.n).d.push(a.e - a.s); })); EN.forEach(a => { if (!mitN.has(a.n)) mitN.set(a.n, { k: 'e', d: a.b.map(x => x[1] - x[0]) }); });
@@ -2430,7 +2432,7 @@
   // 파티 피드백 화면에 넘겨 주는 도구들
   const tuApi = { mechEvents, deathSplit, esc, mmss, num, pct, jobTag, roleOf, jobKo, ROLE_C, JO, zoneOf: S => zoneOf(S), nl: (S, n) => nl(S, n), render: S => render(S), swap: S => swap(S), abName: (S, g) => abName(S, g), icon: (S, g) => icon(S, g), loadDC: S => loadDC(S), tname, tjob, lvOf: S => lvOf(S), bursts: S => bursts(S), CAT, FORCED, VULN, BURST, HEALER, RBUF, gdSet: S => gdSet(S) };
   const fbApi = { mechEvents, deathSplit, esc, mmss, num, pct, jobTag, jobIc, roleOf, jobKo, ROLE_C, digest, zoneOf: S => zoneOf(S), nl: (S, n) => nl(S, n), render: S => render(S), swap: S => swap(S), JO };
-  const askApi = Object.assign({}, tuApi, fbApi, { part: (S, k) => ({ death: vDeath, gd: vGd, ppl: vPpl, tl: vTl, aura: vAura, ck: vAn, mo: more, pos: posBlock })[k](S), scHow: (S, p) => scHow(S, S.A, S.SC, p), bindIn: (S, el) => bindIn(S, el), bursts: S => bursts(S), serOf: S => serOf(S), abName: (S, g) => abName(S, g), icon: (S, g) => icon(S, g), pick: (S, id) => pick(S, id), tuRow: S => tuRow(S) });
+  const askApi = Object.assign({}, tuApi, fbApi, { partyGraph: (S, o) => partyGraph(S, o), graph: S => graph(S), contrib: S => contrib(S), scWt: c => scWt(c), downOn: () => downOn(), downTog, part: (S, k) => ({ death: vDeath, gd: vGd, ppl: vPpl, tl: vTl, aura: vAura, ck: vAn, mo: more, pos: posBlock })[k](S), scHow: (S, p) => scHow(S, S.A, S.SC, p), bindIn: (S, el) => bindIn(S, el), bursts: S => bursts(S), serOf: S => serOf(S), abName: (S, g) => abName(S, g), icon: (S, g) => icon(S, g), pick: (S, id) => pick(S, id), tuRow: S => tuRow(S) });
   async function analyzeOnly(opt) {
     const S = { opt, code: opt.code, fid: opt.fid, pc: new Map(), diag: {} };
     await loadBase(S); await loadTime(S, false);
