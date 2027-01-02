@@ -474,16 +474,16 @@ ${se.rep && se.rep.st.includes(i + 1) ? `<div class="lkr">${pill('p-lk', '모조
     const k = { quest: 'quest', fate: 'fate', drop: 'field', gather: 'gather', craft: 'craft', market: 'mk' }[s.type];
     return { k: k || 'duty' };
   }
-  function sumGrp(left) {
+  function sumGrp(left, all) { // all = 「재료별」 탭 전체 합계: 개수는 이미 남은 것 · 몇 단계에 쓰는지 같이 · 여러 칸으로
     const G = new Map();
     for (const o of left) {
-      const have = Math.min(o.n, S.m[o.m.id] | 0), rest = Math.max(0, o.n - have);
+      const have = all ? 0 : Math.min(o.n, S.m[o.m.id] | 0), rest = Math.max(0, o.n - have);
       const g = (o.m.src || []).map(srcGrp).find(Boolean) || { k: mbs().has(+o.m.id) ? 'mk' : 'etc' }, d = SUMG[g.k];
       if (!G.has(g.k)) G.set(g.k, { ...g, o: d ? d[0] : g.o, t: d ? d[1] : g.t, sum: 0, L: [] });
       const x = G.get(g.k); x.sum += (g.n || 0) * rest;
-      x.L.push(howRow(o.m, 'sum', `<span class="q">${fmt(rest)}${have ? ` <small>(${fmt(have)} 모음)</small>` : ''}</span>`));
+      x.L.push(all ? howRow(o.m, 'tot', `<small class="stg">${o.st.join(' · ')}단계</small><b class="q nm">${fmt(o.n)}개</b>`) : howRow(o.m, 'sum', `<span class="q">${fmt(rest)}${have ? ` <small>(${fmt(have)} 모음)</small>` : ''}</span>`));
     }
-    return [...G.values()].sort((a, b) => a.o - b.o).map(x => `<section class="sg"><h4>${x.id ? `<img src="${ICO(CURI[x.id])}" alt="" loading="lazy">` : ''}<span class="nm">${esc(x.t)}</span>${x.id ? `<b class="nm">총 ${fmt(x.sum)}${x.k === 'gil' ? '길' : ''}</b>` : `<small class="nm">${x.L.length}가지</small>`}</h4>${x.L.join('')}</section>`).join('');
+    return [...G.values()].sort((a, b) => a.o - b.o).map(x => `<section class="sg"><h4>${x.id ? `<img src="${ICO(CURI[x.id])}" alt="" loading="lazy">` : ''}<span class="nm">${esc(x.t)}</span>${x.id ? `<b class="nm">총 ${fmt(x.sum)}${x.k === 'gil' ? '길' : ''}</b>` : `<small class="nm">${x.L.length}가지</small>`}</h4>${all ? `<div class="tl">${x.L.join('')}</div>` : x.L.join('')}</section>`).join('');
   }
   function viewGrid(se) {
     const T = se.stages.length;
@@ -533,12 +533,12 @@ ${se.rep && se.rep.st.includes(i + 1) ? `<div class="lkr">${pill('p-lk', '모조
     for (const p of plan) { if (p.mats.some(x => x.rest > 0)) live++;
       for (const x of p.mats) { if (x.rest <= 0) continue;
         const o = tot.get(x.m.id) || { m: x.m, n: 0, st: [] }; o.n += x.rest; o.st.push(p.i + 1); tot.set(x.m.id, o);
-        if (x.cost) for (const c of x.cost.parts) { const k = curName(c); cur.set(k, (cur.get(k) || 0) + c.n * x.rest); } } }
+        if (x.cost) for (const c of x.cost.parts) { if (x.cost.parts.length === 1 && (srcGrp((x.m.src || [])[0] || {}) || {}).id) continue; /* 아래 묶음 제목에 나옴 */ const k = curName(c); cur.set(k, (cur.get(k) || 0) + c.n * x.rest); } } }
     const rep = [...tot.values()].some(o => o.st.length > 1);
     const ico = m => m.icon ? `<img class="mi" src="${ICO(m.icon)}" alt="" loading="lazy">` : '<span class="mi"></span>';
     const top = live >= 2 || rep ? `<div class="card mtot"><h3>남은 단계 전체 합계 <small class="nm">${tool() && matJob ? esc(matJob) : '못 마친 직업 모두'}</small></h3>
       ${cur.size ? `<div class="cur">${[...cur].map(([k, n]) => `<div class="cu"><span class="cn">${k.split(' / ').map(x => `<span class="nm">${esc(x)}</span>`).join(' / ')}</span><b class="nm">${fmt(n)}</b></div>`).join('')}</div>` : ''}
-      <div class="tl">${[...tot.values()].map(o => howRow(o.m, 'tot', `<small class="stg">${o.st.join(' · ')}단계</small><b class="q nm">${fmt(o.n)}개</b>`)).join('') || '<div class="src none">남은 재료가 없어요 🎉</div>'}</div>
+      ${tot.size ? sumGrp([...tot.values()], 1) : '<div class="src none">남은 재료가 없어요 🎉</div>'}
       <div class="lg">재화는 교환으로 얻는 재료만 셈 · 교환처가 여럿이면 첫 교환처 값 · 체크해 둔 재료는 뺌</div></div>` : '';
     const cards = plan.map(p => {
       const { st, i, left, M } = p;
@@ -839,7 +839,7 @@ ${se.rep && se.rep.st.includes(i + 1) ? `<div class="lkr">${pill('p-lk', '모조
 .jqs .sum h3,.jqs .need h3,.jqs .mtot h3{margin:0 0 8px;font-size:15px;line-height:22px}
 .jqs .mat,.jqs .need .row,.jqs .mtot .row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--ln);font-size:13.5px;line-height:20px}
 .jqs .mat .q,.jqs .need .row b,.jqs .mtot .row b{margin-left:auto;font-weight:800;white-space:nowrap}.jqs .mat .q small{color:var(--sub);font-weight:600}
-.jqs .sum h3+.sg{margin-top:12px}.jqs .sg+.sg{margin-top:18px}.jqs .sg h4{display:flex;align-items:center;gap:7px;margin:0;padding:0 0 5px;font-size:13px;line-height:22px;font-weight:800}.jqs .sg h4 img{width:20px;height:20px;display:block;flex:none}.jqs .sg h4 b,.jqs .sg h4 small{margin-left:auto}.jqs .sg h4 b{color:#7a5a00;font-weight:800}.jqs .sg h4 small{font-size:12px;font-weight:600;color:var(--sub)}
+.jqs .sum h3+.sg,.jqs .mtot h3+.sg{margin-top:14px}.jqs .mtot .sg h4 b,.jqs .mtot .sg h4 small{margin-left:3px}.jqs .sg+.sg{margin-top:18px}.jqs .sg h4{display:flex;align-items:center;gap:7px;margin:0;padding:0 0 5px;font-size:13px;line-height:22px;font-weight:800}.jqs .sg h4 img{width:20px;height:20px;display:block;flex:none}.jqs .sg h4 b,.jqs .sg h4 small{margin-left:auto}.jqs .sg h4 b{color:#7a5a00;font-weight:800}.jqs .sg h4 small{font-size:12px;font-weight:600;color:var(--sub)}
 .jqs .mtot{margin-bottom:14px}.jqs .mtot h3 small{font-size:12px;color:var(--sub);font-weight:600;margin-left:6px}
 .jqs .cur{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
 .jqs .cu{display:inline-flex;align-items:center;gap:10px;min-height:36px;box-sizing:border-box;padding:0 14px;border-radius:12px;background:#fff4d6;color:#7a5a00;font-size:13px}.jqs .cu b{font-size:15px;color:#5c4300}
