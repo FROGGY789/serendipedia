@@ -1,7 +1,7 @@
 /* 🤝 특수필드 · 에우레카 「에우레카 레이더」 — 같은 인스턴스에 있는 사람들이 한 방에서 마물 나온 때를 같이 적음. field.js 가 처음 열 때만 받아 부름
  *   window.JamFieldRoom.mount(el, ctx) / off() — ctx = { D, okAt, wAt, isNight, areasOf, hm, mins, pct, patch, can, esc, BASE, VER, MAPURL, again }
  *   실시간: live.js 의 JamRT.open('/eu?r=코드') ↔ live/src/index.js Eu (로그인 표는 안 보냄 · 가입 없이 씀)
- *     → { t:'hi', u, n, p } · { t:'ck', f, m? } · { t:'un', f } · { t:'undo', i } · { t:'rs' } 초기화   ← all · who · op · no · gone
+ *     → { t:'hi', u, n, p } · { t:'ck', f, m? } · { t:'un', f } · { t:'undo', i } · { t:'at', f } · { t:'rs' } 초기화 · { t:'ex', e } 1시간 연장   ← all · who · op · at · no · gone
  *   시각은 모두 서버 시계(skew) · 방 자료는 서버에만 있고 닫히는 때 지워짐
  *   목록(A): 2시간 + 날씨 + 밤을 합쳐 먼저 부를 수 있는 순서 · 지도(B): 사진 둘레 고리 = 남은 시간. 체크해도 줄은 잠깐 제자리에 있다가 부드럽게 옮겨 감 (레벨 순이면 안 움직임)
  *   저장(이 브라우저): jamkeon.euroom = { r 코드, p 비밀번호, end } · jamkeon.euroom.me = { u 브라우저 번호, n 이름, v 보기, o 순서 }
@@ -15,11 +15,11 @@
   let C = null, el = null, css = null, rt = null, tm = 0;
   let ph = 'out', R = null, who = [], me = -1, skew = 0, on = false, fails = 0, code = ''; // ph: out 들어가기 · wait 잇는 중 · in 방 안
   let msg = '', F = { z: 0, c: '', jn: 0, busy: 0 }, sel = 0, tb = 0, au = 0; // F = 들어가기 칸
-  let ord = [], grp = {}, hold = 0, mv = 0, rows = new Map(), lastV = '';
+  let ord = [], grp = {}, hold = 0, mv = 0, rows = new Map(), lastV = '', foc = 0, focT = 0, sent = 0;
   const E = s => C.esc(s), now = () => Date.now() + skew;
   const M = (() => { const o = ls(K2) || {}; if (!/^[a-z0-9]{10,24}$/.test(o.u || '')) o.u = [...crypto.getRandomValues(new Uint8Array(14))].map(b => (b % 36).toString(36)).join(''); return Object.assign({ n: '', o: 't' }, o); })();
-  const keepM = () => ls(K2, M), col = k => window.JamRT ? window.JamRT.color(k) : '#6d4fe0';
-  const nick = () => M.n || (window.JamAuth && window.JamAuth.user && window.JamAuth.user.nick || '').slice(0, 8);
+  const keepM = () => ls(K2, M), COL = ['#6a3fe0', '#e0560a', '#12883c', '#e02c7c', '#1670e0', '#7a4a21', '#0a8c94', '#c41c1c', '#22337e', '#857c00', '#a51cb3', '#3d4250', '#559400', '#2f95cf', '#b0567a', '#6b7a90'], col = k => COL[(k >= 0 ? k : 0) % COL.length]; // 손님마다 다른 체크 색
+  const nick = () => M.n || ''; // 안 적으면 로그인한 사람도 서버가 꼬마 친구 이름을 붙임
   const Z = () => C.D.zones[R.z], SHORT = i => C.D.zones[i].short, nmOf = f => Z().nms.find(n => n.fate === f);
   const link = () => location.origin + location.pathname.replace(/index\.html$/, '') + '#eu=' + R.r; // 누르면 바로 그 방 (코드만 알면 누구나 같이 체크)
   const parse = s => { const m = String(s || '').trim().match(/(?:^|#eu=)([a-z0-9]{5})(?:-\d{4})?$/i); return m ? m[1].toUpperCase() : ''; }; // 뒤의 -숫자 = 예전 링크의 열쇠 (이제 안 씀)
@@ -39,26 +39,27 @@
     link2(r);
   }
   function link2(r) {
-    rt = window.JamRT.open('/eu?r=' + r, { anon: 1, up: hi, on: recv, down: b => { on = false; if (ph === 'wait' && !b && ++fails >= 4) { leave(true); msg = '실시간 서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.'; draw(); return; } draw(); } });
+    rt = window.JamRT.open('/eu?r=' + r, { anon: 1, up: hi, on: recv, down: b => { on = false; sent = 0; if (ph === 'wait' && !b && ++fails >= 4) { leave(true); msg = '실시간 서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.'; draw(); return; } draw(); } });
   }
   const hi = () => rt && rt.send({ t: 'hi', u: M.u, n: nick() });
-  function leave(quiet) { bar(''); if (rt) { const x = rt; rt = null; x.close(); } on = false; ph = 'out'; R = null; who = []; me = -1; sel = 0; rq = 0; ord = []; rows.clear(); lastV = ''; if (!quiet) { ls(K1, null); draw(); } }
+  function leave(quiet) { bar(''); if (rt) { const x = rt; rt = null; x.close(); } on = false; ph = 'out'; R = null; who = []; me = -1; sel = 0; rq = 0; ord = []; rows.clear(); lastV = ''; sent = 0; if (!quiet) { ls(K1, null); draw(); } }
   function recv(j) {
     if (j.now) skew = j.now - Date.now();
-    if (j.t === 'gone') { const was = ph === 'in' || (ls(K1) || {}).r === code; leave(true); ls(K1, null); msg = was ? '방이 닫혔어요. 방은 만들거나 새 인스턴스로 교체한 지 3시간이 지나면 저절로 닫혀요.' : '그런 방이 없어요. 코드를 잘못 쳤거나 이미 닫힌 방이에요.'; return draw(); }
-    if (j.t === 'all') { const f = ph !== 'in'; R = j.r; who = j.who; me = j.me; on = true; ph = 'in'; F.jn = 0; F.c = ''; ls(K1, { r: R.r, end: R.end }); bar(link().slice(link().indexOf('#'))); if (f) { ord = []; hold = 0; au = 1; } if (j.rs) { sel = 0; ord = []; hold = 0; rq = 0; toast(j.rk === me ? '새 인스턴스로 교체했어요. 3시간을 새로 재요.' : `${j.rs} 님이 새 인스턴스로 교체했어요. 3시간을 새로 재요.`); } return draw(); }
+    if (j.t === 'gone') { const was = ph === 'in' || (ls(K1) || {}).r === code; leave(true); ls(K1, null); msg = was ? '방이 닫혔어요. 방은 3시간이 지나면 저절로 닫히고, 「1시간 연장」을 누르면 더 열려 있어요.' : '그런 방이 없어요. 코드를 잘못 쳤거나 이미 닫힌 방이에요.'; return draw(); }
+    if (j.t === 'all') { const f = ph !== 'in'; R = j.r; who = j.who; me = j.me; on = true; ph = 'in'; F.jn = 0; F.c = ''; ls(K1, { r: R.r, end: R.end }); bar(link().slice(link().indexOf('#'))); if (f) { ord = []; hold = 0; au = 1; const m = who.find(q => q.k === me); if (m && !M.n) toast(`이 방에서 내 이름은 「${m.n}」`); } if (j.rs) { sel = 0; ord = []; hold = 0; sent = 0; rq = 0; toast(j.rk === me ? '새 인스턴스로 교체했어요. 3시간을 새로 재요.' : `${j.rs} 님이 새 인스턴스로 교체했어요. 3시간을 새로 재요.`); } if (j.ex) toast(`${j.rk === me ? '1시간 늘렸어요.' : j.ex + ' 님이 1시간 늘렸어요.'} ${C.hm(R.end)}에 닫혀요.`); return draw(); }
     if (!R) { if (j.t === 'no') bad(j.e); return; }
     if (j.t === 'who') who = j.who;
+    else if (j.t === 'at') { const x = who.find(q => q.k === j.k); if (x) x.f = j.f; }
     else if (j.t === 'op') { if (j.d) R.d[j.f] = j.d; else delete R.d[j.f]; hold = Date.now() + 5000; }
-    else if (j.t === 'no') { if (j.d) R.d = j.d; bad(j.e); }
+    else if (j.t === 'no') { if (j.d) R.d = j.d; if (j.end) { R.end = j.end; ls(K1, { r: R.r, end: R.end }); draw(); } bad(j.e); }
     draw();
   }
   function bad(e) {
-    toast(e === 'done' ? '다른 사람이 먼저 고쳤어요.' : '다시 해 주세요.');
+    toast(e === 'max' ? '지금부터 6시간까지만 늘릴 수 있어요.' : e === 'done' ? '다른 사람이 먼저 고쳤어요.' : '다시 해 주세요.');
   }
   function op(o, f, d) {
     if (!on || !rt || !rt.send(o)) return toast('연결이 끊겨서 다시 잇는 중이에요. 이어지면 눌러 주세요.');
-    if (f) { if (d) R.d[f] = [d, nick(), me, 0]; else delete R.d[f]; hold = Date.now() + 5000; draw(); } // 내 화면은 바로 · 서버 답이 오면 그 값으로
+    if (f) { if (d) R.d[f] = [d, (who.find(q => q.k === me) || {}).n || nick(), me, 0]; else delete R.d[f]; hold = Date.now() + 5000; draw(); } // 내 화면은 바로 · 서버 답이 오면 그 값으로
   }
 
   /* ---------- 다음에 부를 수 있는 때 ---------- */
@@ -73,8 +74,8 @@
   }
   const left = (ms, t) => { const m = Math.max(1, Math.ceil((ms - t) / 60000)); return m >= 60 ? Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + m % 60 + '분' : '') : m + '분'; };
   const lbar = (f, u, t) => { const v = Math.max(3, Math.min(100, Math.round((u - t) / (u - f) * 100))); return `<i class="br${u - t < 6e5 ? ' lo' : ''}" aria-hidden="true"><i style="width:${v}%"></i></i>`; }; // 남은 시간만큼 차 있는 바 (10분 아래면 주황)
-  function calc() { // g = 묶음: 0 지금 · 1 날씨나 밤을 기다림 · 2 2시간을 기다림 · 3 인스턴스가 먼저 끝남
-    const t = now(), L = Z().nms.map(n => { const x = Object.assign({ n }, nx(n, t)); x.g = x.at >= R.end ? 3 : x.go ? 0 : x.cd ? 2 : 1; return x; });
+  function calc() { // g = 묶음: 0 지금 · 1 날씨나 밤을 기다림 · 2 2시간을 기다림
+    const t = now(), L = Z().nms.map(n => { const x = Object.assign({ n }, nx(n, t)); x.g = x.go ? 0 : x.cd ? 2 : 1; return x; });
     const by = M.o === 'lv' ? (a, b) => a.n.lv0 - b.n.lv0 : (a, b) => a.g - b.g || (a.go ? (a.until || 9e15) - (b.until || 9e15) || a.n.lv0 - b.n.lv0 : a.at - b.at || a.n.lv0 - b.n.lv0);
     const Q = [...L].sort((a, b) => by(a, b) || 0).map(x => x.n.fate);
     if (ord.length !== Q.length || M.o === 'lv' || (Date.now() > hold && Date.now() - mv > 3500)) { ord = Q; grp = {}; L.forEach(x => { grp[x.n.fate] = x.g; }); } // 방금 체크했거나 줄 위에서 고르는 중이면 순서와 묶음을 그대로 둠
@@ -82,7 +83,6 @@
     L.sort((a, b) => ord.indexOf(a.n.fate) - ord.indexOf(b.n.fate)); return { t, L, Q };
   }
   const why = (x, t) => {
-    if (x.at >= R.end) return ['다시 안 나와요', '인스턴스가 먼저 끝나요'];
     const c = x.n.w.length ? `${x.n.w[0]} 날씨` : '밤';
     if (x.go) return ['부를 수 있음', x.until ? `${c} ${left(x.until, t)} 남음` : R.d[x.n.fate] ? '2시간 지났어요' : '아직 기록 없음'];
     return [left(x.at, t) + ' 후', x.cd && x.at === x.cd ? '2시간이 지나면' : c + (x.n.w.length ? '가 되면' : '이 되면')];
@@ -96,23 +96,26 @@
   const CK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.500 10.300l3.700 3.700 7.300-8"/></svg>', XX = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>';
   const trg = n => n.trig && n.trig.ko ? n.trig : null, xyT = a => `${(+a[0]).toFixed(1)}, ${(+a[1]).toFixed(1)}`;
   const sh = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return m >= 60 ? Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') : m + '분'; };
-  const GN = ['지금 갈 수 있는 곳', '날씨 · 밤을 기다려요', '2시간 기다려요', '이번에는 다시 안 나와요'];
+  function tag(f) { // 그 줄을 보고 있는 사람
+    const o = who.filter(q => q.f === f && q.k !== me); return o.length ? { k: o[0].k, h: `<em class="tg">${E(o[0].n)}${o.length > 1 ? ` 외 ${o.length - 1}명` : ''}</em>` } : null;
+  }
+  const GN = ['지금 갈 수 있는 곳', '날씨 · 밤을 기다려요', '2시간 기다려요'];
   const KING = new Set([1329, 1364, 1404, 1423]), CROWN = '<svg class="kg" viewBox="0 0 20 16" role="img" aria-label="지역 왕 마물"><path d="M2.600 14.500 1 4.200l5 3.600L10 1l4 6.800 5-3.600-1.600 10.300z"/></svg>'; // 지역 왕 마물 (고대무기 재료)
   const cond = n => [...n.w, ...(n.night ? ['밤'] : [])].join(' · ');
   const ems = v => [...v].reduce((a, c) => a + (/[가-힣]/.test(c) ? .9 : .34), 0), nf = (v, k) => { const b = 15 * (1 + (+document.documentElement.dataset.fs || 0) * .13), z = (LW - 146 - (k ? 23 : 0)) / ems(v); return SMQ.matches || z >= b ? '' : ` style="font-size:${z.toFixed(1)}px"`; }; // 긴 이름은 한 줄에 들어오게 살짝 작게
   function rowIn(x, t) {
-    const n = x.n, s = sel === n.fate, q = trg(n), no = x.at >= R.end, e = R.d[n.fate], d = !!x.cd;
-const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class="l3 tn">${lbar(x.from, x.until, t)}<b>${left(x.until, t)} 남음</b></span>` : M.o === 'lv' ? '<span class="l3"><b>지금 가능</b></span>' : '' : `<span class="l3 tn"><b>${left(x.at, t)} 후</b>${!cdw && cond(n) ? `<em>${E(cond(n))}</em>` : ''}</span>`;
-    return { c: `rr${KING.has(n.fate) ? ' kng' : ''} g${x.g}${s ? ' sel' : ''}`, h: `<button type="button" class="rb" data-rs="${n.fate}" aria-pressed="${s}"><i class="lvl tn">${n.lv0}</i>${pic(n, 's', 38)}<span class="nm"><b${nf(n.ko, KING.has(n.fate))}>${KING.has(n.fate) ? CROWN : ''}${E(n.ko)}</b>${tm}</span></button><button type="button" class="rk${d ? ' on' : ''}" data-rk="${n.fate}" aria-pressed="${d}" aria-label="${E(n.ko)} ${d ? '체크 풀기' : '나왔어요'}"${d ? ` style="--u:${col(e[2])}"` : ''}>${d ? CK : ''}</button>` };
+    const n = x.n, g = tag(n.fate), s = sel === n.fate, q = trg(n), e = R.d[n.fate], d = !!x.cd;
+const cdw = x.cd && x.at === x.cd, tm = x.go ? x.until ? `<span class="l3 tn">${lbar(x.from, x.until, t)}<b>${left(x.until, t)} 남음</b></span>` : M.o === 'lv' ? '<span class="l3"><b>지금 가능</b></span>' : '' : `<span class="l3 tn"><b>${left(x.at, t)} 후</b>${!cdw && cond(n) ? `<em>${E(cond(n))}</em>` : ''}</span>`;
+    return { c: `rr${KING.has(n.fate) ? ' kng' : ''} g${x.g}${g ? ' lv' : ''}${s ? ' sel' : ''}`, u: g ? col(g.k) : '', h: `${g ? g.h : ''}<button type="button" class="rb" data-rs="${n.fate}" aria-pressed="${s}"><i class="lvl tn">${n.lv0}</i>${pic(n, 's', 38)}<span class="nm"><b${nf(n.ko, KING.has(n.fate))}>${KING.has(n.fate) ? CROWN : ''}${E(n.ko)}</b>${tm}</span></button><button type="button" class="rk${d ? ' on' : ''}" data-rk="${n.fate}" aria-pressed="${d}" aria-label="${E(n.ko)} ${d ? '체크 풀기' : '나왔어요'}"${d ? ` style="--u:${col(e[2])}"` : ''}>${d ? CK : ''}</button>` };
   }
   function list(O) {
     const h = el.querySelector('[data-r2="list"]'); if (!h) return; const old = new Map(), I = []; let g = -1;
     O.L.forEach(x => { if (M.o !== 'lv' && x.g !== g) { g = x.g; I.push({ f: 'h' + g, c: 'hh', u: '', h: `<h3>${GN[g]}</h3><span class="sb nw">${O.L.filter(y => y.g === g).length}마리</span>` }); } I.push(Object.assign({ f: x.n.fate }, rowIn(x, O.t))); });
     const cur = [...h.children].map(c => c.dataset.f), nxt = I.map(x => '' + x.f), move = cur.length && cur.join() !== nxt.join();
     if (move && !RMQ.matches) for (const c of h.children) old.set(c, c.getBoundingClientRect().top);
-    I.forEach((r, i) => { const key = r.c + r.h; let e = rows.get(r.f);
+    I.forEach((r, i) => { const key = r.c + r.u + r.h; let e = rows.get(r.f);
       if (!e) { e = document.createElement('div'); e.dataset.f = r.f; rows.set(r.f, e); }
-      if (e._k !== key) { e.className = r.c; if (e.firstChild) C.patch(e, r.h); else e.innerHTML = r.h; e._k = key; }
+      if (e._k !== key) { e.className = r.c; if (r.u) e.style.setProperty('--u', r.u); else e.style.removeProperty('--u'); if (e.firstChild) C.patch(e, r.h); else e.innerHTML = r.h; e._k = key; }
       if (h.children[i] !== e) h.insertBefore(e, h.children[i] || null); });
     while (h.children.length > I.length) h.lastChild.remove();
     old.forEach((y, c) => { if (!c.isConnected) return; const d = (y - c.getBoundingClientRect().top) / ZM; if (d && c.animate) c.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.3,.8,.3,1)' }); });
@@ -159,12 +162,12 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
         const w = wd(p.ae.ko) + 18, h = 22; let lb = ''; if (!sm) for (const c of ['', 'up', 'sdr', 'sdl']) { const x0 = c === 'sdr' ? p.a + p.s / 2 + 3 : c === 'sdl' ? p.a - p.s / 2 - 3 - w : p.a - w / 2, y0 = c === 'up' ? p.b - p.s / 2 - h - 2 : c ? p.b - h / 2 : p.b + p.s / 2 + 2, q = [x0, y0, x0 + w, y0 + h]; if (hit(q, p) || q[2] > g.r - 4 && p.a < g.r || q[0] < g.l + 4 && p.a > g.l || q[3] > g.H - 4) continue; box.push([...q, p]); lb = `<b class="${c}">${E(p.ae.ko)}</b>`; break; }
         return `<span class="ae0" role="img" aria-label="에테라이트 ${E(p.ae.ko)}" style="${mv(p)}"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13.5"/><path d="M15 5l5 6.500v7L15 25l-5-6.500v-7z"/><path class="s" d="M15 5v20M10 11.500l5 2.500 5-2.500"/></svg>${lb}</span>`; }
       if (p.z) return `<span class="zp" style="${mv(p)}">${pic(S.n, 't')}</span>`;
-      const x = p.x, n = x.n, lf = Math.max(0, x.at - O.t), no = x.at >= R.end, pr = x.go ? 100 : Math.max(3, 100 - Math.min(1, lf / CD) * 100), on = p.w === 0; let lb = '';
+      const x = p.x, n = x.n, t = tag(n.fate), lf = Math.max(0, x.at - O.t), pr = x.go ? 100 : Math.max(3, 100 - Math.min(1, lf / CD) * 100), on = p.w === 0; let lb = '';
       if (!on && !(sm && !x.go)) { // 이름표: 아래 → 위 → 짧게(시간만) → 없음 (다른 사진 · 이름표를 가리면 안 붙임)
-        const tm = no ? '끝' : x.go ? '지금' : left(x.at, O.t) + ' 후', full = sm ? '' : x.go ? n.ko : n.ko + ' ' + tm, h = sm ? 18 : 22, sh1 = x.go ? '' : tm;
+        const tm = x.go ? '지금' : left(x.at, O.t) + ' 후', full = sm ? '' : x.go ? n.ko : n.ko + ' ' + tm, h = sm ? 18 : 22, sh1 = x.go ? '' : tm;
         for (const [s, up] of [[full, 0], [full, 1], [sh1, 0], [sh1, 1]]) { if (!s) continue; const w = wd(s) / 2 + 9, y = up ? p.b - p.s / 2 - h + ov : p.b + p.s / 2 - ov, r = [p.a - w, y, p.a + w, y + h]; if (hit(r, p) || (!sm && (r[2] > g.r - 4 && p.a < g.r || r[0] < g.l + 4 && p.a > g.l || r[3] > g.H - 4))) continue; box.push([...r, p]); lb = `<b class="tn${up ? ' up' : ''}">${s !== full ? tm : x.go ? E(n.ko) : `${E(n.ko)} <u>${tm}</u>`}</b>`; break; }
       }
-      return `<button type="button" class="pn g${x.g}${x.go ? ' go' : ''}${on ? ' sel' : ''}" data-rs="${n.fate}" aria-label="${E(n.ko)} ${E(why(x, O.t)[0])}" style="${mv(p)};--p:${pr.toFixed(0)}%"><span class="rg">${pic(n, 's')}</span>${KING.has(n.fate) ? CROWN : ''}${lb}</button>`; }).join('');
+      return `<button type="button" class="pn g${x.g}${x.go ? ' go' : ''}${on ? ' sel' : ''}" data-rs="${n.fate}" aria-label="${E(n.ko)} ${E(why(x, O.t)[0])}" style="${mv(p)};--p:${pr.toFixed(0)}%${t ? ';--u:' + col(t.k) : ''}"><span class="rg">${pic(n, 's')}</span>${KING.has(n.fate) ? CROWN : ''}${lb}${t ? t.h : ''}</button>`; }).join('');
   }
   function wxs(t) { // 지금 날씨 → 다음에 바뀌는 날씨 둘 → 밤
     const z = Z(), s = Math.floor(t / P) * P, L = [], c = C.wAt(z, t); let i = 1; while (i < 60 && C.wAt(z, s + i * P) === c) i++; let a = s; for (let q = 0; q < 60 && C.wAt(z, a - P) === c; q++) a -= P; L.push(`<span class="on"><b>${E(c)}</b>${left(s + i * P, t)} 남음${lbar(a, s + i * P, t)}</span>`);
@@ -172,11 +175,11 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
     const nt = C.isNight(t); let b = Math.floor(t / H) * H + H; while (C.isNight(b) === nt) b += H; L.push(`<span class="nt${nt ? ' on' : ''}"><b>밤</b>${left(b, t)} ${nt ? '남음' + lbar(b - 11 * H, b, t) : '후'}</span>`); return L.join('');
   }
   function codex(x, t) {
-    const n = x.n, q = trg(n), A = C.areasOf(n), T = n.tips || {}, e = R.d[n.fate], no = x.at >= R.end, pt = tb === 1 || tb === 2 ? tb : 0;
-    const st = no ? ['', '이번에는 다시 안 나와요'] : x.go ? ['ok', '지금 가능'] : ['ac', `${left(x.at, t)} 후`];
+    const n = x.n, q = trg(n), A = C.areasOf(n), T = n.tips || {}, e = R.d[n.fate], pt = tb === 1 || tb === 2 ? tb : 0;
+    const st = x.go ? ['ok', '지금 가능'] : ['ac', `${left(x.at, t)} 후`];
     const B = [['부르기', 0], ['기믹', (n.mech || []).length], ['보상', (n.drops || []).length]];
     return `<button type="button" class="x" data-rx aria-label="닫기">${XX}</button><div class="two${q ? '' : ' one'}"><div class="f">${pic(n, '')}<div class="ov"><b class="h1" style="--fz:${Math.min(25, 224 / [...n.ko].reduce((a, c) => a + (/[가-힣]/.test(c) ? .92 : .36), 0)).toFixed(1)}px">${E(n.ko)}</b><small><span class="nw">레벨 ${n.lv0}</span> · <span class="nw">돌발 「${E(n.fk || '')}」</span>${n.x ? ` · <span class="nw tn">${xyT([n.x, n.y])}</span>` : ''}</small></div></div>${q ? `<div class="f f2">${pic(n, 't')}<span class="cp">조건 몬스터${q.n ? ` ${E(q.n)}마리` : ''}</span><div class="ov"><b class="h2 nw">${E(q.ko)}</b><div class="cs">${q.lv ? `<span>레벨 ${q.lv}</span>` : ''}${A.map(a => `<span class="tn">${xyT(a)}</span>`).join('')}</div></div></div>` : ''}</div>
-      <div class="cb"><div class="cs pi"><span class="${st[0]}">${st[1]}</span>${n.w.map(w => `<span class="wo">${E(w)} 날씨에만</span>`).join('')}${n.night ? '<span class="wo">밤에만</span>' : ''}${!n.w.length && !n.night ? '<span>날씨 · 시간 상관없음</span>' : ''}</div>${!no && x.until ? `<div class="bl tn">${x.go ? lbar(x.from, x.until, t) + `<b>${left(x.until, t)} 남음</b><span>${C.hm(x.until)}까지</span>` : `<b>${C.hm(x.at)}부터</b><span>${left(x.until, x.at)} 동안 가능</span>`}</div>` : ''}
+      <div class="cb"><div class="cs pi"><span class="${st[0]}">${st[1]}</span>${n.w.map(w => `<span class="wo">${E(w)} 날씨에만</span>`).join('')}${n.night ? '<span class="wo">밤에만</span>' : ''}${!n.w.length && !n.night ? '<span>날씨 · 시간 상관없음</span>' : ''}</div>${x.until ? `<div class="bl tn">${x.go ? lbar(x.from, x.until, t) + `<b>${left(x.until, t)} 남음</b><span>${C.hm(x.until)}까지</span>` : `<b>${C.hm(x.at)}부터</b><span>${left(x.until, x.at)} 동안 가능</span>`}</div>` : ''}
       <div class="tb3" role="tablist" aria-label="마물 설명" style="--i:${pt}">${B.map(([a, c], i) => `<button type="button" role="tab" data-rtb="${i}" aria-selected="${i === pt}" class="${i === pt ? 'on' : ''}">${a}${c ? `<em>${c}</em>` : ''}</button>`).join('')}</div>
       <div class="pbd" data-t="${pt}">${pt === 1 ? C.mechHtml(n) + C.tipHtml(T.m) : pt === 2 ? C.dropHtml(n) + C.tipHtml(T.r) : C.callHtml(n, 1) + C.tipHtml(T.c)}</div></div>
       <div class="ac">${x.cd ? leftBox(n.fate, e[0], t) : ''}<button type="button" class="go1${x.cd ? ' un' : ''}" data-rk="${n.fate}">${x.cd ? '체크 풀기' : '나왔어요'}</button></div>`;
@@ -189,7 +192,7 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
   }
   const setLeft = (f, v) => { const e = R && R.d[f]; if (!e) return; const m = 120 - Math.max(1, Math.min(120, v)); if (v !== lm(e[0], now())) op({ t: 'ck', f, m }, f, now() - m * 60000); };
   let rq = 0, rqT = 0; // 새 인스턴스로 교체할지 한 번 더 묻는 중
-  const top = () => `<h2 class="nw">${E(Z().short)} 방</h2><b class="code">${R.r}</b><span class="sb nw tn">${C.hm(R.end)}에 닫혀요</span>${on ? '' : '<span class="vo nw">다시 잇는 중</span>'}<button type="button" class="b k bk1" data-rout><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4.500 6.500 10l5.500 5.500"/></svg><span>에우레카 레이더로 돌아가기</span></button><button type="button" class="b" data-rc="code">방 코드 복사</button><button type="button" class="b k" data-rc="link">초대 링크 복사</button>${rq ? '<span class="rq"><b class="nw">체크를 지우고 3시간을 새로 잴까요?</b><button type="button" class="b dg0" data-rrs="1">교체하기</button><button type="button" class="b" data-rrs="">그만두기</button></span>' : '<button type="button" class="b" data-rrs="q">새 인스턴스로 교체하기</button>'}<button type="button" class="b" data-rout>방 나가기</button>`;
+  const top = () => `<h2 class="nw">${E(Z().short)} 방</h2><b class="code">${R.r}</b><span class="sb nw tn">${C.hm(R.end)}에 닫혀요</span><button type="button" class="b ex" data-rex>1시간 연장</button>${on ? '' : '<span class="vo nw">다시 잇는 중</span>'}<button type="button" class="b k bk1" data-rout><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4.500 6.500 10l5.500 5.500"/></svg><span>에우레카 레이더로 돌아가기</span></button><button type="button" class="b" data-rc="code">방 코드 복사</button><button type="button" class="b k" data-rc="link">초대 링크 복사</button>${rq ? '<span class="rq"><b class="nw">체크를 지우고 3시간을 새로 잴까요?</b><button type="button" class="b dg0" data-rrs="1">교체하기</button><button type="button" class="b" data-rrs="">그만두기</button></span>' : '<button type="button" class="b" data-rrs="q">새 인스턴스로 교체하기</button>'}<button type="button" class="b" data-rout>방 나가기</button>`;
   const put = (k, h) => { const e = el.querySelector(`[data-r2="${k}"]`); if (!e || e._h === h) return; const a = document.activeElement, v = a && a.dataset && a.dataset.ri && e.contains(a) ? a.value : null; if (e.firstChild) C.patch(e, h); else e.innerHTML = h; e._h = h; for (const i of e.querySelectorAll('[data-ri="m"]')) if (i !== a) i.value = i.defaultValue; if (v != null) { const i = e.querySelector(`[data-ri="${a.dataset.ri}"]`); if (i && i !== document.activeElement) { i.value = v; i.focus(); } } };
   function draw() {
     if (!el || !el.isConnected) return;
@@ -228,7 +231,7 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
         return `<section class="dr${on ? ' on' : ''}" style="--c:${ZC[i]};--cx:${G.cx.toFixed(1)};--cy:${G.cy.toFixed(1)}${on ? `;--S:${G.S}px;--y:${G.y}px` : ''}"><div class="vw"><div class="mp" style="background-image:url('${C.BASE}assets/eumap/${i}.webp?v=1')">${G.L.map(p => `<i class="p0${go.has(p.n.fate) ? ' go' : ''}" style="left:${p.x}%;top:${p.y}%" title="${E(p.n.ko)}">${pic(p.n, 's')}</i>`).join('')}</div></div>
           <button type="button" class="dh" data-rz="${i}" aria-pressed="${on}" aria-label="${E(z.short)} 고르기"></button><div class="tt"><h2>${E(z.short)}</h2><span class="nw">레벨 ${z.lv[0]}~${z.lv[1]}</span></div><p class="w0"><span class="nw"><b>${E(c)}</b> ${left(s + j * P, t)} 남음</span><span class="nw n1">지금 나올 수 있는 마물 <b>${go.size}마리</b></span></p>
           ${on ? F.jn ? `<form class="fm jn" data-rf="jn"><label for="jfr-c">방 코드 5자리</label><input id="jfr-c" class="ci0" data-ri="c" maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" value="${E(F.c)}" placeholder="예: K7Q2M"><button class="mk0"${okc ? '' : ' disabled'}>들어가기</button><button type="button" class="mk0 in0" data-rjn="0">취소</button></form>` : `<form class="fm" data-rf="mk"><p class="sl0"><b class="tn">3시간 동안 열려 있어요</b><span class="sb tn">${C.hm(end)}에 저절로 닫혀요</span></p><button type="button" class="mk0 in0" data-rjn="1">입장하기</button><button class="mk0"${F.busy ? ' disabled' : ''}>${F.busy ? '만드는 중' : E(z.short) + ' 방 만들기'}</button></form>` : ''}</section>`; }).join('')}</div>
-      <div class="bt0"><div class="nr0"><label for="jfr-n" class="nw">방에서 쓸 이름</label><input id="jfr-n" data-ri="n" maxlength="8" autocomplete="off" value="${E(nick())}" placeholder="손님"></div></div>`);
+      <div class="bt0"><div class="nr0"><label for="jfr-n" class="nw">방에서 쓸 이름</label><input id="jfr-n" data-ri="n" maxlength="8" autocomplete="off" value="${E(nick())}" placeholder="비우면 꼬마 친구 이름"></div></div>`);
   }
   async function make() {
     if (F.busy) return; const b = window.JamRT && window.JamRT.http; if (!b) { msg = '실시간 서버에 연결하지 못했어요. 새로고침 해 주세요.'; return draw(); }
@@ -251,13 +254,14 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
     if (d.rl != null) { msg = ''; return leave(); }
     if (!R) return;
     if (d.rout != null) { leave(true); { const q = el.closest('.jb'); if (q) q.scrollTop = 0; } return draw(); } // 방은 그대로 두고 첫 화면으로 (첫 화면에 돌아가기 단추가 남음)
+    if (d.rex != null) { op({ t: 'ex', e: R.end }); return; }
     if (d.rrs != null) { clearTimeout(rqT); rq = d.rrs === 'q' ? 1 : 0; if (rq) rqT = setTimeout(() => { rq = 0; draw(); }, 10000); if (d.rrs === '1') op({ t: 'rs' }); draw(); const n = el.querySelector(rq ? '[data-rrs=""]' : '[data-rrs="q"]'); if (n) n.focus({ preventScroll: true }); return; }
     if (d.rk) { const f = +d.rk, x = nx(nmOf(f), now()); if (x.cd) return op({ t: 'un', f }, f, 0); sel = f; return op({ t: 'ck', f }, f, now()); } // 체크하면 오른쪽에 그 마물 → 남은 시간을 바로 고칠 수 있게
     if (d.rm) { const e = R.d[+d.f]; return e ? setLeft(+d.f, lm(e[0], now()) + +d.rm) : 0; }
-    if (d.rs) { const f = +d.rs, row = b.closest('.rl'); hold = Math.max(hold, Date.now() + 3000); if (sel === f) see(!RMQ.matches); else { sel = f; draw(); } if (row && SMQ.matches) el.querySelector('.sg').scrollIntoView({ block: 'start', behavior: RMQ.matches ? 'auto' : 'smooth' }); return; }
+    if (d.rs) { const f = +d.rs, row = b.closest('.rl'); hold = Math.max(hold, Date.now() + 3000); if (sel === f) see(!RMQ.matches); else { sel = f; draw(); } at(sel); if (row && SMQ.matches) el.querySelector('.sg').scrollIntoView({ block: 'start', behavior: RMQ.matches ? 'auto' : 'smooth' }); return; }
     if (d.rtb) { tb = +d.rtb; draw(); const q = el.querySelector('.dg .pbd'); if (q) q.scrollTop = 0; return; }
     if (d.rall != null) { const m = el.querySelector('.rmap'); if (m && window.JamPZ) window.JamPZ.set(m, 1, 0, 0, true); return; } // 고른 마물은 그대로 두고 지도만 끝까지 축소
-    if (d.rx != null) { sel = 0; return draw(); }
+    if (d.rx != null) { sel = 0; draw(); return at(0); }
     if (d.ro) { M.o = d.ro; keepM(); hold = 0; mv = 0; ord = []; return draw(); }
     if (d.rc) return copy(d.rc === 'code' ? R.r : link(), b);
   }
@@ -274,9 +278,10 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
     if (k === 'mk') make();
     else if (k === 'jn') { if (F.c.length === 5) join(F.c); }
   }
-  // 목록 위에 마우스가 있는 동안에는 줄 순서를 안 바꿈
-  function move(e) { if (e.pointerType === 'mouse' && e.target.closest('.rl')) mv = Date.now(); }
-  function out() { mv = 0; }
+  // 내가 보고 있는 줄을 다른 사람에게 (마우스를 올린 줄 · 폰은 누른 줄 · 25초 가만히 있으면 끔)
+  function at(f) { clearTimeout(focT); const go = () => { if (sent !== f && on && rt && rt.send({ t: 'at', f })) sent = f; }; f ? go() : (focT = setTimeout(go, 700)); if (f) focT = setTimeout(() => { foc = 0; at(0); }, 25000); }
+  function move(e) { if (e.pointerType !== 'mouse') return; const r = e.target.closest('.rl .rr,.pn'), f = r ? +(r.dataset.f || r.dataset.rs) : 0; if (e.target.closest('.rl')) mv = Date.now(); if (f !== foc) { foc = f; clearTimeout(focT); focT = setTimeout(() => at(f || sel), 160); } }
+  function out() { foc = 0; mv = 0; at(sel); }
   // 창이 넓으면 화면을 꽉 채우고 글씨 · 사진 · 단추를 통째로 키움 (zoom) · 지도 높이는 창 아래 끝까지 (좁은 화면은 그대로)
   let ZM = 1;
   function big() {
@@ -297,7 +302,7 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
     const h = ph === 'out' && !msg && location.hash.match(/^#eu=(.+)$/i), q = h && parse(h[1]); if (q) return join(q); // 뒤로 가기로 그 방 주소에 돌아왔을 때 · 나머지는 늘 첫 화면부터
     draw();
   }
-  function off() { if (!el) return; { const q = el.closest('.jfd'); if (q) q.classList.remove('land'); } clearInterval(tm); removeEventListener('resize', rez); document.removeEventListener('keydown', esc1); leave(true); msg = ''; el = null; }
+  function off() { if (!el) return; { const q = el.closest('.jfd'); if (q) q.classList.remove('land'); } clearInterval(tm); clearTimeout(focT); removeEventListener('resize', rez); document.removeEventListener('keydown', esc1); leave(true); msg = ''; el = null; }
 
   const CSS = `
 .jfr{--gk:#127a4b;color:var(--tx);font-size:14.5px;line-height:22px;word-break:keep-all}.jfr .nw{white-space:nowrap}.jfr .tn{font-variant-numeric:tabular-nums}.jfr h2{margin:0;font-size:20px;line-height:28px;font-weight:700;letter-spacing:-.01em}.jfr h3{margin:0 0 6px;font-size:16px;line-height:24px;font-weight:700}.jfr p{margin:0}.jfr .sb{color:var(--sub);font-size:13.5px}.jfr small{font-size:13px;line-height:19px}
@@ -318,13 +323,13 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
 .jfr .wx{position:absolute;z-index:8;top:14px;right:calc(var(--fr,0px) + 14px);display:flex;flex-direction:column;gap:2px;padding:5px;border-radius:14px;background:var(--in);box-shadow:0 4px 16px #2b1e0533}.jfr .wx span{padding:0 12px;height:34px;line-height:34px;border-radius:10px;font-size:14px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}.jfr .wx span{position:relative;display:flex;justify-content:space-between;gap:12px}.jfr .wx .br{position:absolute;left:12px;right:12px;bottom:3px;height:3px}.jfr .wx b{color:var(--tx);font-weight:700}.jfr .wx .on{background:var(--acb)}.jfr .wx .nt b{color:var(--act)}
 .jfr .lp{position:absolute;z-index:9;left:14px;top:14px;bottom:14px;width:var(--lw,340px);display:flex;flex-direction:column;background:var(--in);border-radius:18px;overflow:hidden;box-shadow:0 8px 30px #2b1e0540}.jfr .od{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:2px;margin:10px 10px 0;padding:3px;border-radius:11px;background:var(--soft)}.jfr .od button{all:unset;cursor:pointer;box-sizing:border-box;height:30px;line-height:30px;text-align:center;border-radius:9px;font-size:13.5px;font-weight:650;color:var(--sub);white-space:nowrap}.jfr .od .on{background:var(--in);color:var(--tx);box-shadow:0 1px 4px #281e501f}
 .jfr .rl{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 6px 14px;scrollbar-width:thin}.jfr .hh{display:flex;align-items:baseline;justify-content:space-between;padding:12px 10px 2px}.jfr .hh h3{margin:0;font:700 19px/28px "Gowun Batang",serif;letter-spacing:-.03em;white-space:nowrap}
-.jfr .rr{position:relative;display:flex;align-items:center;gap:8px;min-height:50px;padding:5px 8px;box-sizing:border-box;border-radius:12px;transition:background .15s}.jfr .rr:hover{background:var(--soft)}.jfr .rr.sel{background:var(--okb)}.jfr .rb{all:unset;cursor:pointer;flex:1;min-width:0;display:flex;align-items:center;gap:8px}.jfr .rb:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:10px}
+.jfr .rr{position:relative;display:flex;align-items:center;gap:8px;min-height:50px;padding:5px 8px;box-sizing:border-box;border-radius:12px;transition:background .15s}.jfr .rr:hover{background:var(--soft)}.jfr .rr.sel{background:var(--okb)}.jfr .rr.lv{z-index:2;box-shadow:inset 0 0 0 2px var(--u)}.jfr .rr.lv .tg{top:auto;bottom:-9px;border-radius:0 6px 6px 6px}.jfr .rb{all:unset;cursor:pointer;flex:1;min-width:0;display:flex;align-items:center;gap:8px}.jfr .rb:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:10px}
 .jfr .ri{display:block;object-fit:cover;flex:none}.jfr i.n0{background:linear-gradient(140deg,#4a4170,#1c1730)}.jfr .rr .ri{width:38px;height:38px;border-radius:10px}.jfr .lvl{flex:none;width:28px;height:22px;line-height:22px;border-radius:7px;background:var(--soft);color:var(--tx);font-size:12.5px;font-weight:750;font-style:normal;text-align:center}.jfr .rr.sel .lvl{background:var(--in)}.jfr .rr :is(b,small){display:block;white-space:nowrap}.jfr .rr .nm{flex:1;min-width:0}.jfr .rr .nm :is(b,small){overflow:hidden;text-overflow:ellipsis}.jfr .rr b{font-size:15px;line-height:22px;font-weight:650}.jfr .rr small{color:var(--sub);letter-spacing:-.035em}.jfr .rr .nm b{letter-spacing:-.025em}.jfr .br.lo+b{color:var(--wt)!important}.jfr .l3{display:flex;align-items:center;gap:7px;height:20px;white-space:nowrap}.jfr .l3 .br{flex:1;max-width:96px}.jfr .rr .l3 b{flex:none;font-size:13px;line-height:20px;font-weight:700;overflow:visible;color:var(--act)}.jfr .rr.g0 .l3 b{color:var(--okt)}.jfr .rr.g2 .l3 b{color:var(--sub)}.jfr .l3 em{font-style:normal;font-size:13px;line-height:20px;color:var(--sub)}
 .jfr .br{display:block;height:6px;border-radius:3px;background:#1e8a5a2e;overflow:hidden}.jfr .br i{display:block;height:100%;border-radius:3px;background:#1f9d63;transition:width .6s}.jfr .br.lo{background:#d9770630}.jfr .br.lo i{background:#e08a1e}
 .jfr .bl{display:flex;align-items:center;gap:8px;margin-top:9px;height:20px;line-height:20px;font-size:13px;white-space:nowrap}.jfr .bl .br{flex:1}.jfr .bl b{font-weight:700}.jfr .bl span{color:var(--sub)}
-.jfr .rr:is(.g2,.g3) .ri{filter:grayscale(.6);opacity:.85}.jfr .rr.g3{opacity:.7}
+.jfr .rr.g2 .ri{filter:grayscale(.6);opacity:.85}
 .jfr .rk{all:unset;box-sizing:border-box;cursor:pointer;width:28px;height:28px;border-radius:9px;border:2px solid #b9b2d2;display:block;flex:none;position:relative;transition:transform .12s,background .15s}.jfr .rk:after{content:"";position:absolute;inset:-9px}.jfr .rk:not(.on):hover{border-color:var(--ac);background:var(--acb)}.jfr .rk:active{transform:scale(.9)}.jfr .rk.on{background:var(--u);border-color:var(--u)}.jfr .rk svg{display:block;width:100%;height:100%}.jfr .rk path{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18;animation:jfrc .28s ease-out}@keyframes jfrc{from{stroke-dashoffset:18}}.jfr .rk:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-
+.jfr .tg{position:absolute;z-index:4;left:8px;top:-8px;height:20px;line-height:20px;padding:0 8px;border-radius:6px 6px 6px 0;background:var(--u);color:#fff;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none}
 .jfr .dg{position:absolute;z-index:9;right:14px;top:14px;max-height:calc(100% - 28px);width:var(--dw,350px);display:flex;flex-direction:column;background:var(--in);border-radius:18px;overflow:hidden;box-shadow:0 8px 30px #2b1e0540}.jfr .dg[hidden]{display:none}.jfr .dg>.x{position:absolute;z-index:3;right:12px;top:12px;background:#14102299}.jfr .dg>.x svg{stroke:#fff}.jfr .dg>.x:hover{background:#141022e0}
 .jfr .two{flex:0 3 310px;min-height:256px;display:grid;grid-template-rows:minmax(0,1.15fr) minmax(0,1fr);gap:3px}.jfr .two.one{flex-basis:180px;min-height:140px;grid-template-rows:minmax(0,1fr)}.jfr .f{position:relative;overflow:hidden;background:#17142b}.jfr .f .ri{position:absolute;inset:0;width:100%;height:100%;object-position:50% 35%}.jfr .ov{position:absolute;left:0;right:0;bottom:0;padding:46px 18px 12px;background:linear-gradient(#0000,#0c0819e6);color:#fff}.jfr .f2 .ov{padding-top:30px}.jfr .ov b,.jfr .ov small{display:block}.jfr .ov small{color:#f1edff}.jfr .h1{font:700 var(--fz,25px)/33px "Gowun Batang",serif;letter-spacing:-.03em;white-space:nowrap}.jfr .h2{font-size:18px;line-height:26px;font-weight:700}
 .jfr .cp{position:absolute;z-index:1;left:14px;top:14px;height:26px;line-height:26px;padding:0 10px;border-radius:8px;background:#5a35c9;color:#fff;font-size:13px;font-weight:700;white-space:nowrap}.jfr .cs{display:flex;gap:6px;flex-wrap:wrap}.jfr .cs span{height:26px;line-height:26px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:700;white-space:nowrap}.jfr .ov .cs{margin-top:6px}.jfr .ov .cs span{background:#ffffff33;padding:0 8px;letter-spacing:-.02em}.jfr .pi span{height:28px;line-height:28px;border-radius:14px;padding:0 11px;background:var(--soft);color:var(--tx)}.jfr .pi .ok{background:var(--okb);color:var(--okt)}.jfr .pi .ac{background:var(--acb);color:var(--act)}.jfr .pi .wo{background:var(--wb);color:var(--wt)}
@@ -336,7 +341,7 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
 .jfr .pn,.jfr .zp{position:absolute;transform:translate(-50%,-50%);width:var(--s);height:var(--s)}.jfr .pn{all:unset;cursor:pointer;position:absolute;transform:translate(-50%,-50%);width:var(--s);height:var(--s);z-index:2}.jfr .rg{display:block;width:100%;height:100%;box-sizing:border-box;border-radius:50%;padding:max(3px,calc(var(--s) * .08));background:conic-gradient(#7d7690 var(--p),#ffffffd0 0);box-shadow:0 3px 10px #2b1e0566}.jfr .rg .ri,.jfr .zp .ri{width:100%;height:100%;border-radius:50%}.jfr .pn.g0 .rg{background:#21b573}.jfr .pn.g1 .rg{background:#7a5be0}.jfr .pn:is(.g2,.g3):not(.sel) .ri{filter:grayscale(.75) brightness(1.06);opacity:.85}.jfr .pn.go{z-index:3}.jfr .pn.sel{z-index:6}.jfr .pn.sel .rg{padding:4px;box-shadow:0 0 0 4px #fff,0 6px 18px #2b1e0590}.jfr .pn:focus-visible .rg{outline:3px solid #6d4fe0;outline-offset:2px}
 .jfr .pn b{position:absolute;left:50%;bottom:var(--lo,-18px);transform:translateX(-50%);height:22px;line-height:22px;padding:0 8px;border-radius:7px;background:#fffffff2;color:#1d1930;font-size:12.5px;font-weight:650;white-space:nowrap;box-shadow:0 1px 4px #2b1e0540}.jfr .ae0{position:absolute;transform:translate(-50%,-50%);width:var(--s);height:var(--s);z-index:2;pointer-events:none}.jfr .ae0 svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 4px #2b1e0566)}.jfr .ae0 circle{fill:#1f63cf;stroke:#fff;stroke-width:2.4}.jfr .ae0 path{fill:#cfe9ff}.jfr .ae0 .s{fill:none;stroke:#1f63cf;stroke-width:1.1;stroke-linejoin:round}.jfr .ae0 b{position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);height:22px;line-height:22px;padding:0 8px;border-radius:7px;background:#1f63cf;color:#fff;font-size:12.5px;font-weight:650;white-space:nowrap;box-shadow:0 1px 4px #2b1e0540}.jfr .ae0 b.up{top:auto;bottom:calc(100% + 2px)}.jfr .ae0 b.sdr{top:50%;left:calc(100% + 3px);transform:translateY(-50%)}.jfr .ae0 b.sdl{top:50%;left:auto;right:calc(100% + 3px);transform:translateY(-50%)}
 .jfr .kg{fill:#f0b429;stroke:#8a5a00;stroke-width:1.3;stroke-linejoin:round}.jfr .rr .kg{width:18px;height:15px;margin-right:5px;vertical-align:-2px}.jfr .rr.kng .lvl{background:#8a5a00;color:#fff}.jfr .pn .kg{position:absolute;left:50%;top:-11px;width:24px;height:19px;transform:translateX(-50%);filter:drop-shadow(0 1px 2px #2b1e0580)}.jfr .pn.sel .kg{top:-19px;width:32px;height:26px}
-.jfr .pn b.up{bottom:auto;top:var(--lo,-18px)}.jfr .pn b u{text-decoration:none;font-weight:750}.jfr .pn.g1 b u{color:#5a35c9}.jfr .pn.go b{background:#16804f;color:#fff}
+.jfr .pn b.up{bottom:auto;top:var(--lo,-18px)}.jfr .pn b u{text-decoration:none;font-weight:750}.jfr .pn.g1 b u{color:#5a35c9}.jfr .pn.go b{background:#16804f;color:#fff}.jfr .pn .tg{left:70%;top:-8px;z-index:5}.jfr .pn:has(.tg){z-index:7}.jfr .pn:has(.tg) .rg{box-shadow:0 0 0 3px var(--u),0 3px 10px #2b1e0566}
 .jfr .ta{position:absolute;transform:translate(-50%,-50%);min-width:80px;aspect-ratio:1/1;box-sizing:border-box;border-radius:50%;background:#d8263f3d;border:2.5px dashed #d8263f;pointer-events:none;z-index:1}.jfr .zp{z-index:5;border-radius:50%;box-shadow:0 0 0 3px #d8263f,0 3px 10px #2b1e0570;pointer-events:none}
 .jfr .pl0{position:absolute;width:0;height:0;pointer-events:none;z-index:1}.jfr .pl0:before{content:"";position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--q,#221c3c);box-shadow:0 0 0 1.5px #fff}.jfr .pl0 i{position:absolute;left:0;top:-1px;height:2px;background:var(--q,#221c3c);transform-origin:0 1px;box-shadow:0 0 0 .5px #ffffffb0}.jfr .pl0.z{--q:#d8263f}
 .jfr .pr input{all:unset;box-sizing:border-box;height:46px;line-height:46px;border-radius:12px;background:var(--soft);padding:0 16px;font-size:16px;color:var(--tx);cursor:text}.jfr ::placeholder{color:var(--sub);opacity:.75}
@@ -363,14 +368,15 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
 .jfr .w0{position:absolute;z-index:4;left:26px;bottom:24px;font-size:15px;line-height:25px;pointer-events:none}.jfr .w0 .nw{display:block}.jfr .on .w0{left:auto;right:26px;top:32px;bottom:auto;text-align:right}
 .jfr .fm{position:absolute;z-index:5;left:20px;right:20px;bottom:20px;background:var(--fmb);color:var(--tx);border-radius:18px;padding:16px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;box-shadow:0 10px 30px #1a120040;animation:jfrf .4s .12s both}@keyframes jfrf{from{opacity:0;transform:translateY(14px)}}
 .jfr .sl0{display:grid;gap:3px;margin:0;white-space:nowrap}.jfr .sl0 b{font-size:16px}.jfr .mk0{all:unset;box-sizing:border-box;cursor:pointer;height:54px;line-height:54px;padding:0 28px;border-radius:14px;background:var(--c);color:#fff;font-weight:700;font-size:17px;white-space:nowrap;text-align:center;transition:filter .15s,transform .12s}.jfr .mk0.in0{background:var(--soft);color:var(--tx)}.jfr .fm.jn{grid-template-columns:auto minmax(0,1fr) auto auto}.jfr .fm.jn label{font-size:16px;font-weight:700;white-space:nowrap;margin-right:6px}.jfr .ci0{all:unset;box-sizing:border-box;width:100%;min-width:0;height:54px;line-height:54px;padding:0 18px;border-radius:14px;background:var(--soft);color:var(--tx);font-size:22px;font-weight:750;letter-spacing:.18em;cursor:text}.jfr .ci0::placeholder{color:var(--sub);opacity:.7;font-weight:500}.jfr .mk0:hover{filter:brightness(1.12)}.jfr .mk0.in0:hover{filter:brightness(.96)}.jfr .mk0:active{transform:scale(.98)}.jfr .mk0:disabled{opacity:.6;cursor:default}.jfr .mk0:focus-visible{outline:2px solid var(--c);outline-offset:3px}
-.jfr .bt0{display:flex;align-items:center;justify-content:flex-end;margin-top:18px}.jfr .nr0{display:flex;align-items:center;gap:12px}.jfr .bt0 input{all:unset;box-sizing:border-box;height:42px;line-height:42px;border-radius:12px;background:var(--in);padding:0 14px;font-size:15px;color:var(--tx);cursor:text}.jfr .nr0 input{width:140px}.jfr .bt0 input:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.jfr .bt0{display:flex;align-items:center;justify-content:flex-end;margin-top:18px}.jfr .nr0{display:flex;align-items:center;gap:12px}.jfr .bt0 input{all:unset;box-sizing:border-box;height:42px;line-height:42px;border-radius:12px;background:var(--in);padding:0 14px;font-size:15px;color:var(--tx);cursor:text}.jfr .nr0 input{width:200px}.jfr .bt0 input:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
 @media(min-width:1061px) and (max-width:1300px){.jfr .dr:not(.on) .n1{white-space:normal}.jfr .fm{left:12px;right:12px;bottom:12px;padding:14px 16px;gap:16px}.jfr .mk0{padding:0 16px;font-size:15.5px}.jfr .on .tt h2{font-size:40px;line-height:54px}}
 @media(max-width:1060px){.jfr.ld0{--S:480px;--p0:28px}.jfr .hr0{flex-direction:column;height:auto;gap:8px;border-radius:0;overflow:visible}.jfr .dr,.jfr .dr.on{flex:none;height:88px;border-radius:20px;transition:height .5s cubic-bezier(.3,.8,.3,1)}.jfr .dr.on{height:466px}.jfr .p0{padding:2px}.jfr .tt,.jfr .on .tt{left:18px;top:13px}.jfr .tt h2{font-size:26px;line-height:36px}.jfr .on .tt h2{font-size:32px;line-height:42px}.jfr .w0,.jfr .on .w0{left:auto;right:18px;bottom:auto;top:20px;text-align:right;font-size:14px;line-height:24px}.jfr .fm.fm{left:10px;right:10px;bottom:10px;padding:14px 16px;grid-template-columns:auto minmax(0,1fr);gap:10px}.jfr .fm .sl0,.jfr .fm.jn label,.jfr .fm.jn .ci0{grid-column:1/-1}.jfr .fm.jn .in0{order:-1}.jfr .fm.jn label,.jfr .fm.jn .ci0{order:-2}.jfr .fm.jn label{margin-bottom:-4px}.jfr .bt0{flex-direction:column;align-items:stretch;gap:12px}.jfr .nr0 input{flex:1;width:auto;min-width:0}}
 @media(max-width:640px){.jfr .lh h1{font-size:26px;line-height:38px}.jfr .lk1.lk1{width:40px;padding:0}.jfr .lk1.lk1 svg{left:10px}.jfr .lk1 span{display:none}.jfr .n1{display:none!important}.jfr .w0{top:31px!important}.jfr .ld{font-size:14.5px;line-height:22px;margin-bottom:12px}.jfr .bk0{flex-wrap:wrap;gap:4px 12px}}
 @media(prefers-reduced-motion:reduce){.jfr *{animation:none!important;transition:none!important}}
 .jfr .rq{display:inline-flex;align-items:center;gap:8px;padding:0 0 0 12px}.jfr .rq b{font-size:14px;font-weight:700;padding-top:1.5px}.jfr .rt .b.dg0.dg0{background:#c8372d;color:#fff}.jfr .rt .b.dg0.dg0:hover{background:#a92b22}
 @media(min-width:1061px) and (max-width:1900px){.jfr .rt:has(.rq) [data-rc]{display:none}}@media(max-width:1060px){.jfr .rt{flex-wrap:wrap}.jfr .rt .b.bk1.bk1{order:-1;flex:1 0 100%;justify-content:center;padding:.8px 14px 0 8px}.jfr .rt .code.code{order:0;flex:none;margin:0 0 0 auto}.jfr .rt .sb.sb{order:1;flex:1 0 100%}.jfr .rt .b.b{order:3;flex:1 1 45%;margin:0}.jfr .rt .vo{order:2}.jfr .rt .rq{order:3;flex:1 0 100%;padding:0;flex-wrap:wrap}.jfr .rt .rq b{flex:1 0 100%;text-align:center}}
-@media(min-width:1061px){.jfr .b,.jfr .mk0{padding-top:1.25px}.jfr .rt .bk1,.jfr .rt [data-rrs]{padding-top:.8px}}@media(min-width:1061px) and (min-resolution:.86dppx) and (max-resolution:.95dppx){.jfr .mk0{padding-top:.5px}}
+@media(min-width:1061px){.jfr .b,.jfr .mk0{padding-top:1.25px}.jfr .rt .bk1,.jfr .rt [data-rrs]{padding-top:.8px}
+.jfr .rt .b.ex.ex{height:32px;line-height:32px;border-radius:10px;padding:.8px 12px 0;margin-left:-4px;font-size:13.5px}}@media(max-width:1060px){.jfr .rt .sb.sb.sb{flex:1 1 50%;margin:0}.jfr .rt .b.ex.ex{order:1;flex:none;margin:0;height:34px;line-height:34px;border-radius:11px;padding:0 16px;font-size:13.5px}}@media(max-width:640px){.jfr .rt .sb.sb.sb{flex-basis:60%}}@media(min-width:1061px) and (min-resolution:.86dppx) and (max-resolution:.95dppx){.jfr .mk0{padding-top:.5px}}
 `;
   window.JamFieldRoom = { mount, off };
 })();
