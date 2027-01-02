@@ -1,256 +1,270 @@
-/* review-prog.js — 회초리 「📈 공대 발전노트」 (개인 코칭 오른쪽 탭)
- *   한 던전을 여러 릴에 걸쳐 갈 때 얼마나 늘었는지:
- *   ① 이번 릴 vs 지난 릴  ② 진도 그래프(트라이마다 남은 HP · 최고 기록 선)  ③ 릴별 성적표
- *   ④ 벽 지도(릴마다 어디서 전멸했나)  ⑤ 기믹 졸업표  ⑥ 처음 해낸 순간
+/* review-prog.js — 우리 공대 「기록 비교」
+ *   ① 여기까지 온 길(진도 그래프 · 처음 해낸 순간)  ② 지난번과 이 날 맞대결(첫날 · 초반과 후반도)  ③ 사람마다 판마다 표
+ *   ④ 날마다 기록  ⑤ 펼쳐 보기: 어디서 무너졌나 · 판마다 쓰러진 때 · 집중력 · 기믹 줄어든 정도 · 어워드 · 판마다 숫자
  *   트라이 요약은 파티 피드백이 만들어 둔 것(review-fb.js)을 그대로 씀 → 미리 계산돼 있으면 바로 뜸 */
 (() => {
   const CACHE = new Map();
   const KN = n => (window.JamKoName ? window.JamKoName(n) : n);
   const av = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const avN = a => av(a.filter(v => v != null && !isNaN(v)));
   const r1 = v => Math.round(v * 10) / 10;
-  const hpCol = d => d >= 1 ? '#1f9d55' : d >= .8 ? '#5cb85c' : d >= .6 ? '#c9b400' : d >= .4 ? '#e88a1a' : '#d6113f';
-  const WC = ['#e5484d', '#f08a24', '#c9a400', '#7c6cff', '#2f9bd6', '#d0547a'];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const mm = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const AU = () => { const a = window.JamAuth; return a && a.active ? a : null; };
+  const seeSc = n => !AU() || AU().seeScore(n); // 공대원은 남의 점수를 못 봄 (파티 평균과 내 것만)
+  const WC = ['#6f8fc9', '#c98a94', '#d3ab6a', '#7fae97', '#a293c4', '#86aebb'];
 
-  let cssOn = false;
-  function addCss() {
-    if (cssOn) return; cssOn = true;
-    const st = document.createElement('style'); st.textContent = `
-.jf .jprg{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
-@media(max-width:600px){.jf .jprg{gap:16px}.jf .jprg>section{padding:18px 16px}}
-.jf .jprg>section{border-radius:26px;background:#ffffffe6;border:1px solid #fff;box-shadow:0 18px 40px -28px #2a2a6a88;padding:26px 30px;min-width:0}
-.jf .jprg h3{display:block!important;margin:0 0 10px;font-size:18px;font-weight:900;letter-spacing:-.02em}.jf .jprg h3 small{font-size:12.5px;font-weight:600;color:#6f6c78;margin-left:6px;letter-spacing:0}
-.jf .jprg .pgprog{font-size:13px;font-weight:800;color:#6b6480}
-.jf .jprg .hero{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;background:linear-gradient(120deg,#f3f0ff,#fff4ec)}
-.jf .jprg .hero .big{font-size:26px;font-weight:900;letter-spacing:-.03em;line-height:1.3}.jf .jprg .hero .big b{color:#4b3bd6}.jf .jprg .hero .big b.k{color:#1f9d55}
-.jf .jprg .hero .sub{font-size:14px;font-weight:700;color:#5b5670;margin-top:10px;line-height:1.6}
-.jf .jprg .cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.jf .jprg .cmp>div{border-radius:16px;background:#f8f7fc;padding:10px 14px}
-.jf .jprg .cmp small{display:block;font-size:11.5px;font-weight:800;color:#8a8f9c}
-.jf .jprg .cmp b{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.jf .jprg .cmp .ar{display:block;font-size:12.5px;font-weight:800;margin-top:2px}.jf .jprg .cmp .up{color:#1f9d55}.jf .jprg .cmp .dn{color:#d6113f}.jf .jprg .cmp .eq{color:#8a8f9c}
-.jf .jprg .gr{width:100%;height:auto;display:block;overflow:visible}
-.jf .jprg .gr .dot{cursor:pointer;transition:r .15s}.jf .jprg .gr .dot:hover{stroke:#221d3d;stroke-width:2.5}
-.jf .jprg .gr text{font-family:inherit}
-.jf .jprg .lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;font-weight:700;color:#6f6c78;margin-top:6px}.jf .jprg .lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-.jf .jprg table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
-.jf .jprg th{font-size:11.5px;font-weight:800;color:#8a8f9c;text-align:right;padding:4px 8px;white-space:nowrap}.jf .jprg th:first-child,.jf .jprg td:first-child{text-align:left}
-.jf .jprg td{padding:8px;border-top:1px solid #00000010;text-align:right;white-space:nowrap}
-.jf .jprg td.rl{font-weight:900}.jf .jprg td.rl small{font-weight:700;color:#8a8f9c;margin-left:6px}
-.jf .jprg .tw{overflow-x:auto}
-.jf .jprg .wall{display:grid;gap:8px}
-.jf .jprg .whos{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
-.jf .jprg .whos button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:30px;padding:.5px 13px 0;border-radius:999px;background:#f1eff8;color:#4d4766;font-size:12.5px;font-weight:800;line-height:30px;cursor:pointer;transition:background .2s,color .2s,transform .15s}
-.jf .jprg .whos button:hover{background:#e6e2f4}
-.jf .jprg .whos button:active{transform:scale(.96)}
-.jf .jprg .whos button.on{background:#221d3d;color:#fff}
-.jf .jprg .wr{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:center}
-.jf .jprg .wr>b{font-size:13.5px;font-weight:900}.jf .jprg .wr>b small{display:block;white-space:nowrap;font-size:11px;color:#8a8f9c;font-weight:700}
-.jf .jprg .wb{display:flex;height:30px;border-radius:10px;overflow:hidden;background:#f1eff6}
-.jf .jprg .wb>span{display:flex;align-items:center;justify-content:center;line-height:normal;min-width:0;color:#fff;font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px;box-shadow:inset -1px 0 0 #ffffff80;transform-origin:left;animation:pgW .6s cubic-bezier(.22,.8,.3,1) both}
-@keyframes pgW{from{transform:scaleX(0)}}
-.jf .jprg .wmv{margin:10px 0 0;font-size:14px;font-weight:700;color:#3b2e40;line-height:1.6}
-.jf .jprg .mt td.nm{white-space:normal;font-weight:800;min-width:140px}
-.jf .jprg .mt td.c{text-align:center;font-weight:900;border-radius:8px}
-.jf .jprg .mt td.c small{display:block;font-size:10.5px;font-weight:700;opacity:.8}
-.jf .jprg .tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:900}
-.jf .jprg .tag.g{background:#e6f7ee;color:#14532d}.jf .jprg .tag.d{background:#eef4ff;color:#1e4fae}.jf .jprg .tag.h{background:#fdecef;color:#9b1230}.jf .jprg .tag.n{background:#f3f0ff;color:#4b3bd6}
-.jf .jprg .ms{list-style:none;margin:0;padding:0;display:grid;gap:0;position:relative}
-.jf .jprg .ms li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:8px 0;position:relative}
-.jf .jprg .ms li::before{content:"";position:absolute;left:13px;top:0;bottom:0;width:2px;background:#e6e3f0}.jf .jprg .ms li:first-child::before{top:50%}.jf .jprg .ms li:last-child::before{bottom:50%}
-.jf .jprg .ms li>i{position:relative;z-index:1;font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:0 0 0 2px #e6e3f0;font-size:15px}
-.jf .jprg .ms li b{font-size:14.5px}.jf .jprg .ms li small{display:block;font-size:12px;font-weight:700;color:#8a8f9c}
-.jf .jprg .ms button,.jf .jprg .gob{border:1px solid #221d3d;background:#fff;color:#221d3d;border-radius:999px;padding:4px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}.jf .jprg .ms button:hover,.jf .jprg .gob:hover{background:#221d3d;color:#fff}
-.jf .jprg .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}@media(max-width:900px){.jf .jprg .two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.jf .jprg>section,.jf .jprg .two>section{padding:16px 14px;border-radius:20px}.jf .jprg .hero .big{font-size:21px}.jf .jprg h3 small{display:block;margin:3px 0 0}.jf .jprg .ms li{grid-template-columns:28px 1fr}.jf .jprg .ms li button{grid-column:2;justify-self:start}}
-.jf .jprg .two>section{border-radius:26px;background:#ffffffe6;border:1px solid #fff;box-shadow:0 18px 40px -28px #2a2a6a88;padding:20px 22px;min-width:0}
-.jf .jprg .emp{font-size:13.5px;color:#8a8f9c;font-weight:700;margin:4px 0}
-.jf .jprg .lad{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}@media(max-width:600px){.jf .jprg .lad{grid-template-columns:minmax(0,1fr)}}
-.jf .jprg .lad .rg{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#6b6480}
-.jf .jprg .steps{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:150px;overflow-x:auto;padding-top:22px}
-.jf .jprg .steps>div{flex:0 1 96px;min-width:64px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
-.jf .jprg .steps i{display:block;width:100%;border-radius:12px 12px 6px 6px;position:relative;transform-origin:bottom;animation:pgU .6s cubic-bezier(.22,.8,.3,1) both}
-.jf .jprg .steps i b{position:absolute;left:0;right:0;top:-20px;text-align:center;font-size:12.5px;font-weight:900;color:#221d3d;font-style:normal}
-.jf .jprg .steps small{font-size:11.5px;font-weight:800;color:#6b6480;white-space:nowrap;line-height:1.3;text-align:center}
-@keyframes pgU{from{transform:scaleY(0)}}
-.jf .jprg .ins{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.jf .jprg .ins span{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:1.5px 10px 0;border-radius:999px;font-size:12px;font-weight:800;line-height:26px;background:#f3f0ff;color:#4b3bd6}
-.jf .jprg .ins span.g{background:#e6f7ee;color:#14532d}.jf .jprg .ins span.r{background:#fdecef;color:#9b1230}
-.jf .jprg .gsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
-.jf .jprg .gsum>div{border-radius:16px;padding:10px 14px}.jf .jprg .gsum small{display:block;font-size:12px;font-weight:800}.jf .jprg .gsum b{font-size:22px;font-weight:900}
-.jf .jprg .gsum .g{background:#e6f7ee;color:#14532d}.jf .jprg .gsum .d{background:#eef4ff;color:#1e4fae}.jf .jprg .gsum .h{background:#fdecef;color:#9b1230}
-
-`;
-    document.head.appendChild(st);
+  /* ---------- 견줄 판들: 공대 기록(일차마다) · 없으면 함께 담긴 판 목록 ---------- */
+  function pk(S) {
+    if (S.opt.pick) return S.opt.pick; const r = S.opt.ril; if (!r || !r.list || r.list.length < 2 || !r.go) return null;
+    return S._pk || (S._pk = { cur: S.code, zone: r.zone, one: 1, R: [{ lab: '', day: '', list: r.list }], go: r.go });
   }
 
   /* ---------- 트라이 요약 모으기 (파티 피드백과 같은 요약 · 같은 저장소) ---------- */
   const keyOf = P => P.R.map(g => g.list.map(x => x.id).join(',')).join('|');
   function load(S, api) {
-    const P = S.opt.pick, key = keyOf(P);
+    const P = pk(S); if (!P) return null; const key = keyOf(P);
     let st = CACHE.get(key); if (st) return st;
     const all = P.R.flatMap((g, ri) => g.list.map(x => Object.assign({}, x, { ri })));
     const S2 = { opt: { ril: { list: all }, src: 'act' }, el: null, mode: '' };
     st = { all, n: all.length, S2, done: 0 }; CACHE.set(key, st);
     if (!window.JamFB || !window.JamFB._load) { st.done = 1; st.err = 1; return st; }
-    const tick = setInterval(() => { const k = S2.fb ? S2.fb.k : 0; document.querySelectorAll('.jf .jprgprog').forEach(n => { n.textContent = `트라이 분석 중 ${k} / ${st.n}…`; }); }, 300);
+    const tick = setInterval(() => { const t = waitT(st); document.querySelectorAll('.jprg .pgp').forEach(n => { n.textContent = t; }); }, 300);
     st.p = window.JamFB._load(S2, api).then(F => { st.F = F; }).catch(e => { st.err = 1; console.error('[prog]', e); }).finally(() => {
       clearInterval(tick); st.done = 1;
-      const s = CACHE.cur; if (s && s.mode === 'prog' && s.el && s.el.isConnected && keyOf(s.opt.pick) === key) { s._anim = 1; api.render(s); }
+      const s = CACHE.cur; if (s && s.tab === 'prog' && s._pgSub !== 'deep' && s.el && s.el.isConnected && pk(s) && keyOf(pk(s)) === key) paint(s);
     });
     return st;
   }
+  const waitT = st => `트라이 분석 중 ${st.S2.fb ? st.S2.fb.k || 0 : 0} / ${st.n}…`;
 
   /* ---------- 숫자 만들기 ---------- */
   function model(S, st) {
-    const P = S.opt.pick, DM = new Map();
-    if (st.F) st.F.D.forEach(d => DM.set(d.n + '|' + d.start, d));
+    if (st.M && st.M.F === st.F) return st.M;
+    const P = pk(S), DM = new Map(); if (st.F) st.F.D.forEach(d => DM.set(d.n + '|' + d.start, d));
     const T = st.all.map((x, i) => { const d = DM.get(x.n + '|' + x.start) || null; return Object.assign({}, x, { i, d, pct: x.kill ? 0 : x.pct != null ? x.pct : d && d.pct != null ? d.pct : null, dur: x.dur || (d && d.dur) || 0 }); });
-    const cause = t => { if (t.kill) return null; const d = t.d; if (!d) return null; if (d.wipe && d.wipe.sk) return /^(공격|attack|auto-?attack|평타)$/i.test(String(d.wipe.sk).trim()) ? '보스 평타(탱 쓰러짐)' : KN(d.wipe.sk); if (d.timeout) return '딜 부족 · 시간 초과'; return '기타'; };
-    T.forEach(t => { t.cause = cause(t); });
-    // 공략 N일차: 앞 트라이 끝나고 4시간 넘게 쉬면 다음 일차
-    { let dn = 0, pv = null; T.slice().sort((a, b) => (a.start || 0) - (b.start || 0)).forEach(t => { if (!pv || !t.start || !pv.start || t.start - (pv.start + (pv.dur || 0)) > 4 * 3600e3) dn++; t.dn = dn; pv = t; }); }
-    T.forEach(t => { const v = t.d && t.d.players ? t.d.players.map(p => p.score).filter(x => x != null) : []; t.psc = v.length ? av(v) : null; });
-    const RL = P.R.map((g, ri) => { const L = T.filter(t => t.ri === ri), Dd = L.filter(t => t.d), pc = L.map(t => t.pct).filter(v => v != null);
-      return { ri, day: g.day, L, n: L.length, kills: L.filter(t => t.kill).length, best: pc.length ? Math.min(...pc) : null, avg: av(pc), half: pc.length ? pc.filter(v => v <= 50).length / pc.length : null,
-        deaths: Dd.length ? av(Dd.map(t => t.d.deaths.length)) : null, mist: Dd.length ? av(Dd.map(t => t.d.players.reduce((a, p) => a + (p.mist || 0), 0))) : null,
-        dur: av(L.filter(t => t.dur).map(t => t.dur)), nd: Dd.length }; });
-    const DL = []; T.forEach(t => { const g = DL[t.dn - 1] || (DL[t.dn - 1] = { dn: t.dn, L: [] }); g.L.push(t); });
-    DL.forEach(g => { if (!g) return; const pc = g.L.map(t => t.kill ? 0 : t.pct).filter(v => v != null); g.best = pc.length ? Math.min(...pc) : null; g.kill = g.L.some(t => t.kill); g.t0 = Math.min(...g.L.map(t => t.start || Infinity)); g.date = isFinite(g.t0) ? (d => `${d.getMonth() + 1}/${d.getDate()}`)(new Date(g.t0)) : ''; });
-    return { T, RL, DL: DL.filter(Boolean) };
+    T.forEach(t => {
+      const d = t.d; t.cause = t.kill || !d ? null : d.wipe && d.wipe.sk ? (/^(공격|attack|auto-?attack|평타)$/i.test(String(d.wipe.sk).trim()) ? '보스 평타' : KN(d.wipe.sk)) : d.timeout ? '시간 초과' : '기타'; if (!d) return;
+      const D = (d.deaths || []).slice().sort((a, b) => a.t - b.t), L = d.players || []; t.ds = D; t.fd = D[0] || null; t.dead = D.length;
+      t.mist = L.reduce((a, p) => a + (p.mist || 0), 0); t.psc = avN(L.map(p => p.score)); t.up = avN(L.map(p => p.up));
+    });
+    const G = P.R.map((g, ri) => { const L = T.filter(t => t.ri === ri); return Object.assign({ ri, lab: g.lab || (P.one ? '' : ri + 1 + '일차'), day: g.day || '', L }, stat(L)); });
+    return st.M = { F: st.F, T, G };
+  }
+  function stat(L) {
+    const pc = L.map(t => t.pct).filter(v => v != null), nk = L.filter(t => !t.kill && t.dur);
+    return { n: L.length, kills: L.filter(t => t.kill).length, best: pc.length ? Math.min(...pc) : null, pct: av(pc), half: pc.length ? pc.filter(v => v <= 50).length / pc.length : null, dur: av(nk.map(t => t.dur)),
+      fd: avN(L.map(t => t.fd && t.fd.t)), dead: avN(L.map(t => t.dead)), mist: avN(L.map(t => t.mist)), psc: avN(L.map(t => t.psc)), up: avN(L.map(t => t.up)) };
+  }
+  const hp = v => v == null ? '-' : v === 0 ? '클리어' : r1(v) + '%';
+  // [이름, 풀이, 값, 글, 클수록 좋으면 1]
+  const MT = [['최고 기록', '보스 남은 HP', 'best', hp, -1], ['평균 기록', '보스 남은 HP', 'pct', v => r1(v) + '%', -1], ['절반 넘게 깎은 판', '', 'half', v => Math.round(v * 100) + '%', 1], ['버틴 시간', '한 판 평균', 'dur', mm, 1], ['첫 사람이 쓰러진 때', '한 판 평균', 'fd', mm, 1],
+    ['쓰러진 횟수', '한 판 평균', 'dead', v => r1(v) + '번', -1], ['기믹 실수', '한 판 평균', 'mist', v => r1(v) + '번', -1], ['파티 점수', '평균', 'psc', v => Math.round(v) + '점', 1], ['기술을 안 쉰 시간', '파티 평균', 'up', v => r1(v * 100) + '%', 1]];
+  const where = (M, t) => `${M.G[t.ri].lab ? M.G[t.ri].lab + ' ' : ''}${t.n}트`;
+  const curG = (S, M) => { const id = String(S.code), t = M.T.find(x => String(x.id) === id); return M.G[t ? t.ri : M.G.length - 1]; };
+  const meOf = (S, names) => { const a = AU(); return (a && names.find(n => a.isMe(n))) || (S.opt.meName && names.includes(S.opt.meName) ? S.opt.meName : null); };
+  const rl = r => ({ T: 't', H: 'h' }[r] || 'd');
+  const person = (S, p) => `<i class="ji ${rl(p.role)}">${S._api.jobIc(p.jc)}</i>${esc(p.name)}`;
+  // 이 화면에서 줄로 보여 줄 사람 (점수를 볼 수 있는 사람만 · 탱 → 힐 → 딜)
+  function folks(M) { const H = new Map(); M.T.forEach(t => t.d && (t.d.players || []).forEach(p => { if (p.name && seeSc(p.name)) H.set(p.name, p); })); const o = { T: 0, H: 1, D: 2 }; return [...H.values()].sort((a, b) => o[a.role] - o[b.role] || a.name.localeCompare(b.name)); }
+  const inP = (t, n) => t.d && (t.d.players || []).find(p => p.name === n) || null;
+
+  /* ---------- ① 여기까지 온 길 ---------- */
+  function firsts(M) {
+    const MS = [], once = new Set(), add = (k, t, x) => { if (!once.has(k)) { once.add(k); MS.push({ t: [t], x }); } }; let mx = 0;
+    if (M.T.length) add('s', '첫 도전', M.T[0]);
+    M.T.forEach(t => {
+      if (t.pct != null) { [75, 50, 25, 10].forEach(v => { if (!t.kill && t.pct <= v) add('p' + v, `보스 HP ${v}% 아래까지`, t); }); if (t.kill) { add('k', '첫 클리어', t); if (t.d && !t.dead) add('kp', '아무도 안 쓰러진 클리어', t); } }
+      if (t.dur && !t.kill) { [3, 5, 7, 9].forEach(m => { if (t.dur >= m * 6e4 && mx < m * 6e4) add('d' + m, `처음 ${m}분 넘게 버팀`, t); }); mx = Math.max(mx, t.dur); }
+    });
+    // 같은 판에서 여러 개 해냈으면 한데 (HP · 시간은 가장 큰 것만)
+    const O = []; MS.sort((a, b) => a.x.i - b.x.i).forEach(m => { const l = O[O.length - 1]; if (l && l.x === m.x) l.t.push(...m.t); else O.push(m); });
+    O.forEach(m => { const big = re => { const L = m.t.filter(t => re.test(t)); m.t = m.t.filter(t => !re.test(t) || t === L[L.length - 1]); }; big(/^보스 HP/); big(/^처음 \d/); });
+    return O;
+  }
+  function roadH(S, M, st) {
+    const T = M.T, k = T.find(t => t.kill), pc = T.map(t => t.pct).filter(v => v != null), b = pc.length ? Math.min(...pc) : null, F = firsts(M), d = M.G.length;
+    return `<div class="aq-hh"><h2>여기까지 온 길</h2><p>${[`${d > 1 ? d + '일 동안 ' : ''}${T.length}트`, k ? `${where(M, k)}에서 첫 클리어` : b != null ? `보스를 ${Math.round(100 - b)}% 깎은 게 최고 기록` : ''].filter(Boolean).join(' · ')} · 점을 누르면 그 판이 열려요</p></div>
+      <div class="aq-c pgr"><div class="pgsc"><div class="pgch"></div></div><div class="pgtip" hidden></div>${F.length ? `<h3 class="pgh">처음 해낸 순간</h3><div class="pgf">${F.map(m => `<button type="button" data-pgo="${m.x.i}"><small>${where(M, m.x)}</small>${m.t.map(esc).join(' · ')}</button>`).join('')}</div>` : ''}</div>`;
+  }
+  const tipT = (M, t) => `<b>${where(M, t)}${t.psc != null ? `<em>파티 평균 ${Math.round(t.psc)}점</em>` : ''}</b>${t.kill ? '클리어' : t.pct != null ? `보스 남은 HP ${r1(t.pct)}%` : ''}${t.dur ? ` · ${mm(t.dur)}` : ''}${t.dead != null ? ` · ${t.dead}번 쓰러짐` : ''}${t.cause ? `<br>무너지기 시작한 곳: ${esc(t.cause)}` : ''}`;
+  function chart(S, M, box) { // 가로 = 판(일차마다 띄움) · 세로 = 남은 HP (위가 클리어)
+    const T = M.T, G = M.G, w0 = box.parentNode.clientWidth, W = Math.max(w0, T.length * 15 + 90), ph = w0 < 620, H = ph ? 250 : 340, pl = ph ? 54 : 62, pr = 24, pt = 44, pb = 34, gap = G.length > 1 ? 1.1 : 0, ux = (W - pl - pr) / (T.length + gap * (G.length - 1));
+    let u = 0; const X = T.map((t, i) => { if (i && t.ri !== T[i - 1].ri) u += gap; return pl + (u++ + .5) * ux; }), Y = v => pt + (H - pt - pb) * (v / 100), mn = Math.min(...T.map(t => t.pct == null ? 101 : t.pct)), few = T.length <= 14 && ux > 44;
+    let L = '', A = '', bl = '', b = 101, on = 0; T.forEach((t, i) => { if (t.pct == null) return; L += (on ? 'L' : 'M') + X[i].toFixed(1) + ' ' + Y(t.pct).toFixed(1); if (!on) A = `M${X[i].toFixed(1)} ${Y(100)}`; A += `L${X[i].toFixed(1)} ${Y(t.pct).toFixed(1)}`; on = X[i]; b = Math.min(b, t.pct); bl += (bl ? 'L' : 'M') + X[i].toFixed(1) + ' ' + Y(b).toFixed(1); }); if (on) A += `L${on.toFixed(1)} ${Y(100)}Z`;
+    const dv = G.slice(1).map(g => { const i = T.indexOf(g.L[0]); return i > 0 ? `<line class="dv" x1="${(X[i - 1] + X[i]) / 2}" x2="${(X[i - 1] + X[i]) / 2}" y1="6" y2="${H - 8}"/>` : ''; }).join('');
+    const hd = G.map(g => { if (!g.lab || !g.L.length) return ''; const a = X[T.indexOf(g.L[0])], z = X[T.indexOf(g.L[g.L.length - 1])], wd = z - a + ux; return wd < 46 ? '' : `<text class="dy" x="${(a + z) / 2}" y="20" text-anchor="middle">${esc(g.lab)}${wd > 190 ? `<tspan dx="10">${[g.day, g.n + '판'].filter(Boolean).map(esc).join(' · ')}</tspan>` : ''}</text>`; }).join('');
+    const stp = Math.ceil(30 / ux), xl = T.map((t, i) => { const k = t.n; return stp < 2 || k === 1 || k % (stp < 5 ? 5 : 10) === 0 ? `<text x="${X[i]}" y="${H - 9}" text-anchor="middle">${k}${ux > 30 ? '트' : ''}</text>` : ''; }).join('');
+    const r = few ? 20 : Math.max(9, Math.min(16, ux)), dots = T.map((t, i) => t.pct == null ? '' : `<button type="button" class="${t.kill ? 'k' : t.pct === mn ? 'bs' : ''}${String(t.id) === String(S.code) ? ' me' : ''}${few ? '' : ' s'}" data-pgo="${i}" style="left:${X[i].toFixed(1)}px;top:${Y(t.pct).toFixed(1)}px;--r:${r}px" aria-label="${where(M, t)} ${t.kill ? '클리어' : '보스 남은 HP ' + r1(t.pct) + '%'} 판 열기">${few || i === T.findIndex(q => q.pct === mn) ? `<b>${t.kill ? '클리어' : Math.round(t.pct) + '%'}</b>` : ''}</button>`).join('');
+    box.style.width = W + 'px'; box.style.height = H + 'px';
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${[0, 25, 50, 75, 100].map(v => `<line class="gl" x1="${pl}" x2="${W - 8}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl - 10}" y="${Y(v) + 5}" text-anchor="end">${v ? v + '%' : '클리어'}</text>`).join('')}${dv}<path class="ar" d="${A}"/><path class="bl" d="${bl}"/><path class="ln" d="${L}"/>${hd}${xl}</svg>${dots}`;
+    const sc = box.parentNode; if (W > sc.clientWidth + 4) { const c = box.querySelector('.me'); sc.scrollLeft = c ? c.offsetLeft - sc.clientWidth / 2 : 1e5; }
   }
 
+  /* ---------- ② 맞대결 ---------- */
+  function sides(S, M) {
+    const g = curG(S, M), L = [], h = Math.floor(g.L.length / 2), nm = g.lab || '이 날';
+    if (g.ri > 0) L.push({ k: 'prev', t: '지난번', h: '지난번보다 나아졌을까요', A: M.G[g.ri - 1], B: g, a: M.G[g.ri - 1].lab, b: g.lab });
+    if (g.ri > 1) L.push({ k: 'first', t: '첫날', h: '첫날보다 나아졌을까요', A: M.G[0], B: g, a: M.G[0].lab, b: g.lab });
+    if (h) { const a = g.L.slice(0, h), b = g.L.slice(h); L.push({ k: 'half', t: `${g.ri > 0 ? '이 날 ' : ''}초반과 후반`, h: '뒤로 갈수록 나아졌을까요', A: Object.assign({ L: a }, stat(a)), B: Object.assign({ L: b }, stat(b)), a: '초반', b: '후반', s: nm }); }
+    return L;
+  }
+  const range = x => { const L = x.L, a = L[0], b = L[L.length - 1]; return L.length > 1 ? `${a.n}~${b.n}트` : a.n + '트'; };
+  const miss = (L, n) => { const D = L.filter(t => t.d); return D.length ? D.reduce((a, t) => a + (t.d.pain || []).reduce((x, p) => x + (KN(p.n) === n ? (p.hits || 0) + (p.deaths || 0) : 0), 0), 0) / D.length : 0; };
+  function mechDiff(P, x) { // 해낸 판은 늘었는데 맞은 횟수도 늘었으면 어느 쪽에도 안 넣음
+    const f = window.JamAsk && window.JamAsk._mechs, A = x.A.L.filter(t => t.d), B = x.B.L.filter(t => t.d); if (!f || !A.length || !B.length) return null;
+    const V = { o: 2, p: 1, x: 0 }, sc = s => avN(s.map(c => V[c])), up = [], dn = [], nw = [];
+    f(P.zone, A.concat(B).map(t => t.d)).forEach(g => { if (!g.fail) return; const a = sc(g.s.slice(0, A.length)), b = sc(g.s.slice(A.length)); if (b == null) return; if (a == null) { nw.push({ n: g.n }); return; } const d = b - a; const m = miss(x.A.L, g.n), q = miss(x.B.L, g.n); if (Math.abs(d) > .01 && (q - m) * d <= 0) (d > 0 ? up : dn).push({ n: g.n, d: Math.abs(d), a: m, b: q }); });
+    const o = L => L.sort((p, q) => q.d - p.d); return { up: o(up), dn: o(dn), nw };
+  }
+  // 여러 판에서 똑같이 쓰러지거나 걸린 것 (나)
+  function again(S, x) {
+    const L = x.B.L.filter(t => t.d).concat(x.k === 'half' ? x.A.L.filter(t => t.d) : []), nm = L.length && meOf(S, [...new Set(L.flatMap(t => t.d.players.map(p => p.name)))]); if (!nm) return null; const C = new Map(), add = k => C.set(k, (C.get(k) || 0) + 1);
+    L.forEach(t => { const K = new Set(); (t.ds || []).forEach(d => { if (d.name === nm && d.sk) K.add(`${/^(공격|attack)$/i.test(d.sk) ? '보스 평타' : KN(d.sk)}|d`); }); (t.d.pain || []).forEach(p => { const k = KN(p.n); if ((p.who || {})[nm] && !K.has(k + '|d')) K.add(k + '|h'); }); K.forEach(add); });
+    return [...C].filter(c => c[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, c]) => ({ n: k.slice(0, -2), d: k.endsWith('d'), c }));
+  }
+  function duelH(S, M, st) {
+    const L = sides(S, M); if (!L.length) return ''; const x = L.find(q => q.k === S._pgV) || L[0], P = pk(S); let wa = 0, wb = 0, n = 0;
+    const rows = MT.map(([t, s, k, f, g]) => { const a = x.A[k], b = x.B[k]; if (a == null || b == null) return ''; n++; const same = f(a) === f(b), w = same ? '' : (b - a) * g > 0 ? 'b' : 'a', hpK = k === 'best' || k === 'pct', wd = v => (hpK ? 100 - v : v / (Math.max(a, b) || 1) * 100).toFixed(1); if (w === 'a') wa++; if (w === 'b') wb++; const sub = k === 'dur' && (x.A.kills || x.B.kills) ? '잡은 판은 빼고' : s;
+      return `<div class="vr"><b class="${w === 'a' ? 'w' : ''}">${f(a)}</b><div class="bl"><i class="${w === 'a' ? 'w' : ''}" style="width:${wd(a)}%"></i></div><div class="vn">${t}${sub ? `<small>${sub}</small>` : ''}</div><div class="bl r"><i class="${w === 'b' ? 'w' : ''}" style="width:${wd(b)}%"></i></div><b class="${w === 'b' ? 'w' : ''}">${f(b)}</b></div>`; }).join('');
+    const seg = L.length > 1 ? `<div class="pgsg" role="tablist" aria-label="무엇과 견줄까요">${L.map(q => `<button type="button" role="tab" data-pgv="${q.k}" aria-selected="${q === x}">${q.t}</button>`).join('')}</div>` : '';
+    // 사람마다 점수가 움직인 만큼
+    const F = folks(M).map(p => { const s = y => avN(y.L.map(t => (inP(t, p.name) || {}).score)); return { p, a: s(x.A), b: s(x.B) }; }).filter(q => q.a != null && q.b != null).map(q => ({ p: q.p, a: Math.round(q.a), b: Math.round(q.b) })).sort((q, r) => (r.b - r.a) - (q.b - q.a)), vs = F.flatMap(q => [q.a, q.b]), lo = Math.max(0, Math.min(...vs) - 6), hi = Math.min(100, Math.max(...vs) + 6), X = v => ((v - lo) / Math.max(1, hi - lo) * 100).toFixed(1);
+    const ppl = F.length ? `<div class="aq-c"><h3>${F.length > 1 ? '사람마다 점수' : '내 점수'}</h3><div class="pgd">${F.map(({ p, a, b }) => { const d = b - a, c = d > 0 ? 'g' : d < 0 ? 'r' : 'n'; return `<div class="pr"><span class="pn">${person(S, p)}</span><div class="ax"><u class="${c}" style="left:${X(Math.min(a, b))}%;width:${(X(Math.max(a, b)) - X(Math.min(a, b))).toFixed(1)}%"></u>${d ? `<i class="s" style="left:${X(a)}%" title="${esc(x.a)} ${a}점">${a}</i>` : ''}<i class="${c}" style="left:${X(b)}%" title="${esc(x.b)} ${b}점">${b}</i></div><em class="${c}">${d > 0 ? '+' + d : d || '그대로'}</em></div>`; }).join('')}</div><div class="pglg"><span><i class="s"></i>${esc(x.a)}</span><span><i class="g"></i><i class="r"></i>${esc(x.b)}</span></div></div>` : '';
+    const D = mechDiff(P, x), R = D && again(S, x), chip = (c, t, A, tx) => `<div class="mc"><u>${t}</u><div>${A.length ? A.slice(0, 6).map(m => `<span class="${c}">${esc(m.n)}${tx ? tx(m) : ''}</span>`).join('') + (A.length > 6 ? `<span>외 ${A.length - 6}개</span>` : '') : '<p>없어요</p>'}</div></div>`, ab = m => m.a || m.b ? `<small>판당 ${r1(m.a)}번 → ${r1(m.b)}번</small>` : '';
+    const mech = D ? `<div class="aq-c"><h3>기믹은 이렇게 달라졌어요</h3>${chip('g', '좋아진 기믹', D.up, ab)}${chip('r', '나빠진 기믹', D.dn, ab)}${D.nw.length ? chip('n', '새로 만난 기믹', D.nw) : ''}${R ? chip('n', '내가 자꾸 걸리는 것', R, m => `<small>${m.c}판에서 ${m.d ? '쓰러짐' : '맞음'}</small>`) : ''}</div>` : '';
+    const sub = x.k === 'half' ? [x.s && x.s !== '이 날' ? x.s : '', `${n}가지 중 ${wb}가지가 좋아졌어요`].filter(Boolean).join(' · ') : `${n}가지 중 ${wb}가지가 좋아졌어요`, side = (q, t, c) => `<div><h3>${esc(t)}</h3><p>${x.k === 'half' ? range(q) : [q.day, q.n + '판'].filter(Boolean).map(esc).join(' · ')}${c ? ' · 지금' : ''}</p></div>`;
+    return `<div class="aq-hh s pgt"><div><h2>${x.h}</h2><p>${st.done ? sub : `<span class="pgp">${waitT(st)}</span>`}</p></div>${seg}</div><div class="aq-c pgvs"><div class="vh">${side(x.A, x.a)}<div class="vs"><span class="${wa > wb ? 'w' : ''}">${wa}</span><u>:</u><span class="${wb > wa ? 'w' : ''}">${wb}</span></div>${side(x.B, x.b)}</div>${rows}</div>${ppl || mech ? `<div class="pg2${ppl && mech ? '' : ' o'}">${ppl}${mech}</div>` : ''}`;
+  }
+
+  /* ---------- ③ 사람마다 · 판마다 ---------- */
+  const HM = { score: { t: '점수', s: '색이 진할수록 잘한 판이에요', v: p => p.score, f: v => String(Math.round(v)), u: '점', g: 1, c: v => v >= 85 ? 'h5' : v >= 78 ? 'h4' : v >= 72 ? 'h3' : v >= 66 ? 'h2' : 'h1' },
+    deaths: { t: '쓰러짐', s: '색이 진할수록 많이 쓰러진 판이에요', v: p => p.deaths || 0, f: v => String(r1(v)), u: '번', g: -1, c: v => v >= 3 ? 'b3' : v >= 1.5 ? 'b2' : v > .01 ? 'b1' : 'h1' },
+    mist: { t: '기믹에 맞음', s: '색이 진할수록 많이 맞은 판이에요', v: p => p.mist || 0, f: v => String(r1(v)), u: '번', g: -1, c: v => v >= 3 ? 'b3' : v >= 1.5 ? 'b2' : v > .01 ? 'b1' : 'h1' },
+    up: { t: '기술을 안 쉰 시간', s: '색이 진할수록 쉬지 않고 기술을 쓴 판이에요', v: p => p.up != null ? p.up * 100 : null, f: v => String(Math.round(v)), u: '%', g: 1, c: v => v >= 95 ? 'h5' : v >= 90 ? 'h4' : v >= 84 ? 'h3' : v >= 76 ? 'h2' : 'h1' } };
+  const spark = a => { const v = a.filter(x => x != null); if (v.length < 2) return ''; const lo = Math.min(...v), hi = Math.max(...v), P = v.map((x, i) => [(4 + i / (v.length - 1) * 82).toFixed(1), (24 - (x - lo) / (hi - lo || 1) * 18).toFixed(1)]); return `<svg class="sk" viewBox="0 0 90 30" width="90" height="30" aria-hidden="true"><polyline points="${P.map(p => p.join()).join(' ')}"/><circle cx="${P[P.length - 1][0]}" cy="${P[P.length - 1][1]}" r="3.4"/></svg>`; };
+  function heatH(S, M, st) {
+    const T = M.T, F = folks(M), m = HM[S._pgM] || HM.score, hid = T.some(t => t.d && t.d.players.some(p => !seeSc(p.name))); if (!st.done || !T.some(t => t.d)) return `<div class="aq-hh s"><h2>사람마다 · 판마다</h2><p class="pgp">${st.done ? '' : waitT(st)}</p></div>`;
+    const sm = T.length > 10, dl = v => { const q = v.filter(x => x != null); if (q.length < 2) return '<td class="dl"></td>'; const d = Math.round((q[q.length - 1] - q[0]) * (m === HM.score ? 1 : 10)) / (m === HM.score ? 1 : 10); return `<td class="dl ${d * m.g > 0 ? 'g' : d ? 'r' : ''}"><b>${d > 0 ? '+' + d : d || '그대로'}</b></td>`; };
+    const row = (h, v, tt, c, n) => `<tr class="${c}"><th scope="row">${n ? `<button type="button" data-pgwho="${esc(n)}" aria-expanded="${S._pgO === n}">${h}</button>` : `<span>${h}</span>`}</th>${v.map((x, i) => x == null ? '<td><i class="na">-</i></td>' : `<td><i class="${m.c(x)}${String(T[i].id) === String(S.code) ? ' me' : ''}" data-pgt="${esc(tt(T[i], x, v[i - 1]))}">${m.f(x)}</i></td>`).join('')}<td class="sp">${spark(v)}</td>${dl(v)}</tr>`;
+    const diff = (x, y) => y == null || x === y ? '' : `|앞 판보다 ${x > y ? '+' : '−'}${m.f(Math.abs(x - y))}${m.u}`;
+    const avg = T.map(t => t.d ? avN(t.d.players.map(m.v)) : null), body = F.map(p => { const v = T.map(t => { const q = inP(t, p.name); return q ? m.v(q) : null; }); return row(person(S, p), v, (t, x, y) => { const q = inP(t, p.name); return `${p.name} ${where(M, t)}|${q.score}점${q.ex != null ? ` · 실행 ${q.ex} · 기믹 ${q.mc}` : ''}|기술을 안 쉰 시간 ${r1((q.up || 0) * 100)}% · ${q.deaths || 0}번 쓰러짐 · 기믹에 ${q.mist || 0}번 맞음${diff(x, y)}`; }, S._pgO === p.name ? 'on' : '', p.name) + (S._pgO === p.name ? `<tr class="dt"><td colspan="${T.length + 3}">${oneH(S, M, p.name)}</td></tr>` : ''); }).join('');
+    let best = ''; if (m === HM.score && F.length > 1) { const C = F.map(p => { const v = T.map(t => inP(t, p.name)).filter(Boolean).map(q => q.score); return v.length > 1 ? { n: p.name, d: v[v.length - 1] - v[0] } : null; }).filter(Boolean).sort((a, b) => b.d - a.d); if (C.length > 1) { const a = C[0], z = C[C.length - 1], sg = d => (d > 0 ? '+' : '') + d + '점'; best = `첫 판과 견주면 가장 많이 오른 사람은 ${a.n} ${sg(a.d)}, ${z.d < 0 ? '가장 떨어진' : '가장 적게 오른'} 사람은 ${z.n} ${sg(z.d)}`; } }
+    return `<div class="aq-hh s pgt"><div><h2>사람마다 · 판마다</h2><p>${hid ? '파티 평균과 내 기록만 보여요 · ' : ''}${m.s}${F.length ? ' · 이름을 누르면 날마다 기록이 나와요' : ''}</p></div><div class="pgsg" role="tablist" aria-label="무엇을 볼까요">${Object.entries(HM).map(([k, o]) => `<button type="button" role="tab" data-pgm="${k}" aria-selected="${o === m}">${o.t}</button>`).join('')}</div></div>
+      <div class="aq-c pghm${sm ? ' sm' : ''}"><div class="pgsc"><table><thead>${M.G.length > 1 ? `<tr class="dy"><th></th>${M.G.filter(g => g.L.length).map(g => `<th colspan="${g.L.length}"><span>${esc(g.lab)}</span></th>`).join('')}<th colspan="2"></th></tr>` : ''}<tr><th></th>${T.map((t, i) => `<th scope="col"><button type="button" data-pgo="${i}" title="${where(M, t)} 열기">${t.n}${sm ? '' : '트'}</button></th>`).join('')}<th>흐름</th><th>첫 판과 지금</th></tr></thead><tbody>${row('파티 평균', avg, (t, x, y) => `파티 평균 ${where(M, t)}|${m.t} ${m.f(x)}${m.u}${diff(x, y)}`, 'av')}${body}</tbody></table></div><div class="pgtip" hidden></div>${best ? `<p class="bt">${esc(best)}</p>` : ''}</div>`;
+  }
+  function oneH(S, M, n) { // 한 사람: 날마다 (하루뿐이면 초반 · 후반)
+    const g0 = M.G.filter(g => g.L.some(t => inP(t, n))), G = g0.length > 1 ? g0 : sides(S, M).filter(x => x.k === 'half').flatMap(x => [{ lab: x.a, L: x.A.L }, { lab: x.b, L: x.B.L }]), K = [['평균 점수', 'score', v => Math.round(v) + '점'], ['한 판에 쓰러짐', 'deaths', v => r1(v) + '번'], ['한 판에 기믹 맞음', 'mist', v => r1(v) + '번'], ['기술을 안 쉰 시간', 'up', v => r1(v) + '%']];
+    return `<div class="pgo">${K.map(([t, k, f]) => { const V = (G.length ? G : g0).map(g => ({ l: g.lab, v: avN(g.L.map(x => inP(x, n)).filter(Boolean).map(HM[k].v)) })).filter(x => x.v != null); return `<div><u>${t}</u><p>${V.map((x, i) => { const d = i ? (x.v - V[i - 1].v) * HM[k].g : 0, same = i && f(x.v) === f(V[i - 1].v); return `<span><small>${esc(x.l)}</small><b class="${!i || same ? '' : d > 0 ? 'g' : 'r'}">${f(x.v)}</b></span>`; }).join('')}</p></div>`; }).join('')}</div>`;
+  }
+
+  /* ---------- ④ 날마다 기록 ---------- */
+  function daysH(M) {
+    if (M.G.length < 2) return ''; const K = MT.filter(k => k[2] !== 'up' && k[2] !== 'fd');
+    return `<div class="aq-hh s"><h2>날마다 기록</h2><p>작은 글씨는 바로 앞 날보다 얼마나 달라졌는지예요</p></div><div class="pgdy">${M.G.map((g, i) => { const p = M.G[i - 1]; return `<div class="aq-c"><div class="dh"><h3>${esc(g.lab)}</h3><p>${[g.day, g.n + '판'].filter(Boolean).map(esc).join(' · ')}</p>${g.kills ? `<s>클리어 ${g.kills}번</s>` : ''}</div>${K.map(([t, , k, f, s]) => { const v = g[k], o = p && p[k]; if (v == null) return `<div><u>${t}</u><b>-</b></div>`; let d = ''; if (o != null) { const x = v - o; d = f(v) === f(o) ? '<small>그대로</small>' : `<small class="${x * s > 0 ? 'g' : 'r'}">${x > 0 ? '+' : '−'}${k === 'best' ? r1(Math.abs(x)) + '%' : f(Math.abs(x))}</small>`; } return `<div><u>${t}</u><b>${f(v)}${d}</b></div>`; }).join('')}</div>`; }).reverse().join('')}</div>`;
+  }
+
+  /* ---------- ⑤ 펼쳐 보기 ---------- */
+  const cntM = a => { const C = new Map(); a.forEach(k => { if (k) C.set(k, (C.get(k) || 0) + 1); }); return [...C].sort((x, y) => y[1] - x[1]); };
+  function wallH(S, M) { // 일차마다 어떤 기술에서 무너졌나
+    const top = cntM(M.T.map(t => t.cause)).slice(0, WC.length).map(x => x[0]), col = c => WC[top.indexOf(c)] || '#b6bdcb', F = cntM(M.T.filter(t => !t.kill && t.fd).map(t => /^(공격|attack)$/i.test(t.fd.sk) ? '보스 평타' : KN(t.fd.sk)));
+    const mv = M.G.map(g => { const b = cntM(g.L.map(t => t.cause))[0]; return g.kills ? `${g.lab} 클리어` : b ? `${g.lab} ${b[0]}` : ''; }).filter(Boolean);
+    return `<div class="pgw">${M.G.map(g => `<div class="wr"><span><b>${esc(g.lab || '모두')}</b>${g.n}판</span><div>${cntM(g.L.map(t => t.kill ? null : t.cause || '모름')).map(([k, n]) => `<i style="flex:${n};background:${k === '모름' ? '#d5dae4' : col(k)}" title="${esc(k)} ${n}판">${n / g.n >= .15 ? `<b>${esc(k)}</b> ${n}판` : ''}</i>`).join('')}${g.kills ? `<i class="ok" style="flex:${g.kills}"><b>클리어</b> ${g.kills}판</i>` : ''}</div></div>`).join('')}</div>
+      <div class="pglg">${top.map(c => `<span><i style="background:${col(c)}"></i>${esc(c)}</span>`).join('')}</div>${M.G.length > 1 && mv.length > 1 ? `<p class="pgn"><b>막히는 곳이 옮겨 간 길</b>${mv.map(esc).join(' → ')}</p>` : ''}${F.length ? `<div class="mc"><u>처음 쓰러진 원인</u><div>${F.slice(0, 8).map(([k, n]) => `<span class="n">${esc(k)}<small>${n}번</small></span>`).join('')}${F.length > 8 ? `<span>외 ${F.length - 8}개</span>` : ''}</div></div>` : ''}`;
+  }
+  function survH(S, M) { // 한 줄 = 한 판 · 쓰러진 시각
+    const g = curG(S, M), L = g.L.filter(t => t.ds), mx = Math.max(1, ...L.map(t => t.dur)), NB = 20, B = new Array(NB).fill(0); if (L.length < 2) return '<p class="empty">이 날은 견줄 판이 모자라요.</p>';
+    L.forEach(t => new Set(t.ds.map(d => Math.min(NB - 1, Math.floor(d.t / mx * NB)))).forEach(b => B[b]++)); const w = B.indexOf(Math.max(...B)), on = L.length >= 3 && B[w] >= Math.max(3, Math.ceil(L.length * .4)), sp = `${mm(w / NB * mx)}~${mm((w + 1) / NB * mx)}`;
+    return `<div class="pgv">${on ? `<div class="bd"><u style="left:${w / NB * 100}%;width:${100 / NB}%"></u></div>` : ''}${L.map(t => `<button type="button" data-pgo="${t.i}" aria-label="${where(M, t)} ${mm(t.dur)} ${t.dead}번 쓰러짐 판 열기"><b>${t.n}트</b><span><u style="width:${(t.dur / mx * 100).toFixed(1)}%" class="${t.kill ? 'k' : ''}"></u>${t.ds.map(d => `<i style="left:${(d.t / mx * 100).toFixed(2)}%" title="${mm(d.t)} ${esc(d.name || '')} · ${esc(KN(d.sk) || '')}"></i>`).join('')}</span><em>${t.dead}번</em></button>`).join('')}<div class="ax"><span>0:00</span><span>${mm(mx / 2)}</span><span>${mm(mx)}</span></div></div>${on ? `<p class="pgn"><b>${sp}</b>${B[w]}판이 이 사이에 쓰러졌어요. 이 구간 기믹을 먼저 맞춰 보세요.</p>` : ''}`;
+  }
+  function focusH(S, M, W) { // 그날 시작하고 지난 시간 → 파티 평균 점수
+    const G = M.G.map(g => ({ g, P: g.L.filter(t => t.psc != null && t.start).map(t => ({ t, m: (t.start - g.L[0].start) / 6e4, v: t.psc })) })).filter(x => x.P.length > 1); if (!G.length) return '<p class="empty">견줄 판이 모자라요.</p>';
+    const A = G.flatMap(x => x.P), H = 240, pl = 44, pr = 16, pt = 20, pb = 30, mxm = Math.max(10, ...A.map(p => p.m)) * 1.04, lo = Math.max(0, Math.floor((Math.min(...A.map(p => p.v)) - 5) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max(...A.map(p => p.v)) + 5) / 10) * 10), X = m => pl + (W - pl - pr) * m / mxm, Y = v => pt + (H - pt - pb) * (1 - (v - lo) / Math.max(1, hi - lo)), br = (x, i) => i && x.P[i].t.start - x.P[i - 1].t.start - (x.P[i - 1].t.dur || 0) > 12e5;
+    const st = mxm <= 30 ? 5 : mxm <= 90 ? 15 : mxm <= 240 ? 30 : 60, hr = h => h % 60 ? (h > 60 ? Math.floor(h / 60) + '시간 ' : '') + h % 60 + '분' : h / 60 + '시간', tx = []; for (let h = st; h <= mxm; h += st) tx.push(`<text x="${X(h)}" y="${H - 8}" text-anchor="middle">${hr(h)}</text>`);
+    const ln = G.map((x, k) => { const c = WC[k % WC.length]; return `<path d="${x.P.map((p, i) => (i ? 'L' : 'M') + X(p.m).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>${x.P.map((p, i) => `${br(x, i) ? `<text x="${X(p.m)}" y="${Y(p.v) - 14}" text-anchor="middle">쉬고 옴</text>` : ''}<circle data-pgo="${p.t.i}" cx="${X(p.m).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="6" fill="${c}" stroke="#fff" stroke-width="2"><title>${where(M, p.t)} · 시작하고 ${Math.round(p.m)}분 · 파티 평균 ${Math.round(p.v)}점</title></circle>`).join('')}`; }).join('');
+    const say = [], e = A.filter(p => p.m < 120).map(p => p.v), l = A.filter(p => p.m >= 120).map(p => p.v), sg = d => (d > 0 ? '+' : '') + r1(d) + '점'; if (e.length > 2 && l.length > 2) say.push(['2시간이 지나면', sg(av(l) - av(e))]);
+    const af = []; G.forEach(x => x.P.forEach((p, i) => { if (i > 1 && br(x, i)) af.push(p.v - av(x.P.slice(Math.max(0, i - 3), i).map(q => q.v))); })); if (af.length) say.push(['쉬고 온 첫 판은', sg(av(af))]);
+    return `<svg class="pgs" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="시간이 지나면서 바뀐 파티 평균 점수">${[lo, (lo + hi) / 2, hi].map(v => `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl - 9}" y="${Y(v) + 5}" text-anchor="end">${Math.round(v)}</text>`).join('')}${tx.join('')}${ln}</svg>${G.length > 1 ? `<div class="pglg">${G.map((x, k) => `<span><i style="background:${WC[k % WC.length]}"></i>${esc(x.g.lab)}</span>`).join('')}</div>` : ''}${say.map(s => `<p class="pgn"><b>${s[0]}</b>${s[1]}</p>`).join('')}`;
+  }
+  function gradH(S, M) { // 기믹마다 날마다 판당 몇 번 걸렸나
+    const G = new Map(), R = M.G, N = R.map(g => g.L.filter(t => t.d).length); M.T.forEach(t => t.d && (t.d.pain || []).forEach(p => { const k = KN(p.n); if (!p.n || /이름 없는|^unknown/i.test(k)) return; const g = G.get(k) || G.set(k, { k, tot: 0, v: R.map(() => 0) }).get(k); g.v[t.ri] += (p.hits || 0) + (p.deaths || 0); g.tot += (p.hits || 0) + 3 * (p.deaths || 0); }));
+    const L = [...G.values()].sort((a, b) => b.tot - a.tot).slice(0, 10); if (!L.length) return '<p class="empty">피할 기믹에 맞은 기록이 없어요.</p>';
+    const z = R.length - 1, tag = g => { const v = g.v.map((x, i) => N[i] ? x / N[i] : null), f = v.findIndex(x => x); if (!z) return ['', '']; if (v[z] === 0 && f < z) return v[z - 1] === 0 ? ['g', '졸업', 1] : ['g', '이번엔 0번', 1]; if (f === z) return ['n', '새로 만남']; if (v[z] != null && v[f] > 0 && v[z] <= v[f] * .6) return ['d', '줄어드는 중', 2]; return v[z] != null ? ['r', '아직 숙제', 3] : ['', '']; }, K = L.map(tag), c = n => K.filter(k => k[2] === n).length;
+    return `${z ? `<div class="pggs"><div class="g"><b>${c(1)}</b>졸업 · 이번엔 0번</div><div class="n"><b>${c(2)}</b>줄어드는 중</div><div class="r"><b>${c(3)}</b>아직 숙제</div></div>` : ''}<div class="pgsc"><table class="pgt1"><thead><tr><th>기믹</th>${R.map(g => `<th>${esc(g.lab || '판당')}</th>`).join('')}${z ? '<th>지금</th>' : ''}</tr></thead><tbody>${L.map((g, i) => `<tr><th scope="row">${esc(g.k)}</th>${g.v.map((x, j) => { const v = N[j] ? x / N[j] : null; return `<td><i class="${v == null ? 'na' : v >= 3 ? 'b3' : v >= 1.5 ? 'b2' : v > 0 ? 'b1' : 'h1'}">${v == null ? '-' : r1(v)}</i></td>`; }).join('')}${z ? `<td><span class="tg ${K[i][0]}">${K[i][1]}</span></td>` : ''}</tr>`).join('')}</tbody></table></div><p class="pgn">숫자는 한 판에 걸리거나 쓰러진 횟수예요${z ? ' · 졸업은 이틀 내리 0번이에요' : ''}</p>`;
+  }
+  function awH(S, M) { // 재미로 보는 상 (이 날 판으로)
+    const RV = window.JamReview, L = curG(S, M).L.filter(t => t.d); if (!RV || !RV.awardList || L.length < 2) return '<p class="empty">이 날 판이 2개 이상이면 상이 열려요.</p>';
+    const R = RV.awardList(L.map(t => ({ i: t.n, s: { party: t.d.players.map(p => ({ name: p.name, job: p.job, jc: p.jc, role: p.role, score: p.score, deaths: p.deaths || 0, mist: p.mist || 0, up: p.up })), firstDeath: t.fd ? { who: t.fd.name } : null, pain: t.d.pain || [] } })), pk(S).zone); if (!R || !R.A) return '<p class="empty">여러 판을 함께한 사람이 없어서 상을 못 뽑았어요.</p>';
+    const jc = new Map(L.flatMap(t => t.d.players.map(p => [p.name, p]))); return `<div class="pga">${R.A.map(a => `<div><u>${esc(a.t)}</u><b>${jc.has(a.q.n) ? person(S, jc.get(a.q.n)) : esc(a.q.n)}</b><em>${!seeSc(a.q.n) && /\d점/.test(a.v) ? '' : esc(a.v)}</em><p>${esc(a.line)}</p></div>`).join('')}</div><p class="pgn">${L.length}판 기준 · 절반 넘게 함께한 사람만 후보예요</p>`;
+  }
+  function numsH(S, M) { // 판마다 숫자 (고른 한 사람)
+    const F = folks(M), T = M.T.filter(t => t.d); if (!F.length || !T.length) return '<p class="empty">볼 수 있는 기록이 없어요.</p>'; const n = F.some(p => p.name === S._pgWho) ? S._pgWho : meOf(S, F.map(p => p.name)) || F[0].name, Q = T.map(t => inP(t, n)), ks = [...new Set(Q.flatMap(p => p ? (p.parts || []).map(x => x.k) : []))], nf = v => Math.round(v).toLocaleString('ko-KR'), id = x => x;
+    const tr = (t, v, f, g) => `<tr><th scope="row">${t}</th>${v.map((x, i) => { if (x == null) return '<td>-</td>'; const o = i ? v[i - 1] : null, c = g && o != null && x !== o ? (x - o) * g > 0 ? 'g' : 'r' : ''; return `<td class="${c}">${f(x)}${c ? `<small>${x > o ? '▲' : '▼'}</small>` : ''}</td>`; }).join('')}</tr>`, of = f => Q.map(p => p ? f(p) : null), gr = t => `<tr class="gh"><td colspan="${T.length + 1}"><span>${t}</span></td></tr>`;
+    const res = t => t.kill ? t.dead === 0 ? '완벽 클리어' : t.dead / Math.max(1, t.d.size || 8) <= .25 ? '무난 클리어' : '간신히 클리어' : hp(t.pct);
+    return `${F.length > 1 ? `<div class="pgwh" role="group" aria-label="사람 고르기">${F.map(p => `<button type="button" data-pgn="${esc(p.name)}" aria-pressed="${p.name === n}">${person(S, p)}</button>`).join('')}</div>` : ''}<div class="pgsc"><table class="pgt1 nm"><thead><tr><th></th>${T.map(t => `<th><button type="button" data-pgo="${t.i}">${where(M, t)}<small>${new Date(t.start).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}</small></button></th>`).join('')}</tr></thead><tbody>${gr('이 판')}${tr('결과', T.map(res), id)}${tr('싸운 시간', T.map(t => t.dur), mm)}${tr('파티가 쓰러진 횟수', T.map(t => t.dead), v => v + '번', -1)}<tr><th scope="row">처음 쓰러진 사람</th>${T.map(t => `<td>${t.fd ? `${mm(t.fd.t)} ${esc(t.fd.name || '')}<small>${esc(KN(t.fd.sk) || '')}</small>` : '-'}</td>`).join('')}</tr>${gr(esc(n))}${tr('점수', of(p => p.score), v => v + '점', 1)}${ks.map(k => tr(esc(k), of(p => { const x = (p.parts || []).find(q => q.k === k); return x && x.v != null ? r1(x.v) : null; }), id, 1)).join('')}${tr('기술을 안 쉰 시간', of(p => p.up != null ? r1(p.up * 100) : null), v => v + '%', 1)}${tr('실전투 DPS', of(p => p.dps != null ? Math.round(p.dps) : null), nf, 1)}${tr('쓰러짐', of(p => p.deaths || 0), v => v + '번', -1)}${tr('기믹에 맞음', of(p => p.mist || 0), v => v + '번', -1)}</tbody></table></div>`;
+  }
+  const FD = [['wall', '어디서 무너졌나', '날마다 막힌 기믹이 어떻게 바뀌었는지', wallH], ['surv', '판마다 쓰러진 때', '같은 시간에 몰려서 쓰러지는지', survH], ['focus', '오래 하면 점수가 떨어질까', '시작하고 지난 시간과 파티 평균 점수', focusH], ['grad', '기믹마다 줄고 있나', '졸업한 기믹과 아직 남은 숙제', gradH], ['aw', '어워드', '재미로 보는 상', awH], ['nums', '판마다 숫자 모두', '점수 항목 · DPS · 처음 쓰러진 사람', numsH]];
+  const foldsH = S => `<div class="aq-un pgu">${FD.map(([k, t, s]) => { const o = !!(S._pgF && S._pgF[k]); return `<div class="u${o ? ' on' : ''}" data-pgu="${k}"><button type="button" class="aq-uh" aria-expanded="${o}"><b>${t}</b><span>${s}</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ub"></div></div>`; }).join('')}</div>`;
+
   /* ---------- 화면 ---------- */
-  const pctTxt = v => v == null ? '-' : v === 0 ? '클리어' : r1(v) + '%';
-  // 📈 성장 흐름 | 🔬 심화 피드백 (그 던전 심화 피드백 데이터가 있을 때만)
   function view(S, api) {
-    addCss(); CACHE.cur = S; S._api = api;
-    if (S._pgSub === 'deep' && window.JamDeep && window.JamDeep.has(S.opt.pick.zone)) return window.JamDeep.view(S, api);
-    return view0(S, api);
+    css(); CACHE.cur = S; S._api = api;
+    if (S._pgSub === 'deep' && window.JamDeep && S.opt.pick && window.JamDeep.has(S.opt.pick.zone)) return window.JamDeep.view(S, api);
+    return `<div class="aq-v jprg">${html(S)}</div>`;
   }
-  function view0(S, api) {
-    const { esc, mmss } = api, P = S.opt.pick, st = load(S, api), { T, RL, DL } = model(S, st), wait = !st.done;
-    const prog = wait ? `<span class="pgprog">트라이 분석 중 ${st.S2.fb ? st.S2.fb.k : 0} / ${st.n}…</span>` : '';
-    const L1 = RL[0], LN = RL[RL.length - 1], LP = RL.length >= 2 ? RL[RL.length - 2] : null, kill = T.find(t => t.kill);
-    // ① 한 줄 요약
-    const hero = `<section class="hero"><div><div class="big">${esc(P.zone || '')} · <b>${RL.length}릴</b> · ${T.length}트</div>
-      <div class="sub">${RL.length >= 2 ? `첫 릴 최고 <b>${pctTxt(L1.best)}</b> → ${LN.kills ? '<b class="k">클리어!</b>' : `지금 최고 <b>${pctTxt(LN.best)}</b>`}` : `이 릴 최고 ${pctTxt(LN.best)}`}${kill ? ` · 첫 클리어 ${kill.ri + 1}릴 ${kill.n}트째` : ''}${P.sqGn ? ` · ⭐ ${esc(P.sqGn)}` : ''}</div></div>${prog ? `<div style="margin-left:auto">${prog}</div>` : ''}</section>`;
-    // ② 이번 릴 vs 지난 릴
-    const cmpRow = (lab, a, b, fmt, lowGood) => { if (b == null) return ''; let ar = ''; if (a != null && b != null) { const dv = b - a, good = lowGood ? dv < 0 : dv > 0; ar = Math.abs(dv) < 1e-9 ? '<span class="ar eq">그대로</span>' : `<span class="ar ${good ? 'up' : 'dn'}">${good ? '▲ 좋아짐' : '▼ 아쉬움'} · 지난 릴 ${fmt(a)}</span>`; }
-      return `<div><small>${lab}</small><b>${fmt(b)}</b>${ar}</div>`; };
-    const cmp = LP ? `<section><h3>${LN.ri + 1}릴 vs ${LP.ri + 1}릴 <small>이번 릴이 지난 릴보다 나아졌나</small></h3><div class="cmp">
-      ${cmpRow('최고 기록 (남은 HP)', LP.kills ? 0 : LP.best, LN.kills ? 0 : LN.best, pctTxt, 1)}
-      ${cmpRow('평균 남은 HP', LP.avg, LN.avg, v => r1(v) + '%', 1)}
-      ${cmpRow('절반 넘게 깎은 판', LP.half, LN.half, v => Math.round(v * 100) + '%')}
-      ${cmpRow('평균 버틴 시간', LP.dur, LN.dur, v => mmss(v))}
-      ${cmpRow('판당 사망', LP.deaths, LN.deaths, v => r1(v) + '명', 1)}
-      ${cmpRow('판당 기믹 피격', LP.mist, LN.mist, v => r1(v) + '번', 1)}</div></section>` : '';
-    // ①-2 공략 일차 사다리: 일차마다 최고 기록이 얼마나 올라갔나
-    const ladder = (() => { if (!DL.length) return '';
-      const best = Math.min(...DL.map(g => g.kill ? 0 : g.best == null ? 100 : g.best)), done = Math.round(100 - best), C = 2 * Math.PI * 44;
-      const ring = `<div class="rg"><svg width="118" height="118" viewBox="0 0 110 110"><circle cx="55" cy="55" r="44" fill="none" stroke="#eeebf6" stroke-width="11"/><circle cx="55" cy="55" r="44" fill="none" stroke="${best === 0 ? '#1f9d55' : '#4b3bd6'}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - done / 100)).toFixed(1)}" transform="rotate(-90 55 55)"/><text x="55" y="61" text-anchor="middle" font-size="${best === 0 ? 18 : 22}" font-weight="900" fill="#221d3d">${best === 0 ? '클리어' : done + '%'}</text></svg>${best === 0 ? '공략 완료' : '보스를 깎은 최고 기록'}</div>`;
-      const bars = DL.map((g, i) => { const v = g.kill ? 100 : g.best == null ? 0 : 100 - g.best; return `<div><i style="height:${Math.max(6, v)}%;background:${g.kill ? '#1f9d55' : hpCol(v / 100)};animation-delay:${i * 80}ms"><b>${g.kill ? '클리어' : g.best == null ? '-' : r1(g.best) + '%'}</b></i><small>${g.dn}일차<br>${esc(g.date)} · ${g.L.length}트</small></div>`; }).join('');
-      return `<section><h3>공략 일차 사다리 <small>막대 = 그날 최고 기록(남은 HP) · 높을수록 많이 깎음</small></h3><div class="lad">${ring}<div class="steps">${bars}</div></div></section>`; })();
-    // ③-2 집중력 곡선: 그날 시작하고 지난 시간에 따라 파티 평균 점수가 어떻게 바뀌나
-    const focus = (() => { if (!st.F) return wait ? `<section><h3>집중력 곡선</h3><p class="emp">점수 모으는 중… <span class="pgprog"></span></p></section>` : '';
-      const G = DL.map(g => ({ g, P: g.L.filter(t => t.psc != null && t.start).map(t => ({ t, m: (t.start - g.t0) / 60000, v: t.psc })) })).filter(x => x.P.length >= 2); if (!G.length) return '';
-      const W2 = Math.max(330, Math.min(900, ((S.el && S.el.clientWidth) || 900) - 50)), H2 = 210, pl = 40, pr = 12, pt = 18, pb = 26;
-      const maxM = Math.max(10, ...G.flatMap(x => x.P.map(p => p.m))) * 1.04, all = G.flatMap(x => x.P.map(p => p.v)), lo = Math.max(0, Math.floor((Math.min(...all) - 5) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max(...all) + 5) / 10) * 10);
-      const X2 = m => pl + (W2 - pl - pr) * (m / maxM), Y2 = v => pt + (H2 - pt - pb) * (1 - (v - lo) / Math.max(1, hi - lo)), DC = ['#7c6cff', '#f08a24', '#2f9bd6', '#d0547a', '#1f9d55', '#c9a400'];
-      const grid2 = [lo, (lo + hi) / 2, hi].map(v => `<line x1="${pl}" x2="${W2 - pr}" y1="${Y2(v)}" y2="${Y2(v)}" stroke="#0000000f"/><text x="${pl - 6}" y="${Y2(v) + 4}" text-anchor="end" font-size="11" fill="#8a8f9c">${Math.round(v)}</text>`).join('');
-      const stp = maxM <= 30 ? 5 : maxM <= 90 ? 15 : maxM <= 240 ? 30 : 60, hrs = []; for (let h = stp; h <= maxM; h += stp) hrs.push(`<text x="${X2(h)}" y="${H2 - 6}" text-anchor="middle" font-size="11" fill="#8a8f9c">${h % 60 ? (h > 60 ? Math.floor(h / 60) + '시간 ' : '') + (h % 60) + '분' : h / 60 + '시간'}</text>`);
-      let brk = ''; const lines = G.map((x, k) => { const c = DC[k % DC.length]; x.P.forEach((p, i) => { if (i && p.t.start - (x.P[i - 1].t.start + (x.P[i - 1].t.dur || 0)) > 20 * 60000) brk += `<text x="${X2(p.m)}" y="${pt - 2}" text-anchor="middle" font-size="13">☕</text>`; });
-        return `<path d="${x.P.map((p, i) => (i ? 'L' : 'M') + X2(p.m).toFixed(1) + ' ' + Y2(p.v).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/>${x.P.map(p => `<circle class="dot" data-pgo="${p.t.i}" cx="${X2(p.m).toFixed(1)}" cy="${Y2(p.v).toFixed(1)}" r="4" fill="${c}"><title>${x.g.dn}일차 ${Math.round(p.m)}분째 · 파티 평균 ${Math.round(p.v)}점 (누르면 그 판)</title></circle>`).join('')}`; }).join('');
-      const ins = [], A = G.flatMap(x => x.P), early = A.filter(p => p.m < 120).map(p => p.v), late = A.filter(p => p.m >= 120).map(p => p.v);
-      if (early.length >= 3 && late.length >= 3) { const dv = av(late) - av(early); ins.push(`<span class="${dv < -1 ? 'r' : dv > 1 ? 'g' : ''}">2시간 지나면 평균 ${dv >= 0 ? '+' : ''}${r1(dv)}점</span>`); }
-      const aft = []; G.forEach(x => x.P.forEach((p, i) => { if (i >= 2 && p.t.start - (x.P[i - 1].t.start + (x.P[i - 1].t.dur || 0)) > 20 * 60000) aft.push(p.v - av(x.P.slice(Math.max(0, i - 3), i).map(q => q.v))); }));
-      if (aft.length) { const dv = av(aft); ins.push(`<span class="${dv > 1 ? 'g' : dv < -1 ? 'r' : ''}">쉬고 온 첫 판 ${dv >= 0 ? '+' : ''}${r1(dv)}점</span>`); }
-      return `<section><h3>집중력 곡선 <small>가로 = 그날 시작하고 지난 시간 · 세로 = 파티 평균 점수 · ☕ = 20분 넘게 쉼</small></h3>
-        <svg class="gr" viewBox="0 0 ${W2} ${H2}" role="img" aria-label="시간에 따른 파티 평균 점수">${grid2}${hrs.join('')}${brk}${lines}</svg>
-        <div class="lg">${G.map((x, k) => `<span><i style="background:${DC[k % DC.length]}"></i>${x.g.dn}일차 ${esc(x.g.date)}</span>`).join('')}</div>${ins.length ? `<div class="ins">${ins.join('')}</div>` : ''}</section>`; })();
-    // ③ 진도 그래프: 가로 = 트라이(릴마다 띄움), 세로 = 남은 HP (위가 0% = 클리어)
-    const W = Math.max(330, Math.min(900, ((S.el && S.el.clientWidth) || 900) - 50)), H = W < 600 ? 220 : 250, padL = 44, padR = 10, padT = 26, padB = 24, gap = 2.2, units = T.length + gap * (RL.length - 1), ux = (W - padL - padR) / Math.max(1, units);
-    let u = 0; const X = T.map((t, i) => { if (i && t.ri !== T[i - 1].ri) u += gap; const x = padL + (u + .5) * ux; u++; return x; });
-    const Y = v => padT + (H - padT - padB) * (v / 100);
-    let best = 100; const bl = []; T.forEach((t, i) => { if (t.pct != null && t.pct < best) best = t.pct; bl.push([X[i], Y(best)]); });
-    const bands = RL.map(r => { const xs = r.L.map(t => X[t.i]); if (!xs.length) return ''; const a = Math.min(...xs) - ux * .6, b = Math.max(...xs) + ux * .6;
-      return `<rect x="${a}" y="${padT - 4}" width="${b - a}" height="${H - padT - padB + 8}" rx="10" fill="${r.ri % 2 ? '#f3f0ff' : '#fff4ec'}"/><text x="${(a + b) / 2}" y="${padT - 10}" text-anchor="middle" font-size="12" font-weight="900" fill="#3b2e40">${r.ri + 1}릴<tspan font-weight="600" fill="#8a8f9c"> ${esc(r.day)}</tspan></text>`; }).join('');
-    const grid = [0, 25, 50, 75, 100].map(v => `<line x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}" stroke="#0000000f"/><text x="${padL - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#8a8f9c">${v ? v + '%' : '클리어'}</text>`).join('');
-    const rr = Math.max(3, Math.min(7, ux * .36));
-    const dots = T.map((t, i) => t.pct == null ? '' : `<circle class="dot" data-pgo="${i}" cx="${X[i]}" cy="${Y(t.pct)}" r="${t.kill ? rr + 2 : rr}" fill="${hpCol(1 - t.pct / 100)}" stroke="${t.kill ? '#fff' : 'none'}" stroke-width="2"><title>${t.ri + 1}릴 ${esc(String(t.n))}트 · ${t.kill ? '클리어' : '남은 HP ' + r1(t.pct) + '%'}${t.dur ? ' · ' + mmss(t.dur) : ''}${t.cause ? ' · 전멸 시작: ' + esc(t.cause) : ''} (누르면 그 판)</title></circle>`).join('');
-    const line = bl.length ? `<path d="${bl.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="#4b3bd6" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="5 4" opacity=".7"/>` : '';
-    const graph = `<section><h3>진도 그래프 <small>점 하나 = 트라이 하나 · 위로 갈수록 보스를 많이 깎음 · 점선 = 지금까지 최고 기록 · 점을 누르면 그 판</small></h3>
-      <svg class="gr" viewBox="0 0 ${W} ${H}" role="img" aria-label="트라이별 남은 보스 HP">${bands}${grid}${line}${dots}</svg>
-      <div class="lg"><span><i style="background:#d6113f"></i>거의 못 깎음</span><span><i style="background:#e88a1a"></i>절반쯤</span><span><i style="background:#5cb85c"></i>거의 다 깎음</span><span><i style="background:#1f9d55"></i>클리어</span></div></section>`;
-    // ④ 릴별 성적표
-    const table = `<section><h3>릴별 성적표 <small>베스트 한 판보다 '평균'과 '절반 넘게 깎은 판'이 진짜 실력</small></h3><div class="tw"><table>
-      <tr><th>릴</th><th>트라이</th><th>최고</th><th>평균 남은 HP</th><th>절반 넘게 깎은 판</th><th>평균 버틴 시간</th><th>판당 사망</th><th>판당 기믹 피격</th><th>클리어</th></tr>
-      ${RL.map(r => `<tr><td class="rl">${r.ri + 1}릴<small>${esc(r.day)}</small></td><td>${r.n}트</td><td style="color:${r.best != null ? hpCol(1 - r.best / 100) : 'inherit'};font-weight:900">${pctTxt(r.kills ? 0 : r.best)}</td><td>${r.avg != null ? r1(r.avg) + '%' : '-'}</td><td>${r.half != null ? Math.round(r.half * 100) + '%' : '-'}</td><td>${r.dur ? mmss(r.dur) : '-'}</td><td>${r.deaths != null ? r1(r.deaths) + '명' : wait ? '…' : '-'}</td><td>${r.mist != null ? r1(r.mist) + '번' : wait ? '…' : '-'}</td><td>${r.kills ? `<b style="color:#1f9d55">${r.kills}번</b>` : '-'}</td></tr>`).join('')}</table></div></section>`;
-    // ⑤ 벽 지도: 릴마다 전멸이 어디서 시작됐나
-    const CN = new Map(); T.forEach(t => { if (t.cause) CN.set(t.cause, (CN.get(t.cause) || 0) + 1); });
-    const top = [...CN].sort((a, b) => b[1] - a[1]).slice(0, WC.length).map(x => x[0]), col = c => { const i = top.indexOf(c); return i >= 0 ? WC[i] : '#a3a8b4'; };
-    const wall = wait && !st.F ? `<p class="emp">전멸 원인 모으는 중… <span class="pgprog"></span></p>` : !CN.size && !kill ? '<p class="emp">전멸 원인을 아직 못 읽었어.</p>' : `<div class="wall">${RL.map(r => {
-        const M = new Map(); r.L.forEach(t => { const k = t.kill ? '✓ 클리어' : t.cause || '모름'; M.set(k, (M.get(k) || 0) + 1); });
-        const seg = [...M].sort((a, b) => (a[0] === '✓ 클리어') - (b[0] === '✓ 클리어') || b[1] - a[1]);
-        return `<div class="wr"><b>${r.ri + 1}릴<small>${esc(r.day)} · ${r.n}트</small></b><div class="wb">${seg.map(([k, n], j) => `<span style="flex:${n};background:${k === '✓ 클리어' ? '#1f9d55' : k === '모름' ? '#d4d1dc' : col(k)};animation-delay:${j * 60}ms" title="${esc(k)} · ${n}판">${n / r.n >= .14 ? esc(k) + ' ' + n : ''}</span>`).join('')}</div></div>`; }).join('')}</div>
-        <div class="lg">${top.map(c => `<span><i style="background:${col(c)}"></i>${esc(c)}</span>`).join('')}${kill ? '<span><i style="background:#1f9d55"></i>클리어</span>' : ''}</div>
-        ${(() => { const mv = RL.map(r => { const M = new Map(); r.L.forEach(t => { if (t.cause) M.set(t.cause, (M.get(t.cause) || 0) + 1); }); const b = [...M].sort((a, c) => c[1] - a[1])[0]; return r.kills ? `${r.ri + 1}릴 <b style="color:#1f9d55">클리어</b>` : b ? `${r.ri + 1}릴 「${esc(b[0])}」` : null; }).filter(Boolean);
-          return RL.length >= 2 && mv.length >= 2 ? `<p class="wmv">🧱 벽이 옮겨간 길: ${mv.join(' → ')}</p>` : ''; })()}`;
-    const wallS = `<section><h3>벽 지도 <small>릴마다 전멸이 어떤 기술에서 시작됐나 · 벽이 뒤로 갈수록 발전</small></h3>${wall}</section>`;
-    // ⑥ 기믹 졸업표
-    const mech = (() => {
-      if (!st.F) return `<p class="emp">기믹 피격 모으는 중… <span class="pgprog"></span></p>`;
-      const G = new Map(); T.forEach(t => { if (!t.d) return; (t.d.pain || []).forEach(p => { if (!p.n) return; const k = KN(p.n); if (/이름 없는|^unknown/i.test(k)) return; const g = G.get(k) || G.set(k, { k, tot: 0, R: RL.map(() => ({ h: 0, dd: 0 })) }).get(k); g.R[t.ri].h += p.hits || 0; g.R[t.ri].dd += p.deaths || 0; g.tot += (p.hits || 0) + 3 * (p.deaths || 0); }); });
-      const rows = [...G.values()].sort((a, b) => b.tot - a.tot).slice(0, 10); if (!rows.length) return '<p class="emp">피할 기믹에 맞은 기록이 없어. 완벽!</p>';
-      const per = (g, ri) => RL[ri].nd ? (g.R[ri].h + g.R[ri].dd) / RL[ri].nd : null;
-      const tag = g => { const v = RL.map((r, i) => per(g, i)), seen = v.map(x => x != null), first = v.findIndex(x => x), lastI = v.length - 1;
-        if (v[lastI] === 0 && lastI >= 1 && v[lastI - 1] === 0 && first >= 0 && first < lastI - 1) return '<span class="tag g">🎓 졸업</span>';
-        if (v[lastI] === 0 && first >= 0 && first < lastI) return '<span class="tag g">👍 지난 릴 0번</span>';
-        if (first === lastI && RL.length >= 2) return '<span class="tag n">🆕 새로 만난 기믹</span>';
-        if (first >= 0 && v[lastI] != null && v[first] > 0 && v[lastI] <= v[first] * .6) return '<span class="tag d">📉 줄어드는 중</span>';
-        return seen[lastI] ? '<span class="tag h">📌 숙제</span>' : ''; };
-      const cell = v => { if (v == null) return '<td class="c" style="color:#c3c0cc">-</td>'; if (v === 0) return '<td class="c" style="background:#e6f7ee;color:#1f8a55">0</td>'; const a = Math.min(1, v / 3); return `<td class="c" style="background:rgba(229,72,77,${(.12 + a * .55).toFixed(2)});color:${a > .5 ? '#fff' : '#9b1230'}">${r1(v)}<small>판당</small></td>`; };
-      const tg = rows.map(tag), nG = tg.filter(x => /졸업|0번/.test(x)).length, nD = tg.filter(x => /줄어드는/.test(x)).length, nH = tg.filter(x => /숙제/.test(x)).length;
-      const gsum = `<div class="gsum"><div class="g"><small>🎓 졸업 · 지난 릴 0번</small><b>${nG}</b></div><div class="d"><small>📉 줄어드는 중</small><b>${nD}</b></div><div class="h"><small>📌 아직 숙제</small><b>${nH}</b></div></div>`;
-      return gsum + `<div class="tw"><table class="mt"><tr><th>기믹 (많이 맞은 순)</th>${RL.map(r => `<th style="text-align:center">${r.ri + 1}릴</th>`).join('')}<th style="text-align:left">상태</th></tr>
-        ${rows.map(g => `<tr><td class="nm">${esc(g.k)}</td>${RL.map((r, i) => cell(per(g, i))).join('')}<td style="text-align:left">${tag(g)}</td></tr>`).join('')}</table></div>
-        <div class="lg"><span>칸 = 그 릴에서 판당 맞은(또는 그걸로 쓰러진) 횟수</span><span>🎓 졸업 = 마지막 두 릴 연속 0번</span></div>`; })();
-    const mechS = `<section><h3>기믹 졸업표 <small>피할 수 있던 기믹에 몇 번 맞았나 · 빨간 칸이 줄어들면 발전</small></h3>${mech}</section>`;
-    // ⑦ 처음 해낸 순간
-    const MS = []; const once = new Set(), add = (k, ic, t, x) => { if (once.has(k)) return; once.add(k); MS.push({ ic, t, x }); };
-    if (T.length) add('s', '🚩', '첫 도전', T[0]);
-    T.forEach(t => { if (t.pct == null) return; [75, 50, 25, 10].forEach(v => { if (!t.kill && t.pct <= v) add('p' + v, v <= 10 ? '🔥' : v <= 25 ? '⚡' : '💪', `처음으로 보스 HP ${v}% 아래까지`, t); });
-      if (t.kill) { add('k', '🏆', '첫 클리어!', t); if (t.d && !t.d.deaths.length) add('kp', '✨', '아무도 안 쓰러진 클리어', t); } });
-    T.forEach((t, i) => { if (!t.dur || t.kill) return; const prev = T.slice(0, i).filter(q => q.dur).map(q => q.dur); const m = prev.length ? Math.max(...prev) : 0; [3, 5, 7, 9].forEach(mn => { if (t.dur >= mn * 60e3 && m < mn * 60e3) add('d' + mn, '⏱️', `처음으로 ${mn}분 넘게 버팀`, t); }); });
-    MS.sort((a, b) => a.x.i - b.x.i);
-    // 같은 판에서 여러 개 해냈으면 한 줄로
-    for (let i = MS.length - 1; i > 0; i--) if (MS[i].x.i === MS[i - 1].x.i) { MS[i - 1].t += ' · ' + MS[i].t.replace(/^처음으로 /, ''); if (MS[i].ic === '🏆') MS[i - 1].ic = '🏆'; MS.splice(i, 1); }
-    const msS = `<section><h3>처음 해낸 순간 <small>누르면 그 판으로</small></h3>${MS.length ? `<ul class="ms">${MS.map(m => `<li><i>${m.ic}</i><div><b>${esc(m.t)}</b><small>${m.x.ri + 1}릴 · ${esc(String(m.x.n))}트 · ${esc(RL[m.x.ri].day)}${m.x.pct != null && !m.x.kill ? ' · 남은 HP ' + r1(m.x.pct) + '%' : ''}</small></div><button type="button" data-pgo="${m.x.i}">그 판 보기 →</button></li>`).join('')}</ul>` : '<p class="emp">아직 없음</p>'}</section>`;
-    // ⑧ 내 발전: 볼 수 있는 사람만 (공대원 = 본인만 · 주인/공대장 = 골라 보기)
-    const mineS = (() => { if (!st.F) return '';
-      const A = window.JamAuth, act = !!(A && A.active), ok = n => !act || A.seeScore(n), names = new Set(); T.forEach(t => t.d && (t.d.players || []).forEach(p => { if (p.name && ok(p.name)) names.add(p.name); }));
-      if (!names.size) return ''; const me = act ? [...names].find(n => A.isMe(n)) : null, many = names.size > 1;
-      if (S._pgP != null) { const q = S.players.find(x => x.id === S._pgP); S._pgWho = q ? q.name : null; S._pgP = null; }
-      const who = S._pgWho && names.has(S._pgWho) ? S._pgWho : me || [...names][0]; S._pgWho = who;
-      const P = T.map(t => ({ t, p: t.d && (t.d.players || []).find(q => q.name === who) })).filter(x => x.p && x.p.score != null); if (P.length < 2) return '';
-      const byDay = DL.map(g => P.filter(x => x.t.dn === g.dn)).filter(a => a.length), f = byDay[0], l = byDay[byDay.length - 1], sc = a => av(a.map(x => x.p.score)), de = a => av(a.map(x => x.p.deaths || 0)), mi = a => av(a.map(x => x.p.mist || 0));
-      const kp = (lab, a, b, fmt, low) => { const dv = b - a, good = low ? dv < 0 : dv > 0, same = Math.abs(dv) < 1e-9; return `<div><small>${lab}</small><b>${fmt(b)}</b>${byDay.length >= 2 ? `<span class="ar ${same ? 'eq' : good ? 'up' : 'dn'}">${same ? '그대로' : (good ? '▲ ' : '▼ ') + '1일차 ' + fmt(a)}</span>` : ''}</div>`; };
-      const W3 = Math.max(330, Math.min(900, ((S.el && S.el.clientWidth) || 900) - 50)), H3 = 150, pl = 34, pr = 10, pt = 12, pb = 18, vs = P.map(x => x.p.score), lo = Math.max(0, Math.floor((Math.min(...vs) - 5) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max(...vs) + 5) / 10) * 10);
-      const X3 = i => pl + (W3 - pl - pr) * (i / (P.length - 1)), Y3 = v => pt + (H3 - pt - pb) * (1 - (v - lo) / Math.max(1, hi - lo));
-      const svg = `<svg class="gr" viewBox="0 0 ${W3} ${H3}" role="img" aria-label="점수 흐름">${[lo, hi].map(v => `<line x1="${pl}" x2="${W3 - pr}" y1="${Y3(v)}" y2="${Y3(v)}" stroke="#0000000f"/><text x="${pl - 6}" y="${Y3(v) + 4}" text-anchor="end" font-size="11" fill="#8a8f9c">${v}</text>`).join('')}<path d="${P.map((x, i) => (i ? 'L' : 'M') + X3(i).toFixed(1) + ' ' + Y3(x.p.score).toFixed(1)).join(' ')}" fill="none" stroke="#9d8ff0" stroke-width="2.4" stroke-linejoin="round"/>${P.map((x, i) => `<circle class="dot" data-pgo="${x.t.i}" cx="${X3(i).toFixed(1)}" cy="${Y3(x.p.score).toFixed(1)}" r="3.5" fill="#4b3bd6"><title>${x.t.dn}일차 · ${esc(String(x.t.n))}트 · ${Math.round(x.p.score)}점 (누르면 그 판)</title></circle>`).join('')}</svg>`;
-      const sel = many ? `<div class="whos" role="group" aria-label="사람 고르기">${[...names].map(n => `<button type="button" data-pgwho="${esc(n)}" class="${n === who ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>` : '';
-      return `<section class="mine"><h3>${me && who === me ? '내 발전' : '사람별 발전'} <small>${many ? '점 하나 = 트라이 하나' : '본인 기록만 보여요'}</small></h3>${sel}
-        <div class="cmp">${kp('평균 점수', sc(f), sc(l), v => Math.round(v) + '점')}${kp('판당 쓰러짐', de(f), de(l), v => r1(v) + '번', 1)}${kp('판당 기믹 피격', mi(f), mi(l), v => r1(v) + '번', 1)}</div>${svg}</section>`; })();
-    return `<div class="jprg">${hero}${ladder}${cmp}${graph}${focus}${table}<div class="two">${wallS}${msS}</div>${mechS}${mineS}</div>`;
+  function html(S) {
+    const st = load(S, S._api), M = model(S, st); if (S._pgP != null) { const q = S.players.find(x => x.id === S._pgP); S._pgO = S._pgWho = q && seeSc(q.name) ? q.name : null; S._pgP = null; }
+    return roadH(S, M, st) + duelH(S, M, st) + heatH(S, M, st) + daysH(M) + foldsH(S);
   }
+  function paint(S, keep) { const el = S.el && S.el.querySelector('.jprg'); if (!el) return; const bd = S.el.closest('.rv-bd'), y = bd && bd.scrollTop, sl = keep && [...el.querySelectorAll('.pgsc')].map(x => x.scrollLeft); el.innerHTML = html(S); on(S, el, keep); if (sl) el.querySelectorAll('.pgsc').forEach((x, i) => { if (sl[i]) x.scrollLeft = sl[i]; }); if (bd) bd.scrollTop = y; if (AU() && AU().apply) AU().apply(); }
   function bind(S) {
     if (S._pgSub === 'deep' && window.JamDeep) { window.JamDeep.bind(S); return; }
-    const P = S.opt.pick, st = CACHE.get(keyOf(P)); if (!st) return;
-    const go = i => { const t = st.all[+i]; if (t) P.go(t.id, t.m, 'party'); };
-    S.el.querySelectorAll('.jprg [data-pgo]').forEach(b => b.addEventListener('click', () => go(b.dataset.pgo)));
-    S.el.querySelectorAll('.jprg [data-pgwho]').forEach(b => b.addEventListener('click', () => { if (b.classList.contains('on')) return; S._pgWho = b.dataset.pgwho; S._pgU = 1; const y = S.el.scrollTop; if (S._api) S._api.render(S); S.el.scrollTop = y; }));
-    // 점이 차례로 톡톡 찍힘 (처음 그릴 때만)
-    if (!still() && !st.shown) { st.shown = 1; S.el.querySelectorAll('.jprg .gr .dot').forEach((c, i) => c.animate && c.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: Math.min(900, i * 18), easing: 'cubic-bezier(.22,.8,.3,1)', fill: 'backwards' })); }
+    const el = S.el.querySelector('.jprg'); if (el) on(S, el);
   }
-  window.JamProg = { view, bind, loadFor: (S, api) => (S.opt && S.opt.pick ? load(S, api) : null) };
+  function on(S, el, keep) {
+    const P = pk(S), st = CACHE.get(keyOf(P)), M = model(S, st), box = el.querySelector('.pgch');
+    // 판 열기: 그 판의 「한눈에」로
+    const go = i => { const t = M.T[+i]; if (!t) return; if (String(t.id) === String(S.code)) return window.JamAsk.nav(S, 'q1'); P.go(t.id, t.m, 'party'); window.JamAsk.hold('q1'); };
+    const link = r => r.querySelectorAll('[data-pgo]').forEach(b => b.addEventListener('click', () => go(b.dataset.pgo)));
+    const tip = (c, b, h) => { const t = c.querySelector('.pgtip'); if (!h) { t.hidden = true; return; } t.innerHTML = h; t.hidden = false; const r = b.getBoundingClientRect(), o = c.getBoundingClientRect(), k = o.width / c.offsetWidth || 1, x = (r.left - o.left + r.width / 2) / k - t.offsetWidth / 2, up = (r.top - o.top) / k - t.offsetHeight - 8; t.style.left = Math.max(6, Math.min(c.offsetWidth - t.offsetWidth - 6, x)) + 'px'; t.style.top = (up > 0 ? up : (r.bottom - o.top) / k + 8) + 'px'; };
+    const tips = (c, q, f) => c.querySelectorAll(q).forEach(b => { b.addEventListener('pointerenter', () => tip(c, b, f(b))); b.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') tip(c); }); b.addEventListener('focus', () => b.matches(':focus-visible') && tip(c, b, f(b))); b.addEventListener('blur', () => tip(c)); });
+    const draw = () => { chart(S, M, box); box.querySelectorAll('[data-pgo]').forEach(b => b.addEventListener('click', () => go(b.dataset.pgo))); tips(el.querySelector('.pgr'), '.pgch [data-pgo]', b => tipT(M, M.T[+b.dataset.pgo])); };
+    link(el); if (box) { draw(); let w = box.parentNode.clientWidth; if (window.ResizeObserver) new ResizeObserver(() => { const n = box.parentNode && box.parentNode.clientWidth; if (box.isConnected && n && Math.abs(n - w) > 3) { w = n; draw(); } }).observe(box.parentNode); }
+    const hm = el.querySelector('.pghm'); if (hm) { tips(hm, '[data-pgt]', b => { const [a, ...r] = b.dataset.pgt.split('|'); return `<b>${esc(a)}</b>${r.map(esc).join('<br>')}`; }); const sc = hm.querySelector('.pgsc'); if (sc && !keep) { const c = sc.querySelector('.av .me'), th = sc.querySelector('tbody th'); if (c && sc.scrollWidth > sc.clientWidth + 4) sc.scrollLeft = c.parentNode.offsetLeft + c.offsetWidth + 12 - sc.clientWidth; } }
+    el.querySelectorAll('[data-pgv]').forEach(b => b.addEventListener('click', () => { S._pgV = b.dataset.pgv; paint(S, 1); })); el.querySelectorAll('[data-pgm]').forEach(b => b.addEventListener('click', () => { S._pgM = b.dataset.pgm; paint(S, 1); }));
+    el.querySelectorAll('[data-pgwho]').forEach(b => b.addEventListener('click', () => { const n = b.dataset.pgwho, o = S._pgO !== n; S._pgO = o ? n : null; S._pgWho = n; S._pgU = o ? 1 : 0; paint(S, 1); }));
+    const fill = u => { const k = u.dataset.pgu, f = FD.find(x => x[0] === k), b = u.querySelector('.ub'); if (!st.done) { b.innerHTML = `<div class="pgb"><p class="empty pgp">${waitT(st)}</p></div>`; return; } b.innerHTML = '<div class="pgb"></div>'; const g = b.firstChild; g.innerHTML = f[3](S, M, Math.max(300, g.clientWidth - 44)); link(g); g.querySelectorAll('.pgsc').forEach(x => { x.scrollLeft = 1e5; }); g.querySelectorAll('[data-pgn]').forEach(x => x.addEventListener('click', () => { S._pgWho = x.dataset.pgn; fill(u); })); };
+    el.querySelectorAll('[data-pgu]').forEach(u => { if (u.classList.contains('on')) fill(u); u.querySelector('.aq-uh').addEventListener('click', e => { const o = !u.classList.contains('on'); S._pgF = Object.assign(S._pgF || {}, { [u.dataset.pgu]: o ? 1 : 0 }); u.classList.toggle('on', o); e.currentTarget.setAttribute('aria-expanded', String(o)); if (o) fill(u); else u.querySelector('.ub').innerHTML = ''; }); });
+    if (S._pgG) { const u = el.querySelector(`[data-pgu="${S._pgG}"]`); S._pgG = null; if (u) setTimeout(() => u.isConnected && u.scrollIntoView({ block: 'start', behavior: still() ? 'auto' : 'smooth' }), 60); }
+  }
+
+  let cssOn = false;
+  function css() { if (cssOn) return; cssOn = true; const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); }
+  const CSS = `
+.jprg{color:var(--ink2);font-variant-numeric:tabular-nums}.jf .jprg u{text-decoration:none}.jf .jprg :is(i,em){font-style:normal}.jprg .g{--c:#2f7d58}.jprg .r{--c:#b04554}.jf .jprg button{font-family:inherit}.jf .jprg button:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.jprg .pgr,.jprg .pghm{position:relative}.jprg .pgsc{overflow-x:auto;scrollbar-width:thin}.pgch{position:relative;min-width:100%}.jf .pgch svg{display:block;width:auto!important;max-width:none!important;margin:0!important}.pgch text,.pgs text{font-size:14px;font-weight:600;fill:var(--sb)}.pgch .dy{font-size:16px;font-weight:780;fill:var(--ink2)}.pgch tspan{font-size:14px;font-weight:600;fill:var(--sb)}.pgch tspan{baseline-shift:0}.pgch .gl,.pgs .gl{stroke:hsl(var(--h) 30% 92%)}.pgch .dv{stroke:hsl(var(--h) 24% 78%);stroke-width:2;stroke-dasharray:2 7;stroke-linecap:round}.pgch .ar{fill:hsl(var(--h) 60% 60%/.1)}.pgch .ln{fill:none;stroke:hsl(var(--h) 46% 58%);stroke-width:3.5;stroke-linejoin:round}.pgch .bl{fill:none;stroke:hsl(38 60% 62%);stroke-width:2;stroke-dasharray:5 5}
+.jf .pgch button{all:unset;cursor:pointer;position:absolute;width:calc(var(--r)*2);height:calc(var(--r)*2);margin:calc(var(--r)*-1) 0 0 calc(var(--r)*-1);display:grid;place-items:center}.pgch button:before{content:"";width:16px;height:16px;border-radius:50%;background:hsl(var(--h) 46% 56%);box-shadow:0 0 0 3px #fff;transition:transform .15s}.pgch .s:before{width:9px;height:9px;box-shadow:0 0 0 2px #fff}.pgch button:hover:before{transform:scale(1.35)}.pgch .bs:before{background:#dfa53c}.pgch .k:before{background:#4c9a75}.pgch .me:before{box-shadow:0 0 0 3px #fff,0 0 0 6px hsl(var(--h) 46% 56%/.45)}.pgch b{position:absolute;top:calc(50% + 14px);font-size:15.5px;font-weight:800;white-space:nowrap}.pgch .s b{top:calc(50% + 9px);font-size:14px}
+.jprg .pgtip{position:absolute;z-index:6;pointer-events:none;width:max-content;max-width:min(360px,calc(100% - 12px));padding:11px 15px;border-radius:14px;background:#fffffff2;box-shadow:0 0 0 1px var(--ln),0 16px 34px -18px hsl(var(--h) 40% 24%/.55);font-size:14px;line-height:1.55;color:var(--sb);word-break:keep-all}.jprg .pgtip[hidden]{display:none}.pgtip b{display:block;font-size:15px;font-weight:760;color:var(--ink2)}.pgtip em{margin-left:10px;font-weight:650;color:var(--sb)}
+.aq .pgr .pgh{margin:18px 0 10px;font-size:16.5px}.pgf{display:flex;flex-wrap:wrap;gap:8px}.jf .pgf button{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;line-height:20px;padding:10px 15px;border-radius:13px;background:hsl(var(--h) 34% 95.5%);font-size:14.5px;font-weight:660;word-break:keep-all;transition:background .2s}.jf .pgf button:hover{background:hsl(var(--h) 38% 91%)}.pgf small{margin-right:9px;font-size:13.5px;font-weight:740;color:var(--pri);white-space:nowrap}
+.pgt{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}.pgsg{display:flex;gap:4px;padding:4px;border-radius:15px;background:#ffffffb0;box-shadow:inset 0 0 0 1px var(--ln)}.jf .pgsg button{all:unset;box-sizing:border-box;cursor:pointer;height:36px;line-height:36px;padding:0 15px;border-radius:11px;font-size:14.5px;font-weight:660;color:var(--sb);white-space:nowrap;text-align:center;transition:background .2s,color .2s}.jf .pgsg button:hover{color:var(--ink2)}.jf .pgsg button[aria-selected=true]{background:var(--ac);color:#fff}
+.aq .pgvs{padding:24px 36px 14px}.pgvs .vh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;text-align:center;margin-bottom:12px}.aq .pgvs .vh h3{margin:0;font-size:25px;font-weight:800}.pgvs .vh p{margin:2px 0 0;font-size:14.5px;color:var(--sb)}.pgvs .vs{display:flex;align-items:center;gap:15px;font-weight:830;line-height:1;color:hsl(var(--h) 18% 74%)}.pgvs .vs span{font-size:54px}.pgvs .vs .w{color:var(--ac)}.pgvs .vs u{font-size:32px}.pgvs .vr{display:grid;grid-template-columns:86px minmax(0,1fr) 176px minmax(0,1fr) 86px;gap:20px;align-items:center;height:56px;border-top:1px solid hsl(var(--h) 30% 94%)}.pgvs .vr>b{font-size:18.5px;font-weight:700;color:hsl(var(--h) 12% 58%);white-space:nowrap}.pgvs .vr>b:last-child{text-align:right}.pgvs .vr>b.w{color:var(--ink2);font-weight:810}.pgvs .bl{height:10px;border-radius:6px;background:hsl(var(--h) 30% 96%);display:flex;justify-content:flex-end}.pgvs .bl.r{justify-content:flex-start}.pgvs .bl i{border-radius:6px;background:hsl(var(--h) 22% 84%)}.pgvs .bl i.w{background:hsl(var(--h) 46% 60%)}.pgvs .vn{text-align:center;font-size:15.5px;font-weight:720;white-space:nowrap}.pgvs .vn small{display:block;font-size:13px;font-weight:600;color:var(--sb)}
+.pg2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}.pg2.o{grid-template-columns:minmax(0,1fr)}.jprg .pn{display:flex;align-items:center;gap:9px;font-size:15.5px;font-weight:720;white-space:nowrap}.aq .jprg .ji{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:10px;background:#f7dfdf}.aq .jprg .ji.t{background:#dde8f8}.aq .jprg .ji.h{background:#dcf0e4}.aq .jprg .ji img{width:20px!important;height:20px!important;margin:0!important;border-radius:5px;box-shadow:none}.pgd .pr{display:grid;grid-template-columns:minmax(112px,max-content) minmax(0,1fr) 58px;gap:22px;align-items:center;height:46px}.pgd .pr+.pr{border-top:1px solid hsl(var(--h) 30% 94%)}.pgd .ax{position:relative;height:28px;margin:0 14px;background:linear-gradient(hsl(var(--h) 30% 93%),hsl(var(--h) 30% 93%)) 0 13px/100% 2px no-repeat}.pgd .ax u{position:absolute;top:10px;height:8px}.pgd u.g{background:#a9d8bf}.pgd u.r{background:#e9b3ba}.pgd .ax i{position:absolute;top:0;width:28px;height:28px;line-height:28px;margin-left:-14px;border-radius:50%;text-align:center;font-size:13px;font-weight:780;box-shadow:0 0 0 3px #fff;color:#fff}.pgd i.s{background:hsl(var(--h) 24% 88%)!important;color:var(--sb)!important}.pgd i.g{background:#4c9a75}.pgd i.r{background:#c4606c}.pgd i.n{background:hsl(var(--h) 18% 60%)}.pgd em{text-align:right;font-size:15.5px;font-weight:780;white-space:nowrap;color:var(--c,var(--sb))}
+.pglg{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-top:12px;font-size:14px;font-weight:600;color:var(--sb)}.pglg span{display:flex;align-items:center;gap:7px;white-space:nowrap}.pglg i{width:12px;height:12px;border-radius:50%}.pglg .s{background:hsl(var(--h) 24% 84%)}.pglg i.g{background:#4c9a75}.pglg i.r{background:#c4606c;margin-left:-3px}
+.jprg .mc{display:grid;grid-template-columns:132px minmax(0,1fr);gap:10px;padding:10px 0}.jprg .mc+.mc{border-top:1px solid hsl(var(--h) 30% 94%)}.jprg .mc u{line-height:36px;font-size:14.5px;font-weight:700;color:var(--sb);white-space:nowrap}.jprg .mc>div{display:flex;flex-wrap:wrap;gap:8px}.jprg .mc span{display:inline-flex;align-items:center;min-height:36px;box-sizing:border-box;padding:5px 14px;border-radius:12px;font-size:14.5px;font-weight:720;background:hsl(var(--h) 28% 95.5%);word-break:keep-all}.jprg .mc .g{background:#e4f2ea}.jprg .mc .r{background:#f9e9eb}.jprg .mc small{margin-left:9px;font-size:13.5px;font-weight:600;color:var(--sb);white-space:nowrap}.jprg .mc p{margin:0;line-height:36px;font-size:14.5px;color:var(--sb)}
+.jprg table{border-collapse:separate;width:100%}.jprg tr{background:none!important}.jprg :is(th,td){border:0!important;background:none!important;padding:0;text-align:center;font-weight:600}.jprg thead th{font-size:14px;color:var(--sb);white-space:nowrap;height:32px}.jf .jprg thead button{all:unset;cursor:pointer;padding:5px 6px;border-radius:9px;color:inherit}.jf .jprg thead button:hover{background:hsl(var(--h) 34% 94%);color:var(--ink2)}.pghm table{border-spacing:6px 5px}.pghm .dy span{display:block;height:28px;line-height:28px;margin:0 1px;border-radius:9px;background:hsl(var(--h) 32% 95.5%);font-size:14px;font-weight:720;color:var(--ink2);overflow:hidden}.pghm tbody th{text-align:left;white-space:nowrap;width:1%;padding-right:10px;position:sticky;left:0;z-index:2;background:#fff!important}.pghm tbody th>*{display:flex;align-items:center;gap:9px;height:40px;font-size:15.5px;font-weight:720}.jf .pghm tbody button{all:unset;cursor:pointer;display:flex;align-items:center;gap:9px;height:40px;width:100%;padding:0 10px 0 4px;border-radius:11px;font-size:15.5px;font-weight:720;white-space:nowrap}.jf .pghm tbody button:hover,.jf .pghm .on button{background:hsl(var(--h) 34% 95.5%)}.pghm .av span{padding-left:4px;font-weight:780}.pghm td i,.pgt1 td i{display:block;height:40px;line-height:40px;min-width:46px;border-radius:12px;font-size:15.5px;font-weight:740}.pghm.sm td i{min-width:32px;height:36px;line-height:36px;border-radius:9px;font-size:14px}.pghm.sm table{border-spacing:3px 4px}.pghm td i.me{box-shadow:0 0 0 2px #fff,0 0 0 4px hsl(var(--h) 46% 56%/.55)}.pghm .av td i{outline:0}
+.jprg .h1{background:hsl(var(--h) 28% 96%);color:var(--sb)}.jprg .h2{background:hsl(var(--h) 46% 93%)}.jprg .h3{background:hsl(var(--h) 50% 88%)}.jprg .h4{background:hsl(var(--h) 50% 79%)}.jprg .h5{background:hsl(var(--h) 44% 54%);color:#fff}.jprg .b1{background:#f9e9eb}.jprg .b2{background:#f0ccd1}.jprg .b3{background:#cf7a85;color:#fff}.jprg .na{color:hsl(var(--h) 12% 72%)}
+.pghm .sp{width:96px}.jf .pghm .sk{display:block;width:90px!important;height:30px!important;margin:0 auto!important}.pghm .sk polyline{fill:none;stroke:hsl(var(--h) 40% 66%);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}.pghm .sk circle{fill:hsl(var(--h) 46% 52%)}.pghm .dl{width:110px;font-size:15.5px;white-space:nowrap}.pghm .dl b{font-weight:780;color:var(--c,var(--sb))}.pghm .bt{margin:12px 4px 0;font-size:14.5px;color:var(--sb);word-break:keep-all}
+.pgo{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 24px;margin:4px 0 10px;padding:16px 20px;border-radius:16px;background:hsl(var(--h) 34% 96.5%);text-align:left;position:sticky;left:0}.pgo u{font-size:14px;font-weight:660;color:var(--sb)}.pgo p{display:flex;flex-wrap:wrap;gap:4px 18px;margin:5px 0 0}.pgo span{white-space:nowrap}.jf.aq .pgo small{margin-right:7px;font-size:13.5px;color:var(--sb)}.jf.aq .pgo b{font-size:17px;font-weight:780;color:var(--c,inherit)}
+.pgdy{display:grid;gap:10px}.aq .pgdy .aq-c{display:grid;grid-template-columns:minmax(150px,1.3fr) repeat(7,minmax(0,1fr));gap:12px;align-items:center;padding:16px 24px}.aq .pgdy h3{margin:0;font-size:20px}.pgdy .dh p{margin:1px 0 0;font-size:14px;color:var(--sb);white-space:nowrap}.pgdy s{display:inline-block;margin-top:6px;height:26px;line-height:26px;padding:0 11px;border-radius:9px;background:#e4f2ea;color:#2f7d58;font-size:13.5px;font-weight:740;text-decoration:none}.pgdy u{display:block;font-size:13.5px;font-weight:640;color:var(--sb);white-space:nowrap}.pgdy b{font-size:19px;font-weight:790;white-space:nowrap}.pgdy small{display:block;font-size:13.5px;font-weight:680;color:var(--c,hsl(var(--h) 10% 66%))}
+.pgu .pgb{padding:20px 22px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px hsl(var(--h) 34% 92%)}.pgn{margin:12px 2px 0;font-size:14.5px;line-height:1.6;color:var(--sb);word-break:keep-all}.pgn b{margin-right:9px;color:var(--ink2);font-weight:740}.jf .pgs{display:block;width:100%!important;height:auto!important;max-width:none!important;margin:0!important}.pgs circle{cursor:pointer}
+.pgw{display:grid;gap:9px}.pgw .wr{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}.pgw .wr>span{font-size:14px;color:var(--sb);white-space:nowrap}.pgw .wr>span b{margin-right:7px;font-size:15.5px;font-weight:760;color:var(--ink2)}.pgw .wr>div{display:flex;gap:3px;height:38px}.pgw i{min-width:6px;line-height:38px;border-radius:9px;color:#fff;text-align:center;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}.pgw i b{font-weight:740}.pgw .ok{background:#4c9a75}.pgu .pgb>.mc{margin-top:12px;border-top:1px solid hsl(var(--h) 30% 94%)}
+.pgv{position:relative}.jf .pgv button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:10px;align-items:center;width:100%;height:38px;border-radius:10px}.jf .pgv button:hover{background:hsl(var(--h) 34% 95%/.7)}.pgv button>b{font-size:15px;font-weight:740}.pgv button>span{position:relative;height:20px}.pgv button u{position:absolute;left:0;top:5px;height:10px;border-radius:6px;background:hsl(var(--h) 36% 90%)}.pgv u.k{background:#bfe0cd}.pgv button i{position:absolute;top:4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#c4606c;box-shadow:0 0 0 2px #fff}.pgv em{text-align:right;font-size:14px;font-weight:640;color:var(--sb)}.pgv .bd{position:absolute;inset:0 58px 28px}.pgv .bd u{position:absolute;top:0;bottom:0;border-radius:10px;background:#f9e3e6}.pgv .ax{display:flex;justify-content:space-between;margin:6px 58px 0;font-size:13.5px;color:var(--sb)}
+.pggs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}.pggs div{padding:12px 16px;border-radius:14px;font-size:14px;font-weight:640;color:var(--sb);background:hsl(var(--h) 32% 95.5%);word-break:keep-all}.pggs .g{background:#e4f2ea}.pggs .r{background:#f9e9eb}.pggs b{margin-right:9px;font-size:22px;font-weight:800;color:var(--ink2);vertical-align:-2px}.pgt1{border-spacing:6px 4px}.pgt1 tbody th{text-align:left;font-size:15px;font-weight:700;white-space:nowrap;padding-right:14px;position:sticky;left:0;z-index:1;background:#fff!important}.pgt1 thead th:first-child{text-align:left}.pgt1 .tg{display:inline-block;height:30px;line-height:30px;padding:0 13px;border-radius:10px;font-size:14px;font-weight:720;white-space:nowrap;background:hsl(var(--h) 30% 95%)}.pgt1 .tg.g{background:#e4f2ea}.pgt1 .tg.r{background:#f9e9eb}.pgt1 .tg.d{background:hsl(var(--h) 46% 92%)}
+.pgt1.nm{border-spacing:0}.pgt1.nm tbody :is(th,td){height:42px;padding:4px 14px 4px 0;border-top:1px solid hsl(var(--h) 30% 94%)!important;white-space:nowrap}.pgt1.nm td{font-size:15px;font-weight:680;color:var(--c,var(--ink2));padding-left:14px!important}.pgt1.nm small{margin-left:5px;font-size:12px;color:inherit}.pgt1.nm td:not([class]) small{display:block;margin:0;font-size:13px;color:var(--sb)}.pgt1.nm thead th{height:48px}.pgt1.nm thead small{display:block;margin:1px 0 0;font-size:12.5px;font-weight:600;color:var(--sb)}.pgt1.nm .gh td{text-align:left;border-top:0!important;padding:14px 0 4px!important;font-size:14px;font-weight:760;color:var(--pri)}.pgt1 .gh span{position:sticky;left:0}.pgwh{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.jf .pgwh button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px 0 8px;border-radius:12px;font-size:14.5px;font-weight:680;background:hsl(var(--h) 32% 95.5%);white-space:nowrap}.jf .pgwh button[aria-pressed=true]{background:var(--ac);color:#fff}
+.pga{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px}.pga>div{padding:16px 18px;border-radius:16px;background:hsl(var(--h) 34% 96.5%)}.pga u{display:block;font-size:14px;font-weight:720;color:var(--pri)}.pga b{display:flex;align-items:center;gap:8px;margin:7px 0 5px;font-size:18px;font-weight:780;white-space:nowrap}.pga em{font-size:14.5px;font-weight:720}.pga p{margin:3px 0 0;font-size:14px;line-height:1.5;color:var(--sb);word-break:keep-all}
+@media(max-width:1180px){.pg2{grid-template-columns:minmax(0,1fr)}.aq .pgdy .aq-c{grid-template-columns:repeat(4,minmax(0,1fr))}.pgdy .dh{grid-column:1/-1;display:flex;align-items:baseline;gap:12px}.pgdy s{margin:0 0 0 auto}}
+@media(max-width:759px){.aq .pgvs{padding:18px 16px 8px}.pgvs .vh{gap:10px}.aq .pgvs .vh h3{font-size:19px}.pgvs .vh p{font-size:13.5px}.pgvs .vs{gap:9px}.pgvs .vs span{font-size:36px}.pgvs .vs u{font-size:22px}.pgvs .vr{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px 10px;height:auto;padding:11px 0}.pgvs .vr>b{grid-row:1;font-size:17px}.pgvs .vr>b:first-child{grid-column:1}.pgvs .vr>b:last-child{grid-column:3}.pgvs .vn{grid-row:1;grid-column:2;font-size:14.5px}.pgvs .bl{grid-row:2;grid-column:1;height:7px}.pgvs .bl.r{grid-column:3}.pgd .pr{gap:12px;grid-template-columns:minmax(92px,max-content) minmax(0,1fr) 48px}.jprg .mc{grid-template-columns:minmax(0,1fr);gap:2px}.jprg .mc u{line-height:28px}.aq .pgdy .aq-c{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px 18px}.pgsg{width:100%;box-sizing:border-box;overflow-x:auto;scrollbar-width:none}.jf .pgsg button{flex:1 0 auto;padding:0 12px}.pgu .pgb{padding:16px 14px}.pgw .wr{grid-template-columns:minmax(0,1fr);gap:5px}.pggs{grid-template-columns:minmax(0,1fr)}.jprg .aq-uh span{display:none}.jprg .aq-uh b{flex:1}.pgf button{width:100%}.pghm td i{min-width:40px}}
+`;
+  window.JamProg = { view, bind, pk, loadFor: (S, api) => (S.opt && S.opt.pick ? load(S, api) : null) };
 })();

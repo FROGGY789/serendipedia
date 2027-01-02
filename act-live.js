@@ -618,18 +618,11 @@
     if (window.JamUnk) await window.JamUnk.fix(s); // 「Unknown_번호」 기술 이름 → 게임 데이터 이름
     if (!PTM.size) { try { await fillZin(); } catch (e) {} }
     if (gone()) { clearTimeout(dim); return; } curSum = s;
-    const cmpSquad = () => { const T = S.tries; const L = T && T.list ? T.list.filter(x => isSq(x)) : [];
-      if (L.length < 2) { (window.JamUI ? window.JamUI.alert : alert)('공격대에 담긴 트라이가 2개 이상이어야 비교할 수 있어요.' + (D() ? '\n「공격대」 탭 → 「＋ 전투 추가」로 담아 주세요.' : '\n트라이는 관리자가 공격대에 담아요. 담긴 뒤 다시 열어 주세요.')); return; }
-      const so = L.some(x => x.id === id) && !L.some(x => x.lab) ? new Set(sortieOf(L, id).list.map(x => x.id)) : null; const L2 = so && so.size >= 2 ? L.filter(x => so.has(x.id)) : L;
-      const P = L2.sort((a, b) => a.start - b.start).map(x => ({ id: x.id, month: x.m, start: x.start, dur: x.dur, result: x.kill ? 'kill' : 'wipe', bossPct: x.pct, deaths: x.deaths }));
-      document.querySelectorAll('.lv-tr').forEach(n => n.remove()); if (window.JamReview.isOpen && !window.JamReview.isOpen()) window.JamReview.open('logs'); window.JamReview.compareAct(T.zone, P, { id, month, who }); };
-    const wantCmp = modeNext === 'cmp'; if (wantCmp) modeNext = 'fb';
-    if (window.JamActFight && window.JamFight) { const root = document.createElement('div'), pk = pickOf(id, who); root.className = 'lv-fx'; root.style.cssText = old ? `position:absolute;visibility:hidden;pointer-events:none;width:${(old.querySelector('.af-main') || host).offsetWidth}px` : 'display:contents';
+    if (window.JamActFight && window.JamFight) { const root = document.createElement('div'), pk = pickOf(id, who), rl = rilOf(id), bk = backTo; if (rl && !pk) rl.go = (nid, m, mode) => { if (nid === id) return; if (window.JamAsk) window.JamAsk.hold(); document.querySelectorAll('.lv-tr').forEach(n => n.remove()); backTo = bk; modeNext = mode || null; swapNext = 1; openFight(nid, m, who); }; root.className = 'lv-fx'; root.style.cssText = old ? `position:absolute;visibility:hidden;pointer-events:none;width:${(old.querySelector('.af-main') || host).offsetWidth}px` : 'display:contents';
       if (old) host.insertBefore(root, old); else { host.innerHTML = ''; host.appendChild(root); }
-      window.JamActFight.open(root, s, { back: backTo || drawList, who, mode: modeNext, reopen: () => openFight(id, month, who), refresh: S.tries && S.tries.sq ? () => refreshTries(id, month, who) : null, cmpSquad: window.JamReview && window.JamReview.compareAct ? cmpSquad : null, ril: rilOf(id), pick: pk }); backTo = null; modeNext = null; preDay(pk);
+      window.JamActFight.open(root, s, { back: backTo || drawList, who, mode: modeNext, reopen: () => openFight(id, month, who), refresh: S.tries && S.tries.sq ? () => refreshTries(id, month, who) : null, ril: rl, pick: pk }); backTo = null; modeNext = null; preDay(pk);
       if (old) { const t0 = performance.now(), chk = () => { if (!old.isConnected || seq !== OFQ) return; if (root.querySelector('.loading') && performance.now() - t0 < 500) return requestAnimationFrame(chk); clearTimeout(dim); const y = host.closest('.rv-bd') || host, t = y.scrollTop; root.style.cssText = 'display:contents'; old.remove(); y.scrollTop = t; dispatchEvent(new Event('resize')); }; requestAnimationFrame(chk); } } else drawFight(s);
     drawTries(id, who);
-    if (wantCmp && window.JamReview && window.JamReview.compareAct) cmpSquad();
   }
   // 🔄 새 트라이: 저장소에서 목록·공격대 묶음을 다시 읽고(자동 이어 담기 포함) 같은 카드의 트라이 목록을 새로 → 더 새 판이 있으면 그 판으로
   async function refreshTries(id, month, who) {
