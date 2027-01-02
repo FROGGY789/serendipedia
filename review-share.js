@@ -185,7 +185,7 @@
     }
     return heroHtml(M, '개인 피드백', `${M.who}${M.job ? ' · ' + M.job : ''}`, [M.zn, M.day, M.reel, `${M.N}트라이`].filter(Boolean).join(' · '))
       + (M.line.length >= 2 ? `<div class="card rlg"><h2>이 릴 점수 흐름 <small>트라이마다 · 색은 등급(S·A·B·C·D) · 노란 점은 클리어</small></h2>${lineSvg(M.line)}</div>` : '')
-      + `<div class="card"><h2>성적표 <small>릴 평균 · 점수 = 실행 60% + 기믹 40%</small></h2><div class="rep">
+      + `<div class="card"><h2>성적표 <small>릴 평균 · 점수 = 실행 55% + 생존 15% + 기믹 30%</small></h2><div class="rep">
 <div class="rg">${ring(M.ex, '#4b3bd6')}<div><b>실행</b><small>딜사이클 · 쿨 관리 · 시너지처럼 손으로 하는 부분</small></div></div>
 <div class="rg">${ring(M.mc, '#e0782f')}<div><b>기믹</b><small>피할 공격을 피하고 맡은 기믹을 처리한 정도</small></div></div>
 <div class="rg pg"><div><div class="big">${M.alive}<span> / ${M.N}트 생존</span></div><small>사망 ${M.dTot}번 · 피할 기믹 피격 트라이당 ${r1(M.mist)}번</small></div></div></div></div>`
