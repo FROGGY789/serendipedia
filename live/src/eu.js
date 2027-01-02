@@ -14,6 +14,10 @@ export const EU_NM = [[1328, 1348], [1351, 1369], [1388, 1404], [1412, 1424]];
 const okF = (r, f) => Number.isInteger(f) && f >= EU_NM[r.z][0] && f <= EU_NM[r.z][1];
 // 방 초기화: 체크와 기록을 모두 지우고 3시간도 처음부터 (코드 · 지역 · 사람은 그대로) · 일 번호는 이어 가서 지우기 전 일은 못 되돌림
 export const euReset = (r, now) => { r.d = {}; r.log = []; r.c++; r.at = now; r.end = now + 10800000; return r; };
+// 사람 번호(= 체크 색): 방이 열려 있는 동안 한 사람에 하나 · 나가도 남에게 안 줌 · 다시 들어오면 그대로 (r.u 는 서버에만 있고 밖으로 안 보냄)
+export const euNum = (r, u, used = []) => { const M = r.u || (r.u = {}); if (!Object.hasOwn(M, u)) { const S = new Set([...used, ...Object.values(M), ...Object.values(r.d).map(x => x[2])]); let k = 0; while (S.has(k)) k++; M[u] = k; } return M[u]; };
+// 1시간 연장 (사람이 계속 있으면 인스턴스도 안 닫히므로) · e = 누른 사람이 보던 닫히는 때: 다르면 누가 먼저 늘린 것이라 두 번 안 늘어남 · 지금부터 6시간을 넘게는 못 늘림
+export const euExt = (r, e, now) => e !== r.end ? { e: 'done' } : r.end + 3600000 > now + 21600000 ? { e: 'max' } : (r.end += 3600000, { ok: 1 });
 /* j: { t:'ck', f, m? 몇 분 전 } · { t:'un', f } · { t:'undo', i } → { f } 또는 { e } */
 export function euOp(r, j, who, now) {
   const put = (f, a, v) => { const L = { i: r.c++, f, a, n: who.n, k: who.k, t: now, p: r.d[f] || null }; if (v) r.d[f] = [v, who.n, who.k, L.i]; else delete r.d[f]; r.log.unshift(L); if (r.log.length > LOG) r.log.length = LOG; return { f }; };

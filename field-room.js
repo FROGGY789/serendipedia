@@ -1,7 +1,7 @@
 /* 🤝 특수필드 · 에우레카 「에우레카 레이더」 — 같은 인스턴스에 있는 사람들이 한 방에서 마물 나온 때를 같이 적음. field.js 가 처음 열 때만 받아 부름
  *   window.JamFieldRoom.mount(el, ctx) / off() — ctx = { D, okAt, wAt, isNight, areasOf, hm, mins, pct, patch, can, esc, BASE, VER, MAPURL, again }
  *   실시간: live.js 의 JamRT.open('/eu?r=코드') ↔ live/src/index.js Eu (로그인 표는 안 보냄 · 가입 없이 씀)
- *     → { t:'hi', u, n, p } · { t:'ck', f, m? } · { t:'un', f } · { t:'undo', i } · { t:'rs' } 초기화   ← all · who · op · no · gone
+ *     → { t:'hi', u, n, p } · { t:'ck', f, m? } · { t:'un', f } · { t:'undo', i } · { t:'rs' } 초기화 · { t:'ex', e } 1시간 연장   ← all · who · op · no · gone
  *   시각은 모두 서버 시계(skew) · 방 자료는 서버에만 있고 닫히는 때 지워짐
  *   목록(A): 2시간 + 날씨 + 밤을 합쳐 먼저 부를 수 있는 순서 · 지도(B): 사진 둘레 고리 = 남은 시간. 체크해도 줄은 잠깐 제자리에 있다가 부드럽게 옮겨 감 (레벨 순이면 안 움직임)
  *   저장(이 브라우저): jamkeon.euroom = { r 코드, p 비밀번호, end } · jamkeon.euroom.me = { u 브라우저 번호, n 이름, v 보기, o 순서 }
@@ -18,7 +18,7 @@
   let ord = [], grp = {}, hold = 0, mv = 0, rows = new Map(), lastV = '';
   const E = s => C.esc(s), now = () => Date.now() + skew;
   const M = (() => { const o = ls(K2) || {}; if (!/^[a-z0-9]{10,24}$/.test(o.u || '')) o.u = [...crypto.getRandomValues(new Uint8Array(14))].map(b => (b % 36).toString(36)).join(''); return Object.assign({ n: '', o: 't' }, o); })();
-  const keepM = () => ls(K2, M), col = k => window.JamRT ? window.JamRT.color(k) : '#6d4fe0';
+  const keepM = () => ls(K2, M), COL = ['#6a3fe0', '#e0560a', '#12883c', '#e02c7c', '#1670e0', '#7a4a21', '#0a8c94', '#c41c1c', '#22337e', '#857c00', '#a51cb3', '#3d4250', '#559400', '#2f95cf', '#b0567a', '#6b7a90'], col = k => COL[(k >= 0 ? k : 0) % COL.length]; // 손님마다 다른 체크 색
   const nick = () => M.n || (window.JamAuth && window.JamAuth.user && window.JamAuth.user.nick || '').slice(0, 8);
   const Z = () => C.D.zones[R.z], SHORT = i => C.D.zones[i].short, nmOf = f => Z().nms.find(n => n.fate === f);
   const link = () => location.origin + location.pathname.replace(/index\.html$/, '') + '#eu=' + R.r; // 누르면 바로 그 방 (코드만 알면 누구나 같이 체크)
@@ -45,16 +45,16 @@
   function leave(quiet) { bar(''); if (rt) { const x = rt; rt = null; x.close(); } on = false; ph = 'out'; R = null; who = []; me = -1; sel = 0; rq = 0; ord = []; rows.clear(); lastV = ''; if (!quiet) { ls(K1, null); draw(); } }
   function recv(j) {
     if (j.now) skew = j.now - Date.now();
-    if (j.t === 'gone') { const was = ph === 'in' || (ls(K1) || {}).r === code; leave(true); ls(K1, null); msg = was ? '방이 닫혔어요. 방은 만들거나 새 인스턴스로 교체한 지 3시간이 지나면 저절로 닫혀요.' : '그런 방이 없어요. 코드를 잘못 쳤거나 이미 닫힌 방이에요.'; return draw(); }
-    if (j.t === 'all') { const f = ph !== 'in'; R = j.r; who = j.who; me = j.me; on = true; ph = 'in'; F.jn = 0; F.c = ''; ls(K1, { r: R.r, end: R.end }); bar(link().slice(link().indexOf('#'))); if (f) { ord = []; hold = 0; au = 1; } if (j.rs) { sel = 0; ord = []; hold = 0; rq = 0; toast(j.rk === me ? '새 인스턴스로 교체했어요. 3시간을 새로 재요.' : `${j.rs} 님이 새 인스턴스로 교체했어요. 3시간을 새로 재요.`); } return draw(); }
+    if (j.t === 'gone') { const was = ph === 'in' || (ls(K1) || {}).r === code; leave(true); ls(K1, null); msg = was ? '방이 닫혔어요. 방은 3시간이 지나면 저절로 닫히고, 「1시간 연장」을 누르면 더 열려 있어요.' : '그런 방이 없어요. 코드를 잘못 쳤거나 이미 닫힌 방이에요.'; return draw(); }
+    if (j.t === 'all') { const f = ph !== 'in'; R = j.r; who = j.who; me = j.me; on = true; ph = 'in'; F.jn = 0; F.c = ''; ls(K1, { r: R.r, end: R.end }); bar(link().slice(link().indexOf('#'))); if (f) { ord = []; hold = 0; au = 1; } if (j.rs) { sel = 0; ord = []; hold = 0; rq = 0; toast(j.rk === me ? '새 인스턴스로 교체했어요. 3시간을 새로 재요.' : `${j.rs} 님이 새 인스턴스로 교체했어요. 3시간을 새로 재요.`); } if (j.ex) toast(`${j.rk === me ? '1시간 늘렸어요.' : j.ex + ' 님이 1시간 늘렸어요.'} ${C.hm(R.end)}에 닫혀요.`); return draw(); }
     if (!R) { if (j.t === 'no') bad(j.e); return; }
     if (j.t === 'who') who = j.who;
     else if (j.t === 'op') { if (j.d) R.d[j.f] = j.d; else delete R.d[j.f]; hold = Date.now() + 5000; }
-    else if (j.t === 'no') { if (j.d) R.d = j.d; bad(j.e); }
+    else if (j.t === 'no') { if (j.d) R.d = j.d; if (j.end) { R.end = j.end; ls(K1, { r: R.r, end: R.end }); draw(); } bad(j.e); }
     draw();
   }
   function bad(e) {
-    toast(e === 'done' ? '다른 사람이 먼저 고쳤어요.' : '다시 해 주세요.');
+    toast(e === 'max' ? '지금부터 6시간까지만 늘릴 수 있어요.' : e === 'done' ? '다른 사람이 먼저 고쳤어요.' : '다시 해 주세요.');
   }
   function op(o, f, d) {
     if (!on || !rt || !rt.send(o)) return toast('연결이 끊겨서 다시 잇는 중이에요. 이어지면 눌러 주세요.');
@@ -73,8 +73,8 @@
   }
   const left = (ms, t) => { const m = Math.max(1, Math.ceil((ms - t) / 60000)); return m >= 60 ? Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + m % 60 + '분' : '') : m + '분'; };
   const lbar = (f, u, t) => { const v = Math.max(3, Math.min(100, Math.round((u - t) / (u - f) * 100))); return `<i class="br${u - t < 6e5 ? ' lo' : ''}" aria-hidden="true"><i style="width:${v}%"></i></i>`; }; // 남은 시간만큼 차 있는 바 (10분 아래면 주황)
-  function calc() { // g = 묶음: 0 지금 · 1 날씨나 밤을 기다림 · 2 2시간을 기다림 · 3 인스턴스가 먼저 끝남
-    const t = now(), L = Z().nms.map(n => { const x = Object.assign({ n }, nx(n, t)); x.g = x.at >= R.end ? 3 : x.go ? 0 : x.cd ? 2 : 1; return x; });
+  function calc() { // g = 묶음: 0 지금 · 1 날씨나 밤을 기다림 · 2 2시간을 기다림
+    const t = now(), L = Z().nms.map(n => { const x = Object.assign({ n }, nx(n, t)); x.g = x.go ? 0 : x.cd ? 2 : 1; return x; });
     const by = M.o === 'lv' ? (a, b) => a.n.lv0 - b.n.lv0 : (a, b) => a.g - b.g || (a.go ? (a.until || 9e15) - (b.until || 9e15) || a.n.lv0 - b.n.lv0 : a.at - b.at || a.n.lv0 - b.n.lv0);
     const Q = [...L].sort((a, b) => by(a, b) || 0).map(x => x.n.fate);
     if (ord.length !== Q.length || M.o === 'lv' || (Date.now() > hold && Date.now() - mv > 3500)) { ord = Q; grp = {}; L.forEach(x => { grp[x.n.fate] = x.g; }); } // 방금 체크했거나 줄 위에서 고르는 중이면 순서와 묶음을 그대로 둠
@@ -82,7 +82,6 @@
     L.sort((a, b) => ord.indexOf(a.n.fate) - ord.indexOf(b.n.fate)); return { t, L, Q };
   }
   const why = (x, t) => {
-    if (x.at >= R.end) return ['다시 안 나와요', '인스턴스가 먼저 끝나요'];
     const c = x.n.w.length ? `${x.n.w[0]} 날씨` : '밤';
     if (x.go) return ['부를 수 있음', x.until ? `${c} ${left(x.until, t)} 남음` : R.d[x.n.fate] ? '2시간 지났어요' : '아직 기록 없음'];
     return [left(x.at, t) + ' 후', x.cd && x.at === x.cd ? '2시간이 지나면' : c + (x.n.w.length ? '가 되면' : '이 되면')];
@@ -96,13 +95,13 @@
   const CK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.500 10.300l3.700 3.700 7.300-8"/></svg>', XX = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>';
   const trg = n => n.trig && n.trig.ko ? n.trig : null, xyT = a => `${(+a[0]).toFixed(1)}, ${(+a[1]).toFixed(1)}`;
   const sh = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return m >= 60 ? Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') : m + '분'; };
-  const GN = ['지금 갈 수 있는 곳', '날씨 · 밤을 기다려요', '2시간 기다려요', '이번에는 다시 안 나와요'];
+  const GN = ['지금 갈 수 있는 곳', '날씨 · 밤을 기다려요', '2시간 기다려요'];
   const KING = new Set([1329, 1364, 1404, 1423]), CROWN = '<svg class="kg" viewBox="0 0 20 16" role="img" aria-label="지역 왕 마물"><path d="M2.600 14.500 1 4.200l5 3.600L10 1l4 6.800 5-3.600-1.600 10.300z"/></svg>'; // 지역 왕 마물 (고대무기 재료)
   const cond = n => [...n.w, ...(n.night ? ['밤'] : [])].join(' · ');
   const ems = v => [...v].reduce((a, c) => a + (/[가-힣]/.test(c) ? .9 : .34), 0), nf = (v, k) => { const b = 15 * (1 + (+document.documentElement.dataset.fs || 0) * .13), z = (LW - 146 - (k ? 23 : 0)) / ems(v); return SMQ.matches || z >= b ? '' : ` style="font-size:${z.toFixed(1)}px"`; }; // 긴 이름은 한 줄에 들어오게 살짝 작게
   function rowIn(x, t) {
-    const n = x.n, s = sel === n.fate, q = trg(n), no = x.at >= R.end, e = R.d[n.fate], d = !!x.cd;
-const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class="l3 tn">${lbar(x.from, x.until, t)}<b>${left(x.until, t)} 남음</b></span>` : M.o === 'lv' ? '<span class="l3"><b>지금 가능</b></span>' : '' : `<span class="l3 tn"><b>${left(x.at, t)} 후</b>${!cdw && cond(n) ? `<em>${E(cond(n))}</em>` : ''}</span>`;
+    const n = x.n, s = sel === n.fate, q = trg(n), e = R.d[n.fate], d = !!x.cd;
+const cdw = x.cd && x.at === x.cd, tm = x.go ? x.until ? `<span class="l3 tn">${lbar(x.from, x.until, t)}<b>${left(x.until, t)} 남음</b></span>` : M.o === 'lv' ? '<span class="l3"><b>지금 가능</b></span>' : '' : `<span class="l3 tn"><b>${left(x.at, t)} 후</b>${!cdw && cond(n) ? `<em>${E(cond(n))}</em>` : ''}</span>`;
     return { c: `rr${KING.has(n.fate) ? ' kng' : ''} g${x.g}${s ? ' sel' : ''}`, h: `<button type="button" class="rb" data-rs="${n.fate}" aria-pressed="${s}"><i class="lvl tn">${n.lv0}</i>${pic(n, 's', 38)}<span class="nm"><b${nf(n.ko, KING.has(n.fate))}>${KING.has(n.fate) ? CROWN : ''}${E(n.ko)}</b>${tm}</span></button><button type="button" class="rk${d ? ' on' : ''}" data-rk="${n.fate}" aria-pressed="${d}" aria-label="${E(n.ko)} ${d ? '체크 풀기' : '나왔어요'}"${d ? ` style="--u:${col(e[2])}"` : ''}>${d ? CK : ''}</button>` };
   }
   function list(O) {
@@ -159,9 +158,9 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
         const w = wd(p.ae.ko) + 18, h = 22; let lb = ''; if (!sm) for (const c of ['', 'up', 'sdr', 'sdl']) { const x0 = c === 'sdr' ? p.a + p.s / 2 + 3 : c === 'sdl' ? p.a - p.s / 2 - 3 - w : p.a - w / 2, y0 = c === 'up' ? p.b - p.s / 2 - h - 2 : c ? p.b - h / 2 : p.b + p.s / 2 + 2, q = [x0, y0, x0 + w, y0 + h]; if (hit(q, p) || q[2] > g.r - 4 && p.a < g.r || q[0] < g.l + 4 && p.a > g.l || q[3] > g.H - 4) continue; box.push([...q, p]); lb = `<b class="${c}">${E(p.ae.ko)}</b>`; break; }
         return `<span class="ae0" role="img" aria-label="에테라이트 ${E(p.ae.ko)}" style="${mv(p)}"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13.5"/><path d="M15 5l5 6.500v7L15 25l-5-6.500v-7z"/><path class="s" d="M15 5v20M10 11.500l5 2.500 5-2.500"/></svg>${lb}</span>`; }
       if (p.z) return `<span class="zp" style="${mv(p)}">${pic(S.n, 't')}</span>`;
-      const x = p.x, n = x.n, lf = Math.max(0, x.at - O.t), no = x.at >= R.end, pr = x.go ? 100 : Math.max(3, 100 - Math.min(1, lf / CD) * 100), on = p.w === 0; let lb = '';
+      const x = p.x, n = x.n, lf = Math.max(0, x.at - O.t), pr = x.go ? 100 : Math.max(3, 100 - Math.min(1, lf / CD) * 100), on = p.w === 0; let lb = '';
       if (!on && !(sm && !x.go)) { // 이름표: 아래 → 위 → 짧게(시간만) → 없음 (다른 사진 · 이름표를 가리면 안 붙임)
-        const tm = no ? '끝' : x.go ? '지금' : left(x.at, O.t) + ' 후', full = sm ? '' : x.go ? n.ko : n.ko + ' ' + tm, h = sm ? 18 : 22, sh1 = x.go ? '' : tm;
+        const tm = x.go ? '지금' : left(x.at, O.t) + ' 후', full = sm ? '' : x.go ? n.ko : n.ko + ' ' + tm, h = sm ? 18 : 22, sh1 = x.go ? '' : tm;
         for (const [s, up] of [[full, 0], [full, 1], [sh1, 0], [sh1, 1]]) { if (!s) continue; const w = wd(s) / 2 + 9, y = up ? p.b - p.s / 2 - h + ov : p.b + p.s / 2 - ov, r = [p.a - w, y, p.a + w, y + h]; if (hit(r, p) || (!sm && (r[2] > g.r - 4 && p.a < g.r || r[0] < g.l + 4 && p.a > g.l || r[3] > g.H - 4))) continue; box.push([...r, p]); lb = `<b class="tn${up ? ' up' : ''}">${s !== full ? tm : x.go ? E(n.ko) : `${E(n.ko)} <u>${tm}</u>`}</b>`; break; }
       }
       return `<button type="button" class="pn g${x.g}${x.go ? ' go' : ''}${on ? ' sel' : ''}" data-rs="${n.fate}" aria-label="${E(n.ko)} ${E(why(x, O.t)[0])}" style="${mv(p)};--p:${pr.toFixed(0)}%"><span class="rg">${pic(n, 's')}</span>${KING.has(n.fate) ? CROWN : ''}${lb}</button>`; }).join('');
@@ -172,11 +171,11 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
     const nt = C.isNight(t); let b = Math.floor(t / H) * H + H; while (C.isNight(b) === nt) b += H; L.push(`<span class="nt${nt ? ' on' : ''}"><b>밤</b>${left(b, t)} ${nt ? '남음' + lbar(b - 11 * H, b, t) : '후'}</span>`); return L.join('');
   }
   function codex(x, t) {
-    const n = x.n, q = trg(n), A = C.areasOf(n), T = n.tips || {}, e = R.d[n.fate], no = x.at >= R.end, pt = tb === 1 || tb === 2 ? tb : 0;
-    const st = no ? ['', '이번에는 다시 안 나와요'] : x.go ? ['ok', '지금 가능'] : ['ac', `${left(x.at, t)} 후`];
+    const n = x.n, q = trg(n), A = C.areasOf(n), T = n.tips || {}, e = R.d[n.fate], pt = tb === 1 || tb === 2 ? tb : 0;
+    const st = x.go ? ['ok', '지금 가능'] : ['ac', `${left(x.at, t)} 후`];
     const B = [['부르기', 0], ['기믹', (n.mech || []).length], ['보상', (n.drops || []).length]];
     return `<button type="button" class="x" data-rx aria-label="닫기">${XX}</button><div class="two${q ? '' : ' one'}"><div class="f">${pic(n, '')}<div class="ov"><b class="h1" style="--fz:${Math.min(25, 224 / [...n.ko].reduce((a, c) => a + (/[가-힣]/.test(c) ? .92 : .36), 0)).toFixed(1)}px">${E(n.ko)}</b><small><span class="nw">레벨 ${n.lv0}</span> · <span class="nw">돌발 「${E(n.fk || '')}」</span>${n.x ? ` · <span class="nw tn">${xyT([n.x, n.y])}</span>` : ''}</small></div></div>${q ? `<div class="f f2">${pic(n, 't')}<span class="cp">조건 몬스터${q.n ? ` ${E(q.n)}마리` : ''}</span><div class="ov"><b class="h2 nw">${E(q.ko)}</b><div class="cs">${q.lv ? `<span>레벨 ${q.lv}</span>` : ''}${A.map(a => `<span class="tn">${xyT(a)}</span>`).join('')}</div></div></div>` : ''}</div>
-      <div class="cb"><div class="cs pi"><span class="${st[0]}">${st[1]}</span>${n.w.map(w => `<span class="wo">${E(w)} 날씨에만</span>`).join('')}${n.night ? '<span class="wo">밤에만</span>' : ''}${!n.w.length && !n.night ? '<span>날씨 · 시간 상관없음</span>' : ''}</div>${!no && x.until ? `<div class="bl tn">${x.go ? lbar(x.from, x.until, t) + `<b>${left(x.until, t)} 남음</b><span>${C.hm(x.until)}까지</span>` : `<b>${C.hm(x.at)}부터</b><span>${left(x.until, x.at)} 동안 가능</span>`}</div>` : ''}
+      <div class="cb"><div class="cs pi"><span class="${st[0]}">${st[1]}</span>${n.w.map(w => `<span class="wo">${E(w)} 날씨에만</span>`).join('')}${n.night ? '<span class="wo">밤에만</span>' : ''}${!n.w.length && !n.night ? '<span>날씨 · 시간 상관없음</span>' : ''}</div>${x.until ? `<div class="bl tn">${x.go ? lbar(x.from, x.until, t) + `<b>${left(x.until, t)} 남음</b><span>${C.hm(x.until)}까지</span>` : `<b>${C.hm(x.at)}부터</b><span>${left(x.until, x.at)} 동안 가능</span>`}</div>` : ''}
       <div class="tb3" role="tablist" aria-label="마물 설명" style="--i:${pt}">${B.map(([a, c], i) => `<button type="button" role="tab" data-rtb="${i}" aria-selected="${i === pt}" class="${i === pt ? 'on' : ''}">${a}${c ? `<em>${c}</em>` : ''}</button>`).join('')}</div>
       <div class="pbd" data-t="${pt}">${pt === 1 ? C.mechHtml(n) + C.tipHtml(T.m) : pt === 2 ? C.dropHtml(n) + C.tipHtml(T.r) : C.callHtml(n, 1) + C.tipHtml(T.c)}</div></div>
       <div class="ac">${x.cd ? leftBox(n.fate, e[0], t) : ''}<button type="button" class="go1${x.cd ? ' un' : ''}" data-rk="${n.fate}">${x.cd ? '체크 풀기' : '나왔어요'}</button></div>`;
@@ -189,7 +188,7 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
   }
   const setLeft = (f, v) => { const e = R && R.d[f]; if (!e) return; const m = 120 - Math.max(1, Math.min(120, v)); if (v !== lm(e[0], now())) op({ t: 'ck', f, m }, f, now() - m * 60000); };
   let rq = 0, rqT = 0; // 새 인스턴스로 교체할지 한 번 더 묻는 중
-  const top = () => `<h2 class="nw">${E(Z().short)} 방</h2><b class="code">${R.r}</b><span class="sb nw tn">${C.hm(R.end)}에 닫혀요</span>${on ? '' : '<span class="vo nw">다시 잇는 중</span>'}<button type="button" class="b k bk1" data-rout><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4.500 6.500 10l5.500 5.500"/></svg><span>에우레카 레이더로 돌아가기</span></button><button type="button" class="b" data-rc="code">방 코드 복사</button><button type="button" class="b k" data-rc="link">초대 링크 복사</button>${rq ? '<span class="rq"><b class="nw">체크를 지우고 3시간을 새로 잴까요?</b><button type="button" class="b dg0" data-rrs="1">교체하기</button><button type="button" class="b" data-rrs="">그만두기</button></span>' : '<button type="button" class="b" data-rrs="q">새 인스턴스로 교체하기</button>'}<button type="button" class="b" data-rout>방 나가기</button>`;
+  const top = () => `<h2 class="nw">${E(Z().short)} 방</h2><b class="code">${R.r}</b><span class="sb nw tn">${C.hm(R.end)}에 닫혀요</span><button type="button" class="b ex" data-rex>1시간 연장</button>${on ? '' : '<span class="vo nw">다시 잇는 중</span>'}<button type="button" class="b k bk1" data-rout><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4.500 6.500 10l5.500 5.500"/></svg><span>에우레카 레이더로 돌아가기</span></button><button type="button" class="b" data-rc="code">방 코드 복사</button><button type="button" class="b k" data-rc="link">초대 링크 복사</button>${rq ? '<span class="rq"><b class="nw">체크를 지우고 3시간을 새로 잴까요?</b><button type="button" class="b dg0" data-rrs="1">교체하기</button><button type="button" class="b" data-rrs="">그만두기</button></span>' : '<button type="button" class="b" data-rrs="q">새 인스턴스로 교체하기</button>'}<button type="button" class="b" data-rout>방 나가기</button>`;
   const put = (k, h) => { const e = el.querySelector(`[data-r2="${k}"]`); if (!e || e._h === h) return; const a = document.activeElement, v = a && a.dataset && a.dataset.ri && e.contains(a) ? a.value : null; if (e.firstChild) C.patch(e, h); else e.innerHTML = h; e._h = h; for (const i of e.querySelectorAll('[data-ri="m"]')) if (i !== a) i.value = i.defaultValue; if (v != null) { const i = e.querySelector(`[data-ri="${a.dataset.ri}"]`); if (i && i !== document.activeElement) { i.value = v; i.focus(); } } };
   function draw() {
     if (!el || !el.isConnected) return;
@@ -251,6 +250,7 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
     if (d.rl != null) { msg = ''; return leave(); }
     if (!R) return;
     if (d.rout != null) { leave(true); { const q = el.closest('.jb'); if (q) q.scrollTop = 0; } return draw(); } // 방은 그대로 두고 첫 화면으로 (첫 화면에 돌아가기 단추가 남음)
+    if (d.rex != null) { op({ t: 'ex', e: R.end }); return; }
     if (d.rrs != null) { clearTimeout(rqT); rq = d.rrs === 'q' ? 1 : 0; if (rq) rqT = setTimeout(() => { rq = 0; draw(); }, 10000); if (d.rrs === '1') op({ t: 'rs' }); draw(); const n = el.querySelector(rq ? '[data-rrs=""]' : '[data-rrs="q"]'); if (n) n.focus({ preventScroll: true }); return; }
     if (d.rk) { const f = +d.rk, x = nx(nmOf(f), now()); if (x.cd) return op({ t: 'un', f }, f, 0); sel = f; return op({ t: 'ck', f }, f, now()); } // 체크하면 오른쪽에 그 마물 → 남은 시간을 바로 고칠 수 있게
     if (d.rm) { const e = R.d[+d.f]; return e ? setLeft(+d.f, lm(e[0], now()) + +d.rm) : 0; }
@@ -322,7 +322,7 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
 .jfr .ri{display:block;object-fit:cover;flex:none}.jfr i.n0{background:linear-gradient(140deg,#4a4170,#1c1730)}.jfr .rr .ri{width:38px;height:38px;border-radius:10px}.jfr .lvl{flex:none;width:28px;height:22px;line-height:22px;border-radius:7px;background:var(--soft);color:var(--tx);font-size:12.5px;font-weight:750;font-style:normal;text-align:center}.jfr .rr.sel .lvl{background:var(--in)}.jfr .rr :is(b,small){display:block;white-space:nowrap}.jfr .rr .nm{flex:1;min-width:0}.jfr .rr .nm :is(b,small){overflow:hidden;text-overflow:ellipsis}.jfr .rr b{font-size:15px;line-height:22px;font-weight:650}.jfr .rr small{color:var(--sub);letter-spacing:-.035em}.jfr .rr .nm b{letter-spacing:-.025em}.jfr .br.lo+b{color:var(--wt)!important}.jfr .l3{display:flex;align-items:center;gap:7px;height:20px;white-space:nowrap}.jfr .l3 .br{flex:1;max-width:96px}.jfr .rr .l3 b{flex:none;font-size:13px;line-height:20px;font-weight:700;overflow:visible;color:var(--act)}.jfr .rr.g0 .l3 b{color:var(--okt)}.jfr .rr.g2 .l3 b{color:var(--sub)}.jfr .l3 em{font-style:normal;font-size:13px;line-height:20px;color:var(--sub)}
 .jfr .br{display:block;height:6px;border-radius:3px;background:#1e8a5a2e;overflow:hidden}.jfr .br i{display:block;height:100%;border-radius:3px;background:#1f9d63;transition:width .6s}.jfr .br.lo{background:#d9770630}.jfr .br.lo i{background:#e08a1e}
 .jfr .bl{display:flex;align-items:center;gap:8px;margin-top:9px;height:20px;line-height:20px;font-size:13px;white-space:nowrap}.jfr .bl .br{flex:1}.jfr .bl b{font-weight:700}.jfr .bl span{color:var(--sub)}
-.jfr .rr:is(.g2,.g3) .ri{filter:grayscale(.6);opacity:.85}.jfr .rr.g3{opacity:.7}
+.jfr .rr.g2 .ri{filter:grayscale(.6);opacity:.85}
 .jfr .rk{all:unset;box-sizing:border-box;cursor:pointer;width:28px;height:28px;border-radius:9px;border:2px solid #b9b2d2;display:block;flex:none;position:relative;transition:transform .12s,background .15s}.jfr .rk:after{content:"";position:absolute;inset:-9px}.jfr .rk:not(.on):hover{border-color:var(--ac);background:var(--acb)}.jfr .rk:active{transform:scale(.9)}.jfr .rk.on{background:var(--u);border-color:var(--u)}.jfr .rk svg{display:block;width:100%;height:100%}.jfr .rk path{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18;animation:jfrc .28s ease-out}@keyframes jfrc{from{stroke-dashoffset:18}}.jfr .rk:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 
 .jfr .dg{position:absolute;z-index:9;right:14px;top:14px;max-height:calc(100% - 28px);width:var(--dw,350px);display:flex;flex-direction:column;background:var(--in);border-radius:18px;overflow:hidden;box-shadow:0 8px 30px #2b1e0540}.jfr .dg[hidden]{display:none}.jfr .dg>.x{position:absolute;z-index:3;right:12px;top:12px;background:#14102299}.jfr .dg>.x svg{stroke:#fff}.jfr .dg>.x:hover{background:#141022e0}
@@ -370,7 +370,8 @@ const cdw = x.cd && x.at === x.cd, tm = no ? '' : x.go ? x.until ? `<span class=
 @media(prefers-reduced-motion:reduce){.jfr *{animation:none!important;transition:none!important}}
 .jfr .rq{display:inline-flex;align-items:center;gap:8px;padding:0 0 0 12px}.jfr .rq b{font-size:14px;font-weight:700;padding-top:1.5px}.jfr .rt .b.dg0.dg0{background:#c8372d;color:#fff}.jfr .rt .b.dg0.dg0:hover{background:#a92b22}
 @media(min-width:1061px) and (max-width:1900px){.jfr .rt:has(.rq) [data-rc]{display:none}}@media(max-width:1060px){.jfr .rt{flex-wrap:wrap}.jfr .rt .b.bk1.bk1{order:-1;flex:1 0 100%;justify-content:center;padding:.8px 14px 0 8px}.jfr .rt .code.code{order:0;flex:none;margin:0 0 0 auto}.jfr .rt .sb.sb{order:1;flex:1 0 100%}.jfr .rt .b.b{order:3;flex:1 1 45%;margin:0}.jfr .rt .vo{order:2}.jfr .rt .rq{order:3;flex:1 0 100%;padding:0;flex-wrap:wrap}.jfr .rt .rq b{flex:1 0 100%;text-align:center}}
-@media(min-width:1061px){.jfr .b,.jfr .mk0{padding-top:1.25px}.jfr .rt .bk1,.jfr .rt [data-rrs]{padding-top:.8px}}@media(min-width:1061px) and (min-resolution:.86dppx) and (max-resolution:.95dppx){.jfr .mk0{padding-top:.5px}}
+@media(min-width:1061px){.jfr .b,.jfr .mk0{padding-top:1.25px}.jfr .rt .bk1,.jfr .rt [data-rrs]{padding-top:.8px}
+.jfr .rt .b.ex.ex{height:32px;line-height:32px;border-radius:10px;padding:.8px 12px 0;margin-left:-4px;font-size:13.5px}@media(max-width:640px){.jfr .rt .sb.sb.sb{flex:1 1 40%;margin:0}.jfr .rt .b.ex.ex{order:1;flex:none;margin:0;height:34px;line-height:34px}}}@media(min-width:1061px) and (min-resolution:.86dppx) and (max-resolution:.95dppx){.jfr .mk0{padding-top:.5px}}
 `;
   window.JamFieldRoom = { mount, off };
 })();

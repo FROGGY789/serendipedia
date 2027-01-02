@@ -9,7 +9,7 @@
  *  쉬는 연결은 잠재워 둠 (Hibernation) — 'ping' 에는 깨지 않고 'pong' */
 import { DurableObject } from 'cloudflare:workers';
 import { smNew, smOp, smInt } from './core.js';
-import { euNew, euOp, euReset, euDue, euName, euCode, EU_CODE, EU_PID } from './eu.js';
+import { euNew, euOp, euReset, euExt, euNum, euDue, euName, euCode, EU_CODE, EU_PID } from './eu.js';
 
 const okOrigin = o => !!o && (/^https:\/\/(froggy789\.github\.io|(www\.)?serendipedia\.com)$/i.test(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o));
 const J = JSON.stringify;
@@ -209,7 +209,7 @@ export class Eu extends Room {
     if (!this.live()) { send(ws, { t: 'gone' }); try { ws.close(4004, 'gone'); } catch (e) {} return; }
     if (j.t === 'hi') {
       if (typeof j.u !== 'string' || !EU_PID.test(j.u)) return;
-      if (!at.ok) { const S = this.socks(), me = S.find(x => x[1].u === j.u), U = new Set(S.map(x => x[1].k)); let k = 0; if (me) k = me[1].k; else while (U.has(k)) k++; at.u = j.u; at.k = k; at.ok = 1; }
+      if (!at.ok) { const S = this.socks(), me = S.find(x => x[1].u === j.u), had = this.r.u && Object.hasOwn(this.r.u, j.u); if (!had && me) (this.r.u = this.r.u || {})[j.u] = me[1].k; at.u = j.u; at.k = euNum(this.r, j.u, S.map(x => x[1].k)); at.ok = 1; if (!had) this.ctx.waitUntil(this.ctx.storage.put('r', this.r)); }
       at.n = euName(j.n) || '손님 ' + (at.k + 1); at.w = 1; ws.serializeAttachment(at);
       send(ws, { t: 'all', now: Date.now(), me: at.k, w: at.w, r: this.view(), who: this.who() }); this.all({ t: 'who', who: this.who() }, ws); return;
     }
@@ -217,6 +217,11 @@ export class Eu extends Room {
     if (j.t === 'at') return; // 예전 화면이 보내는 「보는 곳」은 버림 (누가 어디를 보는지는 아무에게도 안 알림)
     if (j.t === 'rs') { // 방 초기화 (모두 지우기) → 모두에게 새 방 상태 · rs = 누른 사람
       const now = Date.now(); euReset(this.r, now); const who = this.who(), v = this.view(); for (const [w, a] of this.socks()) send(w, { t: 'all', now, me: a.k, w: a.w, r: v, who, rs: at.n, rk: at.k });
+      await this.ctx.storage.put('r', this.r); await this.ctx.storage.setAlarm(euDue(this.r, 1, this.idle)); return;
+    }
+    if (j.t === 'ex') { // 1시간 연장 → 모두에게 · ex = 누른 사람
+      const now = Date.now(), x = euExt(this.r, j.e, now); if (x.e) return send(ws, { t: 'no', e: x.e, now, end: this.r.end });
+      const who = this.who(), v = this.view(); for (const [w, a] of this.socks()) send(w, { t: 'all', now, me: a.k, w: a.w, r: v, who, ex: at.n, rk: at.k });
       await this.ctx.storage.put('r', this.r); await this.ctx.storage.setAlarm(euDue(this.r, 1, this.idle)); return;
     }
     if (j.t !== 'ck' && j.t !== 'un' && j.t !== 'undo') return;
