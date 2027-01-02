@@ -7,7 +7,7 @@
   if (window.JamFav) return;
   const KEY = 'jamkeon.fav', MAX = 60, esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const B = { find: '검색', notes: '공략일지', review: '공격대', market: '장터', gath: '채집 도우미', craft: '제작 도우미', ach: '업적', book: '수첩', mob: '마물사전', sub: '잠수함', quest: '퀘스트', gear: '직업', field: '특수필드', hw: '숙제', etc: '기타', album: '연말 앨범' };
-  const T = { quest: { relic: '고대무기', tool: '채집 제작 전설도구', ult: '절 무기', jobgear: '잡룩', bq: '중요 퀘스트', unlock: '콘텐츠 해금', msq: '메인퀘스트', tribe: '우호부족', dol: '채집·제작 퀘스트' },
+  const T = { quest: { relic: '고대무기', tool: '채집 제작 전설도구', ult: '절 무기', jobgear: '잡룩', bq: '중요 퀘스트', unlock: '콘텐츠 해금', msq: '메인퀘스트', tribe: '우호부족', aether: '풍맥', dol: '채집·제작 퀘스트' },
     gear: { guide: '직업 가이드', bis: 'BiS', calc: '계산표', cmp: '비교', lect: '강의' }, field: { dd: '딥던전', eureka: '에우레카', bz: '보즈야', cr: '초승달' },
     gath: { now: '시간제', all: '전체 목록', log: '낚시 도감', fav: '채집 즐겨찾기', crystal: '크리스탈 루트', dmc: '암흑물질', ocean: '먼바다 낚시', intu: '직감 낚시' }, mob: { find: '마물 검색', ab: 'A·B급', s: 'S급 소환', fate: '돌발' },
     book: { sslog: '탐험수첩', hunt: '토벌수첩', craft: '제작수첩', gather: '채집수첩', coll: '수집 도감', card: '카드첩' }, craft: { desy: '분해 가이드' }, sub: { sea: '해역 정보', route: '잠수함 루트', price: '잠수함 시세', make: '잠수함 제작' }, hw: { mine: '내 숙제', pick: '숙제 고르기', fc: '패션체크' },
@@ -49,14 +49,14 @@
     if (k === 'ach') return a ? tx(`.it[data-id="${q1(a)}"]`) : '';
     if (k === 'gear') return JB[b] ? a === 'guide' ? JB[b] + ' 가이드' : a === 'bis' ? JB[b] + ' BiS' : '' : '';
     if (!b) return '';
-    if (k === 'quest') return a === 'relic' || a === 'tool' ? tx('h2.nm') : a === 'ult' ? tx(`[data-ult="${q1(b)}"]`) : a === 'jobgear' ? (JB[b] || '') && JB[b] + ' 잡룩' : a === 'tribe' ? b === 'rw' ? '우호부족 보상' : tx(`.tcd[data-t="${q1(b)}"]`) : a === 'dol' ? dolN(b, c) : a === 'msq' ? '메인퀘스트 ' + tx('.jqs-host button.x.on') : '';
+    if (k === 'quest') return a === 'relic' || a === 'tool' ? tx('h2.nm') : a === 'ult' ? tx(`[data-ult="${q1(b)}"]`) : a === 'jobgear' ? (JB[b] || '') && JB[b] + ' 잡룩' : a === 'tribe' ? b === 'rw' ? '우호부족 보상' : tx(`.tcd[data-t="${q1(b)}"]`) : a === 'dol' ? dolN(b, c) : a === 'aether' && window.JamAether ? window.JamAether.name() : a === 'msq' ? '메인퀘스트 ' + tx('.jqs-host button.x.on') : '';
     if (k === 'field') return a === 'dd' ? [tx('.jfd [aria-pressed="true"]').replace(/\s*\d+(층|순례길).*$/, ''), c ? c + '층' : ''].filter(Boolean).join(' ') : a === 'eureka' ? c ? tx('.jfd .it.sel .nw,.jfd .it.sel b') : b === 'arm' ? '발데시온 무기고' : b === 'box' ? '에우레카 상자 확률' : '에우레카 ' + tx('.jfd .zt.on').replace(/\s*Lv.*$/, '') : c ? tx('.jfd .it.sel b') : b === 'box' ? T.field[a] + ' 상자 확률' : tx('.jfd .zt.on').replace(/\s*(랭크|레벨)\s*\d.*$/, '');
     if (k === 'gath') { const d = [...document.querySelectorAll('.dbox[aria-label]')].find(see); return d ? d.getAttribute('aria-label').replace(JD, '') : a === 'intu' ? tx(`.ji-fl[data-fish="${q1(b)}"]`) : ''; }
     if (k === 'sub') return tx(`[data-x="p${q1(b)}"] .c-n`);
     if (k === 'mob') return a === 'find' ? tx('.jmb .pnl h2,.jmb .pnl h3,.jmb .pnl .nm') : a === 's' ? tx(`[data-smob="${q1(b)}"] .nm`) : c ? tx(`[data-fid="${q1(c)}"] b,[data-fate="${q1(c)}"] b`) : tx('.jmb-host h2,.jb h2') + (a === 'ab' ? ' A·B급' : ' 돌발');
     if (k === 'book') return a === 'coll' ? c ? b === 'orch' ? tx(`[data-cid="${q1(c)}"]`) : tx('.mq-dlg') : { mount: '탈것 도감', minion: '꼬마 친구 도감', orch: '오케스트리온 도감' }[b] || '' : '';
     if (k === 'craft') return window.JamCraftDesy ? { d: 1, g: 1 }[b] ? window.JamCraftDesy.name() + (b === 'd' ? ' 분해' : ' 얻기') : b === 'rank' ? '분해 시세 랭킹' : '분해 가이드' : '';
-    if (k === 'etc') return a === 'spot' ? ln(`[data-s="${q1(b)}"]`, 99) || [...document.querySelectorAll('.jspv.on h2')].filter(see).map(e => e.textContent.trim())[0] || '' : a === 'look' ? tx('.c.on[data-i]>b') : '';
+    if (k === 'etc') return a === 'spot' ? ln(`[data-s="${q1(b)}"]`, 99) || [...document.querySelectorAll('.jspv.on h2')].filter(see).map(e => e.textContent.trim())[0] || '' : a === 'look' ? tx('.c.on[data-i]>b') : a === 'wx' && window.JamGathWx ? window.JamGathWx.zoneName() : '';
     return '';
   }
   const tabN = a => a[0] === 'radar' ? '에우레카' : T[a[0]] && T[a[0]][a[1]] || '', clean = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30).trim();

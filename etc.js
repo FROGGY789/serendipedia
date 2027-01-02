@@ -63,5 +63,5 @@
     host.addEventListener('click', click); addEventListener('jam:openat', openAt); addEventListener('jam:auth', draw); const o = window.JamOpenAt; if (o && o.k === 'etc' && (XM[o.tab] || MEMO[o.tab])) { tab = o.tab; if (Object.keys(o).length < 3) window.JamOpenAt = null; } draw();
   }
   function unmount() { if (!host) return; off(); host.removeEventListener('click', click); removeEventListener('jam:openat', openAt); removeEventListener('jam:auth', draw); host.innerHTML = ''; host = root = bd = null; }
-  window.JamEtc = { mount, unmount, at: () => root ? [tab, ...(on === 'spot' && window.JamEtcSpot ? window.JamEtcSpot.at() : on === 'look' && window.JamEtcLook ? window.JamEtcLook.at() : [])] : null };
+  window.JamEtc = { mount, unmount, at: () => root ? [tab, ...(on === 'spot' && window.JamEtcSpot ? window.JamEtcSpot.at() : on === 'look' && window.JamEtcLook ? window.JamEtcLook.at() : on === 'wx' && window.JamGathWx ? window.JamGathWx.at() : [])] : null };
 })();

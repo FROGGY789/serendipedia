@@ -11,7 +11,7 @@
   const M = { quest: 'JamQuest', gear: 'JamGear', field: 'JamField', gath: 'JamGath', mob: 'JamMob', book: 'JamBook', ach: 'JamAch', sub: 'JamSub', hw: 'JamHw', etc: 'JamEtc', market: 'JamMarket', find: 'JamWiki', craft: 'JamCraftHelp' };
   // 탭 → 권한 칸 ('' = 따로 없음)
   const T = {
-    quest: { relic: 'quest.relic', tool: 'quest.tool', ult: 'quest.ult', jobgear: 'quest.jobgear', bq: 'quest.bq', unlock: 'quest.unlock', msq: 'quest.msq', tribe: 'quest.tribe', dol: 'quest.dol' },
+    quest: { relic: 'quest.relic', tool: 'quest.tool', ult: 'quest.ult', jobgear: 'quest.jobgear', bq: 'quest.bq', unlock: 'quest.unlock', msq: 'quest.msq', tribe: 'quest.tribe', aether: 'quest.aether', dol: 'quest.dol' },
     gear: { guide: '', bis: '', calc: 'gear.calc', cmp: '', lect: '' },
     field: { dd: 'field.dd', eureka: 'field.eureka', bz: 'field.bz', cr: 'field.cr' },
     gath: { now: 'gath.timed', all: 'gath.timed', fav: 'gath.timed', log: 'gath.fish', crystal: 'gath.crystal', dmc: 'gath.dmc', ocean: 'gath.ocean', intu: 'gath.intu' },
@@ -47,6 +47,7 @@
       if (a === 'relic' || a === 'tool') o.ser = key(b); else if (a === 'ult') o.ult = key(b); else if (a === 'jobgear') o.job = key(b);
       else if (a === 'bq') o.q = num(b); else if (a === 'msq') o.ch = num(b);
       else if (a === 'unlock') { if (/^q\d{1,8}$/.test(b || '')) o.q = +b.slice(1); else o.duty = num(b); }
+      else if (a === 'aether') o.zone = num(b);
       else if (a === 'tribe') { if (b === 'rw') o.rw = 1; else o.tribe = num(b); }
       else if (a === 'dol') { const l = /^(\d{1,3})-(\d{1,3})$/.exec(c || ''); if (/^\d{1,2}(\.\d{1,2}){0,10}$/.test(b || '') && l) { o.js = b.split('.').map(Number); o.a = +l[1]; o.b = +l[2]; } }
     } else if (k === 'gear') { if (key(b)) o.job = b; if (key(c)) o.sub = c; }
@@ -59,7 +60,7 @@
     else if (k === 'book') { if (a === 'coll') { const t = { mount: 'm', minion: 'c', orch: 'o' }; if (b && own(t, b)) { o.t = t[b]; if (num(c)) o.id = num(c); } } else if (a === 'sslog' || a === 'card') { if (num(b)) o.id = num(b); } }
     else if (k === 'craft') { const j = ['CRP', 'BSM', 'ARM', 'GSM', 'LTW', 'WVR', 'ALC', 'CUL'].indexOf(b); if (j >= 0) o.job = j; else if (b === 'rank' || b === 'dic') o.sub = b; else if ((b === 'd' || b === 'g') && num(c)) { o.it = num(c); o.get = b === 'g'; } }
     else if (k === 'sub') { if (a === 'sea' && num(b)) o.pt = num(b); }
-    else if (k === 'etc') { if ((a === 'spot' || a === 'look') && key(b)) o.id = b; }
+    else if (k === 'etc') { if ((a === 'spot' || a === 'look') && key(b)) o.id = b; else if (a === 'wx') o.zone = num(b); }
     return o;
   }
 

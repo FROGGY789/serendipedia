@@ -422,6 +422,7 @@ for (const [nm, url, key, pk, D, E, bad] of [
 { const b0 = (await call('GET', '/api/book', null, OT)).j; ok(b0.t === 0 && !Object.keys(b0.b).length, '수첩 체크: 처음엔 빔');
   await call('PUT', '/api/book', { a: { cr: 'z,1,10', cd: '5' } }, OT);
   const r = await call('PUT', '/api/book', { a: { cr: '2' }, r: { cr: 'z', cd: '5' } }, OT); ok(r.s === 200 && r.j.b.cr === '1,2,10' && !('cd' in r.j.b), '수첩 체크: 켠 것 · 끈 것만 합침');
+  { const z = await call('PUT', '/api/book', { a: { fm: '1oeg5,1fx0' } }, OT); ok(z.s === 200 && z.j.b.fm === '1fx0,1oeg5', '풍맥: 찾은 샘 · 끝낸 퀘스트 저장'); const y = await call('PUT', '/api/book', { r: { fm: '1oeg5,1fx0' } }, OT); ok(y.s === 200 && !y.j.b.fm, '풍맥: 모두 풀면 빈칸'); }
   { await call('PUT', '/api/book', { a: { tr: 'k,2h' } }, OT); const z = await call('PUT', '/api/book', { a: { tr: 'l' }, r: { tr: 'k' } }, OT); ok(z.s === 200 && z.j.b.tr === 'l,2h' && z.j.b.cr === '1,2,10', '우호부족 단계: 바뀐 단계만 바꿔 넣음'); await call('PUT', '/api/book', { r: { tr: 'l,2h' } }, OT); }
   let n = 0; for (const x of [{ a: { zz: '1' } }, { a: { cr: '1,,2' } }, { a: { cr: '<b>' } }, { a: { cr: 5 } }, { a: [] }, { r: { constructor: '1' } }, { a: { cd: Array.from({ length: 1600 }, (_, i) => i.toString(36)).join(',') } }]) if ((await call('PUT', '/api/book', x, OT)).s === 400) n++; ok(n === 7, '수첩 체크: 이상한 모양은 안 받음');
   ok((await call('GET', '/api/book', null, OT)).j.b.cr === '1,2,10', '수첩 체크: 이상한 것 뒤에도 그대로');

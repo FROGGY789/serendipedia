@@ -115,6 +115,7 @@ export const PERMS = [
   { k: 'quest.unlock', p: 'quest', t: '콘텐츠 해금', d: ['v', 'v', 'v'] },
   { k: 'quest.msq', p: 'quest', t: '메인퀘스트', d: ['v', 'v', 'v'] },
   { k: 'quest.tribe', p: 'quest', t: '우호부족', d: ['v', 'v', 'v'] },
+  { k: 'quest.aether', p: 'quest', t: '풍맥', d: ['v', 'v', 'v'] },
   { k: 'quest.dol', p: 'quest', t: '채집·제작 퀘스트', d: ['v', 'v', 'v'] },
   { k: 'quest.sync', p: 'quest', t: '퀘스트 진행 계정에 저장', d: ['w', 'w', 'w'] },
   // 특수필드 (2027-01 추가) — 딥던전 · 에우레카 · 보즈야 · 초승달 · 잡은 마물 계정 저장은 field.sync
@@ -247,7 +248,7 @@ function cleanOverrides(m) { const o = {}; if (m && typeof m === 'object') LEAVE
 // 설정 이름에 2 를 붙임: 예전(방문자 · 공대원 · 운영진) 표는 새 역할과 맞지 않아 쓰지 않아요
 const matrix = async env => cleanMatrix(await getSetting(env, 'roles2'));
 const scopes = async env => cleanScopes(await getSetting(env, 'scopes2'));
-const BOOK_MAX = { cr: 8000, cs: 3000, cb: 3000, cm: 1500, cc: 2000, co: 2500, cd: 1500, tr: 200, cg: 1500, cf: 2000 }; // 수첩 체크 묶음마다 담을 수 있는 개수
+const BOOK_MAX = { cr: 8000, cs: 3000, cb: 3000, cm: 1500, cc: 2000, co: 2500, cd: 1500, tr: 200, cg: 1500, cf: 2000, fm: 600 }; // 수첩 체크 묶음마다 담을 수 있는 개수
 // 내 기록(prefs)은 한 덩어리라서 바뀐 칸만 고침: 숙제와 업적처럼 거의 같은 때 저장돼도 서로 덮지 않게
 async function putPrefs(env, u, p) {
   const o = parseJ(u.prefs, {}), set = [], del = [], K = k => '$."' + k.replace(/["\\]/g, '') + '"';
@@ -775,7 +776,7 @@ const routes = {
     p.ms = d; p.mst = Math.max(Date.now(), (p.mst || 0) + 1); await putPrefs(env, u, p); return { t: p.mst };
   },
   /* 수첩 체크 (본인 것만 · 권한 book.sync = 쓰기) — prefs.bk = { 묶음: '번호,번호…' (36진수 · 작은 것부터) } · prefs.bkt = 저장한 때
-   *   묶음: cr 만든 레시피 · cs 길안내에서 뺀 재료 · cb 사기로 한 중간 재료 / cm 탈것 · cc 꼬마 친구 · co 오케스트리온 · cg 탈것 「내 목표」 · cf 꼬마 친구 「내 목표」(둘 다 수집 도감을 볼 수 있어야 함) / cd 카드 / tr 우호부족 단계(부족 번호 × 16 + 단계)
+   *   묶음: cr 만든 레시피 · cs 길안내에서 뺀 재료 · cb 사기로 한 중간 재료 / cm 탈것 · cc 꼬마 친구 · co 오케스트리온 · cg 탈것 「내 목표」 · cf 꼬마 친구 「내 목표」(둘 다 수집 도감을 볼 수 있어야 함) / cd 카드 / fm 풍맥(찾은 샘 · 끝낸 퀘스트) / tr 우호부족 단계(부족 번호 × 16 + 단계)
    *   보내는 것은 바뀐 번호만 { a: { 묶음: 켠 것 }, r: { 묶음: 끈 것 } } — 다른 기기에서 켠 것을 덮지 않음 · 돌려주는 것은 합친 전체 */
   'GET /api/book': async (env, req) => {
     const u = await auth(env, req), P = await permsOf(env, u);
