@@ -753,7 +753,6 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
       const now = Date.now(); if (now > A.t) A = NV.aim = null;
       else if (!a) return;
       else if (keyS(a) !== A.k) {
-        if (A.cmp && a.s[0] === A.s[0]) { const S = window.JamAsk.cur(); A.cmp = 0; if (S && S.opt.cmpSquad) { S._api && window.JamAsk.nav(S, 'cmp'); return; } }
         if (A.f && isF(a.s[0]) && a.s[0] !== A.s[0] && !A.c) return; // 앞 판이 아직 떠 있음
         if (!A.t1) A.t1 = now; if (!A.c && now - A.t1 < 2500) return; A = NV.aim = null; // 볼 수 없는 화면이라 다른 곳으로 간 것
       } else {
@@ -782,7 +781,7 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
   }
   // 그 화면으로 (s = 주소 조각 · l = 겹친 창 · y = 스크롤)
   function nav(s, l, y) {
-    NV.q++; const b = { s: s.slice(0, 3).map((x, i) => i === 2 && x === '-' ? '' : x), i: '' }; if (isF(s[0])) { const T = String(b.s[2] || '').split('.'), i = T.find(x => /^i\d+o?$/.test(x)); b.i = i || ''; b.s[2] = T.filter(x => x !== i).join('.'); } else b.s = s.slice(0, 4);
+    NV.q++; const b = { s: s.slice(0, 3).map((x, i) => i === 2 && x === '-' ? '' : x), i: '' }; if (isF(s[0])) { const T = String(b.s[2] || '').split('.'), i = T.find(x => /^i\d+o?$/.test(x)); b.i = i || ''; b.s[2] = T.filter(x => x !== i).join('.'); } else b.s = s.slice(0, 4); if (isF(b.s[0]) && b.s[1] === 'cmp' && !(cmpAt && cmpAt.from && String(cmpAt.from.id) === nid(b.s[0]))) b.s[1] = 'grow'; // 공대 기록의 트라이 비교는 「기록 비교」로 합침
     const LN = layers(); let n = 0; while (n < LN.length && LN[n][0] === l[n]) n++; LN.slice(n).reverse().forEach(x => shutLayer(x[1]));
     const now = spot(), k = keyS(b), same = now && keyS(now) === k && now.i === b.i; if (!same) l.length && (l = l.slice());
     NV.aim = { s: b.s, k, l, f: isF(b.s[0]) ? 1 : 0, y: same ? null : y, t: Date.now() + 20000 }; if (!same) go(b); sync();
@@ -794,7 +793,7 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
       const id = nid(x), C = cmpAt, k = y || 'q1', S = window.JamAsk.cur();
       if (k === 'cmp' && C && C.from && String(C.from.id) === id) { const t = z === 'aw' ? 'aw' : 'all', b = tab === 'cmp' && bd.querySelector(`[data-ct="${t}"]`); if (b) b.click(); else { ctabNext = t; compareAct(C.zone, C.pulls, C.from); } return; }
       if (tab === 'fight' && !ffAt && S && S.players && String(S.code) === id && S.el.isConnected) { cmpCtx = null; return window.JamAsk.nav(S, k, arg); }
-      if (k === 'cmp') NV.aim.cmp = 1; cmpCtx = null; ffAt = null; tab = 'fight'; press('squad'); window.JamLive.setBack(() => show('squad')); window.JamAsk.hold(k === 'cmp' ? 'q1' : k, k === 'cmp' ? null : arg); window.JamLive.openNav(bd, id, () => tab === 'fight' && NV.q === q); return;
+      cmpCtx = null; ffAt = null; tab = 'fight'; press('squad'); window.JamLive.setBack(() => show('squad')); window.JamAsk.hold(k, arg); window.JamLive.openNav(bd, id, () => tab === 'fight' && NV.q === q); return;
     }
     if (x === 'ff' && /^[\w:-]{4,40}$/.test(y || '') && +z) { const F = window.JamFight.ff, S = F.s(); if (tab === 'fight' && ffAt && ffAt[0] === y && ffAt[1] === +z && S && S.players && S.el.isConnected) return F.nav(S, a.s[3] || ''); return openFight(y, +z, a.s[3]); }
     if (x === 'logs' && y === 'cmp' && cmpAt && !cmpAt.from) { if (cmpAt.pulls) compareAct(cmpAt.zone, cmpAt.pulls); else { tab = 'cmp'; cmpCtx = cmpAt.C; press(''); renderCompare(); } return; }
@@ -1187,12 +1186,10 @@ dialog.rv::backdrop{background:rgba(20,18,26,.35);-webkit-backdrop-filter:blur(6
     const rowsOf = () => arr.map((x, i) => ({ i: i + 1, x, s: okC(cache[x.r.code]) ? cache[x.r.code] : null }));
     // 보던 판이 있으면 위 메뉴(트라이 비교 · 전투 리포트 · 개인 코칭)를 그대로 보여 줌 → 언제든 그 판으로 돌아감
     const modeBar = from ? `<div class="jf" style="padding:0;margin:0 0 12px"><div class="jmode" role="group" aria-label="보기"><button type="button" aria-pressed="true">📊 트라이 비교<small>${from.all ? '이 목록의 트라이 전부' : '공격대에 담은 판만'}</small></button>${window.JamFB ? '<button type="button" data-fm="fb" aria-pressed="false">🏫 파티 피드백<small>칭찬스티커 · 오답노트</small></button>' : ''}<button type="button" data-fm="party" aria-pressed="false">🛡 전투 리포트<small>파티 전체</small></button><button type="button" data-fm="coach" aria-pressed="false">🎯 개인 코칭<small>당신을 위한 피드백</small></button></div></div>` : '';
-    const HD = from && window.JamFight && window.JamFight.cmpHead && String(window.JamFight.cmpHead.id) === String(from.id) ? window.JamFight.cmpHead : null;
-    const headH = HD ? `<div class="jf jfh aq" style="padding:0">${window.JamAsk.cmpHtml(HD)}</div>` : `<div class="row ctop" style="margin:0 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px"><button type="button" class="back">← 기록으로</button></div>${modeBar}`;
+    const headH = `<div class="row ctop" style="margin:0 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px"><button type="button" class="back">← 기록으로</button></div>${modeBar}`;
     bd.innerHTML = `<div class="cmp${from ? ' cmpj' : ''}">${headH}
       <div class="dbar"><span class="prog hint"></span></div><div class="cbody"></div></div>`;
     bd.querySelector('.back').addEventListener('click', () => show('logs'));
-    if (HD) window.JamAsk.cmpBind(bd.querySelector('.jfh'), HD, (id, m, mode) => { cmpCtx = null; tab = 'fight'; ffAt = null; window.JamLive.setBack(() => show('logs')); window.JamLive.openIn(bd, id, m || from.month, from.who, mode); });
     if (window.JamFight && window.JamFight.glass) window.JamFight.glass(bd.querySelector('.jmode'));
     bd.querySelectorAll('[data-fm]').forEach(b => b.addEventListener('click', () => { if (window.JamFight.glassMove) { bd.querySelectorAll('.jmode button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); window.JamFight.glassMove(bd.querySelector('.jmode'), b); } cmpCtx = null; tab = 'fight'; ffAt = null; window.JamLive.setBack(() => show('logs')); window.JamLive.openIn(bd, from.id, from.month, from.who, b.dataset.fm); }));
     const pg = bd.querySelector('.prog');

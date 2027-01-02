@@ -338,7 +338,7 @@
   function open(root, opt) {
     if (!cssOn) { const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); cssOn = true; }
     const coach0 = !!(opt.cfg && opt.cfg.name && opt.meName && opt.cfg.name !== opt.meName);
-    const m0 = opt.mode === 'coach' || opt.mode === 'party' || opt.mode === 'fb' || (opt.mode === 'prog' && opt.pick && window.JamProg) ? opt.mode : (coach0 ? 'coach' : 'party');
+    const m0 = opt.mode === 'coach' || opt.mode === 'party' || opt.mode === 'fb' || (opt.mode === 'prog' && window.JamProg && window.JamProg.pk({ opt })) ? opt.mode : (coach0 ? 'coach' : 'party');
     const S = { opt, code: opt.code, fid: opt.fid, mode: m0, tab: m0 === 'coach' ? 'sum' : m0 === 'fb' ? 'fbp' : m0 === 'prog' ? 'prog' : 'ps', pc: new Map(), target: null, diag: {}, party: opt.src === 'act' ? {} : null };
     if (askOn(S)) window.JamAsk.start(S, opt.mode);
     root.innerHTML = '<div class="jf"><p class="loading">전투 기록 불러오는 중…</p></div>';
@@ -618,7 +618,7 @@
     if (askOn(S)) window.JamAsk.fix(S, askApi);
     if (S.mode === 'coach' && DEEP.some(d => d[0] === S.tab)) { S.dSub = S.tab; S.tab = 'deep'; }
     const FB = S.tab === 'fbp' || S.tab === 'fbn', AQ = askOn(S) && window.JamAsk.has(S);
-    const PG = S.tab === 'prog' && window.JamProg && S.opt.pick;
+    const PG = S.tab === 'prog' && window.JamProg && window.JamProg.pk(S);
     if (S.tab === 'prog' && !PG) { S.mode = 'party'; S.tab = 'ps'; }
     const body = AQ ? window.JamAsk.view(S) : PG ? window.JamProg.view(S, fbApi) : FB ? (window.JamFB ? window.JamFB.view(S, fbApi) : '') : { deep: S => { const d = DEEP.some(x => x[0] === S.dSub) ? S.dSub : 'an'; return `<div class="dsub" role="tablist">${DEEP.map(([k, t]) => `<button type="button" role="tab" data-dsub="${k}" aria-selected="${k === d}">${t}</button>`).join('')}</div>` + { an: vAn, aura: vAura, tl: vTl, why: vWhy }[d](S); }, tutor: S => (S.tuSub === 'long' ? (window.JamReel ? window.JamReel.view(S, tuApi) : '<p class="empty">장기집중반을 불러오지 못함</p>') : (window.JamTutor ? window.JamTutor.view(S, tuApi) : '<p class="empty">1:1 과외를 불러오지 못함</p>')), gd: vGd, ps: vPS, pdmg: vPDmg, ppl: vPpl, why: vWhy, sum: vSum, an: vAn, dmg: vDmg, heal: vHeal, taken: vTaken, death: vDeath, mit: vMit, aura: vAura, tl: vTl }[S.tab](S);
     S.el.classList.toggle('pmode', S.mode === 'party'); S.el.classList.toggle('aq', askOn(S));
