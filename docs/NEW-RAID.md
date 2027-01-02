@@ -184,3 +184,8 @@ node tools/guide-dump.js <열쇠>        # 카드 글 + 3D 데이터를 JSON 으
 - `EV: [[페이즈 id, 초, 이름, 'aoe|big|tb|stack|kb', 탱커|null, 카드 번호|null, 장면, '시각 대신 보일 말'(선택)], …]`
 - 보스마다 시각을 0:00부터 다시 적어도 됨: 재사용 계산은 `notes-mit.js` 가 이어 붙여서 함(연합 레이드는 보스 사이에 전부 돌아온 것으로).
 - 체력으로 넘어가는 단계처럼 정확한 시각을 모르면 숫자를 지어내지 말고 여덟째 칸에 「쫄 단계 뒤」처럼 적기.
+
+## 카드 안 2D 그림 (scene2d.js)
+- 카드의 2D 그림은 글 한 줄마다 한 장씩, 3D 와 같은 `d`(seq · sq/gq · mv · bm …)에서 저절로 그려짐. 따로 그리지 않음.
+- 장면 이름 `s` 가 그림 제목이 되므로 짧게(12자 안) 씀.
+- 3D 엔진의 자리 셈(걷기 · 넉백 · 돌진 · 따라가기 · 올라타기)을 고치면 `scene2d.js` 의 `build()` 도 같이 고치고 `node tools/a3d-dump-all.js <out.json>` → `node tools/scene2d-check.js <out.json>` 로 어긋남 0 을 확인함.

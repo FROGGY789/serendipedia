@@ -81,9 +81,8 @@ input,select,textarea,button{font:inherit;color:inherit}
 .jk-cv{--gx:clamp(20px,4vw,56px);flex:0 0 calc(100% + 2*var(--gx));min-width:0;margin:-34px calc(-1*var(--gx)) 0;min-height:max(100vh,600px)}
 .jk-cv.off{flex-basis:100%;margin:0 0 -14px;min-height:34px}
 @media(max-width:760px){.jk-cv{margin-top:-22px;min-height:clamp(690px,calc(100svh - 84px),800px)}.jk-cv.off{margin-top:0}}
-.post-body{display:grid;grid-template-columns:minmax(0,1fr);column-gap:22px}
+.jk-col{max-width:2440px}.jk-col>:not(:has(.jk-feed)),.jk-col>*>:not(.jk-feed),.jk-feed>:not(:has(.jsc-c)){max-width:1120px}
 .npt{list-style:none;justify-self:stretch;margin:12px 0 4px;padding:0 6px;display:grid;gap:5px;font-size:13.5px;line-height:1.45;color:var(--ink,#16151a);text-align:left;word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty}.npt li{position:relative;padding-left:13px}.npt li::before{content:'';position:absolute;left:1px;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--accent,#8a4a7a)}.npt b{font-weight:700}
-@media(min-width:1180px){.post-body{grid-template-columns:minmax(0,360px) minmax(0,1fr)}.post-body>ol,.post-body>div>ol{margin-top:22px!important}.post-body>div>.jam-fx{margin-top:22px!important}.post-body>div>.jam-fx+ol{margin-top:12px!important}}
 /* 랜딩 배경: 은은한 오로라 */
 .landing{position:relative;isolation:isolate}
 .landing::before,.landing::after{content:'';position:fixed;inset:-25%;z-index:-1;pointer-events:none;filter:blur(70px)}
@@ -316,7 +315,7 @@ html.jh-on.jh-hubview .nav-hov{display:none}
 
   <main style="flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;gap:32px;padding:34px clamp(20px,4vw,56px) 96px;align-items:flex-start">
     <sc-if value="{{ hasCover }}">{{ coverEl }}</sc-if>
-    <div style="flex:1 1 500px;min-width:0;max-width:1120px">
+    <div class="jk-col" style="flex:1 1 500px;min-width:0">
       <div style="display:flex;align-items:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--sub,#6f6c78)"><span style="width:6px;height:6px;border-radius:50%;background:var(--accent,#a597e3)"></span><span>{{ raid.kindLabel }} · {{ raid.code }} · #{{ raid.no }}</span></div>
       <h1 style="margin:16px 0 0;font-size:46px;line-height:1.06;font-weight:500;letter-spacing:-.045em;word-break:keep-all;overflow-wrap:break-word">{{ raid.name }}<span style="color:#d24545;font-weight:inherit">{{ raid.suffix }}</span><span title="{{ raid.diffTip }}" class="jk-star" style="margin-left:6px;font-size:.6em;font-weight:700;vertical-align:.12em">{{ raid.diff }}<span class="jk-star-on" style="width:{{ raid.diffPct }}%">{{ raid.diff }}</span></span><sc-if value="{{ raid.hasTag }}" hint-placeholder-val="{{ true }}"><br><span style="color:var(--accent,#a597e3);font-size:30px;letter-spacing:-.03em">{{ raid.tag }}</span></sc-if></h1>
       <p style="margin:10px 0 0;font-size:14px;color:var(--sub,#6f6c78)">{{ raid.en }}</p>
@@ -334,7 +333,7 @@ html.jh-on.jh-hubview .nav-hov{display:none}
         </div>
       </sc-if>
 
-      <div style="display:grid;gap:16px;margin-top:14px">
+      <div class="jk-feed" style="display:grid;gap:16px;margin-top:14px;grid-template-columns:minmax(0,1fr)">
         <sc-if value="{{ showOverview }}" hint-placeholder-val="{{ true }}">
           <article style="background:var(--card,#ececef);border-radius:20px;padding:18px 20px 20px;animation:rise .5s both">
             <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 8px"><h3 style="margin:0;font-size:21px;font-weight:700;letter-spacing:-.02em">{{ ovTitle }}</h3><button onClick="{{ playAll }}" title="처음 기믹부터 마지막까지 3D로 이어서 재생" style="{{ playAllStyle }}">▶ 전체 재생</button><sc-if value="{{ ovNew }}">{{ ovPills }}</sc-if></div>
@@ -363,7 +362,7 @@ html.jh-on.jh-hubview .nav-hov{display:none}
               </div>
             </sc-if>
             <sc-if value="{{ it.isPost }}">
-              <article style="background:var(--card,#ececef);border-radius:20px;padding:18px 20px 12px;animation:rise .5s both">
+              <article class="jsc-c" style="{{ it.cardStyle }}">
                 <div style="display:flex;align-items:center;gap:10px">
                   <div style="{{ it.avatarStyle }}">{{ it.initial }}</div>
                   <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">{{ it.phase }}</div><div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--sub,#6f6c78)">{{ it.meta }}</div></div>
@@ -371,17 +370,15 @@ html.jh-on.jh-hubview .nav-hov{display:none}
                 </div>
                 <h3 style="margin:14px 0 2px;font-size:19px;font-weight:600;letter-spacing:-.02em;line-height:1.3;text-wrap:pretty">{{ it.h }}</h3>
                 <div style="font-size:12px;color:var(--sub,#6f6c78)">{{ it.en }}</div>
-                <div class="post-body">
-                <div style="margin-top:14px;background:var(--bg,#f6f5f8);border-radius:14px;padding:14px 12px 10px;display:grid;justify-items:center;align-content:center">
-                  <div style="width:100%;max-width:330px">{{ it.diagram }}</div>
-                  {{ it.cap }}
-                </div>
-                <div style="min-width:0">
-                <sc-if value="{{ it.hasFx }}">{{ it.fx }}</sc-if>
-                <ol style="margin:12px 0 0;padding-left:20px;font-size:14.5px;line-height:1.65;display:grid;gap:4px;align-content:start">
-                  <sc-for list="{{ it.steps }}" as="st"><li data-why="{{ st.why }}" style="text-wrap:pretty"><div style="font-weight:700"><sc-for list="{{ st.segs }}" as="s"><span style="{{ s.style }}">{{ s.t }}</span></sc-for></div><sc-if value="{{ st.hasBul }}"><ul style="margin:3px 0 6px;padding-left:16px;font-size:13.5px;line-height:1.55;color:color-mix(in srgb,var(--ink,#16151a) 82%,transparent);list-style:disc"><sc-for list="{{ st.bullets }}" as="bl"><li style="margin:1px 0"><sc-for list="{{ bl.segs }}" as="s"><span style="{{ s.style }}">{{ s.t }}</span></sc-for></li></sc-for></ul></sc-if><sc-if value="{{ st.hasEx }}"><div style="margin:6px 0 10px 2px;padding-left:10px;border-left:2px solid color-mix(in srgb,var(--ink,#16151a) 16%,transparent);font-size:15px;line-height:1.7;font-weight:450;color:color-mix(in srgb,var(--ink,#16151a) 90%,transparent);word-break:keep-all;text-wrap:pretty"><sc-for list="{{ st.exl }}" as="ln"><div style="margin:0 0 4px">{{ ln.t }}</div></sc-for></div></sc-if></li></sc-for>
-                </ol>
-                </div>
+                <div class="post-body jsc">
+                  <div class="jsc-top">{{ it.seat }}<button class="jsc-b3" onClick="{{ it.open3 }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>3D로 보기</button>{{ it.cap }}</div>
+                  {{ it.me }}
+                  <sc-if value="{{ it.hasFx }}">{{ it.fx }}</sc-if>
+                  <div class="jsc-g" style="{{ it.gridStyle }}">
+                    <sc-for list="{{ it.panels }}" as="g"><section class="jsc-p"><div class="t"><i>{{ g.n }}</i><b>{{ g.t }}</b></div>{{ g.pic }}<ol><sc-for list="{{ g.steps }}" as="st"><li data-why="{{ st.why }}" style="text-wrap:pretty"><div style="font-weight:700"><sc-for list="{{ st.segs }}" as="s"><span style="{{ s.style }}">{{ s.t }}</span></sc-for></div><sc-if value="{{ st.hasBul }}"><ul style="margin:3px 0 6px;padding-left:16px;font-size:13.5px;line-height:1.55;color:color-mix(in srgb,var(--ink,#16151a) 82%,transparent);list-style:disc"><sc-for list="{{ st.bullets }}" as="bl"><li style="margin:1px 0"><sc-for list="{{ bl.segs }}" as="s"><span style="{{ s.style }}">{{ s.t }}</span></sc-for></li></sc-for></ul></sc-if><sc-if value="{{ st.hasEx }}"><div style="margin:6px 0 10px 2px;padding-left:10px;border-left:2px solid color-mix(in srgb,var(--ink,#16151a) 16%,transparent);font-size:15px;line-height:1.7;font-weight:450;color:color-mix(in srgb,var(--ink,#16151a) 90%,transparent);word-break:keep-all;text-wrap:pretty"><sc-for list="{{ st.exl }}" as="ln"><div style="margin:0 0 4px">{{ ln.t }}</div></sc-for></div></sc-if></li></sc-for>
+</ol></section></sc-for>
+                  </div>
+                  {{ it.lg }}
                 </div>
                 <sc-if value="{{ it.hasMore }}">{{ it.more }}</sc-if>
                 <sc-if value="{{ it.hasTip }}"><p style="margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line,#dddbe2);font-size:13px;color:var(--sub,#6f6c78);line-height:1.55">{{ it.tip }}</p></sc-if>
@@ -561,7 +558,9 @@ class Component extends DCLogic {
   coverJs(){return this._cvJs||(this._cvJs=new Promise((ok,no)=>{const s=document.createElement('script');s.src='./cover.js?v=20270123x';s.onload=()=>ok(window.JamCover);s.onerror=()=>{this._cvJs=null;s.remove();no()};requestAnimationFrame(()=>setTimeout(()=>document.head.appendChild(s),20))}))}
   coverEl(id,set,title){this._cvE=this._cvE||{};let off='';try{off=localStorage.getItem('jamkeon.cover')==='0'?' off':''}catch(e){}return this._cvE[id]||(this._cvE[id]=React.createElement('div',{key:'cover:'+id,className:'jk-cv'+off,ref:el=>{if(el){this._cvH=el;this.coverJs().then(J=>{if(this._cvH===el)J.mount(el,{set,title,pick:p=>this.setState({filter:p||'all'})})}).catch(()=>{el.style.display='none'})}else{this._cvH=null;if(window.JamCover)window.JamCover.unmount()}}}))}
   htmlEl(k,h){this._html=this._html||{};const c=this._html[k];if(c&&c.h===h)return c.el;const el=React.createElement('div',{dangerouslySetInnerHTML:{__html:h}});this._html[k]={h,el};return el}
-  svgFor(k,d){this._svg=this._svg||{};if(!this._svg[k]&&window.UWU){const s=window.UWU.draw(d).replace('<svg ','<svg style="width:100%;height:auto;display:block;color:var(--ink)" ');this._svg[k]=React.createElement('div',{dangerouslySetInnerHTML:{__html:s}})}return this._svg[k]}
+  // 장면마다 그림 한 장 + 그 줄 글 (그림은 scene2d.js 의 <jam-scene> 이 화면 가까이 왔을 때 그림)
+  scenes(k,key,c,steps){const X=window.JamScene,el=React.createElement;this._sc=this._sc||{};const o=this._sc[k]||(this._sc[k]=(()=>{const i=(window.__arena=window.__arena||[]).push(c.d)-1,G=X.group(c),n=X.cols(G.length);return {G,n,pic:G.map(g=>el('jam-scene',{i,s:g.s,p:g.p})),seat:el('jam-seat',{i}),me:el('p',{className:'jsc-me','data-k':key,hidden:true}),lg:el('div',{className:'jsc-lg'},[...X.kinds(c.d).map(z=>el('span',{key:z[0]},el('i',{className:z[0]}),z[1])),el('span',{key:'mv'},el('i',{className:'mv'}),'걸어온 길')]),open3:()=>this.td(A=>A.open(c.d))}})());
+    return {seat:o.seat,me:o.me,lg:o.lg,open3:o.open3,gridStyle:{'--n':o.n},cardStyle:{background:'var(--card,#ececef)',borderRadius:20,padding:'18px 20px 12px',animation:'rise .5s both',maxWidth:`max(1120px, calc(${o.n} * 400px + 40px))`},panels:o.G.map((g,j)=>({n:g.n,t:g.t,pic:o.pic[j],steps:g.i.map(x=>steps[x])}))}}
   // 그림 밑 글 = 점 찍은 짧은 글 (notes-pt.js · 없으면 긴 글을 「 · 」로 나눔)
   ptEl(k,c){const L=(window.JamPt&&window.JamPt(k,c))||[];return React.createElement('ul',{className:'npt'},L.map((t,i)=>{const m=/^(.+?)\s*(→|=)\s*(.+)$/.exec(t);return React.createElement('li',{key:i},m?[React.createElement('b',{key:'b'},m[1]),m[2]==='→'?' → ':' = ',m[3]]:t)}))}
   toggle(key,k){this.setState(s=>{const v={...s[key],[k]:!s[key][k]};if(key==='learned')this.save('jml-learned-v1',v);return {[key]:v}})}
@@ -633,7 +632,7 @@ class Component extends DCLogic {
       ph.cards.forEach((c,ci)=>{const k=ph.id+'-'+ci,lr=!!this.state.learned[k],op=!!this.state.open[k],R=(U.RL[ph.id]||[])[ci];
         feed.push({isPhase:false,isPost:true,phase:ph.name,initial:`${pi+1}-${ci+1}`,meta:`기믹 ${String(ci+1).padStart(2,'0')} / ${String(n).padStart(2,'0')}`,
           avatarStyle:{width:36,height:36,borderRadius:'50%',background:ph.color,color:'#fff',display:'grid',placeItems:'center',fontSize:`${pi+1}-${ci+1}`.length>3?11:13,fontWeight:700,letterSpacing:'-.03em',lineHeight:1,paddingTop:1.25,boxSizing:'border-box',flex:'none'},
-          h:c.h,en:c.en,cap:this.ptEl(ph.id+':'+ci,c),diagram:this.svgFor(k,c.d),steps:c.steps.map((x,si)=>{const sp=window.JamMit&&window.JamMit.splitStep?window.JamMit.splitStep(x):{head:x,items:[]};if(window.JamEx&&window.JamEx(c,ph.id,ci,si)){const k=String(sp.head).indexOf(':');if(k>0)sp.head=String(sp.head).slice(0,k);}const tg=sp.tag?[{t:sp.kd==='prep'?sp.tag+' 전조':sp.tag,style:sp.kd==='prep'?'display:inline-block;color:#2a6fd0;box-shadow:inset 0 0 0 1.5px #2a6fd0;border-radius:6px;padding:0 6px;margin-right:6px;font-size:.92em':'display:inline-block;background:#d6113f;color:#fff;border-radius:6px;padding:0 6px;margin-right:6px;font-size:.92em'}]:[];return {segs:tg.concat(fxSegs(segs(sp.head),ph.id+':'+ci)),bullets:sp.items.map(b=>({segs:fxSegs(segs(b),ph.id+':'+ci)})),...(()=>{const ex=window.JamEx?window.JamEx(c,ph.id,ci,si):'';return {hasBul:!ex&&sp.items.length>0,hasEx:!!ex,ex:ex?dec(String(ex).replace(/<[^>]+>/g,'')):'',exl:ex?dec(String(ex).replace(/<[^>]+>/g,'')).split(/(?<=[.!?])\s+/).filter(Boolean).map(t=>({t})):[]}})(),why:ph.id+':'+ci+'|#'+si}}),
+          h:c.h,en:c.en,cap:this.ptEl(ph.id+':'+ci,c),...this.scenes(k,ph.id+':'+ci,c,c.steps.map((x,si)=>{const sp=window.JamMit&&window.JamMit.splitStep?window.JamMit.splitStep(x):{head:x,items:[]};if(window.JamEx&&window.JamEx(c,ph.id,ci,si)){const k=String(sp.head).indexOf(':');if(k>0)sp.head=String(sp.head).slice(0,k);}const tg=sp.tag?[{t:sp.kd==='prep'?sp.tag+' 전조':sp.tag,style:sp.kd==='prep'?'display:inline-block;color:#2a6fd0;box-shadow:inset 0 0 0 1.5px #2a6fd0;border-radius:6px;padding:0 6px;margin-right:6px;font-size:.92em':'display:inline-block;background:#d6113f;color:#fff;border-radius:6px;padding:0 6px;margin-right:6px;font-size:.92em'}]:[];return {segs:tg.concat(fxSegs(segs(sp.head),ph.id+':'+ci)),bullets:sp.items.map(b=>({segs:fxSegs(segs(b),ph.id+':'+ci)})),...(()=>{const ex=window.JamEx?window.JamEx(c,ph.id,ci,si):'';return {hasBul:!ex&&sp.items.length>0,hasEx:!!ex,ex:ex?dec(String(ex).replace(/<[^>]+>/g,'')):'',exl:ex?dec(String(ex).replace(/<[^>]+>/g,'')).split(/(?<=[.!?])\s+/).filter(Boolean).map(t=>({t})):[]}})(),why:ph.id+':'+ci+'|#'+si}})),
           ...(()=>{const h=window.JamMit&&window.JamMit.fxHtml(ph.id+':'+ci,jobsNow);return {hasFx:!!h,fx:h?this.htmlEl('fx:'+ph.id+':'+ci+':'+jobsKey,h):null}})(),hasTip:!!c.tip,tip:c.tip?dec(c.tip.replace(/<[^>]+>/g,'')):'',...(()=>{const m=c.more||[];if(!m.length)return {hasMore:false,more:null};const e=x=>String(x).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[ch]);const h=`<div style="margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line,#dddbe2)"><div style="font-size:12px;font-weight:800;color:var(--sub,#6f6c78);margin-bottom:4px">같이 나오는 기술</div><ul style="margin:0;padding-left:16px;font-size:13px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;display:grid;gap:3px">${m.map(x=>`<li><b>${e(x[0])}</b> — ${e(x[1])}</li>`).join('')}</ul></div>`;return {hasMore:true,more:this.htmlEl('more:'+ph.id+':'+ci,h)}})(),
           learned:lr,learnLabel:lr?'✓ 익힘':'익힘',
           learnBtnStyle:{border:'none',padding:'8px 12px',borderRadius:10,fontSize:13,fontWeight:600,cursor:'pointer',color:'var(--ink)',background:lr?'color-mix(in srgb, var(--accent) 30%, transparent)':'transparent'},
@@ -773,6 +772,7 @@ return {ovNew:true,ovOld:false,ovPills:this.htmlEl('ovp:'+view,pills),ovA:this.h
 <script src="./replay.js?v=fa57e905" type="text/later"></script>
 <script src="./replay3d.js?v=2e1eb41d" type="text/later"></script>
 <script src="./uwu-data.js?v=c97b0556" type="text/later"></script>
+<script src="./scene2d.js?v=0" type="text/later"></script>
 <script src="./notes-seq.js?v=bc897adc" type="text/later"></script>
 <script src="./notes-ex.js?v=0f291150" type="text/later"></script>
 <script src="./notes-ex-more.js?v=042529c9" type="text/later"></script>

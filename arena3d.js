@@ -234,7 +234,7 @@
   function applyAll() { const u = U(); if (!u) return; u.PH.forEach(ph => ph.cards.forEach((c, ci) => applyCard(ph, ci))); }
   // 평면도 다시 그리기
   function refresh2D() {
-    const u = U(); if (!u || !u.draw) return;
+    const u = U(); if (!u || !u.draw) return; if (window.JamScene) window.JamScene.refresh(); // 카드 안 장면 그림
     document.querySelectorAll('svg[data-arena]').forEach(svg => {
       const items = REG[+svg.getAttribute('data-arena')]; if (!items || !metaOf(items)) return;
       const t = document.createElement('template'); t.innerHTML = u.draw(items).trim();
