@@ -502,7 +502,7 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
       if (m.synLead >= 2 && m.synLead >= m.syn / 2) add(8, '⏱️', `파티 버스트 때 시너지를 ${m.synLead}번 제일 먼저 켬`, 4);
       else if (m.synF >= 2 && m.synFOk / m.synF >= .9) add(8, '⏱️', `시너지 ${m.synF}번을 ${m.synFOk === m.synF ? '전부' : m.synFOk + '번'} 파티 버스트에 딱 맞춤`, 4);
       if (m.role === 'T' && m.tb >= 1 && m.tbOk / m.tb >= .8) add(9, '🛡️', `탱버 ${m.tb}번 중 ${m.tbOk}번을 생존기 켜고 받음 — 힐러가 편했던 이유`, 5);
-      if (m.tr >= 3 && m.last - m.first >= 5) add(8 + Math.min(3, (m.last - m.first) / 6), '🚀', m.last >= 80 ? `첫 트 ${m.first}점 → 마지막 ${m.last}점, 릴 안에서 +${m.last - m.first}점 성장` : '첫 트보다 마지막 트가 훨씬 좋아짐 — 릴 안에서 쑥쑥 성장', 6, '첫 트보다 마지막 트가 훨씬 좋아짐 — 릴 안에서 쑥쑥 성장');
+      if (m.tr >= 3 && m.last - m.first >= 5) add(8 + Math.min(3, (m.last - m.first) / 6), '🚀', m.last >= 80 ? `첫 트 ${m.first}점 → 마지막 ${m.last}점, 하루 만에 +${m.last - m.first}점 성장` : '첫 트보다 마지막 트가 훨씬 좋아짐 — 하루 만에 쑥쑥 성장', 6, '첫 트보다 마지막 트가 훨씬 좋아짐 — 하루 만에 쑥쑥 성장');
       if (m.avg >= 85) add(9, '👑', `평균 ${Math.round(m.avg)}점 — 트라이마다 안정적으로 잘함`, 7, '트라이마다 안정적으로 잘함');
       else if (m.avg >= 80) add(5, '👑', `평균 ${Math.round(m.avg)}점 — 기본기가 탄탄함`, 7, '기본기가 탄탄함');
       { const P0 = m.parts.find(x => !(m.spl && /기믹|생존/.test(x.k))); if (P0 && P0.v >= 80) add(6 + (P0.v - 80) / 10, '🎯', `「${P0.k}」 ${P0.v}점 — ${PART_PRAISE[P0.k] || '이 부분은 이미 완성형'}`, 8, `「${P0.k}」 — ${PART_PRAISE[P0.k] || '이 부분은 이미 완성형'}`); }
@@ -718,6 +718,8 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
   const mbr = (ic, nm, v, tx) => `<div class="mbr${v >= .75 ? ' hi' : ''}"><span class="nw">${ic} ${nm}</span><u><i style="--w:${Math.round(Math.max(.04, v) * 100)}%"></i></u><em class="nw">${esc(tx)}</em></div>`;
   const dimBars = m => { const P = seeSc(m.name) ? PART_O.map(([k, ic]) => { const x = (m.parts || []).find(q => q.k === k); return x && mbr(ic, k, x.v / 100, x.v + '점'); }).filter(Boolean) : [];
     return `<div class="mvb">${P.length ? P.join('') : DIMS.map(([k, ic, nm]) => dimNA(m, k) ? `<div class="mbr na"><span class="nw">${ic} ${nm}</span><u><i style="--w:0%"></i></u><em class="nw">쓸 팀 경감기 없음</em></div>` : mbr(ic, nm, m.dim[k], dimVal(m, k))).join('')}</div>`; };
+  // 시상대 옆 막대 값 (남의 점수를 못 보는 사람에게는 점수 대신 횟수)
+  const barsOf = m => seeSc(m.name) && (m.parts || []).length ? PART_O.map(([k]) => (m.parts || []).find(q => q.k === k)).filter(Boolean).map(x => ({ k: x.k, v: x.v, t: String(x.v) })) : DIMS.filter(([k]) => !dimNA(m, k)).map(([k, , nm]) => ({ k: nm, v: Math.round(m.dim[k] * 100), t: dimVal(m, k).split(' · ')[0] }));
   // 사람별 칭찬 상세: MVP 근거 + 칭찬스티커 문장
   const mvPraise = (m, o, zone) => { const seen = new Set(), key = t => { const x = String(t).replace(/<[^>]+>/g, ''), q = x.match(/「[^」]+」/); return q ? q[0] : x.replace(/[^가-힣0-9]/g, '').slice(0, 8); };
     const L = []; o.why.forEach(w => { const t = mvTx(m, w), k = key(t); if (seen.has(k)) return; seen.add(k); L.push({ ic: w.ic, h: tipAll(hi(t), zone, m) }); });
@@ -1176,5 +1178,5 @@ html.dark .jf .mv,.dark .jf .mv{background:#1e1d2b}
       if (!t) { const segs = String(ci.cap || '').split(/\s·\s/), sg = segs.find(x => nm && x.includes(nm)); t = sg ? (sg.split(/\s*→\s*/).slice(1).join(' → ') || sg) : ''; }
       return t.length > 110 ? t.slice(0, 110).replace(/\s+\S*$/, '') + '…' : t; } catch (e) { return ''; }
   }
-  window.JamFB = { prac, rpBtn, rpBind, rpSeq, rpAll, g3dBtn, g3dBind, praiseOf, seeSc, view, bind, ppt, agg, warm, popReplay, awardsFor, shareFix, awardsOf: A => awOf(A), kn: KN, ready: id => has(id), cached: id => { const d = MEM[id]; return d && d.v === DV ? d : null; }, whenReady: () => RDY, _load: load };
+  window.JamFB = { prac, rpBtn, rpBind, rpSeq, rpAll, g3dBtn, g3dBind, praiseOf, seeSc, view, bind, ppt, agg, warm, popReplay, awardsFor, shareFix, awardsOf: A => awOf(A), barsOf, why: (m, w) => mvTx(m, w), tip: (t, zone, m) => { addCss(); return tipAll(t, zone, m); }, kn: KN, ready: id => has(id), cached: id => { const d = MEM[id]; return d && d.v === DV ? d : null; }, whenReady: () => RDY, _load: load };
 })();
