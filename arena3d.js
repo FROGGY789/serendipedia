@@ -566,6 +566,8 @@ li[data-why].has-why::marker{content:counter(list-item) ".* ";color:#d49a00;font
 .a3d-in:fullscreen:not(.barhide):not(.idle) .a3d-bt{bottom:calc(var(--a3d-barh,0px) + 8px)}
 .a3d-in:fullscreen.idle .a3d-bt{opacity:0;pointer-events:none}
 @media(max-width:640px){dialog.a3d{width:100vw;height:100dvh;border-radius:0}.a3d-hint{display:none}.a3d-bar{display:grid;gap:8px;padding:8px 12px 10px}.a3d-grp{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.a3d-grp>*{flex:none}.a3d-hd .a3d-hb.nav{display:none}}
+html:has(dialog.a3d[open]) :is(.jfv-b,.jfv-p,.jlk-b,.jtr-q){display:none!important}
+@media(max-width:640px){html:has(dialog.a3d[open]) .jbell{display:none!important}}
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -600,7 +602,14 @@ li[data-why].has-why::marker{content:counter(list-item) ".* ";color:#d49a00;font
   if (document.body) boot(); else addEventListener('DOMContentLoaded', boot);
 
   /* ---------- 다이얼로그 ---------- */
+  const PHONE = () => matchMedia('(max-width:640px)').matches;
   let dlg, stage, bar, titleEl, subEl, loadEl, capEl, sideEl, sideBtn, progEl, castEl, roleEl, popEl, prevBtn, nextBtn;
+  // 오른쪽 위 숙제 · 알람 아이콘이 이 창의 닫기 단추를 덮지 않게, 겹치는 만큼 윗줄 오른쪽을 비움
+  function padHd() {
+    if (!dlg || !dlg.open) return; const hd = dlg.querySelector('.a3d-hd'), r = hd.getBoundingClientRect(), fs = document.fullscreenElement || document.webkitFullscreenElement; let p = 16;
+    if (!fs) [...document.querySelectorAll('.jbell')].forEach(b => { if (!b.offsetWidth) return; const q = b.getBoundingClientRect(); if (q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top) p = Math.max(p, Math.ceil((r.right - q.left) / (r.width / hd.offsetWidth || 1)) + 10); });
+    const v = p > 16 ? p + 'px' : ''; if (hd.style.paddingRight !== v) hd.style.paddingRight = v;
+  }
   function ensureDialog() {
     if (dlg) return;
     dlg = document.createElement('dialog');
@@ -628,6 +637,8 @@ li[data-why].has-why::marker{content:counter(list-item) ".* ";color:#d49a00;font
       const end = () => { if (!st) return; st = null; try { localStorage.setItem('jamkeon.a3dSize', JSON.stringify({ w: dlg.offsetWidth, h: dlg.offsetHeight })); } catch (e) {} };
       rz.addEventListener('pointerup', end); rz.addEventListener('pointercancel', end);
       rz.addEventListener('dblclick', () => { dlg.style.width = ''; dlg.style.height = ''; try { localStorage.removeItem('jamkeon.a3dSize'); } catch (e) {} }); }
+    if (window.ResizeObserver) new ResizeObserver(padHd).observe(dlg);
+    addEventListener('resize', padHd); addEventListener('fullscreenchange', () => requestAnimationFrame(padHd));
     const q = s => dlg.querySelector(s);
     stage = q('.a3d-stage'); bar = q('.a3d-bar'); titleEl = q('#a3d-title span'); subEl = q('#a3d-title small');
     loadEl = q('.a3d-load'); capEl = q('.a3d-cap'); sideEl = q('.a3d-side'); sideBtn = q('.a3d-hb.side');
@@ -771,14 +782,14 @@ li[data-why].has-why::marker{content:counter(list-item) ".* ";color:#d49a00;font
     const steps = meta ? (meta.c.steps || []).map(htmlText) : (opts.steps || []);
     sideBtn.hidden = !steps.length;
     // 전체 · 연속 재생: 공략 순서를 처음부터 펼쳐 둠 (재생 따라 지금 줄이 켜짐)
-    if (steps.length && sideEl.dataset.mode !== 'hist' && sideEl.dataset.mode !== 'tools') { showSteps(); sideEl.classList.add('on'); sideBtn.setAttribute('aria-pressed', 'true'); }
+    if (steps.length && sideEl.dataset.mode !== 'hist' && sideEl.dataset.mode !== 'tools' && !PHONE()) { showSteps(); sideEl.classList.add('on'); sideBtn.setAttribute('aria-pressed', 'true'); } // 폰은 판이 그림을 다 가려서 눌렀을 때만 펼침
     else if (sideEl.classList.contains('on') && sideEl.dataset.mode === 'steps') showSteps();
     else if (sideEl.dataset.mode !== 'hist' && sideEl.dataset.mode !== 'tools') { sideEl.classList.remove('on'); sideBtn.setAttribute('aria-pressed', 'false'); }
     capEl.innerHTML = ''; castEl.style.display = 'none';
     if (!dlg.open) {
-      dlg.showModal();
+      dlg.showModal(); padHd();
       // 열 때마다 잠깐: 키보드 ← → 로 넘긴다는 안내 (유리 알약)
-      const kh = dlg.querySelector('.a3d-keys'); if (kh) { clearTimeout(kh._t); kh.classList.add('on'); kh._t = setTimeout(() => kh.classList.remove('on'), 4500); }
+      const kh = dlg.querySelector('.a3d-keys'); if (kh && !matchMedia('(hover:none)').matches) { clearTimeout(kh._t); kh.classList.add('on'); kh._t = setTimeout(() => kh.classList.remove('on'), 4500); }
     }
     let L;
     if (!libsReady) {
@@ -987,9 +998,10 @@ li[data-why].has-why::marker{content:counter(list-item) ".* ";color:#d49a00;font
     let CUTE = null; const cutEdges = (loops, skip) => { const out = []; loops.forEach(q => q.forEach((a, i) => { const b = q[(i + 1) % q.length], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 3)); let run = null;
       for (let k = 0; k < n; k++) { const p0 = { x: a.x + (b.x - a.x) * k / n, y: a.y + (b.y - a.y) * k / n }, p1 = { x: a.x + (b.x - a.x) * (k + 1) / n, y: a.y + (b.y - a.y) * (k + 1) / n }; if (skip((p0.x + p1.x) / 2, (p0.y + p1.y) / 2)) { run = null; continue; } if (run) run[1] = p1; else out.push(run = [p0, p1]); } })); return out; };
     let NOLIFT = false, zIndex = 0, ZCOL = null; // ZCOL: 장판 하나에 c(색)를 따로 준 경우 (보라 장판 등)
+    const isGreen = hex => { const h = {}; new T.Color(hex).getHSL(h); return h.h > 0.2 && h.h < 0.47 && h.s > 0.2; };
     function zone(shape, kind, flat) {
       let fill = pal[kind] || pal.bad, stroke = pal[kind + 'S'] || pal.badS;
-      if (ZCOL) { const c = resolveColor(ZCOL); fill = Object.assign({}, c, { a: Math.min(fill.a, 0.34) }); stroke = Object.assign({}, c, { a: 0.9 }); }
+      if (ZCOL) { const c = resolveColor(ZCOL); fill = Object.assign({}, c, { a: Math.min(fill.a, 0.34) }); stroke = (kind === 'bad' || kind === 'warn') && isGreen(c.hex) ? Object.assign({}, pal.badS, { a: 0.95 }) : Object.assign({}, c, { a: 0.9 }); } // 독처럼 초록인 위험 장판은 테두리 · 벽만 빨강 → 안전(초록)과 구분
       const y = 0.25 + (zIndex++) * 0.03;
       const g = new T.Group();
       const baseOp = kind === 'warn' ? Math.min(0.32, fill.a * 1.1) : Math.min(0.75, fill.a * 1.9);
@@ -3035,9 +3047,16 @@ li[data-why].has-why::marker{content:counter(list-item) ".* ";color:#d49a00;font
       tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: target, s: performance.now(), d: 700 };
     }
     const fit = ([pos, tg]) => { const k = Math.max(1, 0.95 / camera.aspect); return [tg.clone().add(pos.clone().sub(tg).multiplyScalar(k)), tg]; };
+    // 처음부터 서 있는 큰 보스의 머리 · 이름표가 화면 위로 잘리면 그만큼만 뒤로 물러남
+    function headroom([pos, tg]) {
+      const P = []; ENT.forEach(e => { const it = items[e.idx] || {}; if (e.kind !== 'unit' || !it.b || it.sq > 0) return; const sc = e.g.scale.clone(); e.g.scale.set(1, 1, 1); const b = new T.Box3().setFromObject(e.g); e.g.scale.copy(sc); if (!b.isEmpty()) P.push(V((b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2)); });
+      if (!P.length) return [pos, tg]; const c = new T.PerspectiveCamera(camera.fov, camera.aspect, 1, 6000), d = pos.clone().sub(tg); let k = 1;
+      for (; k < 1.4; k += .04) { c.position.copy(tg).addScaledVector(d, k); c.lookAt(tg); c.updateMatrixWorld(); if (P.every(p => p.clone().project(c).y < .97)) break; }
+      dlg.dataset.hk = k.toFixed(2); return [tg.clone().addScaledVector(d, k), tg];
+    }
     const VIEWS = {
       top: () => fit([V(0, 345, 0.01), V(0, 0, 0)]),
-      quarter: () => fit([V(0, 185, 235), V(0, -6, 12)]),
+      quarter: () => headroom(fit([V(0, 185, 235), V(0, -6, 12)])),
       low: () => fit([V(-150, 55, 150), V(0, 8, 0)])
     };
 
@@ -3093,7 +3112,7 @@ li[data-why].has-why::marker{content:counter(list-item) ".* ";color:#d49a00;font
       if (playing && !paused) {
         // 멈춤: 그 자리에서 정지. 연속 재생 중이면 공략 순서를 펼쳐서 지금 기믹 설명을 보여줌
         paused = performance.now();
-        if (CONT && lineCount) { showSteps(); sideEl.classList.add('on'); sideBtn.setAttribute('aria-pressed', 'true'); }
+        if (CONT && lineCount && !PHONE()) { showSteps(); sideEl.classList.add('on'); sideBtn.setAttribute('aria-pressed', 'true'); }
         syncUI(); return;
       }
       if (paused) { const d = performance.now() - paused; if (anim) anim.s += d; if (exiting) exiting.s += d; paused = 0; syncUI(); return; }
@@ -3265,7 +3284,7 @@ li[data-why].has-why::marker{content:counter(list-item) ".* ";color:#d49a00;font
       box.append(i1, b1, document.createTextNode(stp.cap));
       if (CONT) { const h = document.createElement('span'); h.className = 'a3d-nxt'; h.textContent = '← → 키로 장면 넘기기'; box.appendChild(h); }
       { const tg = tgAt(cur);
-        if (tg) { const t = document.createElement('span'); t.className = 'tgt'; t.textContent = '딜 대상: ' + (typeof tg === 'string' ? tg : [...new Set(Object.values(tg))].map(v => String(v).replace(/#\d+$/, '')).join(' · ')); box.appendChild(t); } }
+        if (tg) { const t = document.createElement('span'); t.className = 'tgt'; t.textContent = '딜 대상: ' + (typeof tg === 'string' ? tg : [...new Set(Object.values(tg).map(v => String(v).replace(/#\d+$/, '')))].join(' · ')); box.appendChild(t); } }
       if (stp.mit && stp.mit.length) { const t = document.createElement('span'); t.className = 'mit'; t.append('🛡 외생기: '); stp.mit.forEach((m, i) => { const s = document.createElement('span'); s.textContent = m.who + ' ' + m.name + (i < stp.mit.length - 1 ? ' ·' : ''); t.append(s, ' '); }); box.appendChild(t); } // 이름은 안 쪼개고 좁게 접음(보스 안 가리게)
       // KEY POINT: 이 기믹의 핵심 패턴(첫 줄)과 처리(둘째 줄)
       const kp = meta && window.JamNotes && window.JamNotes.keyPoint && window.JamNotes.keyPoint(meta.key);
