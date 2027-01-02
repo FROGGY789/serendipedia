@@ -12,7 +12,7 @@
  *   고대무기 화면 = 무기 카드(입구) → 보기 탭 3개 (미끄러지는 알약)
  *     단계별   = 한 단계씩 큰 카드 · ‹ › / 단계 번호 / ←→ 키 / 휴대폰 밀기로 넘김 (지금 할 단계부터)
  *                재료(체크 = 다 모음) · 얻는 곳 · 교환처 + 좌표 있는 곳은 지도(가까운 에테라이트 → 점선 길)
- *                남은 재료 합계: 누르면 어디서 · 얼마에 바꾸는지 한 줄씩 · 장터에서 사고팔 수 있으면 「장터」 태그 (relic.json mb — tools/relic/market.py)
+ *                남은 재료 합계: 재화 · 얻는 법별 묶음 (sumGrp — 석판 → 퀘스트 → 군표 → …, 재화가 있으면 그 합계) · 누르면 어디서 · 얼마에 바꾸는지 한 줄씩 · 장터에서 사고팔 수 있으면 「장터」 태그 (relic.json mb — tools/relic/market.py)
  *     표로 보기 = 직업 × 단계 표
  *     재료별   = 단계마다 그 단계 재료 × 아직 그 단계를 못 마친 직업 수 → 총 개수 · 얻는 곳 · 교환처(지도) · 재화 합계
  *   데이터: data/quest/relic.json (tools/relic-build.js — 한섭 게임 데이터 번호로 이름 맞춤)
@@ -361,7 +361,7 @@ ${se.rep && se.rep.st.includes(i + 1) ? `<div class="lkr">${pill('p-lk', '모조
       <div class="cvp"><div class="ctr" style="transform:translateX(${-cur * 100}%)">${se.stages.map((_, i) => stageSlide(se, j, i, n, cur)).join('')}</div></div>
       <div class="cbot">${bArr(-1)}<span class="cpos nm"><b>${cur + 1}</b> / ${T}</span>${bArr(1)}</div></div>`;
     const left = stageMats(se, T, n, j);
-    const sum = `<div class="card sum"><h3><span class="nm">${esc(j)}</span> · ${se.rt ? '남은 연구 점수' : '남은 재료 합계'}</h3>${se.rt ? rsLeft(se, j, n) : left.length ? left.map(o => { const have = Math.min(o.n, S.m[o.m.id] | 0); return howRow(o.m, 'sum', `<span class="q">${fmt(Math.max(0, o.n - have))}${have ? ` <small>(${fmt(have)} 모음)</small>` : ''}</span>`); }).join('') : tool() && n < T ? '<div class="src none">모을 재료가 없어요</div>' : '<div class="src none">남은 재료가 없어요 🎉</div>'}
+    const sum = `<div class="card sum"><h3><span class="nm">${esc(j)}</span> · ${se.rt ? '남은 연구 점수' : '남은 재료 합계'}</h3>${se.rt ? rsLeft(se, j, n) : left.length ? sumGrp(left) : tool() && n < T ? '<div class="src none">모을 재료가 없어요</div>' : '<div class="src none">남은 재료가 없어요 🎉</div>'}
       ${se.share ? `<div class="tip">💡 ${esc(se.share)}</div>` : ''}</div>`;
     return `<div class="g A"><div class="card dr"><div class="drh"><h3>${jMark(j)}<span class="nm">${esc(j)}</span></h3><span class="meta nm">${esc(se.ko)} · ${n >= T ? '완성' : `지금 ${n + 1}단계`}</span></div>
       <div class="seg">${se.stages.map((_, i) => `<i class="${i < n ? 'ok' : i === n ? 'now' : ''}"></i>`).join('')}</div>${car}</div>${sum}</div>`;
@@ -455,6 +455,35 @@ ${se.rep && se.rep.st.includes(i + 1) ? `<div class="lkr">${pill('p-lk', '모조
     const k = tag + ':' + m.id, op = SX.has(k);
     const ic = m.icon ? `<img class="mi" src="${ICO(m.icon)}" alt="" loading="lazy">` : '<span class="mi"></span>';
     return `<div class="hw-r${op ? ' op' : ''}"><button type="button" class="mat" data-sx="${esc(k)}" aria-expanded="${op}">${ic}<span class="mnn"><span class="nm">${esc(m.ko)}</span>${mbTag(m.id)}</span>${right}<span class="har" aria-hidden="true"></span></button><div class="hx-w"><div class="hx-i">${howLines(m)}</div></div></div>`;
+  }
+  // 남은 재료 합계 묶음: 그 재료의 첫 번째 얻는 곳(자료 순서) 하나로만 정함 → 같은 재료가 두 묶음에 나오지 않음
+  const CURI = { 1: 65002, 20: 65004, 28: 65023, 48: 65122, 26807: 65071, 33913: 65088 }; // 재화 아이콘 (게임 데이터 Item)
+  const SUMG = { quest: [2, '퀘스트 물품'], gc: [3, '군표 구매'], fate: [4, '돌발 임무'], duty: [5, '콘텐츠 보상'], field: [6, '필드에서 모으기'], give: [7, '납품'], swap: [8, '재료로 교환'], gather: [9, '채집'], craft: [10, '제작'], gil: [12, '길로 구매'], mk: [13, '장터'], etc: [14, '그 밖'] };
+  function srcGrp(s) {
+    const c = s.shop && s.shop.cost || [];
+    if (s.give) return { k: 'give' };
+    if (s.shop) {
+      if (c.length !== 1) return { k: 'swap' };
+      const { id, ko, n } = c[0], nm = ko.split(': ').pop();
+      if (/^알라그 석판/.test(ko)) return { k: 'c' + id, o: id === 28 ? 0 : 1, t: nm + ' 석판 구매', id, n };
+      if (id >= 20 && id <= 22) return { k: 'gc', id: 20, n };
+      if (id === 1) return { k: 'gil', id, n };
+      return CURI[id] ? { k: 'c' + id, o: 11, t: nm + ' 구매', id, n } : { k: 'swap' };
+    }
+    if (s.type === 'other') return s.ko && s.where ? { k: 'swap' } : s.where ? { k: 'field' } : /무작위 임무|던전|토벌전|레이드/.test(s.tip || '') ? { k: 'duty' } : null;
+    const k = { quest: 'quest', fate: 'fate', drop: 'field', gather: 'gather', craft: 'craft', market: 'mk' }[s.type];
+    return { k: k || 'duty' };
+  }
+  function sumGrp(left) {
+    const G = new Map();
+    for (const o of left) {
+      const have = Math.min(o.n, S.m[o.m.id] | 0), rest = Math.max(0, o.n - have);
+      const g = (o.m.src || []).map(srcGrp).find(Boolean) || { k: mbs().has(+o.m.id) ? 'mk' : 'etc' }, d = SUMG[g.k];
+      if (!G.has(g.k)) G.set(g.k, { ...g, o: d ? d[0] : g.o, t: d ? d[1] : g.t, sum: 0, L: [] });
+      const x = G.get(g.k); x.sum += (g.n || 0) * rest;
+      x.L.push(howRow(o.m, 'sum', `<span class="q">${fmt(rest)}${have ? ` <small>(${fmt(have)} 모음)</small>` : ''}</span>`));
+    }
+    return [...G.values()].sort((a, b) => a.o - b.o).map(x => `<section class="sg"><h4>${x.id ? `<img src="${ICO(CURI[x.id])}" alt="" loading="lazy">` : ''}<span class="nm">${esc(x.t)}</span>${x.id ? `<b class="nm">총 ${fmt(x.sum)}${x.k === 'gil' ? '길' : ''}</b>` : `<small class="nm">${x.L.length}가지</small>`}</h4>${x.L.join('')}</section>`).join('');
   }
   function viewGrid(se) {
     const T = se.stages.length;
@@ -810,6 +839,7 @@ ${se.rep && se.rep.st.includes(i + 1) ? `<div class="lkr">${pill('p-lk', '모조
 .jqs .sum h3,.jqs .need h3,.jqs .mtot h3{margin:0 0 8px;font-size:15px;line-height:22px}
 .jqs .mat,.jqs .need .row,.jqs .mtot .row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--ln);font-size:13.5px;line-height:20px}
 .jqs .mat .q,.jqs .need .row b,.jqs .mtot .row b{margin-left:auto;font-weight:800;white-space:nowrap}.jqs .mat .q small{color:var(--sub);font-weight:600}
+.jqs .sum h3+.sg{margin-top:12px}.jqs .sg+.sg{margin-top:18px}.jqs .sg h4{display:flex;align-items:center;gap:7px;margin:0;padding:0 0 5px;font-size:13px;line-height:22px;font-weight:800}.jqs .sg h4 img{width:20px;height:20px;display:block;flex:none}.jqs .sg h4 b,.jqs .sg h4 small{margin-left:auto}.jqs .sg h4 b{color:#7a5a00;font-weight:800}.jqs .sg h4 small{font-size:12px;font-weight:600;color:var(--sub)}
 .jqs .mtot{margin-bottom:14px}.jqs .mtot h3 small{font-size:12px;color:var(--sub);font-weight:600;margin-left:6px}
 .jqs .cur{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
 .jqs .cu{display:inline-flex;align-items:center;gap:10px;min-height:36px;box-sizing:border-box;padding:0 14px;border-radius:12px;background:#fff4d6;color:#7a5a00;font-size:13px}.jqs .cu b{font-size:15px;color:#5c4300}
@@ -895,7 +925,7 @@ ${se.rep && se.rep.st.includes(i + 1) ? `<div class="lkr">${pill('p-lk', '모조
 :root:not([data-theme="light"]) .jqs .cd.on{background:#eceaf3;color:#1d1a2b;box-shadow:0 0 0 3px var(--in),0 0 0 5px #eceaf3}:root:not([data-theme="light"]) .jqs .cd.on.ok{background:var(--ok);color:#fff;box-shadow:0 0 0 3px var(--in),0 0 0 5px var(--ok)}:root:not([data-theme="light"]) .jqs .cd.on.now{background:var(--ac);color:#fff;box-shadow:0 0 0 3px var(--in),0 0 0 5px var(--ac)}
 :root:not([data-theme="light"]) .jqs .cav:hover:not(:disabled){background:#eceaf3;color:#1d1a2b;border-color:#eceaf3}:root:not([data-theme="light"]) .jqs .cbn:hover:not(:disabled){background:#403c4e}
 :root:not([data-theme="light"]) .jqs .ring{--rt:#34313f}:root:not([data-theme="light"]) .jqs .r-t{--rc:#5b8cf0}:root:not([data-theme="light"]) .jqs .r-h{--rc:#43b871}:root:not([data-theme="light"]) .jqs .r-d{--rc:#e46262}
-:root:not([data-theme="light"]) .jqs .p-mb{background:#173b3d;color:#7fd6d8}:root:not([data-theme="light"]) .jqs .hl .hp{color:#f0d79a}:root:not([data-theme="light"]) .jqs .hw-r .mat:hover{background:rgba(255,255,255,.05)}
+:root:not([data-theme="light"]) .jqs .p-mb{background:#173b3d;color:#7fd6d8}:root:not([data-theme="light"]) .jqs .hl .hp,:root:not([data-theme="light"]) .jqs .sg h4 b{color:#f0d79a}:root:not([data-theme="light"]) .jqs .hw-r .mat:hover{background:rgba(255,255,255,.05)}
 :root:not([data-theme="light"]) .jqs .ck{border-color:#55506a}:root:not([data-theme="light"]) .jqs .ck.on{border-color:#1fae6e}
 :root:not([data-theme="light"]) .jqs .mpb{background:#3d2c1c;color:#f3b77a}:root:not([data-theme="light"]) .jqs .mpb.on{background:#34313f;color:var(--sub)}
 :root:not([data-theme="light"]) .jqs .cu{background:#3a3120;color:#f0d79a}:root:not([data-theme="light"]) .jqs .cu b{color:#ffe6a8}
