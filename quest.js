@@ -39,9 +39,9 @@
   const AU = () => !!(window.JamAuth && window.JamAuth.active);
   const can = k => !AU() || !window.JamAuth.ready || window.JamAuth.can(k) !== 'h';
   const sync = () => AU() && window.JamAuth.ready && window.JamAuth.user && window.JamAuth.can('quest.sync') === 'w' && window.JamAuth.questGet;
-  const TABS = [['relic', '⚔️', '고대무기'], ['tool', '<img class="qbi" src="./assets/jobs/dol/8.webp" alt="" aria-hidden="true">', '채집 제작 전설도구'], ['ult', '🗡️', '절 무기'], ['jobgear', '👕', '잡룩'], ['bq', '<img class="qbi" src="./assets/icons/bq-quest.png" alt="" aria-hidden="true">', '중요 퀘스트'], ['unlock', '🔓', '콘텐츠 해금'], ['msq', '📖', '메인퀘스트'], ['tribe', '🤝', '우호부족'], ['dol', '🛠️', '채집·제작 퀘스트']];
+  const TABS = [['relic', '⚔️', '고대무기'], ['tool', '<img class="qbi" src="./assets/jobs/dol/8.webp" alt="" aria-hidden="true">', '채집 제작 전설도구'], ['ult', '🗡️', '절 무기'], ['jobgear', '👕', '잡룩'], ['bq', '<img class="qbi" src="./assets/icons/bq-quest.png" alt="" aria-hidden="true">', '중요 퀘스트'], ['unlock', '🔓', '콘텐츠 해금'], ['msq', '📖', '메인퀘스트'], ['tribe', '🤝', '우호부족'], ['aether', '<img class="qbi" src="./assets/icons/aether.webp" alt="" aria-hidden="true">', '풍맥'], ['dol', '🛠️', '채집·제작 퀘스트']];
   // 따로 만든 탭 (처음 누를 때만 받음): 키 → [파일, 전역 이름] · 권한은 quest.<키>
-  const XM = { dol: ['quest-dol.js', 'JamQuestDol'], bq: ['bluequest.js', 'JamBlueQuest'], unlock: ['unlock.js', 'JamUnlock'], msq: ['msq.js', 'JamMsq'], tribe: ['tribe.js', 'JamTribe'], jobgear: ['quest-jobgear.js', 'JamJobGear'] };
+  const XM = { dol: ['quest-dol.js', 'JamQuestDol'], bq: ['bluequest.js', 'JamBlueQuest'], unlock: ['unlock.js', 'JamUnlock'], msq: ['msq.js', 'JamMsq'], tribe: ['tribe.js', 'JamTribe'], aether: ['quest-aether.js', 'JamAether'], jobgear: ['quest-jobgear.js', 'JamJobGear'] };
   let xHost = null, xCur = '';
   const xLoad = {};
   function xUnmount() { if (!xCur) return; const M = window[XM[xCur][1]]; try { if (M && M.unmount) M.unmount(); } catch (e) {} xCur = ''; if (xHost) xHost.innerHTML = ''; }
@@ -640,7 +640,7 @@ ${se.rep && se.rep.st.includes(i + 1) ? `<div class="lkr">${pill('p-lk', '모조
     const body = S.tab === 'relic' ? viewRelic() : S.tab === 'tool' ? viewTool() : S.tab === 'ult' ? viewUlt() : XM[S.tab] ? '<div class="xph"></div>' : `<div class="card"><div class="src none">${esc(TABS.find(t => t[0] === S.tab)[2])} 정리는 준비 중이에요.</div></div>`;
     const y = window.scrollY, oldNeed = root.querySelector('.g.B .card.need'), oh = oldNeed ? oldNeed.offsetHeight : 0;
     const oi = root.querySelector('.vw .ind'), prev = oi && oi.dataset.x != null ? [+oi.dataset.x, parseFloat(oi.style.width) || 0] : null;
-    root.innerHTML = `<div class="jqs${tool() ? ' dt' : ''}"><div class="hd"><div><h1>📜 퀘스트</h1><p class="lead">고대무기 · 전설도구 · 절 무기 · 중요 퀘스트 · 콘텐츠 해금 · 우호부족을 한곳에서 확인해요.</p></div><span class="sv"></span></div>
+    root.innerHTML = `<div class="jqs${tool() ? ' dt' : ''}"><div class="hd"><div><h1>📜 퀘스트</h1><p class="lead">고대무기 · 전설도구 · 절 무기 · 중요 퀘스트 · 콘텐츠 해금 · 우호부족 · 풍맥을 한곳에서 확인해요.</p></div><span class="sv"></span></div>
       <div class="tabs">${tabs.map(t => `<button type="button" class="tab${S.tab === t[0] ? ' on' : ''}" data-qt="${t[0]}">${t[1]} ${esc(t[2])}${t[0] !== 'relic' && t[0] !== 'tool' && t[0] !== 'ult' && !XM[t[0]] ? ' <small>준비 중</small>' : ''}</button>`).join('')}</div>${body}</div>`;
     if (XM[S.tab]) xMount(S.tab);
     carWire(); badge(); window.scrollTo(0, y); placeInd(prev); wireMaps(); ringGo();
@@ -950,7 +950,7 @@ ${se.rep && se.rep.st.includes(i + 1) ? `<div class="lkr">${pill('p-lk', '모조
   // 통합검색 등에서 바로 올 때 (약속: hub.js 의 JamHub.open)
   // 고대무기 · 전설도구 · 절 무기만 여기서 끝냄 · 나머지 탭은 그 탭 파일이 이어서 엶
   function openAt() {
-    const o = window.JamOpenAt; if (!o || o.k !== 'quest' || o.tab === 'tribe' || !root) return; if (o.tab && o.tab !== S.tab) { S.tab = o.tab; save(); draw(); } if (S.tab !== o.tab) { window.JamOpenAt = null; return; }
+    const o = window.JamOpenAt; if (!o || o.k !== 'quest' || o.tab === 'tribe' || o.tab === 'aether' || !root) return; if (o.tab && o.tab !== S.tab) { S.tab = o.tab; save(); draw(); } if (S.tab !== o.tab) { window.JamOpenAt = null; return; }
     if (S.tab === 'relic' && D) { window.JamOpenAt = null; if (o.ser && D.series.some(x => x.key === o.ser)) { if (o.ln) window.JamLink.hold(S, { ser: o.ser, view: 'step', job: '' }); curSer = S.ser = o.ser; S.view = 'step'; S.job = ''; S.open = {}; save(); } draw(); }
     if (S.tab === 'tool' && TD) { window.JamOpenAt = null; if (o.ser && TD.series.some(x => x.key === o.ser)) { if (o.ln) window.JamLink.hold(S, { tview: 'step' }); curTool = o.ser; S.tview = 'step'; S.open = {}; save(); } draw(); }
     if (S.tab === 'ult') { window.JamOpenAt = null; if (o.ult) { curUlt = o.ult; ultJob = ''; } draw(); }
@@ -958,7 +958,7 @@ ${se.rep && se.rep.st.includes(i + 1) ? `<div class="lkr">${pill('p-lk', '모조
   addEventListener('jam:openat', openAt);
   function unmount() { xUnmount(); if (saveT) { clearTimeout(saveT); push(); } clearTimeout(ckT); removeEventListener('resize', onResize); removeEventListener('keydown', onKey); if (carRO) { carRO.disconnect(); carRO = null; } shown = null; host = null; root = null; }
   // 다른 화면에서 우호부족으로 바로 오기: 탭만 열어 주고, 어느 부족인지는 tribe.js 가 읽고 비움
-  function atTribe() { const a = window.JamOpenAt; if (!a || a.k !== 'quest' || a.tab !== 'tribe' || !can('quest.tribe') || S.tab === 'tribe') return false; S.tab = 'tribe'; save(); return true; }
+  function atTribe() { const a = window.JamOpenAt, t = a && a.tab; if (!a || a.k !== 'quest' || t !== 'tribe' && t !== 'aether' || !can('quest.' + t) || S.tab === t) return false; S.tab = t; save(); return true; }
   addEventListener('jam:openat', () => { if (root && root.isConnected && atTribe()) draw(); });
   // 지금 보는 곳 (link.js 가 주소로 만듦): [탭, 고른 것 …]
   const at = () => { if (!root) return null; const x = XM[S.tab], M = x && window[x[1]]; return [S.tab].concat(x ? M && M.at && xCur === S.tab && M.at() || [] : S.tab === 'ult' ? curUlt || [] : CD() ? ser().key : []); };

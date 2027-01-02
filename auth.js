@@ -80,7 +80,7 @@
     if (k === 'etc.macro' || k === 'etc') return 'gear.macro' in P ? P['gear.macro'] : 'book.macro' in P ? P['book.macro'] : 'v'; // 워커를 다시 올리기 전에는 직업(수첩)에 있던 「매크로」 권한을 따라가요
     if (k === 'book.card') return can('book.coll'); // 워커를 다시 올리기 전에는 「수집 도감」 권한을 따라가요
     if ((k === 'book.craft' || k === 'book.gather' && !(k in P) || k === 'book.coll') && 'book.sslog' in P) return P['book.sslog']; // 워커를 다시 올리기 전: 제작수첩 · 수집 도감은 탐험수첩 권한을 따라가요
-    if (['quest.tool', 'quest.msq', 'quest.ult', 'quest.jobgear', 'quest.bq', 'quest.unlock', 'quest.tribe', 'quest.dol'].includes(k) && 'quest.relic' in P) return P['quest.relic']; // 워커를 다시 올리기 전: 새 퀘스트 탭은 고대무기 권한을 따라가요
+    if (['quest.tool', 'quest.msq', 'quest.ult', 'quest.jobgear', 'quest.bq', 'quest.unlock', 'quest.tribe', 'quest.aether', 'quest.dol'].includes(k) && 'quest.relic' in P) return P['quest.relic']; // 워커를 다시 올리기 전: 새 퀘스트 탭은 고대무기 권한을 따라가요
     if (k === 'field.room' && !(k in P)) return can('field.eureka'); // 워커를 다시 올리기 전: 에우레카 레이더는 에우레카 탭 권한을 따라가요
     if ((k === 'field.bz' || k === 'field.cr') && 'field.eureka' in P) return P['field.eureka']; // 워커를 다시 올리기 전: 보즈야 · 초승달 탭은 에우레카 탭 권한을 따라가요
     if (k === 'hw.fc' && !(k in P)) return 'hw.view' in P && P['hw.view'] === 'h' ? 'h' : 'v'; // 워커를 다시 올리기 전: 패션체크 탭은 숙제 보기를 따라가요
