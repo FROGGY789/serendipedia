@@ -127,6 +127,7 @@
   const at = (z, x, y) => `left:${pct(x, z).toFixed(3)}%;top:${pct(y, z).toFixed(3)}%`;
   // 조건 몬스터가 모여 있는 곳 [[x, y, 반지름], …] (자료에 폭이 없으면 좌표 둘레 1.2칸)
   const areasOf = n => n.trig && n.trig.x ? n.trig.ar || [[n.trig.x, n.trig.y, 1.2]] : [];
+  const mainOf = A => { const t = A.reduce((o, a) => o + (a[3] || 0), 0); return A.length > 1 && A[0][3] >= 10 && A[0][3] >= t * .6 ? A[0] : null; }; // 자리 넷째 값 = 그 자리에서 본 수 · 열에 여섯 넘게 한 곳에 몰려 있으면 「많이 잡는 곳」
   function mapHtml(z, now) {
     const L = S.L, sel = z.nms.find(n => n.fate === S.sel);
     let h = `<div class="map" data-pz="fd:${esc(z.ko)}"><div class="ml" data-pz-layer><img alt="${esc(z.ko)} 지도" src="${MAPURL(z.img)}" draggable="false"><svg class="ln" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">`;
@@ -138,7 +139,7 @@
     if (L.ae) h += (z.aetherytes || []).map(a => `<span class="mk ae" style="${at(z, a.x, a.y)}" aria-label="에테라이트 ${esc(a.ko)}"></span>`).join('');
     if (L.nm || sel) h += z.nms.filter(n => n.x && (L.nm || n === sel)).map(n => { const s = stat(z, n, now);
       return `<button type="button" class="mk nm${KING.has(n.fate) ? ' kng' : ''}${s.live ? ' live' : ''}${n === sel ? ' sel' : ''}" data-sel="${n.fate}" style="${at(z, n.x, n.y)};background:${EL[n.els[0]] || '#777'}" aria-label="${esc(n.ko)} Lv ${n.lv0}">${KING.has(n.fate) ? CROWN : ''}${n.lv0}</button>`; }).join('');
-    h += A.map((a, i) => `<span class="mk tgp" style="${at(z, a[0], a[1])}"><i></i><span class="tgb">${sel.ph & 2 ? `<img src="${BASE}assets/eumob/t${sel.fate}.webp?v=${VER}" alt="">` : ''}<span><b>${esc(sel.trig.ko)}</b><small>${A.length > 1 ? `잡을 곳 ${i + 1}` : '여기서 잡기'}</small></span></span></span>`).join('');
+    h += A.map((a, i) => `<span class="mk tgp" style="${at(z, a[0], a[1])}"><i></i><span class="tgb">${sel.ph & 2 ? `<img src="${BASE}assets/eumob/t${sel.fate}.webp?v=${VER}" alt="">` : ''}<span><b>${esc(sel.trig.ko)}</b><small>${A.length > 1 ? a === mainOf(A) ? '많이 잡는 곳' : `잡을 곳 ${i + 1}` : '여기서 잡기'}</small></span></span></span>`).join('');
     // 「할 일」 탭에서만 보이는 번호 (바로 옆 자리는 하나만) · 누른 좌표
     const sp = []; z.steps.forEach(s => s.pts.forEach(p => { if (!sp.some(o => o[2] === s.lv && Math.hypot(o[0] - p[0], o[1] - p[1]) < 1)) sp.push([p[0], p[1], s.lv]); })); if (z.forge) sp.push([z.forge.x, z.forge.y, z.forge.lv]);
     h += sp.map(p => `<button type="button" class="mk stm${PG && PG.x === p[0] && PG.y === p[1] ? ' on' : ''}" data-goxy="${p[0]},${p[1]}" style="${at(z, p[0], p[1])}" aria-label="레벨 ${p[2]} 할 일 자리">${p[2]}</button>`).join('');
@@ -284,7 +285,7 @@
     if (n.call) st.push(esc(n.call));
     if (n.respawnMin) st.push(`한 번 나왔으면 <b>실제 ${Math.round(n.respawnMin / 60)}시간</b> 뒤에 다시 나올 수 있어요. ${lite ? '「나왔어요」를 누르면 모두의 화면에서 시간을 재요' : '「에우레카 레이더」에서 체크하면 시간을 재 드려요'}`);
     if (lite) return `${t ? '' : '<div class="pno">조건 몬스터 없이 조건이 맞으면 나와요</div>'}<ol class="pst">${st.map((x, i) => `<li><u>${i + 1}</u><span>${x}</span></li>`).join('')}</ol>`;
-    return `${t ? `<div class="pcl">${n.ph & 2 ? `<img src="${BASE}assets/eumob/t${n.fate}.webp?v=${VER}" alt="${esc(t.ko)} 생김새" draggable="false">` : ''}<div><small class="nw">조건 몬스터</small><b class="nw">${esc(t.ko)}</b><span class="prw">${t.lv ? pill('', '레벨 ' + t.lv) : ''}${areasOf(n).map(a => xy(a[0], a[1])).join('')}</span></div></div><div class="pwh"><i></i><span>지도의 <b class="nw">보라 동그라미</b> ${areasOf(n).length > 1 ? `${areasOf(n).length}곳에 나와요. 가까운 곳에서 잡으세요` : '안에 모여 있어요'}</span></div>${t.n ? `<div class="pbg"><b class="nw">${esc(t.n)}마리</b><span><span class="nw">쯤 잡으면 나와요</span> <span class="nw">(이용자 경험)</span></span></div>` : ''}` : '<div class="pno">조건 몬스터 없이 조건이 맞으면 나와요</div>'}
+    return `${t ? `<div class="pcl">${n.ph & 2 ? `<img src="${BASE}assets/eumob/t${n.fate}.webp?v=${VER}" alt="${esc(t.ko)} 생김새" draggable="false">` : ''}<div><small class="nw">조건 몬스터</small><b class="nw">${esc(t.ko)}</b><span class="prw">${t.lv ? pill('', '레벨 ' + t.lv) : ''}${areasOf(n).map(a => xy(a[0], a[1])).join('')}</span></div></div><div class="pwh"><i></i><span>지도의 <b class="nw">보라 동그라미</b> ${areasOf(n).length > 1 ? `${areasOf(n).length}곳에 나와요. ${mainOf(areasOf(n)) ? `<b class="nw">${mainOf(areasOf(n))[0].toFixed(1)}, ${mainOf(areasOf(n))[1].toFixed(1)}</b> 쪽에 가장 많아요` : '가까운 곳에서 잡으세요'}` : '안에 모여 있어요'}</span></div>${t.n ? `<div class="pbg"><b class="nw">${esc(t.n)}마리</b><span><span class="nw">쯤 잡으면 나와요</span> <span class="nw">(이용자 경험)</span></span></div>` : ''}` : '<div class="pno">조건 몬스터 없이 조건이 맞으면 나와요</div>'}
       <ol class="pst">${st.map((x, i) => `<li><u>${i + 1}</u><span>${x}</span></li>`).join('')}</ol>`;
   }
   const dropHtml = n => n.drops && n.drops.length ? n.drops.map(x => `<div class="pdr"><span>${esc(x.ko)}</span>${x.n ? `<em class="nw">${fmt(x.n)}개</em>` : ''}</div>`).join('') : '<div class="none">보상 자료가 없어요</div>';
@@ -407,7 +408,7 @@
   const inRoom = () => S.tab === 'eureka' && !!S.room && can('field.room');
   function roomx() {
     const el = root && root.querySelector('[data-rmx]'); if (!el) { if (window.JamFieldRoom) window.JamFieldRoom.off(); return; }
-    if (window.JamFieldRoom) { window.JamFieldRoom.mount(el, { D, okAt, wAt, isNight, areasOf, hm, pct, patch, esc, BASE, VER, MAPURL, callHtml, whoL, mechHtml, dropHtml, tipHtml, back: () => { S.room = 0; save(); draw(); } }); return; }
+    if (window.JamFieldRoom) { window.JamFieldRoom.mount(el, { D, okAt, wAt, isNight, areasOf, mainOf, hm, pct, patch, esc, BASE, VER, MAPURL, callHtml, whoL, mechHtml, dropHtml, tipHtml, back: () => { S.room = 0; save(); draw(); } }); return; }
     if (!rmP) rmP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = BASE + 'field-room.js?v=' + VER; s.onload = () => (window.JamFieldRoom ? ok() : no()); s.onerror = () => { s.remove(); no(); }; document.head.appendChild(s); })
       .then(() => roomx()).catch(e => { console.warn(e); rmP = null; const q = root && root.querySelector('[data-rmx] .none'); if (q) q.innerHTML = '레이더를 못 받았어요 <button type="button" class="bt gh" data-ddre>다시 받기</button>'; });
   }
